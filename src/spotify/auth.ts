@@ -19,7 +19,6 @@ const KEYS = {
   state: 'mq.spotify.state',
   token: 'mq.spotify.token',
   afterLogin: 'mq.spotify.afterLogin',
-  hostToken: 'mq.spotify.hostToken',
 };
 
 interface StoredToken {
@@ -76,23 +75,13 @@ export interface LoginOptions {
   extraScopes?: string[];
   /** Remembered across the redirect; read it back with takeAfterLogin(). */
   afterLogin?: string;
-  /**
-   * Someone else logs in for a moment, to share their music. The current
-   * login is set aside and comes back with restoreHostLogin(), and Spotify
-   * is told to show the account picker so the friend can switch account.
-   */
-  asFriend?: boolean;
 }
 
-export async function login({ extraScopes = [], afterLogin, asFriend = false }: LoginOptions = {}): Promise<void> {
+export async function login({ extraScopes = [], afterLogin }: LoginOptions = {}): Promise<void> {
   const clientId = getClientId();
   if (!clientId) throw new Error(msg().errors.addClientId);
   // Keep what was granted before, so asking for more doesn't drop anything.
-  // A friend only grants what is needed to read their music.
-  const scope = asFriend
-    ? [...new Set(extraScopes)].join(' ')
-    : [...new Set([...SCOPES.split(' '), ...grantedScopes(), ...extraScopes])].join(' ');
-  if (asFriend) sessionStorage.setItem(KEYS.hostToken, localStorage.getItem(KEYS.token) ?? '');
+  const scope = [...new Set([...SCOPES.split(' '), ...grantedScopes(), ...extraScopes])].join(' ');
   if (afterLogin) sessionStorage.setItem(KEYS.afterLogin, afterLogin);
   else sessionStorage.removeItem(KEYS.afterLogin);
   const verifier = randomString(64);
@@ -107,7 +96,6 @@ export async function login({ extraScopes = [], afterLogin, asFriend = false }: 
     code_challenge: await challengeFor(verifier),
     scope,
     state,
-    ...(asFriend ? { show_dialog: 'true' } : {}),
   });
   window.location.assign(`https://accounts.spotify.com/authorize?${params}`);
 }
@@ -196,20 +184,6 @@ export function grantedScopes(): string[] {
 export function hasScopes(scopes: string[]): boolean {
   const granted = new Set(grantedScopes());
   return scopes.every((s) => granted.has(s));
-}
-
-/** Whether a friend's login is in place of the host's (see LoginOptions.asFriend). */
-export function isFriendLogin(): boolean {
-  return sessionStorage.getItem(KEYS.hostToken) !== null;
-}
-
-/** Ends a friend's login and puts back the host's login, or none if there was none. */
-export function restoreHostLogin(): void {
-  const host = sessionStorage.getItem(KEYS.hostToken);
-  if (host === null) return;
-  sessionStorage.removeItem(KEYS.hostToken);
-  if (host) localStorage.setItem(KEYS.token, host);
-  else localStorage.removeItem(KEYS.token);
 }
 
 /** Returns (once) what login() was asked to do after the redirect. */

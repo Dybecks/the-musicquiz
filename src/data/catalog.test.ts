@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG, CATALOG_ROWS, DECK_LISTS, catalogSongs, widerGenres } from './catalog';
+import { CATALOG, CATALOG_ROWS, DECK_LISTS, catalogSongs } from './catalog';
 import { SEARCH_GENRE_DEFS } from './searchGenres';
 import { songKey } from '../spotify/personalDeck';
 
@@ -55,10 +55,4 @@ describe('catalogSongs', () => {
     }
   });
   it('is empty without genres', () => expect(catalogSongs([], 1900, 2100)).toEqual([]));
-});
-
-describe('widerGenres', () => {
-  it('maps catalogue genres to the filter genres', () => {
-    expect(widerGenres(['metal', 'rock', 'country', 'schlager'])).toEqual(['rock', 'swedish']);
-  });
 });

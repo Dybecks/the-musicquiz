@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN, chooseSongs, deckSongs, normalizeDecks, parseSavedDecks } from './decks';
-import { mergeSongs, songKey, type PersonalDeck } from '../spotify/personalDeck';
+import { BUILT_IN, chooseSongs, normalizeDecks, parseSavedDecks } from './decks';
+import { mergeSongs, songKey } from '../spotify/personalDeck';
 
 const { classic: DEFAULT_SONGS, movies: MOVIE_SONGS, tv: TV_SONGS, musicals, games } = BUILT_IN;
 const soundtracks = { movies: MOVIE_SONGS, tv: TV_SONGS, musicals, games };
@@ -51,41 +51,23 @@ describe('soundtrack decks', () => {
 
 describe('deck choice', () => {
   it('reads choices saved by earlier versions', () => {
-    expect(parseSavedDecks('mix')).toEqual(['classic', 'mine']);
-    expect(parseSavedDecks('mine')).toEqual(['mine']);
+    expect(parseSavedDecks('mix')).toEqual(['classic']);
+    expect(parseSavedDecks('mine')).toEqual(['classic']);
+    expect(parseSavedDecks('["mine","tv"]')).toEqual(['tv']);
     expect(parseSavedDecks(null)).toEqual(['classic']);
     expect(parseSavedDecks('["tv","movies","nope"]')).toEqual(['movies', 'tv']);
     expect(normalizeDecks([])).toEqual(['classic']);
   });
 
   it('combines decks', () => {
-    const songs = chooseSongs({ decks: ['movies', 'tv'], mode: 'premium', loggedIn: true, personal: null });
+    const songs = chooseSongs({ decks: ['movies', 'tv'], mode: 'premium', loggedIn: true });
     expect(songs).toHaveLength(MOVIE_SONGS.length + TV_SONGS.length);
   });
 
   it('only keeps songs with a Spotify id for the hidden player without login', () => {
-    const songs = chooseSongs({ decks: ['classic', 'games'], mode: 'embed', loggedIn: false, personal: null });
+    const songs = chooseSongs({ decks: ['classic', 'games'], mode: 'embed', loggedIn: false });
     expect(songs).toHaveLength(DEFAULT_SONGS.length + BUILT_IN.games.length);
     expect(songs.every((s) => s.spotifyId)).toBe(true);
     expect(songs.slice(0, DEFAULT_SONGS.length)).toEqual(DEFAULT_SONGS);
-  });
-
-  it("puts the person's own copy of a song first", () => {
-    const personal: PersonalDeck = {
-      version: 1,
-      contributors: [
-        {
-          userId: 'u',
-          name: 'U',
-          sources: ['top'],
-          builtAt: '',
-          songs: [{ id: 'sp:1', title: 'Let It Go', artist: 'Idina Menzel', year: 2013, spotifyId: '1' }],
-        },
-      ],
-    };
-    expect(deckSongs('mine', personal)).toHaveLength(1);
-    const songs = chooseSongs({ decks: ['movies', 'mine'], mode: 'premium', loggedIn: true, personal });
-    expect(songs).toHaveLength(MOVIE_SONGS.length);
-    expect(songs[0].id).toBe('sp:1');
   });
 });

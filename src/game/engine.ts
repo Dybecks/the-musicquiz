@@ -1,4 +1,3 @@
-import type { Genre } from '../data/genres';
 import { msg } from '../i18n';
 
 /**
@@ -14,8 +13,6 @@ export interface Song {
   year: number;
   /** Optional Spotify track id; when missing the track is found via search. */
   spotifyId?: string;
-  /** Genres, used to narrow down the deck. Unknown when missing. */
-  genres?: Genre[];
   /** The film, show, game or musical the song is from, shown on the card. */
   from?: string;
 }

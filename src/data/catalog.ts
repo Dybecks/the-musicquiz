@@ -13,10 +13,8 @@
  * stay out of the game until then.
  */
 import type { Song } from '../game/engine';
-import type { Genre } from './genres';
 import SONGS from './catalog/songs.json';
 import DECK_IDS from './catalog/decks.json';
-import { SEARCH_GENRE_DEFS } from './searchGenres';
 
 export interface CatalogRow {
   /** Spotify track id; null until scripts/spotify-precompute.ts has looked it up. */
@@ -35,13 +33,6 @@ export type BuiltInDeckId = 'classic' | 'swedish' | 'party' | 'summer' | 'love' 
 export const CATALOG_ROWS = SONGS as CatalogRow[];
 export const DECK_LISTS = DECK_IDS as Record<BuiltInDeckId, string[]>;
 
-const WIDER = new Map(SEARCH_GENRE_DEFS.map((g) => [g.id, g.genre]));
-
-/** The game's wider genres (used by the genre filter) for catalogue genres. */
-export function widerGenres(genres: readonly string[]): Genre[] {
-  return [...new Set(genres.map((g) => WIDER.get(g)).filter((g): g is Genre => !!g))];
-}
-
 function toSong(row: CatalogRow & { id: string }): Song {
   return {
     id: `sp:${row.id}`,
@@ -49,7 +40,6 @@ function toSong(row: CatalogRow & { id: string }): Song {
     artist: row.artist,
     year: row.year,
     spotifyId: row.id,
-    genres: widerGenres(row.genres),
     ...(row.from ? { from: row.from } : {}),
   };
 }

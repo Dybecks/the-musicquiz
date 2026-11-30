@@ -65,7 +65,6 @@ export const en = {
     ownTitle: 'Make your own',
     ownDetail: 'Pick genres and years, or use your own Spotify playlists.',
     ownTag: 'Playlists need Spotify login',
-    loginForOwn: 'Log in to use your own music',
 
     pickLists: 'Pick your lists',
     pickListsHint: 'Pick one or more. Songs from several lists are shuffled together.',
@@ -142,17 +141,6 @@ export const en = {
     musicals: { title: 'Musicals', detail: 'From Oklahoma! to Hamilton.' },
     tv: { title: 'TV themes', detail: 'From Peter Gunn to Arcane.' },
     games: { title: 'Video game music', detail: 'From Super Mario Bros. to Baldur’s Gate 3.' },
-    mine: { title: 'My Spotify music', detail: 'Songs you actually listen to, from your Spotify account.' },
-  },
-
-  /** The game's own genres (src/data/genres.ts). */
-  genres: {
-    pop: 'Pop',
-    rock: 'Rock',
-    hiphop: 'Hip-hop & R&B',
-    dance: 'Dance & electronic',
-    soul: 'Soul, funk & disco',
-    swedish: 'Swedish artists',
   },
 
   /** Genres to search Spotify by (src/spotify/listening.ts). */
@@ -174,29 +162,6 @@ export const en = {
     latin: 'Latin',
     punk: 'Punk',
   } as Record<string, string>,
-
-  /** Ready-made filters for a deck (src/data/genres.ts). */
-  presets: {
-    all: { label: 'Everything', detail: 'All genres and years' },
-    pre80: { label: 'Golden oldies', detail: 'Up to 1979' },
-    '80s90s': { label: '80s & 90s', detail: '1980–1999' },
-    modern: { label: 'This century', detail: '2000 and later' },
-    rock: { label: 'Rock night', detail: 'Rock, all years' },
-    party: { label: 'Party', detail: 'Pop, dance and disco' },
-    swedish: { label: 'Swedish', detail: 'Swedish artists only' },
-    myEra: 'Your era',
-    myEraDetail: (from: number, to: number) => `${from}–${to}, where most of your music is from`,
-    myGenres: 'Your genres',
-    and: ' and ',
-  },
-
-  /** Where a person's own Spotify songs come from (src/spotify/personalDeck.ts). */
-  sources: {
-    top: { title: 'Top tracks', detail: 'What you play most: up to 100 each for last month, last 6 months and the past year.' },
-    recent: { title: 'Recently played', detail: 'Your last 50 played tracks.' },
-    liked: { title: 'Liked songs', detail: 'Up to 1,000 of your saved tracks.' },
-    playlists: { title: 'Your playlists', detail: 'Songs from up to 20 of your playlists.' },
-  },
 
   game: {
     /** Shown muted after the team's name. */
@@ -485,8 +450,6 @@ export const en = {
     premiumNeeded: 'Spotify Premium is needed for in-browser playback.',
     connectCantControl:
       'Spotify won’t let the game control the speaker the music is on now (often a Sonos). Pause and play in the Spotify app instead, or pick “The Music Quiz” in its device list to play in the browser again.',
-    serverUnreachable: 'Can’t reach the connection server.',
-    serverUnreachableType: (type: string) => `Can’t reach the connection server (${type}).`,
     serverRetrying: 'Can’t reach the connection server. Retrying…',
     connectionCode: (why: string) => `Couldn’t load the connection code: ${why}`,
     noWebRtcShare: 'This browser can’t share the game (no WebRTC).',

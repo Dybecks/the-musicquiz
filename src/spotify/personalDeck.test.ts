@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   cleanTitle,
-  friendContributors,
   hostContributor,
   needsYearCheck,
-  spreadPick,
   withContributor,
-  withoutContributor,
   type Contributor,
-  couldMatchYears,
   earliestYear,
   mergeSongs,
   releaseYear,
@@ -101,17 +97,6 @@ describe('summarize', () => {
   });
 });
 
-describe('couldMatchYears', () => {
-  it('drops only tracks whose album is older than the span', () => {
-    const from80 = { fromYear: 1980 };
-    expect(couldMatchYears(track('a', 'Song', '1975'), from80)).toBe(false);
-    // A 2011 remaster could still be a song from the 80s.
-    expect(couldMatchYears(track('b', 'Song', '2011'), from80)).toBe(true);
-    expect(couldMatchYears(track('c', 'Song', ''), from80)).toBe(true);
-    expect(couldMatchYears(track('d', 'Song', '1975'), { fromYear: null })).toBe(true);
-  });
-});
-
 describe('needsYearCheck', () => {
   const t = (name: string, album: string, album_type = 'album'): SpotifyTrack => ({
     id: 'x',
@@ -126,14 +111,6 @@ describe('needsYearCheck', () => {
     expect(needsYearCheck(t('Bohemian Rhapsody', 'Now 80s', 'compilation'))).toBe(true);
     expect(needsYearCheck(t('Bohemian Rhapsody - Remastered 2011', 'A Night at the Opera'))).toBe(true);
   });
-});
-
-describe('spreadPick', () => {
-  it('takes from every decade in turn when there are too many', () => {
-    const years = [2020, 2021, 2022, 2023, 2024, 2025, 1975, 1985];
-    expect(spreadPick(years, 4, (y) => y)).toEqual([2020, 1975, 1985, 2021]);
-  });
-  it('keeps everything when under the limit', () => expect(spreadPick([1, 2], 5, () => null)).toEqual([1, 2]));
 });
 
 describe('contributors', () => {
@@ -154,8 +131,6 @@ describe('contributors', () => {
     // A new host replaces the old one, friends stay.
     deck = withContributor(deck, person('host2', 'host'));
     expect(hostContributor(deck)?.userId).toBe('host2');
-    expect(friendContributors(deck).map((c) => c.userId)).toEqual(['bo', 'anna']);
-    expect(withoutContributor(deck, 'bo')?.contributors.map((c) => c.userId)).toEqual(['host2', 'anna']);
-    expect(withoutContributor(withContributor(null, person('x')), 'x')).toBeNull();
+    expect(deck.contributors.map((c) => c.userId)).toEqual(['host2', 'bo', 'anna']);
   });
 });

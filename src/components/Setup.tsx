@@ -28,10 +28,6 @@ export interface SetupValues {
   gameMode: GameMode;
   mode: PlaybackKind;
   songs: Song[];
-  /** Spread the songs over the decades (no year span was chosen). */
-  spreadDecades: boolean;
-  /** Whether the game may use the Spotify login (search, Premium playback). */
-  loggedIn: boolean;
   /** Where to fetch more songs from while playing (own lists). */
   refill?: RefillPlan;
 }
@@ -117,7 +113,7 @@ export function Setup(props: Props) {
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
-  const [decks, setDecks] = useState<DeckId[]>(() => parseSavedDecks(localStorage.getItem(DECK_KEY)).filter((d) => d !== 'mine'));
+  const [decks, setDecks] = useState<DeckId[]>(() => parseSavedDecks(localStorage.getItem(DECK_KEY)));
   const [genres, setGenres] = useState<string[]>(() => loadJson(GENRES_KEY, ['pop', 'rock'], Array.isArray));
   const [years, setYears] = useState<[number, number]>(() => loadJson(YEARS_KEY, [1970, THIS_YEAR], (v) => Array.isArray(v) && v.length === 2));
   const [playlists, setPlaylists] = useState<PlaylistSummary[] | null>(null);
@@ -199,9 +195,8 @@ export function Setup(props: Props) {
   const ownSongs = ownList ? personalSongs(personal) : [];
   const names = players.map((p) => p.trim()).filter(Boolean);
 
-  const readyDecks = DECKS.filter((d) => d.id !== 'mine');
   const activeDecks = normalizeDecks(decks);
-  const readySongs = chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk, personal: null });
+  const readySongs = chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk });
   const songs = source === 'own' ? ownSongs : readySongs;
 
   const toggleDeck = (id: DeckId) => {
@@ -212,8 +207,8 @@ export function Setup(props: Props) {
   };
 
   const deckCount = (id: DeckId) => {
-    const all = deckSongs(id, null).length;
-    const playable = playableSongs(deckSongs(id, null), mode, canAsk).length;
+    const all = deckSongs(id).length;
+    const playable = playableSongs(deckSongs(id), mode, canAsk).length;
     return ts.deckCount(playable, all);
   };
 
@@ -341,8 +336,6 @@ export function Setup(props: Props) {
       gameMode,
       mode,
       songs,
-      spreadDecades: true,
-      loggedIn: canAsk,
       refill: source === 'own' ? (ownList?.plan as RefillPlan | undefined) : undefined,
     });
   };
@@ -505,7 +498,7 @@ export function Setup(props: Props) {
         <h2 className="screen-title">{ts.pickLists}</h2>
         <p className="hint">{ts.pickListsHint}</p>
         <div className="mode-options deck-options" role="group" aria-label={ts.pickLists}>
-          {readyDecks.map((d) => (
+          {DECKS.map((d) => (
             <DeckOption key={d.id} title={t.decks[d.id].title} detail={t.decks[d.id].detail} count={deckCount(d.id)} checked={activeDecks.includes(d.id)} onToggle={() => toggleDeck(d.id)} />
           ))}
         </div>
