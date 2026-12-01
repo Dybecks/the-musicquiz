@@ -63,7 +63,6 @@ export const sv: Messages = {
     ownTitle: 'Gör en egen',
     ownDetail: 'Välj genrer och år, eller använd dina egna spellistor på Spotify.',
     ownTag: 'Spellistor kräver Spotify-inloggning',
-    loginForOwn: 'Logga in för att använda din egen musik',
 
     pickLists: 'Välj listor',
     pickListsHint: 'Välj en eller flera. Låtar från flera listor blandas ihop.',
@@ -140,16 +139,6 @@ export const sv: Messages = {
     musicals: { title: 'Musikaler', detail: 'Från Oklahoma! till Hamilton.' },
     tv: { title: 'TV-teman', detail: 'Från Peter Gunn till Arcane.' },
     games: { title: 'TV-spelsmusik', detail: 'Från Super Mario Bros. till Baldur’s Gate 3.' },
-    mine: { title: 'Min Spotify-musik', detail: 'Låtar du faktiskt lyssnar på, från ditt Spotify-konto.' },
-  },
-
-  genres: {
-    pop: 'Pop',
-    rock: 'Rock',
-    hiphop: 'Hiphop & R&B',
-    dance: 'Dans & elektroniskt',
-    soul: 'Soul, funk & disco',
-    swedish: 'Svenska artister',
   },
 
   searchGenres: {
@@ -169,27 +158,6 @@ export const sv: Messages = {
     reggae: 'Reggae',
     latin: 'Latin',
     punk: 'Punk',
-  },
-
-  presets: {
-    all: { label: 'Allt', detail: 'Alla genrer och år' },
-    pre80: { label: 'Gamla godingar', detail: 'Till och med 1979' },
-    '80s90s': { label: '80- & 90-tal', detail: '1980–1999' },
-    modern: { label: 'Det här århundradet', detail: '2000 och senare' },
-    rock: { label: 'Rockkväll', detail: 'Rock, alla år' },
-    party: { label: 'Fest', detail: 'Pop, dans och disco' },
-    swedish: { label: 'Svenskt', detail: 'Bara svenska artister' },
-    myEra: 'Din era',
-    myEraDetail: (from, to) => `${from}–${to}, där det mesta av din musik kommer ifrån`,
-    myGenres: 'Dina genrer',
-    and: ' och ',
-  },
-
-  sources: {
-    top: { title: 'Topplåtar', detail: 'Det du spelar mest: upp till 100 var för senaste månaden, senaste halvåret och senaste året.' },
-    recent: { title: 'Senast spelade', detail: 'Dina 50 senast spelade låtar.' },
-    liked: { title: 'Gillade låtar', detail: 'Upp till 1 000 av dina sparade låtar.' },
-    playlists: { title: 'Dina spellistor', detail: 'Låtar från upp till 20 av dina spellistor.' },
   },
 
   game: {
@@ -476,8 +444,6 @@ export const sv: Messages = {
     premiumNeeded: 'Spotify Premium krävs för uppspelning i webbläsaren.',
     connectCantControl:
       'Spotify låter inte spelet styra högtalaren som musiken spelas på nu (ofta en Sonos). Pausa och spela i Spotify-appen i stället, eller välj ”The Music Quiz” i appens enhetslista för att spela i webbläsaren igen.',
-    serverUnreachable: 'Når inte anslutningsservern.',
-    serverUnreachableType: (type) => `Når inte anslutningsservern (${type}).`,
     serverRetrying: 'Når inte anslutningsservern. Försöker igen…',
     connectionCode: (why) => `Kunde inte ladda anslutningskoden: ${why}`,
     noWebRtcShare: 'Den här webbläsaren kan inte dela spelet (ingen WebRTC).',

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createGame, type GameState } from './game/engine';
 import { getProfile, RateLimitError, type SpotifyProfile } from './spotify/api';
-import { handleRedirect, isFriendLogin, isLoggedIn, login, logout, restoreHostLogin, takeAfterLogin } from './spotify/auth';
+import { handleRedirect, isLoggedIn, login, logout, takeAfterLogin } from './spotify/auth';
 import { loadPersonalDeck } from './spotify/listening';
 import type { PersonalDeck } from './spotify/personalDeck';
 import type { PlaybackKind } from './spotify/playback';
@@ -45,8 +45,6 @@ function finishLogin() {
   startup ??= (async () => {
     const err = await handleRedirect().catch((e) => String(e));
     const after = takeAfterLogin();
-    // A friend's login only lasts while their music loads.
-    if ((after !== 'friend' || err) && isFriendLogin()) restoreHostLogin();
     return { err, after };
   })();
   return startup;
@@ -133,11 +131,9 @@ export function App() {
   const start = (values: SetupValues) => {
     localStorage.setItem(MODE_KEY, JSON.stringify(values.mode));
     setMode(values.mode);
-    // Spread the songs over the decades, unless the host chose which years to play.
-    const order = values.spreadDecades ? 'decades' : 'random';
     // Songs the phones sent from their Spotify join the deck.
     const songs = mergeSongs(values.songs, host.takePending());
-    setGame({ ...createGame({ playerNames: values.players, targetCards: values.targetCards, songs, order, mode: values.gameMode }), refill: values.refill });
+    setGame({ ...createGame({ playerNames: values.players, targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode }), refill: values.refill });
   };
 
   return (

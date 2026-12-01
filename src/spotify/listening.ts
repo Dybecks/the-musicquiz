@@ -7,7 +7,7 @@
 import type { Song } from '../game/engine';
 import { RateLimitError, spotifyGet, SpotifyError } from './api';
 import { msg } from '../i18n';
-import { SEARCH_GENRE_DEFS, type SearchGenre } from '../data/searchGenres';
+import { SEARCH_GENRE_DEFS } from '../data/searchGenres';
 import { catalogSongs } from '../data/catalog';
 import {
   earliestYear,
@@ -46,7 +46,7 @@ const CACHE_LIMIT = 8000;
 export const PLAYLIST_SCOPES = ['playlist-read-private', 'playlist-read-collaborative'];
 
 /** The genres of "By genre"; the label is in the current language (searchGenres in src/i18n). */
-export const SEARCH_GENRES: { id: string; readonly label: string; genre?: SearchGenre['genre'] }[] = SEARCH_GENRE_DEFS.map((g) => ({
+export const SEARCH_GENRES: { id: string; readonly label: string }[] = SEARCH_GENRE_DEFS.map((g) => ({
   ...g,
   get label() {
     return msg().searchGenres[g.id] ?? g.id;
