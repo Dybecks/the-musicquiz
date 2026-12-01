@@ -14,7 +14,7 @@ import { findTrackUri, getPlaybackState, pauseDevice, playOnDevice, RateLimitErr
 import { getAccessToken } from './auth';
 import { msg } from '../i18n';
 
-export type PlaybackKind = 'premium' | 'embed' | 'none';
+export type PlaybackKind = 'premium' | 'embed' | 'youtube' | 'none';
 
 /** Where in the song playback is, as last reported by the player. `durationMs` is 0 while unknown. */
 export interface Progress {
@@ -39,7 +39,7 @@ export interface Playback {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function loadScript(src: string): Promise<void> {
+export function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (document.querySelector(`script[src="${src}"]`)) return resolve();
     const s = document.createElement('script');
@@ -53,8 +53,8 @@ function loadScript(src: string): Promise<void> {
 
 /** The song isn't on Spotify: skipping it helps. */
 export class SongNotFoundError extends Error {
-  constructor() {
-    super(msg().errors.songNotFound);
+  constructor(message = msg().errors.songNotFound) {
+    super(message);
   }
 }
 

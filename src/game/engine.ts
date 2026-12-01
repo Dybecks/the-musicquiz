@@ -13,6 +13,8 @@ export interface Song {
   year: number;
   /** Optional Spotify track id; when missing the track is found via search. */
   spotifyId?: string;
+  /** YouTube video id, for songs from a YouTube playlist (played with YouTube's player). */
+  youtubeId?: string;
   /** The film, show, game or musical the song is from, shown on the card. */
   from?: string;
 }

@@ -18,6 +18,8 @@ import {
   type PlaylistSummary,
 } from '../spotify/listening';
 import { hostContributor, personalSongs, summarize, type PersonalDeck } from '../spotify/personalDeck';
+import { BUILT_IN_YOUTUBE_KEY, fetchPlaylist, getYouTubeKeyOverride, playlistIdFrom, setYouTubeKeyOverride, youTubeKey } from '../youtube/api';
+import { candidateSongs, findYears, toCandidates, type YouTubeCandidate } from '../youtube/years';
 import { locale, msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 
@@ -53,11 +55,11 @@ interface Props {
   invite: ReactNode;
 }
 
-/** Whether the host plays with a Spotify login. */
-type Account = 'login' | 'guest';
+/** Whether the host plays with a Spotify login, without one, or from YouTube. */
+type Account = 'login' | 'guest' | 'youtube';
 /** Where the songs come from. */
 type Source = 'ready' | 'own';
-type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'building' | 'players';
+type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'youtube' | 'ytreview' | 'building' | 'players';
 
 const PLAYERS_KEY = 'mq.players';
 const TARGET_KEY = 'mq.target';
@@ -68,8 +70,11 @@ const SOURCE_KEY = 'mq.source';
 const GENRES_KEY = 'mq.ownGenres';
 const YEARS_KEY = 'mq.ownYears';
 const PLAYLISTS_KEY = 'mq.ownPlaylists';
+const YT_LINK_KEY = 'mq.youtubePlaylist';
 /** Who a list belongs to when it was built without a login. */
 const GUEST_ID = 'guest';
+/** Who a list from a YouTube playlist belongs to. */
+const YOUTUBE_ID = 'youtube';
 
 const THIS_YEAR = new Date().getFullYear();
 const FIRST_YEAR = 1950;
@@ -93,7 +98,7 @@ const saveJson = (key: string, value: unknown) => {
 
 function loadAccount(): Account | null {
   const saved = localStorage.getItem(ACCOUNT_KEY);
-  return saved === 'login' || saved === 'guest' ? saved : null;
+  return saved === 'login' || saved === 'guest' || saved === 'youtube' ? saved : null;
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -123,6 +128,10 @@ export function Setup(props: Props) {
   const [progress, setProgress] = useState<BuildProgress | null>(null);
   const [buildReturn, setBuildReturn] = useState<Step>('own');
   const buildId = useRef(0);
+  const [ytLink, setYtLink] = useState(() => localStorage.getItem(YT_LINK_KEY) ?? '');
+  const [ytKey, setYtKey] = useState(getYouTubeKeyOverride);
+  const [ytTitle, setYtTitle] = useState('');
+  const [candidates, setCandidates] = useState<YouTubeCandidate[]>([]);
   const [waitUntil, setWaitUntil] = useState(0);
 
   const [now, setNow] = useState(() => Date.now());
@@ -188,16 +197,19 @@ export function Setup(props: Props) {
   // which needs no requests for songs with a known Spotify link.
   const blockedUntil = spotifyBlockedUntil();
   const canAsk = loggedIn && !blockedUntil;
-  const mode: PlaybackKind = canAsk && isPremium ? 'premium' : 'embed';
+  const fromYouTube = account === 'youtube';
+  const mode: PlaybackKind = fromYouTube ? 'youtube' : canAsk && isPremium ? 'premium' : 'embed';
   const owner = hostContributor(personal);
-  // Without a login, a list built by genre belongs to this browser.
-  const ownList = owner && owner.userId === (loggedIn ? profile!.id : GUEST_ID) ? owner : undefined;
+  // Without a login, a list built by genre belongs to this browser; a YouTube list belongs to YouTube play.
+  const ownerId = fromYouTube ? YOUTUBE_ID : loggedIn ? profile!.id : GUEST_ID;
+  const ownList = owner && owner.userId === ownerId ? owner : undefined;
   const ownSongs = ownList ? personalSongs(personal) : [];
   const names = players.map((p) => p.trim()).filter(Boolean);
 
   const activeDecks = normalizeDecks(decks);
   const readySongs = chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk });
-  const songs = source === 'own' ? ownSongs : readySongs;
+  const ownSource = source === 'own' || fromYouTube;
+  const songs = ownSource ? ownSongs : readySongs;
 
   const toggleDeck = (id: DeckId) => {
     const next = activeDecks.includes(id) ? activeDecks.filter((d) => d !== id) : normalizeDecks([...activeDecks, id]);
@@ -226,14 +238,14 @@ export function Setup(props: Props) {
     if (id !== buildId.current) return; // cancelled
     setProgress(null);
     if (built.length < 5) {
-      setError(note ?? msg().setup.tooFewFound(built.length, from === 'genres'));
+      setError(note ?? (from === 'ytreview' ? msg().setup.tooFewSongs : msg().setup.tooFewFound(built.length, from === 'genres')));
       setStep(from);
       return;
     }
     const deck = savePersonalDeck({
       role: 'host',
-      userId: loggedIn ? profile!.id : GUEST_ID,
-      name: (loggedIn && profile!.display_name) || msg().app.you,
+      userId: ownerId,
+      name: (!fromYouTube && loggedIn && profile!.display_name) || msg().app.you,
       sources,
       builtAt: new Date().toISOString(),
       label,
@@ -273,6 +285,45 @@ export function Setup(props: Props) {
       ({ songs: built, plan, note }) => finishBuild(id, built, label, 'playlists', ['playlists'], note, plan),
       (e) => failBuild(id, e, 'playlists'),
     );
+  };
+
+  // ---- A YouTube playlist ----
+
+  const ytId = playlistIdFrom(ytLink);
+  const readYouTube = () => {
+    if (!ytId) return setError(ts.ytBadLink);
+    const id = ++buildId.current;
+    const cancelled = () => id !== buildId.current;
+    localStorage.setItem(YT_LINK_KEY, ytLink.trim());
+    setBuildReturn('youtube');
+    go('building');
+    setProgress({ label: ts.ytReadingProgress, done: 0, total: 0 });
+    fetchPlaylist(ytId, (done, total) => !cancelled() && setProgress({ label: msg().setup.ytReadingProgress, done, total }))
+      .then(async (list) => {
+        if (cancelled()) return;
+        const found = toCandidates(list.videos);
+        if (found.length === 0) throw new Error(msg().setup.ytNoSongs);
+        setYtTitle(list.title);
+        setProgress({ label: msg().setup.ytFindingYears, done: 0, total: found.length });
+        const dated = await findYears(
+          found,
+          (now, done) => !cancelled() && setProgress({ label: msg().setup.ytFindingYears, done, total: now.length }),
+          cancelled,
+        );
+        if (cancelled()) return;
+        setProgress(null);
+        setCandidates(dated);
+        setStep('ytreview');
+      })
+      .catch((e) => failBuild(id, e, 'youtube'));
+  };
+
+  const updateCandidate = (videoId: string, change: Partial<YouTubeCandidate>) =>
+    setCandidates((list) => list.map((c) => (c.videoId === videoId ? { ...c, ...change } : c)));
+
+  const useCandidates = () => {
+    const id = ++buildId.current;
+    finishBuild(id, candidateSongs(candidates), ytTitle || ts.yourSongs, 'ytreview', [], null, null);
   };
 
   const cancelBuild = () => {
@@ -336,7 +387,7 @@ export function Setup(props: Props) {
       gameMode,
       mode,
       songs,
-      refill: source === 'own' ? (ownList?.plan as RefillPlan | undefined) : undefined,
+      refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
     });
   };
 
@@ -439,6 +490,13 @@ export function Setup(props: Props) {
               title={ts.guestTitle}
               detail={ts.guestDetail}
             />
+            <ModeOption
+              value="youtube"
+              current={account}
+              onSelect={setAccount}
+              title={ts.youtubeTitle}
+              detail={ts.youtubeDetail}
+            />
           </div>
           {profile && (
             <p className="hint spotify-box">
@@ -457,7 +515,7 @@ export function Setup(props: Props) {
             {profile ? ts.allowPlaylists : ts.loginTitle}
           </button>
         ) : (
-          <button className="primary big" disabled={!account} onClick={() => go('source')}>
+          <button className="primary big" disabled={!account} onClick={() => go(fromYouTube ? 'youtube' : 'source')}>
             {ts.nextMusic}
           </button>
         )}
@@ -698,11 +756,129 @@ export function Setup(props: Props) {
     );
   }
 
+  if (step === 'youtube') {
+    const hasKey = !!youTubeKey();
+    return (
+      <main className="setup flow">
+        {stepBar}
+        {back('account', ts.playingWithYouTube)}
+        <h2 className="screen-title">{ts.ytTitle}</h2>
+        <section className="panel">
+          <label className="field">
+            <span>{ts.ytLinkLabel}</span>
+            <input
+              value={ytLink}
+              inputMode="url"
+              placeholder={ts.ytLinkPlaceholder}
+              onChange={(e) => {
+                setYtLink(e.target.value);
+                setError(null);
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && ytId && hasKey && readYouTube()}
+            />
+          </label>
+          <p className="hint">{ts.ytLinkHint}</p>
+          {!BUILT_IN_YOUTUBE_KEY && !ytKey && <p className="warn">{ts.ytNeedKey}</p>}
+          <details className="own-app" open={!BUILT_IN_YOUTUBE_KEY || !!ytKey}>
+            <summary>{ts.ytOwnKey}</summary>
+            <label className="field">
+              <span>
+                {ts.ytKeyLabel}
+                {BUILT_IN_YOUTUBE_KEY ? ts.ytKeyOwn : ''}
+              </span>
+              <input
+                value={ytKey}
+                placeholder={ts.ytKeyPlaceholder}
+                onChange={(e) => {
+                  setYtKey(e.target.value);
+                  setYouTubeKeyOverride(e.target.value);
+                }}
+              />
+            </label>
+            <p className="hint">{ts.ytKeyHint}</p>
+          </details>
+        </section>
+        <p className="info warn-info">
+          <span aria-hidden="true">ℹ️</span>
+          <span>
+            <Rich text={ts.ytYearsInfo} />
+          </span>
+        </p>
+        {errorLine}
+        <button className="primary big" disabled={!ytLink.trim() || !hasKey} onClick={readYouTube}>
+          {ts.ytRead}
+        </button>
+        {ownList && ownSongs.length > 0 && (
+          <button
+            className="ghost big"
+            onClick={() => {
+              setSource('own');
+              go('players');
+            }}
+          >
+            {ts.ytLastList(ownList.label ?? ts.yourSongs, ownSongs.length)}
+          </button>
+        )}
+      </main>
+    );
+  }
+
+  if (step === 'ytreview') {
+    const kept = candidates.filter((c) => !c.skip);
+    const withYear = kept.filter((c) => c.year !== null).length;
+    const usable = candidateSongs(candidates).length;
+    // Songs without a year first, so they are easy to find.
+    const ordered = [...candidates.filter((c) => c.year === null), ...candidates.filter((c) => c.year !== null)];
+    const sourceLabel = (c: YouTubeCandidate) =>
+      c.source === 'catalogue' ? ts.ytFromCatalogue : c.source === 'musicbrainz' ? ts.ytFromMusicBrainz : c.source === 'spotify' ? ts.ytFromSpotify : ts.ytNoYear;
+    return (
+      <main className="setup flow">
+        {stepBar}
+        {back('youtube')}
+        <h2 className="screen-title">{ts.ytReview}</h2>
+        <p className="hint">{ts.ytReviewHint}</p>
+        <p className="center">
+          <Rich text={ts.ytCounts(withYear, kept.length - withYear)} />
+        </p>
+        <ul className="yt-review">
+          {ordered.map((c) => (
+            <li key={c.videoId} className={c.skip ? 'skipped' : ''}>
+              <input type="checkbox" checked={!c.skip} aria-label={ts.ytKeep(c.title)} onChange={(e) => updateCandidate(c.videoId, { skip: !e.target.checked })} />
+              <span className="yt-song">
+                <input aria-label={ts.ytSongTitle} value={c.title} onChange={(e) => updateCandidate(c.videoId, { title: e.target.value })} />
+                <input aria-label={ts.ytSongArtist} className="muted" value={c.artist} onChange={(e) => updateCandidate(c.videoId, { artist: e.target.value })} />
+              </span>
+              <span className="yt-year">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1900}
+                  max={THIS_YEAR}
+                  aria-label={ts.ytYear(c.title)}
+                  value={c.year ?? ''}
+                  onChange={(e) => {
+                    const y = Number.parseInt(e.target.value, 10);
+                    updateCandidate(c.videoId, Number.isFinite(y) && y >= 1900 && y <= THIS_YEAR ? { year: y } : { year: null, source: null });
+                  }}
+                />
+                <small className={`tag ${c.year === null ? 'warn' : 'ok'}`}>{sourceLabel(c)}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {errorLine}
+        <button className="primary big" disabled={usable === 0} onClick={useCandidates}>
+          {ts.ytUse(usable)}
+        </button>
+      </main>
+    );
+  }
+
   if (step === 'building') {
     return (
       <main className="setup flow">
         {stepBar}
-        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : ts.readingPlaylists}</h2>
+        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : buildReturn === 'youtube' ? ts.ytReading : ts.readingPlaylists}</h2>
         {waitNotice}
         <section className="panel">
           <p className="progress" role="status">
@@ -724,7 +900,7 @@ export function Setup(props: Props) {
 
   const summary = summarize(songs);
   const what =
-    source === 'own'
+    ownSource
       ? ownList?.label ?? ts.ownList
       : activeDecks
           .map((id) => t.decks[id].title)
@@ -735,14 +911,14 @@ export function Setup(props: Props) {
       {stepBar}
       <div className="music-summary">
         <span>
-          <strong>{source === 'own' && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
+          <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
         </span>
-        <button className="link" onClick={() => go(source === 'own' ? 'own' : 'source')}>
+        <button className="link" onClick={() => go(fromYouTube ? 'youtube' : source === 'own' ? 'own' : 'source')}>
           {ts.change}
         </button>
       </div>
-      {source === 'own' && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
-      {source === 'own' && summary.decades.length > 1 && (
+      {ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
+      {ownSource && summary.decades.length > 1 && (
         <ul className="decades" aria-label={ts.perDecade}>
           {summary.decades.map(([decade, count]) => (
             <li key={decade}>
@@ -799,7 +975,9 @@ export function Setup(props: Props) {
           <input type="number" min={3} max={30} value={target} onChange={(e) => setTarget(Math.max(3, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
         <p className="hint">
-          {mode === 'premium'
+          {mode === 'youtube'
+            ? ts.playsYouTube
+            : mode === 'premium'
             ? ts.playsPremium
             : loggedIn && blockedUntil
               ? ts.playsBlocked(new Date(blockedUntil).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }))

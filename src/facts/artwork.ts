@@ -10,7 +10,8 @@ import { baseTitle, normalize } from './wikipedia';
  *   poster reads the same in Swedish.
  * - Every other song, and soundtrack songs whose work isn't found: the album
  *   cover, from Spotify's public oEmbed endpoint. It needs no login and doesn't
- *   use the Spotify Web API quota.
+ *   use the Spotify Web API quota. Songs from a YouTube playlist that have
+ *   no Spotify id show the video's picture.
  *
  * Both answer browser requests from any site (CORS), so this works on the
  * static site and on the phones. Looked up once per song per session; when
@@ -122,6 +123,8 @@ export function spotifyIdOf(song: Pick<Song, 'id' | 'spotifyId'>): string | null
   return song.id.startsWith('sp:') ? song.id.slice(3) : null;
 }
 
+export const youTubeThumbnail = (videoId: string) => `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+
 type Fetcher = (url: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
 
 async function workImage(song: Song, fetcher: Fetcher): Promise<string | null> {
@@ -147,7 +150,9 @@ export async function findArtwork(song: Song, fetcher: Fetcher = (url) => fetch(
     if (url) return { url, kind: 'work' };
   }
   const url = await albumImage(song, fetcher).catch(() => null);
-  return url ? { url, kind: 'album' } : null;
+  if (url) return { url, kind: 'album' };
+  // Songs from a YouTube playlist that aren't on Spotify: the video's own picture.
+  return song.youtubeId ? { url: youTubeThumbnail(song.youtubeId), kind: 'album' } : null;
 }
 
 const cache = new Map<string, Promise<Artwork | null>>();

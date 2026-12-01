@@ -21,7 +21,7 @@ export const en = {
   },
 
   setup: {
-    steps: ['Spotify', 'Music', 'Players & play'] as string[],
+    steps: ['Sound', 'Music', 'Players & play'] as string[],
     stepsLabel: 'Setup steps',
     back: 'Back',
     change: 'Change',
@@ -48,13 +48,15 @@ export const en = {
     hostDetail: 'Run the game on this screen. You pick the music and the teams, and the others can join from their phones.',
     joinTitle: 'Join a game',
     joinDetail: 'Got a code from the host? Join on this phone and play along.',
-    loginQuestion: 'Play with a Spotify login?',
+    loginQuestion: 'How should the music play?',
     loginTitle: 'Log in with Spotify',
     loginDetail:
       'Use your own playlists or pick genres, and every ready-made list. With Premium the full songs play right here in the browser.',
     guestTitle: 'Play without login',
     guestDetail:
       'Ready-made lists or genres and years, through a hidden Spotify player. Full songs if this browser is signed in to Spotify, otherwise 30-second previews.',
+    youtubeTitle: 'Play from YouTube',
+    youtubeDetail: 'Use one of your YouTube playlists. No Spotify needed: the songs play through a hidden YouTube player.',
     loggedInAs: (name: string) => `Logged in as **${name}**.`,
     logOut: 'Log out',
     allowPlaylists: 'Allow reading your playlists',
@@ -62,6 +64,42 @@ export const en = {
 
     playingWithLogin: 'Playing with a Spotify login. Change',
     playingWithoutLogin: 'Playing without login. Change',
+    playingWithYouTube: 'Playing from YouTube. Change',
+
+    ytTitle: 'Your YouTube playlist',
+    ytLinkLabel: 'Link to the playlist',
+    ytLinkPlaceholder: 'https://www.youtube.com/playlist?list=…',
+    ytLinkHint: 'Open the playlist on YouTube and copy its link. It must be public or unlisted. Up to 500 videos are read.',
+    ytBadLink: 'That doesn’t look like a link to a YouTube playlist.',
+    ytKeyLabel: 'YouTube API key',
+    ytKeyOwn: ' (leave empty to use the game’s own)',
+    ytKeyPlaceholder: 'From console.cloud.google.com',
+    ytKeyHint: 'Create a key for the YouTube Data API v3 in Google Cloud. It is saved in this browser only.',
+    ytOwnKey: 'Use your own YouTube API key',
+    ytNeedKey: 'This copy of the game has no YouTube API key yet. Add one below to read playlists.',
+    ytRead: 'Read the playlist',
+    ytLastList: (label: string, n: number) => `Use my last list: ${label} · ${n} songs`,
+    ytReading: 'Reading the playlist…',
+    ytReadingProgress: 'Reading the videos',
+    ytFindingYears: 'Finding the year each song came out',
+    ytYearsInfo:
+      'YouTube doesn’t know when a song came out, so the game looks each one up in its own song list and on **MusicBrainz**. That takes about a second per song.',
+    ytNoSongs: 'No songs were found in that playlist.',
+
+    ytReview: 'Check the years',
+    ytReviewHint:
+      'Fix any year that looks wrong, and add the missing ones. Songs without a year are left out. A remix counts from the year the remix came out.',
+    ytCounts: (withYear: number, without: number) =>
+      without ? `${withYear} songs with a year · **${without} without**` : `All ${withYear} songs have a year`,
+    ytKeep: (title: string) => `Play ${title}`,
+    ytYear: (title: string) => `Year for ${title}`,
+    ytSongTitle: 'Title',
+    ytSongArtist: 'Artist',
+    ytFromCatalogue: 'Song list',
+    ytFromMusicBrainz: 'MusicBrainz',
+    ytFromSpotify: 'Spotify',
+    ytNoYear: 'No year',
+    ytUse: (n: number) => `Use ${n} songs`,
     sourceQuestion: 'Where should the songs come from?',
     readyTitle: 'Ready-made lists',
     readyDetail: 'Hand-picked songs with checked years. Ready to play right away.',
@@ -131,6 +169,7 @@ export const en = {
     playsNotPremium: "Your account isn't Premium, so the music plays through a hidden Spotify player.",
     playsGuest:
       'The music plays through a hidden Spotify player: full songs if this browser is signed in to Spotify, otherwise 30-second previews.',
+    playsYouTube: 'The music plays through a hidden YouTube player. If Play doesn’t start a song, open the player with the arrow in the player bar.',
     startGame: 'Start game',
   },
 
@@ -200,6 +239,9 @@ export const en = {
     showSpotify: 'Show the Spotify player',
     hideSpotify: 'Hide the Spotify player',
     spotifyShowsTitle: 'The Spotify player shows the title. Use it if the Play button doesn’t work.',
+    showYouTube: 'Show the YouTube player',
+    hideYouTube: 'Hide the YouTube player',
+    youtubeShowsTitle: 'The YouTube player shows the video and its title. Use it if the Play button doesn’t work.',
     round: (n: number) => `Round ${n}`,
     moreOnTheWay: 'more songs on the way',
     waitingForSongs: 'Fetching more songs from your list… the next one starts as soon as they arrive.',
@@ -459,6 +501,16 @@ export const en = {
     targetTooLow: 'The target must be at least 2 cards.',
     notEnoughSongs: 'Not enough songs in the deck.',
     wikipediaFailed: (query: string) => `Wikipedia search failed (${query})`,
+    youtubeNoKey: 'Add a YouTube API key first.',
+    youtubeNotFound: 'That playlist wasn’t found. Check the link, and that the playlist is public or unlisted, not private.',
+    youtubeQuota: 'The YouTube API key has used up today’s requests. Try again tomorrow, or use your own key.',
+    youtubeBadKey: 'YouTube didn’t accept the API key. Check that it is right and allows the YouTube Data API v3.',
+    youtubeNotAllowed: 'YouTube refused the request. Check that the API key allows this website and the YouTube Data API v3.',
+    youtubeFailed: (status: number) => `YouTube request failed (${status}).`,
+    youtubePlayerTimeout: 'The YouTube player did not start in time.',
+    youtubeError: (code: number) => `The YouTube player couldn’t play this video (error ${code}).`,
+    videoMissing: 'This song has no YouTube video. Skip it to draw another.',
+    videoUnavailable: 'This video can’t be played here: it was removed, made private, or its owner doesn’t allow it on other sites. Skip it to draw another.',
   },
 };
 

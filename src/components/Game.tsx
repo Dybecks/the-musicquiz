@@ -8,6 +8,7 @@ import {
   type Playback,
   type PlaybackKind,
 } from '../spotify/playback';
+import { createYouTubePlayback } from '../youtube/playback';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
@@ -113,7 +114,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         ? createPremiumPlayback()
         : mode === 'embed'
           ? createEmbedPlayback(embedHost.current!)
-          : Promise.resolve(createSilentPlayback());
+          : mode === 'youtube'
+            ? createYouTubePlayback(embedHost.current!)
+            : Promise.resolve(createSilentPlayback());
     make
       .then((p) => {
         if (cancelled) return p.destroy();
@@ -185,6 +188,10 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   }, [songId]);
 
   const player = currentPlayer(state);
+  /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
+  const embedded = mode === 'embed' || mode === 'youtube';
+  const showLabel =
+    mode === 'youtube' ? (showPlayer ? tg.hideYouTube : tg.showYouTube) : showPlayer ? tg.hideSpotify : tg.showSpotify;
 
   /**
    * Start each new song by itself once it is loaded. Not right after the page
@@ -528,12 +535,12 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
 
       {state.phase !== 'finished' && <SharePanel host={host} />}
 
-      {/* The Spotify embed lives here, invisible above the player bar unless opened: it shows the title. */}
+      {/* The Spotify or YouTube embed lives here, invisible above the player bar unless opened: it shows the title. */}
       <section
-        className={`embed-wrap ${mode === 'embed' && state.phase !== 'finished' ? 'pop' : 'hidden'} ${showPlayer ? 'open' : ''}`}
+        className={`embed-wrap ${embedded && state.phase !== 'finished' ? 'pop' : 'hidden'} ${showPlayer ? 'open' : ''}`}
         aria-hidden={!showPlayer}
       >
-        {state.phase === 'guessing' && <p className="hint embed-note">{tg.spotifyShowsTitle}</p>}
+        {state.phase === 'guessing' && <p className="hint embed-note">{mode === 'youtube' ? tg.youtubeShowsTitle : tg.spotifyShowsTitle}</p>}
         <div ref={embedHost} className="embed-host" />
       </section>
 
@@ -559,13 +566,13 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           onSeek={songStatus === 'ready' && !intro ? (ms) => void seek(ms) : undefined}
           onSkip={state.phase === 'guessing' ? skip : undefined}
           extra={
-            mode === 'embed' && (
+            embedded && (
               <button
                 className={`ghost player-icon ${showPlayer ? 'selected' : ''}`}
                 onClick={() => setShowPlayer((v) => !v)}
                 aria-pressed={showPlayer}
-                aria-label={showPlayer ? tg.hideSpotify : tg.showSpotify}
-                title={showPlayer ? tg.hideSpotify : tg.showSpotify}
+                aria-label={showLabel}
+                title={showLabel}
               >
                 {showPlayer ? '⌄' : '⌃'}
               </button>
