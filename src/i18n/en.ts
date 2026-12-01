@@ -142,7 +142,7 @@ export const en = {
     love: { title: 'Love songs', detail: 'Ballads and love songs from Elvis to Bruno Mars.' },
     movies: { title: 'Movie songs', detail: 'From The Wizard of Oz to Barbie.' },
     musicals: { title: 'Musicals', detail: 'From Oklahoma! to Hamilton.' },
-    tv: { title: 'TV themes', detail: 'From Peter Gunn to Arcane.' },
+    tv: { title: 'TV themes', detail: 'From Peter Gunn to Wednesday.' },
     games: { title: 'Video game music', detail: 'From Super Mario Bros. to Baldur’s Gate 3.' },
   },
 
