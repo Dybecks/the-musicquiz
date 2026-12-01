@@ -41,6 +41,11 @@ export const sv: Messages = {
     introTitle: 'Placera låten på din tidslinje',
     intro: (target) =>
       `En hemlig låt spelas. Avgör om den kom ut före, efter eller mellan åren på din tidslinje. Gissar du rätt är kortet ditt. Först till **${target}** kort vinner.`,
+    hostOrJoin: 'Hur vill du spela?',
+    hostTitle: 'Starta ett spel',
+    hostDetail: 'Spelet körs på den här skärmen. Du väljer musik och lag, och de andra kan hänga på från sina mobiler.',
+    joinTitle: 'Gå med i ett spel',
+    joinDetail: 'Har du fått en kod av värden? Gå med från den här mobilen och spela med.',
     loginQuestion: 'Spela med Spotify-inloggning?',
     loginTitle: 'Logga in med Spotify',
     loginDetail:
@@ -52,8 +57,6 @@ export const sv: Messages = {
     logOut: 'Logga ut',
     allowPlaylists: 'Tillåt att dina spellistor läses',
     nextMusic: 'Nästa: välj musik',
-    gotCode: 'Har du fått en kod av värden?',
-    joinOnPhone: 'Gå med i ett spel på den här mobilen',
 
     playingWithLogin: 'Spelar med Spotify-inloggning. Ändra',
     playingWithoutLogin: 'Spelar utan inloggning. Ändra',
@@ -355,7 +358,6 @@ export const sv: Messages = {
 
   remote: {
     notFound: (code) => `Det finns inget spel med koden ${code} just nu. Kontrollera koden och att värden har delat spelet.`,
-    hostInstead: '← Var värd för ett spel i stället',
     joinGame: 'Gå med i ett spel',
     codeLabel: 'Spelkod (på värdens skärm)',
     codeAria: 'Spelkod',

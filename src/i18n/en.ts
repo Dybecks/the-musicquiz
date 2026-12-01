@@ -43,6 +43,11 @@ export const en = {
     introTitle: 'Place the song on your timeline',
     intro: (target: number) =>
       `A mystery song plays. Decide whether it came out before, after or between the years on your timeline. Get it right and the card is yours. The first to collect **${target}** cards wins.`,
+    hostOrJoin: 'How do you want to play?',
+    hostTitle: 'Host a game',
+    hostDetail: 'Run the game on this screen. You pick the music and the teams, and the others can join from their phones.',
+    joinTitle: 'Join a game',
+    joinDetail: 'Got a code from the host? Join on this phone and play along.',
     loginQuestion: 'Play with a Spotify login?',
     loginTitle: 'Log in with Spotify',
     loginDetail:
@@ -54,8 +59,6 @@ export const en = {
     logOut: 'Log out',
     allowPlaylists: 'Allow reading your playlists',
     nextMusic: 'Next: choose the music',
-    gotCode: 'Got a code from the host?',
-    joinOnPhone: 'Join a game on this phone',
 
     playingWithLogin: 'Playing with a Spotify login. Change',
     playingWithoutLogin: 'Playing without login. Change',
@@ -360,7 +363,6 @@ export const en = {
 
   remote: {
     notFound: (code: string) => `There is no game with code ${code} right now. Check the code, and that the host has shared the game.`,
-    hostInstead: '← Host a game instead',
     joinGame: 'Join a game',
     codeLabel: 'Game code (on the host’s screen)',
     codeAria: 'Game code',
