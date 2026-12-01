@@ -126,7 +126,7 @@ function JoinForm({
     <main className="setup flow remote">
       <p>
         <button className="link" onClick={onBack}>
-          {t.hostInstead}
+          ← {t.back}
         </button>
       </p>
       <h2 className="screen-title">{t.joinGame}</h2>

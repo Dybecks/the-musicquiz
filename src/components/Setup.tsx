@@ -57,7 +57,7 @@ interface Props {
 type Account = 'login' | 'guest';
 /** Where the songs come from. */
 type Source = 'ready' | 'own';
-type Step = 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'building' | 'players';
+type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'building' | 'players';
 
 const PLAYERS_KEY = 'mq.players';
 const TARGET_KEY = 'mq.target';
@@ -106,7 +106,7 @@ export function Setup(props: Props) {
   const { profile, authMessage, personal, onLogout } = props;
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
-  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'account'));
+  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'start'));
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(() => Number(localStorage.getItem(TARGET_KEY)) || 10);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
@@ -394,6 +394,26 @@ export function Setup(props: Props) {
     clientIdInput
   );
 
+  // ---- First page: host or join ----
+
+  if (step === 'start') {
+    return (
+      <main className="setup flow">
+        <section className="panel intro">
+          <h1>{ts.introTitle}</h1>
+          <p>
+            <Rich text={ts.intro(target)} />
+          </p>
+        </section>
+        <h2 className="screen-title">{ts.hostOrJoin}</h2>
+        <div className="choices">
+          <Choice icon="📺" title={ts.hostTitle} detail={ts.hostDetail} onSelect={() => go('account')} />
+          <Choice icon="📱" title={ts.joinTitle} detail={ts.joinDetail} onSelect={props.onJoin} />
+        </div>
+      </main>
+    );
+  }
+
   // ---- Step 1: Spotify ----
 
   if (step === 'account') {
@@ -401,13 +421,7 @@ export function Setup(props: Props) {
     return (
       <main className="setup flow">
         {stepBar}
-        <section className="panel intro">
-          <h1>{ts.introTitle}</h1>
-          <p>
-            <Rich text={ts.intro(target)} />
-          </p>
-        </section>
-
+        {back('start')}
         <section className="panel">
           <h2>{ts.loginQuestion}</h2>
           <div className="mode-options" role="radiogroup" aria-label={ts.loginQuestion}>
@@ -447,12 +461,6 @@ export function Setup(props: Props) {
             {ts.nextMusic}
           </button>
         )}
-        <p className="join-line center">
-          {ts.gotCode}{' '}
-          <button className="link" onClick={props.onJoin}>
-            {ts.joinOnPhone}
-          </button>
-        </p>
       </main>
     );
   }

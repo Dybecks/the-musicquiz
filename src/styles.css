@@ -362,7 +362,6 @@ button.link.small { font-size: 0.9rem; text-decoration: none; }
 .slot.voted { border-color: var(--accent-2); }
 .votes { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 .vote-chip { background: var(--accent-2); color: #1b1030; border-radius: 999px; padding: 1px 8px; font-size: 0.78rem; font-weight: 700; }
-.join-line { margin-top: 18px; font-size: 0.95rem; color: var(--muted); }
 .code-input { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; text-align: center; }
 .remote-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.92rem; color: var(--muted); }
 .remote-head strong { color: var(--text); letter-spacing: 0.1em; }
