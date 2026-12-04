@@ -65,6 +65,10 @@ h2 { font-size: 1.05rem; margin: 0 0 12px; }
 p { line-height: 1.5; margin: 0 0 10px; }
 .muted { color: var(--muted); font-weight: 400; }
 .hint { color: var(--muted); font-size: 0.9rem; }
+/* Hints that swap during play share one grid cell, so the box keeps the height of the longest. */
+.hint-stack { display: grid; }
+.hint-stack > * { grid-area: 1 / 1; }
+.hint-stack > .off { visibility: hidden; }
 .warn { color: var(--accent-2); font-size: 0.92rem; margin-top: 10px; }
 .center { text-align: center; }
 
