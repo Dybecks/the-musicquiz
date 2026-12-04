@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, canUsePower, clipMs, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, longerClip, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, canUsePower, clipMs, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
 const songs = [1960, 1970, 1980, 1990, 2000, 2010, 2020].map((y) => song(y));
@@ -20,6 +21,30 @@ describe('isCorrectPlacement', () => {
     expect(isCorrectPlacement(timeline, 1, 1970)).toBe(true);
   });
   it('rejects out-of-range slots', () => expect(isCorrectPlacement(timeline, 5, 1980)).toBe(false));
+});
+
+describe('same-year cards', () => {
+  const timeline = [song(1990, 'a'), song(2003, 'b'), song(2003, 'c'), song(2010, 'd')];
+  it('has no slot between two cards of the same year', () => {
+    expect([0, 1, 2, 3, 4].map((i) => isOpenSlot(timeline, i))).toEqual([true, true, false, true, true]);
+    expect(isOpenSlot(timeline, -1)).toBe(false);
+    expect(isOpenSlot(timeline, 5)).toBe(false);
+    expect(isOpenSlot([], 0)).toBe(true);
+  });
+  it('counts either side of a same-year pair as right for that year', () => {
+    expect(isCorrectPlacement(timeline, 1, 2003)).toBe(true);
+    expect(isCorrectPlacement(timeline, 3, 2003)).toBe(true);
+    expect(isCorrectPlacement(timeline, 1, 1995)).toBe(true);
+    expect(isCorrectPlacement(timeline, 3, 2005)).toBe(true);
+    expect(isCorrectPlacement(timeline, 3, 1995)).toBe(false);
+  });
+  it('ignores a placement in the closed gap', () => {
+    const g = createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, rng: noShuffle });
+    const p = g.players[g.currentPlayerIndex];
+    const pair = { ...g, players: g.players.map((pl) => (pl.id === p.id ? { ...pl, timeline: [song(2003, 'x'), song(2003, 'y')] } : pl)) };
+    expect(placeCurrent(pair, 1)).toBe(pair);
+    expect(placeCurrent(pair, 0)).not.toBe(pair);
+  });
 });
 
 describe('insertSorted', () => {
@@ -460,5 +485,76 @@ describe('decades, betting, speed and intro', () => {
     g = longerClip(longerClip(longerClip(g)));
     expect(clipMs(g)).toBe(10_000);
     expect(placeCurrent(g, rightSlot(g)).players[0].stars ?? 0).toBe(0);
+  });
+});
+
+describe('shared', () => {
+  const many = Array.from({ length: 20 }, (_, i): Song => ({ id: `u${i}`, title: `U${i}`, artist: `B${i}`, year: 1950 + i * 3 }));
+  const slotFor = (g: GameState, right: boolean) => {
+    const tl = currentPlayer(g).timeline;
+    for (let i = 0; i <= tl.length; i++) if (isCorrectPlacement(tl, i, g.current!.year) === right) return i;
+    return right ? 0 : 99;
+  };
+
+  it('lets every team place the same song, and reveals only when all have locked in', () => {
+    let g = createGame({ playerNames: ['A', 'B', 'C'], targetCards: 9, songs: many, mode: 'shared' });
+    const song = g.current!;
+    g = placeCurrent(g, slotFor(g, true));
+    expect(g.phase).toBe('guessing');
+    expect(g.currentPlayerIndex).toBe(1);
+    expect(g.current).toBe(song);
+    expect(lockedTeams(g)).toEqual(['p1']);
+    g = placeCurrent(g, slotFor(g, false));
+    expect(g.phase).toBe('guessing');
+    expect(g.currentPlayerIndex).toBe(2);
+    g = placeCurrent(g, slotFor(g, true));
+    expect(g.phase).toBe('revealed');
+    expect(g.lastGuess?.shared?.map((r) => r.correct)).toEqual([true, false, true]);
+    expect(g.players.map((p) => p.timeline.includes(song))).toEqual([true, false, true]);
+    expect(g.missed ?? []).not.toContain(song);
+  });
+
+  it('starts the next song with the next team, one round per song', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
+    g = placeCurrent(placeCurrent(g, 0), 0);
+    expect(upNext(g).id).toBe('p2');
+    g = nextTurn(g);
+    expect(g).toMatchObject({ phase: 'guessing', currentPlayerIndex: 1, round: 2, opener: 1 });
+    expect(lockedTeams(g)).toEqual([]);
+    g = placeCurrent(g, 0);
+    expect(g.currentPlayerIndex).toBe(0);
+    g = nextTurn(placeCurrent(g, 0));
+    expect(g).toMatchObject({ currentPlayerIndex: 0, round: 3 });
+  });
+
+  it('keeps a song nobody placed right for later', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
+    const song = g.current!;
+    g = placeCurrent(g, slotFor(g, false));
+    g = placeCurrent(g, slotFor(g, false));
+    expect(g.missed).toContain(song);
+  });
+
+  it('can have several winners on the same song', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 2, songs: many, mode: 'shared' });
+    g = placeCurrent(g, slotFor(g, true));
+    g = placeCurrent(g, slotFor(g, true));
+    expect(g.winnerIds).toEqual(['p1', 'p2']);
+  });
+
+  it('starts a skipped song over with the team that started', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
+    g = placeCurrent(g, 0);
+    g = skipSong(g);
+    expect(g.currentPlayerIndex).toBe(0);
+    expect(lockedTeams(g)).toEqual([]);
+  });
+
+  it('never shows phones the locked spots before the reveal', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
+    g = placeCurrent(g, 1);
+    const view = gameView(g)!;
+    expect(view.picked).toEqual(['p1']);
+    expect(JSON.stringify(view)).not.toContain('picks');
   });
 });

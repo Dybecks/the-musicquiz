@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { addSongs, applyPower, clipMs, currentPlayer, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
+import { addSongs, applyPower, clipMs, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -399,6 +399,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   )}
                   {songError && <p className="warn">{songError}</p>}
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
+                  {gameMode === 'shared' && (
+                    <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
+                  )}
                   {gameMode === 'betting' && <BetPicker bet={state.bet ?? 0} onSet={(n) => onChange(setBet(state, n))} />}
                   {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
                   {gameMode === 'intro' && (
@@ -508,13 +511,17 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               </span>
             </h2>
             {state.phase === 'guessing' ? (
-              <p className="hint">
-                {hostVoting
-                  ? tg.hintVote
-                  : host.decision.kind === 'none'
-                    ? tg.hintTap
-                    : tg.hintPhones}
-              </p>
+              hostVoting ? (
+                <p className="hint">{tg.hintVote}</p>
+              ) : (
+                // Phones dropping off and coming back switch between these two hints.
+                // Both are laid out on top of each other, so the space is that of the
+                // longer one and the timeline below never jumps.
+                <p className="hint hint-stack">
+                  <span className={host.decision.kind === 'none' ? undefined : 'off'}>{tg.hintTap}</span>
+                  <span className={host.decision.kind === 'none' ? 'off' : undefined}>{tg.hintPhones}</span>
+                </p>
+              )
             ) : null}
             <Timeline
               cards={player.timeline}
@@ -629,13 +636,35 @@ export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'curr
 export function Reveal({ guess, players }: { guess: LastGuess; players: readonly Player[] }) {
   const t = useT();
   const tm = t.modes;
-  const { correct, song, bonus } = guess;
+  const { correct, song, bonus, shared } = guess;
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '';
+  const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
+  const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => scrollToReveal(box.current), [song.id]);
   return (
-    <div className={`reveal ${correct ? 'right' : 'wrong'}`}>
+    <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'}`}>
       <p className="verdict">
-        {guess.steal ? (correct ? tm.stolen : tm.stealMissed) : correct ? t.game.correct : t.game.wrong}
+        {shared
+          ? !right.length
+            ? tm.sharedNobody
+            : !wrong.length
+              ? tm.sharedAllRight
+              : tm.sharedSomeRight(right.length, shared.length)
+          : guess.steal
+            ? correct
+              ? tm.stolen
+              : tm.stealMissed
+            : correct
+              ? t.game.correct
+              : t.game.wrong}
       </p>
+      {shared && right.length > 0 && wrong.length > 0 && (
+        <>
+          <p className="mode-note">{tm.sharedRight(right)}</p>
+          <p className="mode-note out">{tm.sharedWrong(wrong)}</p>
+        </>
+      )}
       {bonus && <BonusOutcome result={bonus} />}
       {guess.coin && <p className="mode-note">{tm.coinEarned}</p>}
       {guess.timeout && <p className="mode-note out">{tm.timeout}</p>}
@@ -658,6 +687,21 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
       <FunFact song={song} />
     </div>
   );
+}
+
+/**
+ * Once a song is placed, bring everyone up to the answer and the fun fact: the host's screen
+ * and every phone, wherever they had scrolled to (often down at the timeline). Scrolls to the
+ * panel the reveal sits in, so its heading shows too, and leaves the page alone when that is
+ * already near the top of the screen.
+ */
+function scrollToReveal(reveal: HTMLElement | null) {
+  const target = reveal?.closest<HTMLElement>('.panel') ?? reveal;
+  if (!target || typeof target.scrollIntoView !== 'function') return;
+  const top = target.getBoundingClientRect().top;
+  if (top >= 0 && top < window.innerHeight * 0.25) return;
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 }
 
 /** A fun fact about the song (written for its deck, or from Wikipedia). Shows nothing until found, or if none is. */

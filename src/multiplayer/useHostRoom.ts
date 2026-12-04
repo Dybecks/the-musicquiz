@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { addSongs, applyPower, placeCurrent, setBet, type GameState, type Song } from '../game/engine';
 import { mergeSongs } from '../spotify/personalDeck';
+import { isLoggedIn } from '../spotify/auth';
+import { spotifyBlockedUntil } from '../spotify/api';
+import { songsFromLinks } from '../spotify/listening';
+import { cleanTrackIds } from '../spotify/songLinks';
 import { openHost, type HostLink, type HostStatus } from './connection';
 import {
   HOST_ID,
@@ -121,6 +125,8 @@ export function useHostRoom(
   const [status, setStatus] = useState<HostStatus | null>(null);
   const [live, setLiveState] = useState<Live>(NO_LIVE);
   const link = useRef<HostLink | null>(null);
+  /** Pasted song links waiting to be looked up, one paste after another. */
+  const linkQueue = useRef<Promise<unknown>>(Promise.resolve());
   const teams = useMemo(() => teamsOf(game, lobby), [game, lobby]);
   const commandHandler = useRef<((cmd: Command, memberId: string) => void) | null>(null);
   const latest = useRef({ game, teams, room, onRenameTeam });
@@ -128,9 +134,12 @@ export function useHostRoom(
   const code = room?.code ?? null;
 
   const receiveSongs = useCallback(
-    (memberId: string, raw: unknown) => {
+    (memberId: string, raw: unknown, skipped = 0) => {
       const songs = cleanSongs(raw);
-      if (songs.length === 0) return;
+      if (songs.length === 0) {
+        if (skipped) link.current?.sendTo(memberId, { type: 'songs-added', added: 0, skipped });
+        return;
+      }
       const g = latest.current.game;
       let added: number;
       if (g && g.phase !== 'finished') {
@@ -144,7 +153,7 @@ export function useHostRoom(
         setRoom((r) => (r ? { ...r, pending: mergeSongs(r.pending ?? [], songs) } : r));
       }
       setRoom((r) => (r ? countSongs(r, memberId, added) : r));
-      link.current?.sendTo(memberId, { type: 'songs-added', added });
+      link.current?.sendTo(memberId, { type: 'songs-added', added, ...(skipped ? { skipped } : {}) });
     },
     [setGame],
   );
@@ -161,6 +170,16 @@ export function useHostRoom(
         if (memberId === HOST_ID) return; // A phone can't pretend to be the host.
         if (isKicked(latest.current.room, memberId)) return link.current?.dismiss(memberId, KICKED_REASON);
         if (msg.type === 'songs') return receiveSongs(memberId, msg.songs);
+        if (msg.type === 'song-links') {
+          const ids = cleanTrackIds(msg.ids);
+          if (ids.length === 0) return;
+          // One paste at a time, so two phones don't send a burst of requests to Spotify together.
+          linkQueue.current = linkQueue.current
+            .then(() => songsFromLinks(ids, isLoggedIn() && !spotifyBlockedUntil()))
+            .then(({ songs, skipped }) => receiveSongs(memberId, songs, skipped))
+            .catch(() => link.current?.sendTo(memberId, { type: 'songs-added', added: 0, skipped: ids.length }));
+          return;
+        }
         if (msg.type === 'next' || msg.type === 'play') {
           const r = latest.current.room;
           // Only members in the room, not just anyone who connects, and as the host allows.
