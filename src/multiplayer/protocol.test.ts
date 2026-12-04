@@ -61,6 +61,16 @@ describe('votes', () => {
     expect(room.members.map((m) => m.vote)).toEqual([1, null]);
   });
 
+  it('does not take a vote for the gap between two cards of the same year', () => {
+    const g0 = game();
+    const g = { ...g0, players: g0.players.map((p, i) => (i === g0.currentPlayerIndex ? { ...p, timeline: [songs[0], { ...songs[1], year: songs[0].year }] } : p)) };
+    let room = roomWith(g, ['ann', 'p1']);
+    room = applyMessage(room, g, 'ann', { type: 'vote', slot: 1 });
+    expect(room.members[0].vote).toBeNull();
+    room = applyMessage(room, g, 'ann', { type: 'vote', slot: 2 });
+    expect(room.members[0].vote).toBe(2);
+  });
+
   it('ignores a team that is not in the game', () => {
     const g = game();
     const room = roomWith(g, ['ann', 'nope']);

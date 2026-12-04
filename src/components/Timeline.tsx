@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { Song } from '../game/engine';
+import { isOpenSlot, type Song } from '../game/engine';
 import { msg, useT } from '../i18n';
 import { SongArt } from './SongArt';
 
@@ -37,6 +37,8 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
   const slot = (i: number) => {
     const voters = votes?.get(i);
     if (!selectable && !votes) return null;
+    // No gap between two cards of the same year.
+    if (!isOpenSlot(cards, i)) return null;
     return (
       <button
         key={`slot-${i}`}
