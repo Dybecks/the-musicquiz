@@ -629,8 +629,10 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '';
   const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
   const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => scrollToReveal(box.current), [song.id]);
   return (
-    <div className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'}`}>
+    <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'}`}>
       <p className="verdict">
         {shared
           ? !right.length
@@ -674,6 +676,21 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
       <FunFact song={song} />
     </div>
   );
+}
+
+/**
+ * Once a song is placed, bring everyone up to the answer and the fun fact: the host's screen
+ * and every phone, wherever they had scrolled to (often down at the timeline). Scrolls to the
+ * panel the reveal sits in, so its heading shows too, and leaves the page alone when that is
+ * already near the top of the screen.
+ */
+function scrollToReveal(reveal: HTMLElement | null) {
+  const target = reveal?.closest<HTMLElement>('.panel') ?? reveal;
+  if (!target || typeof target.scrollIntoView !== 'function') return;
+  const top = target.getBoundingClientRect().top;
+  if (top >= 0 && top < window.innerHeight * 0.25) return;
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 }
 
 /** A fun fact about the song (written for its deck, or from Wikipedia). Shows nothing until found, or if none is. */
