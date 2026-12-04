@@ -383,6 +383,21 @@ export function isCorrectPlacement(timeline: readonly Song[], slot: number, year
   return true;
 }
 
+/**
+ * Whether a slot can be picked. The gap between two cards of the same year is
+ * left out: a song of that year is right on either side of the pair anyway,
+ * and any other year can never fit there.
+ */
+export function isOpenSlot(timeline: readonly Song[], slot: number): boolean {
+  return Number.isInteger(slot) && slot >= 0 && slot <= timeline.length && !isSameYearGap(timeline, slot);
+}
+
+function isSameYearGap(timeline: readonly Song[], slot: number): boolean {
+  const before = timeline[slot - 1];
+  const after = timeline[slot];
+  return !!before && !!after && before.year === after.year;
+}
+
 export function insertSorted(timeline: readonly Song[], song: Song): Song[] {
   const out = timeline.slice();
   let i = out.findIndex((s) => s.year > song.year);
@@ -403,6 +418,8 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
   if (state.phase !== 'guessing' || !state.current) return state;
   if (modeOf(state) === 'shared') return placeShared(state, slot);
   const player = currentPlayer(state);
+  // An out-of-range slot is a miss (time ran out); the same-year gap can't be picked.
+  if (isSameYearGap(player.timeline, slot)) return state;
   const song = state.current;
   const correct = isCorrectPlacement(player.timeline, slot, song.year);
   const question = asksQuestion(modeOf(state)) ? state.question : null;

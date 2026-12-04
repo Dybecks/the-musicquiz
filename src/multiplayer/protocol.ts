@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, clipMs, decadeOf, lockedTeams, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 
 /**
  * Shared play: the host device (the one that plays the music) opens a room
@@ -453,7 +453,7 @@ export function applyMessage(
     if (msg.type === 'vote') {
       const timeline = game.players[game.currentPlayerIndex].timeline;
       const slot = msg.slot === null ? null : Math.trunc(msg.slot);
-      if (slot !== null && (slot < 0 || slot > timeline.length)) return room;
+      if (slot !== null && !isOpenSlot(timeline, slot)) return room;
       // A changed vote has to be locked in again.
       members[i] = { ...m, vote: slot, locked: false };
     } else if (msg.type === 'answer') {

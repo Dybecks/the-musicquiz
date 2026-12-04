@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, canUsePower, clipMs, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, canUsePower, clipMs, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -21,6 +21,30 @@ describe('isCorrectPlacement', () => {
     expect(isCorrectPlacement(timeline, 1, 1970)).toBe(true);
   });
   it('rejects out-of-range slots', () => expect(isCorrectPlacement(timeline, 5, 1980)).toBe(false));
+});
+
+describe('same-year cards', () => {
+  const timeline = [song(1990, 'a'), song(2003, 'b'), song(2003, 'c'), song(2010, 'd')];
+  it('has no slot between two cards of the same year', () => {
+    expect([0, 1, 2, 3, 4].map((i) => isOpenSlot(timeline, i))).toEqual([true, true, false, true, true]);
+    expect(isOpenSlot(timeline, -1)).toBe(false);
+    expect(isOpenSlot(timeline, 5)).toBe(false);
+    expect(isOpenSlot([], 0)).toBe(true);
+  });
+  it('counts either side of a same-year pair as right for that year', () => {
+    expect(isCorrectPlacement(timeline, 1, 2003)).toBe(true);
+    expect(isCorrectPlacement(timeline, 3, 2003)).toBe(true);
+    expect(isCorrectPlacement(timeline, 1, 1995)).toBe(true);
+    expect(isCorrectPlacement(timeline, 3, 2005)).toBe(true);
+    expect(isCorrectPlacement(timeline, 3, 1995)).toBe(false);
+  });
+  it('ignores a placement in the closed gap', () => {
+    const g = createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, rng: noShuffle });
+    const p = g.players[g.currentPlayerIndex];
+    const pair = { ...g, players: g.players.map((pl) => (pl.id === p.id ? { ...pl, timeline: [song(2003, 'x'), song(2003, 'y')] } : pl)) };
+    expect(placeCurrent(pair, 1)).toBe(pair);
+    expect(placeCurrent(pair, 0)).not.toBe(pair);
+  });
 });
 
 describe('insertSorted', () => {
