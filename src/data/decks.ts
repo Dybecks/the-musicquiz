@@ -1,12 +1,11 @@
 import type { Song } from '../game/engine';
 import type { PlaybackKind } from '../spotify/playback';
-import { mergeSongs, personalSongs, type PersonalDeck } from '../spotify/personalDeck';
+import { mergeSongs } from '../spotify/personalDeck';
 import { deckFromCatalog, type BuiltInDeckId } from './catalog';
-import { filterSongs, NO_FILTER, type DeckFilter } from './genres';
 import { msg } from '../i18n';
 
-/** The decks a game can be played with. Any combination can be chosen. */
-export type DeckId = 'classic' | 'swedish' | 'party' | 'summer' | 'love' | 'movies' | 'musicals' | 'tv' | 'games' | 'mine';
+/** The ready-made decks a game can be played with. Any combination can be chosen. */
+export type DeckId = BuiltInDeckId;
 
 export interface DeckInfo {
   id: DeckId;
@@ -15,7 +14,7 @@ export interface DeckInfo {
 }
 
 /** The decks, in order. Titles and details are in the current language (src/i18n). */
-export const DECKS: DeckInfo[] = (['classic', 'swedish', 'party', 'summer', 'love', 'movies', 'musicals', 'tv', 'games', 'mine'] as const).map((id) => ({
+export const DECKS: DeckInfo[] = (['classic', 'swedish', 'party', 'summer', 'love', 'movies', 'musicals', 'tv', 'games'] as const).map((id) => ({
   id,
   get title() {
     return msg().decks[id].title;
@@ -46,10 +45,8 @@ export function normalizeDecks(ids: readonly string[]): DeckId[] {
   return out.length ? out : ['classic'];
 }
 
-/** Reads a saved choice, including the single values saved by earlier versions. */
+/** Reads a saved choice. Earlier versions saved a single value, or the removed "My Spotify music" deck: both fall back. */
 export function parseSavedDecks(saved: string | null): DeckId[] {
-  if (saved === 'mix') return ['classic', 'mine'];
-  if (saved === 'classic' || saved === 'mine') return [saved];
   try {
     const parsed = JSON.parse(saved ?? 'null');
     if (Array.isArray(parsed)) return normalizeDecks(parsed);
@@ -59,8 +56,8 @@ export function parseSavedDecks(saved: string | null): DeckId[] {
   return ['classic'];
 }
 
-export function deckSongs(id: DeckId, personal: PersonalDeck | null): Song[] {
-  return id === 'mine' ? personalSongs(personal) : BUILT_IN[id];
+export function deckSongs(id: DeckId): Song[] {
+  return BUILT_IN[id];
 }
 
 /**
@@ -75,14 +72,9 @@ export interface DeckOptions {
   decks: readonly DeckId[];
   mode: PlaybackKind;
   loggedIn: boolean;
-  personal: PersonalDeck | null;
-  /** Genres and years to keep. */
-  filter?: DeckFilter;
 }
 
-/** All playable songs from the chosen decks, without duplicates, narrowed by genre and year. */
-export function chooseSongs({ decks, mode, loggedIn, personal, filter = NO_FILTER }: DeckOptions): Song[] {
-  // The person's own songs go first: they carry Spotify ids, so their copy wins.
-  const ordered = [...decks].sort((a, b) => Number(b === 'mine') - Number(a === 'mine'));
-  return filterSongs(mergeSongs(...ordered.map((id) => playableSongs(deckSongs(id, personal), mode, loggedIn))), filter);
+/** All playable songs from the chosen decks, without duplicates. */
+export function chooseSongs({ decks, mode, loggedIn }: DeckOptions): Song[] {
+  return mergeSongs(...decks.map((id) => playableSongs(deckSongs(id), mode, loggedIn)));
 }

@@ -59,6 +59,12 @@ On the **Players & play** screen the host picks a game mode:
   the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
   of the card. The host can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
+- **Same song**: every team places the same song on its own timeline. The teams lock in one
+  after another while the song plays (with phones, only the team whose turn it is sees its own
+  votes), and nobody sees where the others put it until all have locked in. Then every team that
+  placed it right gets the card, so several teams can reach the target on the same song and win
+  together. A song nobody got right goes back in the pile for later. Each new song starts with
+  the next team, so everyone gets to go first in turn.
 
 In the modes with ⭐, cards plus stars count toward the target.
 
@@ -113,6 +119,17 @@ deck when the game starts; songs sent during a game go straight into the deck. W
 game's Spotify app is in development mode, their account must be listed under **User
 Management** in the Spotify dashboard, like any other login.
 
+Without a login, a phone can **paste song links** instead: in the Spotify app, select songs
+in any playlist (a friend's too) and copy them, or use **Share → Copy link** on one song.
+Since March 2026 Spotify only lets development-mode apps read the songs of playlists the
+logged-in person owns, so a link to a whole playlist can't be read; links to single songs
+can. The phone sends the track ids to the host. Songs in the game's own catalogue cost no
+requests; the others are looked up with `GET /tracks/{id}` (one request each, at most 50
+per paste) using the host's login, and are skipped when the host isn't logged in. The host
+can paste links too, under **Make your own → Paste song links**. The code:
+`src/spotify/songLinks.ts` (reading the links) and `songsFromLinks` in
+`src/spotify/listening.ts`.
+
 The phones talk to the host directly over WebRTC ([PeerJS](https://peerjs.com/)); the
 free public PeerJS server only puts them in touch, so the game still needs no backend.
 Some networks (strict mobile carrier or company NATs) block direct connections; being on
@@ -133,13 +150,13 @@ shuffled together, and a song that appears in two decks is only used once.
 | --- | --- | --- |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
 | Swedish favourites | 50 | Swedish artists, from Jan Johansson (1964) to Loreen (2023) |
-| Party anthems | 45 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
-| Summer hits | 40 | Sunny songs, from Brian Hyland (1960) to Shaboozey (2024) |
-| Love songs | 36 | Ballads and love songs, Ella & Louis (1950) to Lady Gaga & Bruno Mars (2024) |
-| Movie songs | 49 | The Wizard of Oz (1939) to Barbie (2023) |
-| Musicals | 45 | Oklahoma! (1943) to Beetlejuice (2019) |
-| TV themes | 33 | Peter Gunn (1958) to Arcane (2021) |
-| Video game music | 38 | Super Mario Bros. (1985) to Baldur's Gate 3 (2023) |
+| Party anthems | 56 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
+| Summer hits | 53 | Sunny songs, from Pérez Prado (1949) to Shaboozey (2024) |
+| Love songs | 53 | Ballads and love songs, Ella & Louis (1950) to Lady Gaga & Bruno Mars (2024) |
+| Movie songs | 52 | The Wizard of Oz (1939) to Barbie (2023) |
+| Musicals | 52 | Oklahoma! (1943) to Beetlejuice (2019) |
+| TV themes | 53 | Peter Gunn (1958) to Wednesday (2022) |
+| Video game music | 58 | Super Mario Bros. (1985) to Baldur's Gate 3 (2023) |
 
 All decks are lists of songs from the song catalogue (see **The song catalogue** below).
 The four theme decks (Swedish, party, summer, love) may share songs with each other and
@@ -222,11 +239,13 @@ Setup asks one thing per screen, in three steps:
 
 ### Fetched a few songs at a time
 
-Playlist lists aren't loaded up front. **Use N playlists** fetches one
-batch (one request, a dozen or more songs) and the game starts; whenever only a few songs
-are left in the deck, the next batch is fetched in the background. A short game therefore
-costs two or three requests. Each batch is a random pick, so the songs stay random within
-what you chose, and a page that was fetched once is not fetched again. Where to fetch the
+Playlist lists aren't loaded all at once. **Use N playlists** reads pages of 50 songs, in
+random order, into a pool of up to about 300 songs (for most playlists that is all of
+them, at most six requests), then deals a dozen songs drawn uniformly at random from the
+whole pool, and the game starts. Whenever only a few songs are left in the deck, the next
+songs are drawn from the pool in the background; more pages are read only when the pool
+runs low. So the songs are well shuffled across everything you chose, not played in
+playlist order, and a page that was read once is not read again. Where to fetch the
 next batch from is saved with the game, so a reload carries on. **Use my last list** starts
 with the songs from last time and fetches new ones from where it left off.
 
@@ -241,11 +260,11 @@ it makes **no Spotify requests** at all and works without a login. If a pick has
 
 Opening the screen makes ONE request (`/me/playlists`) that lists up to 50 playlists with
 name, cover and number of songs; **Show more** fetches the next 50 only when tapped. Tick
-the playlists to use. Each batch is one random page of 50 songs from one of them (bigger
-playlists are picked more often). Songs that look like reissues (a compilation, an album
+the playlists to use. Pages are read from all of them at random (bigger playlists have
+more pages, so they come up more often). Songs that look like reissues (a compilation, an album
 called "Remastered" or "Greatest Hits", or a title like "Song - Remastered 2011") need a
-search for the original year; at most three are checked per batch, and everything else is
-dated by its album. Year lookups are remembered in the browser.
+search for the original year; at most three are checked per batch (the rest wait in the
+pool for a later one), and everything else is dated by its album. Year lookups are remembered in the browser.
 
 If Spotify answers "too many requests" with a short pause (up to two minutes), the loading
 screen counts down and carries on by itself.

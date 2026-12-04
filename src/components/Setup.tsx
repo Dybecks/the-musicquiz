@@ -14,12 +14,14 @@ import {
   type RefillPlan,
   fetchPlaylists,
   savePersonalDeck,
+  songsFromLinks,
   type BuildProgress,
   type PlaylistSummary,
 } from '../spotify/listening';
 import { hostContributor, personalSongs, summarize, type PersonalDeck } from '../spotify/personalDeck';
 import { locale, msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { PasteLinks } from './PasteLinks';
 
 export interface SetupValues {
   players: string[];
@@ -28,10 +30,6 @@ export interface SetupValues {
   gameMode: GameMode;
   mode: PlaybackKind;
   songs: Song[];
-  /** Spread the songs over the decades (no year span was chosen). */
-  spreadDecades: boolean;
-  /** Whether the game may use the Spotify login (search, Premium playback). */
-  loggedIn: boolean;
   /** Where to fetch more songs from while playing (own lists). */
   refill?: RefillPlan;
 }
@@ -61,7 +59,7 @@ interface Props {
 type Account = 'login' | 'guest';
 /** Where the songs come from. */
 type Source = 'ready' | 'own';
-type Step = 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'building' | 'players';
+type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'links' | 'building' | 'players';
 
 const PLAYERS_KEY = 'mq.players';
 const TARGET_KEY = 'mq.target';
@@ -110,14 +108,14 @@ export function Setup(props: Props) {
   const { profile, authMessage, personal, onLogout } = props;
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
-  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'account'));
+  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'start'));
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(() => Number(localStorage.getItem(TARGET_KEY)) || 10);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
-  const [decks, setDecks] = useState<DeckId[]>(() => parseSavedDecks(localStorage.getItem(DECK_KEY)).filter((d) => d !== 'mine'));
+  const [decks, setDecks] = useState<DeckId[]>(() => parseSavedDecks(localStorage.getItem(DECK_KEY)));
   const [genres, setGenres] = useState<string[]>(() => loadJson(GENRES_KEY, ['pop', 'rock'], Array.isArray));
   const [years, setYears] = useState<[number, number]>(() => loadJson(YEARS_KEY, [1970, THIS_YEAR], (v) => Array.isArray(v) && v.length === 2));
   const [playlists, setPlaylists] = useState<PlaylistSummary[] | null>(null);
@@ -199,9 +197,8 @@ export function Setup(props: Props) {
   const ownSongs = ownList ? personalSongs(personal) : [];
   const names = players.map((p) => p.trim()).filter(Boolean);
 
-  const readyDecks = DECKS.filter((d) => d.id !== 'mine');
   const activeDecks = normalizeDecks(decks);
-  const readySongs = chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk, personal: null });
+  const readySongs = chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk });
   const songs = source === 'own' ? ownSongs : readySongs;
 
   const toggleDeck = (id: DeckId) => {
@@ -212,8 +209,8 @@ export function Setup(props: Props) {
   };
 
   const deckCount = (id: DeckId) => {
-    const all = deckSongs(id, null).length;
-    const playable = playableSongs(deckSongs(id, null), mode, canAsk).length;
+    const all = deckSongs(id).length;
+    const playable = playableSongs(deckSongs(id), mode, canAsk).length;
     return ts.deckCount(playable, all);
   };
 
@@ -280,6 +277,17 @@ export function Setup(props: Props) {
     );
   };
 
+  // Pasted song links: catalogue songs cost nothing, others one request each (with a login).
+  const buildLinks = (ids: string[]) => {
+    const id = ++buildId.current;
+    setBuildReturn('links');
+    go('building');
+    songsFromLinks(ids, canAsk, setProgress).then(
+      ({ songs: built, skipped }) => finishBuild(id, built, msg().links.label(built.length), 'links', [], skipped ? msg().links.skipped(skipped) : null, null),
+      (e) => failBuild(id, e, 'links'),
+    );
+  };
+
   const cancelBuild = () => {
     buildId.current++;
     setProgress(null);
@@ -341,8 +349,6 @@ export function Setup(props: Props) {
       gameMode,
       mode,
       songs,
-      spreadDecades: true,
-      loggedIn: canAsk,
       refill: source === 'own' ? (ownList?.plan as RefillPlan | undefined) : undefined,
     });
   };
@@ -401,6 +407,26 @@ export function Setup(props: Props) {
     clientIdInput
   );
 
+  // ---- First page: host or join ----
+
+  if (step === 'start') {
+    return (
+      <main className="setup flow">
+        <section className="panel intro">
+          <h1>{ts.introTitle}</h1>
+          <p>
+            <Rich text={ts.intro(target)} />
+          </p>
+        </section>
+        <h2 className="screen-title">{ts.hostOrJoin}</h2>
+        <div className="choices">
+          <Choice icon="📺" title={ts.hostTitle} detail={ts.hostDetail} onSelect={() => go('account')} />
+          <Choice icon="📱" title={ts.joinTitle} detail={ts.joinDetail} onSelect={props.onJoin} />
+        </div>
+      </main>
+    );
+  }
+
   // ---- Step 1: Spotify ----
 
   if (step === 'account') {
@@ -408,13 +434,7 @@ export function Setup(props: Props) {
     return (
       <main className="setup flow">
         {stepBar}
-        <section className="panel intro">
-          <h1>{ts.introTitle}</h1>
-          <p>
-            <Rich text={ts.intro(target)} />
-          </p>
-        </section>
-
+        {back('start')}
         <section className="panel">
           <h2>{ts.loginQuestion}</h2>
           <div className="mode-options" role="radiogroup" aria-label={ts.loginQuestion}>
@@ -454,12 +474,6 @@ export function Setup(props: Props) {
             {ts.nextMusic}
           </button>
         )}
-        <p className="join-line center">
-          {ts.gotCode}{' '}
-          <button className="link" onClick={props.onJoin}>
-            {ts.joinOnPhone}
-          </button>
-        </p>
       </main>
     );
   }
@@ -505,7 +519,7 @@ export function Setup(props: Props) {
         <h2 className="screen-title">{ts.pickLists}</h2>
         <p className="hint">{ts.pickListsHint}</p>
         <div className="mode-options deck-options" role="group" aria-label={ts.pickLists}>
-          {readyDecks.map((d) => (
+          {DECKS.map((d) => (
             <DeckOption key={d.id} title={t.decks[d.id].title} detail={t.decks[d.id].detail} count={deckCount(d.id)} checked={activeDecks.includes(d.id)} onToggle={() => toggleDeck(d.id)} />
           ))}
         </div>
@@ -547,6 +561,7 @@ export function Setup(props: Props) {
             disabled={!loggedIn}
             onSelect={() => go('playlists')}
           />
+          <Choice icon="🔗" title={ts.fromLinks} detail={ts.fromLinksDetail} onSelect={() => go('links')} />
           {ownList && ownSongs.length > 0 && (
             <Choice
               icon="↺"
@@ -697,11 +712,25 @@ export function Setup(props: Props) {
     );
   }
 
+  if (step === 'links') {
+    return (
+      <main className="setup flow">
+        {stepBar}
+        {back('own')}
+        <h2 className="screen-title">{t.links.title}</h2>
+        <section className="panel">
+          <PasteLinks buttonLabel={t.links.use} onIds={buildLinks} />
+        </section>
+        {errorLine}
+      </main>
+    );
+  }
+
   if (step === 'building') {
     return (
       <main className="setup flow">
         {stepBar}
-        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : ts.readingPlaylists}</h2>
+        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : buildReturn === 'links' ? t.errors.readingSongs : ts.readingPlaylists}</h2>
         {waitNotice}
         <section className="panel">
           <p className="progress" role="status">
@@ -765,6 +794,7 @@ export function Setup(props: Props) {
           <ModeOption value="betting" current={gameMode} onSelect={setGameMode} title={`🎲 ${t.modes.betting}`} detail={t.modes.bettingDetail} />
           <ModeOption value="speed" current={gameMode} onSelect={setGameMode} title={`⚡ ${t.modes.speed}`} detail={t.modes.speedDetail} />
           <ModeOption value="intro" current={gameMode} onSelect={setGameMode} title={`🎧 ${t.modes.intro}`} detail={t.modes.introDetail} />
+          <ModeOption value="shared" current={gameMode} onSelect={setGameMode} title={`🎶 ${t.modes.shared}`} detail={t.modes.sharedDetail} />
         </div>
       </section>
 

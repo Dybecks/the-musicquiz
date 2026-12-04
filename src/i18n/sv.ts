@@ -41,6 +41,11 @@ export const sv: Messages = {
     introTitle: 'Placera låten på din tidslinje',
     intro: (target) =>
       `En hemlig låt spelas. Avgör om den kom ut före, efter eller mellan åren på din tidslinje. Gissar du rätt är kortet ditt. Först till **${target}** kort vinner.`,
+    hostOrJoin: 'Hur vill du spela?',
+    hostTitle: 'Starta ett spel',
+    hostDetail: 'Spelet körs på den här skärmen. Du väljer musik och lag, och de andra kan hänga på från sina mobiler.',
+    joinTitle: 'Gå med i ett spel',
+    joinDetail: 'Har du fått en kod av värden? Gå med från den här mobilen och spela med.',
     loginQuestion: 'Spela med Spotify-inloggning?',
     loginTitle: 'Logga in med Spotify',
     loginDetail:
@@ -52,8 +57,6 @@ export const sv: Messages = {
     logOut: 'Logga ut',
     allowPlaylists: 'Tillåt att dina spellistor läses',
     nextMusic: 'Nästa: välj musik',
-    gotCode: 'Har du fått en kod av värden?',
-    joinOnPhone: 'Gå med i ett spel på den här mobilen',
 
     playingWithLogin: 'Spelar med Spotify-inloggning. Ändra',
     playingWithoutLogin: 'Spelar utan inloggning. Ändra',
@@ -63,7 +66,6 @@ export const sv: Messages = {
     ownTitle: 'Gör en egen',
     ownDetail: 'Välj genrer och år, eller använd dina egna spellistor på Spotify.',
     ownTag: 'Spellistor kräver Spotify-inloggning',
-    loginForOwn: 'Logga in för att använda din egen musik',
 
     pickLists: 'Välj listor',
     pickListsHint: 'Välj en eller flera. Låtar från flera listor blandas ihop.',
@@ -76,6 +78,8 @@ export const sv: Messages = {
     byGenreDetail: 'Välj genrer och år. Vi hittar kända låtar som passar.',
     fromPlaylists: 'Från mina spellistor',
     fromPlaylistsDetail: 'Välj bland dina egna spellistor på Spotify.',
+    fromLinks: 'Klistra in låtlänkar',
+    fromLinksDetail: 'Kopiera låtar från vilken spellista som helst på Spotify, även en kompis lista, och klistra in dem här.',
     playlistsTag: 'Kräver Spotify-inloggning',
     lastList: 'Använd min senaste lista',
     lastListDetail: (label, n) => `${label} · ${n} låtar. Inga nya anrop.`,
@@ -138,18 +142,8 @@ export const sv: Messages = {
     love: { title: 'Kärlekslåtar', detail: 'Ballader och kärlekssånger från Elvis till Bruno Mars.' },
     movies: { title: 'Filmlåtar', detail: 'Från Trollkarlen från Oz till Barbie.' },
     musicals: { title: 'Musikaler', detail: 'Från Oklahoma! till Hamilton.' },
-    tv: { title: 'TV-teman', detail: 'Från Peter Gunn till Arcane.' },
+    tv: { title: 'TV-teman', detail: 'Från Peter Gunn till Wednesday.' },
     games: { title: 'TV-spelsmusik', detail: 'Från Super Mario Bros. till Baldur’s Gate 3.' },
-    mine: { title: 'Min Spotify-musik', detail: 'Låtar du faktiskt lyssnar på, från ditt Spotify-konto.' },
-  },
-
-  genres: {
-    pop: 'Pop',
-    rock: 'Rock',
-    hiphop: 'Hiphop & R&B',
-    dance: 'Dans & elektroniskt',
-    soul: 'Soul, funk & disco',
-    swedish: 'Svenska artister',
   },
 
   searchGenres: {
@@ -169,27 +163,6 @@ export const sv: Messages = {
     reggae: 'Reggae',
     latin: 'Latin',
     punk: 'Punk',
-  },
-
-  presets: {
-    all: { label: 'Allt', detail: 'Alla genrer och år' },
-    pre80: { label: 'Gamla godingar', detail: 'Till och med 1979' },
-    '80s90s': { label: '80- & 90-tal', detail: '1980–1999' },
-    modern: { label: 'Det här århundradet', detail: '2000 och senare' },
-    rock: { label: 'Rockkväll', detail: 'Rock, alla år' },
-    party: { label: 'Fest', detail: 'Pop, dans och disco' },
-    swedish: { label: 'Svenskt', detail: 'Bara svenska artister' },
-    myEra: 'Din era',
-    myEraDetail: (from, to) => `${from}–${to}, där det mesta av din musik kommer ifrån`,
-    myGenres: 'Dina genrer',
-    and: ' och ',
-  },
-
-  sources: {
-    top: { title: 'Topplåtar', detail: 'Det du spelar mest: upp till 100 var för senaste månaden, senaste halvåret och senaste året.' },
-    recent: { title: 'Senast spelade', detail: 'Dina 50 senast spelade låtar.' },
-    liked: { title: 'Gillade låtar', detail: 'Upp till 1 000 av dina sparade låtar.' },
-    playlists: { title: 'Dina spellistor', detail: 'Låtar från upp till 20 av dina spellistor.' },
   },
 
   game: {
@@ -324,6 +297,18 @@ export const sv: Messages = {
     bonusNone: (answer) => `Inget svar, ingen bonuspoäng. Det var **${answer}**.`,
     stars: (n) => `${n} bonuspoäng`,
     points: (cards, stars) => `(${cards} kort + ${stars} ⭐)`,
+    shared: 'Samma låt',
+    sharedDetail:
+      'Alla lag placerar samma låt på sin egen tidslinje och låser i tur och ordning medan den spelas. Ingen ser de andras placering förrän alla har låst, och varje lag som har rätt får kortet.',
+    sharedBanner: (locked, total) =>
+      `🎶 Samma låt för alla lag: ${locked} av ${total} har låst. Placeringarna syns först när alla är klara.`,
+    sharedAllRight: '🎶 Alla lag hade rätt!',
+    sharedSomeRight: (right, total) => `🎶 ${right} av ${total} lag hade rätt.`,
+    sharedNobody: 'Ingen hade rätt. Ingen får kortet.',
+    sharedRight: (teams) => `✓ Rätt: ${teams.join(', ')}`,
+    sharedWrong: (teams) => `✗ Fel: ${teams.join(', ')}`,
+    sharedWaitTurn: (team) => `${team} placerar den på sin tidslinje. Ert lag får sin tur med samma låt innan svaret visas, så fundera på var den hör hemma hos er.`,
+    sharedWaitOthers: 'Ert lag har låst. Placeringen hålls hemlig tills alla lag är klara.',
   },
 
   timeline: {
@@ -387,7 +372,6 @@ export const sv: Messages = {
 
   remote: {
     notFound: (code) => `Det finns inget spel med koden ${code} just nu. Kontrollera koden och att värden har delat spelet.`,
-    hostInstead: '← Var värd för ett spel i stället',
     joinGame: 'Gå med i ett spel',
     codeLabel: 'Spelkod (på värdens skärm)',
     codeAria: 'Spelkod',
@@ -436,16 +420,34 @@ export const sv: Messages = {
     wantNext: (yes, needed) => `${yes} av ${needed} som behövs vill ha nästa låt`,
   },
 
+  links: {
+    title: 'Klistra in låtlänkar',
+    how: 'Öppna en spellista i Spotify-appen, markera låtarna (**Ctrl+A** eller **⌘A** på en dator) och kopiera dem (**Ctrl+C** eller **⌘C**). Klistra sedan in här. På mobilen trycker du på **⋯ → Dela → Kopiera länk** på en låt. Ingen inloggning behövs.',
+    placeholder: 'https://open.spotify.com/track/…',
+    found: (n) => `${n} ${plural(n, 'låt', 'låtar')} hittades.`,
+    noneFound: 'Inga låtlänkar hittades. En länk ser ut så här: https://open.spotify.com/track/….',
+    playlistLink:
+      'Det där är en länk till en hel spellista eller ett album, och Spotify låter inte spelet läsa sådana. Öppna den i Spotify-appen, markera låtarna och kopiera dem i stället.',
+    playlistIgnored: 'Länkar till spellistor och album hoppas över, bara låtlänkar används.',
+    send: (n) => (n ? `Skicka ${n} ${plural(n, 'låt', 'låtar')}` : 'Skicka låtar'),
+    use: (n) => (n ? `Använd ${n} ${plural(n, 'låt', 'låtar')}` : 'Använd låtarna'),
+    label: (n) => `${n} inklistrade ${plural(n, 'låt', 'låtar')}`,
+    skipped: (n) => `${n} ${plural(n, 'länk', 'länkar')} gav ingen låt. Logga in på Spotify för att slå upp låtar som inte finns i spelets egen låtlista.`,
+  },
+
   addMusic: {
     title: 'Lägga till din egen musik?',
     optional: '(valfritt)',
-    intro: 'Logga in på Spotify för att lägga in låtar från dina spellistor i spelet. Du kan spela utan.',
+    intro: 'Klistra in länkar till låtar från Spotify, eller logga in och skicka låtar från dina spellistor. Du kan spela utan.',
     open: 'Lägg till låtar från mitt Spotify',
     notNow: 'Inte nu',
     heading: 'Lägg till låtar från ditt Spotify',
     loginHint:
       'Du kommer direkt tillbaka hit efter inloggningen. Bara dina spellistor läses, och låtarna går bara till det här spelet. Så länge spelets Spotify-app är i utvecklingsläge måste ditt konto läggas till i den av den som driver den.',
     login: 'Logga in med Spotify',
+    orLogin: 'Eller logga in och välj bland dina egna spellistor',
+    skipped: (n) =>
+      `${n} ${plural(n, 'länk', 'länkar')} gick inte att lägga till. Låtar som inte finns i spelets egen låtlista kräver att värden är inloggad på Spotify.`,
     noYear: 'Inga låtar med utgivningsår hittades i de spellistorna.',
     reading: 'Läser dina spellistor…',
     noPlaylists: 'Inga spellistor med låtar hittades.',
@@ -468,6 +470,7 @@ export const sv: Messages = {
     loginIncomplete: 'Spotify-inloggningen kunde inte slutföras. Försök igen.',
     loginFailed: (status) => `Spotify-inloggningen misslyckades (${status}).`,
     readingPlaylists: 'Läser dina spellistor',
+    readingSongs: 'Slår upp låtarna',
     untitledPlaylist: 'Namnlös spellista',
     mysterySong: 'Hemlig låt',
     couldNotLoad: (src) => `Kunde inte ladda ${src}`,
@@ -476,8 +479,6 @@ export const sv: Messages = {
     premiumNeeded: 'Spotify Premium krävs för uppspelning i webbläsaren.',
     connectCantControl:
       'Spotify låter inte spelet styra högtalaren som musiken spelas på nu (ofta en Sonos). Pausa och spela i Spotify-appen i stället, eller välj ”The Music Quiz” i appens enhetslista för att spela i webbläsaren igen.',
-    serverUnreachable: 'Når inte anslutningsservern.',
-    serverUnreachableType: (type) => `Når inte anslutningsservern (${type}).`,
     serverRetrying: 'Når inte anslutningsservern. Försöker igen…',
     connectionCode: (why) => `Kunde inte ladda anslutningskoden: ${why}`,
     noWebRtcShare: 'Den här webbläsaren kan inte dela spelet (ingen WebRTC).',

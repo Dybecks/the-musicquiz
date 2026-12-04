@@ -43,6 +43,11 @@ export const en = {
     introTitle: 'Place the song on your timeline',
     intro: (target: number) =>
       `A mystery song plays. Decide whether it came out before, after or between the years on your timeline. Get it right and the card is yours. The first to collect **${target}** cards wins.`,
+    hostOrJoin: 'How do you want to play?',
+    hostTitle: 'Host a game',
+    hostDetail: 'Run the game on this screen. You pick the music and the teams, and the others can join from their phones.',
+    joinTitle: 'Join a game',
+    joinDetail: 'Got a code from the host? Join on this phone and play along.',
     loginQuestion: 'Play with a Spotify login?',
     loginTitle: 'Log in with Spotify',
     loginDetail:
@@ -54,8 +59,6 @@ export const en = {
     logOut: 'Log out',
     allowPlaylists: 'Allow reading your playlists',
     nextMusic: 'Next: choose the music',
-    gotCode: 'Got a code from the host?',
-    joinOnPhone: 'Join a game on this phone',
 
     playingWithLogin: 'Playing with a Spotify login. Change',
     playingWithoutLogin: 'Playing without login. Change',
@@ -65,7 +68,6 @@ export const en = {
     ownTitle: 'Make your own',
     ownDetail: 'Pick genres and years, or use your own Spotify playlists.',
     ownTag: 'Playlists need Spotify login',
-    loginForOwn: 'Log in to use your own music',
 
     pickLists: 'Pick your lists',
     pickListsHint: 'Pick one or more. Songs from several lists are shuffled together.',
@@ -78,6 +80,8 @@ export const en = {
     byGenreDetail: 'Choose genres and years. We find well-known songs that fit.',
     fromPlaylists: 'From my playlists',
     fromPlaylistsDetail: 'Pick any of your own Spotify playlists.',
+    fromLinks: 'Paste song links',
+    fromLinksDetail: 'Copy songs from any Spotify playlist, even a friend’s, and paste them.',
     playlistsTag: 'Needs Spotify login',
     lastList: 'Use my last list',
     lastListDetail: (label: string, n: number) => `${label} · ${n} songs. No new requests.`,
@@ -140,19 +144,8 @@ export const en = {
     love: { title: 'Love songs', detail: 'Ballads and love songs from Elvis to Bruno Mars.' },
     movies: { title: 'Movie songs', detail: 'From The Wizard of Oz to Barbie.' },
     musicals: { title: 'Musicals', detail: 'From Oklahoma! to Hamilton.' },
-    tv: { title: 'TV themes', detail: 'From Peter Gunn to Arcane.' },
+    tv: { title: 'TV themes', detail: 'From Peter Gunn to Wednesday.' },
     games: { title: 'Video game music', detail: 'From Super Mario Bros. to Baldur’s Gate 3.' },
-    mine: { title: 'My Spotify music', detail: 'Songs you actually listen to, from your Spotify account.' },
-  },
-
-  /** The game's own genres (src/data/genres.ts). */
-  genres: {
-    pop: 'Pop',
-    rock: 'Rock',
-    hiphop: 'Hip-hop & R&B',
-    dance: 'Dance & electronic',
-    soul: 'Soul, funk & disco',
-    swedish: 'Swedish artists',
   },
 
   /** Genres to search Spotify by (src/spotify/listening.ts). */
@@ -174,29 +167,6 @@ export const en = {
     latin: 'Latin',
     punk: 'Punk',
   } as Record<string, string>,
-
-  /** Ready-made filters for a deck (src/data/genres.ts). */
-  presets: {
-    all: { label: 'Everything', detail: 'All genres and years' },
-    pre80: { label: 'Golden oldies', detail: 'Up to 1979' },
-    '80s90s': { label: '80s & 90s', detail: '1980–1999' },
-    modern: { label: 'This century', detail: '2000 and later' },
-    rock: { label: 'Rock night', detail: 'Rock, all years' },
-    party: { label: 'Party', detail: 'Pop, dance and disco' },
-    swedish: { label: 'Swedish', detail: 'Swedish artists only' },
-    myEra: 'Your era',
-    myEraDetail: (from: number, to: number) => `${from}–${to}, where most of your music is from`,
-    myGenres: 'Your genres',
-    and: ' and ',
-  },
-
-  /** Where a person's own Spotify songs come from (src/spotify/personalDeck.ts). */
-  sources: {
-    top: { title: 'Top tracks', detail: 'What you play most: up to 100 each for last month, last 6 months and the past year.' },
-    recent: { title: 'Recently played', detail: 'Your last 50 played tracks.' },
-    liked: { title: 'Liked songs', detail: 'Up to 1,000 of your saved tracks.' },
-    playlists: { title: 'Your playlists', detail: 'Songs from up to 20 of your playlists.' },
-  },
 
   game: {
     /** Shown muted after the team's name. */
@@ -331,6 +301,18 @@ export const en = {
     bonusNone: (answer: string) => `No answer, no bonus point. It was **${answer}**.`,
     stars: (n: number) => `${n} bonus ${n === 1 ? 'point' : 'points'}`,
     points: (cards: number, stars: number) => `(${cards} ${cards === 1 ? 'card' : 'cards'} + ${stars} ⭐)`,
+    shared: 'Same song',
+    sharedDetail:
+      'Every team places the same song on its own timeline, locking in one after another while it plays. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
+    sharedBanner: (locked: number, total: number) =>
+      `🎶 Same song for every team: ${locked} of ${total} locked in. The spots stay hidden until everyone has.`,
+    sharedAllRight: '🎶 Every team got it right!',
+    sharedSomeRight: (right: number, total: number) => `🎶 ${right} of ${total} teams got it right.`,
+    sharedNobody: 'Nobody got it right. Nobody gets the card.',
+    sharedRight: (teams: string[]) => `✓ Right: ${teams.join(', ')}`,
+    sharedWrong: (teams: string[]) => `✗ Wrong: ${teams.join(', ')}`,
+    sharedWaitTurn: (team: string) => `${team} is placing it on their timeline. Your team gets its turn on the same song before the reveal, so think about where it goes on yours.`,
+    sharedWaitOthers: 'Your team has locked in. The spot stays secret until every team has.',
   },
 
   timeline: {
@@ -395,7 +377,6 @@ export const en = {
 
   remote: {
     notFound: (code: string) => `There is no game with code ${code} right now. Check the code, and that the host has shared the game.`,
-    hostInstead: '← Host a game instead',
     joinGame: 'Join a game',
     codeLabel: 'Game code (on the host’s screen)',
     codeAria: 'Game code',
@@ -444,16 +425,35 @@ export const en = {
     wantNext: (yes: number, needed: number) => `${yes} of ${needed} needed want the next song`,
   },
 
+  /** Pasting song links instead of logging in. */
+  links: {
+    title: 'Paste song links',
+    how: 'In the Spotify app, open a playlist, select the songs (**Ctrl+A** or **⌘A** on a computer) and copy them (**Ctrl+C** or **⌘C**), then paste here. On a phone, tap **⋯ → Share → Copy link** on a song. No login needed.',
+    placeholder: 'https://open.spotify.com/track/…',
+    found: (n: number) => `${n} ${plural(n, 'song', 'songs')} found.`,
+    noneFound: 'No song links found. Links look like https://open.spotify.com/track/….',
+    playlistLink:
+      'That’s a link to a whole playlist or album, which Spotify won’t let the game read. Open it in the Spotify app, select the songs and copy those instead.',
+    playlistIgnored: 'Playlist and album links are skipped; only song links are used.',
+    send: (n: number) => (n ? `Send ${n} ${plural(n, 'song', 'songs')}` : 'Send songs'),
+    use: (n: number) => (n ? `Use ${n} ${plural(n, 'song', 'songs')}` : 'Use the songs'),
+    label: (n: number) => `${n} pasted ${plural(n, 'song', 'songs')}`,
+    skipped: (n: number) => `${n} ${plural(n, 'link', 'links')} gave no song. Log in to Spotify to look up songs that aren’t in the game’s own song list.`,
+  },
+
   addMusic: {
     title: 'Add your own music?',
     optional: '(optional)',
-    intro: 'Log in to Spotify to put songs from your playlists into the game. You can play without it.',
+    intro: 'Paste links to songs from Spotify, or log in to send songs from your playlists. You can play without it.',
     open: 'Add songs from my Spotify',
     notNow: 'Not now',
     heading: 'Add songs from your Spotify',
     loginHint:
       'You’ll come straight back here after logging in. Only your playlists are read, and the songs go to this game only. While the game’s Spotify app is in development mode, your account must be added to it by the person who runs it.',
     login: 'Log in with Spotify',
+    orLogin: 'Or log in to pick from your own playlists',
+    skipped: (n: number) =>
+      `${n} ${plural(n, 'link', 'links')} couldn’t be added. Songs that aren’t in the game’s own song list need the host to be logged in to Spotify.`,
     noYear: 'No songs with a release year were found in those playlists.',
     reading: 'Reading your playlists…',
     noPlaylists: 'No playlists with songs were found.',
@@ -477,6 +477,7 @@ export const en = {
     loginIncomplete: 'Spotify login could not be completed. Please try again.',
     loginFailed: (status: number) => `Spotify login failed (${status}).`,
     readingPlaylists: 'Reading your playlists',
+    readingSongs: 'Looking up the songs',
     untitledPlaylist: 'Untitled playlist',
     mysterySong: 'Mystery song',
     couldNotLoad: (src: string) => `Could not load ${src}`,
@@ -485,8 +486,6 @@ export const en = {
     premiumNeeded: 'Spotify Premium is needed for in-browser playback.',
     connectCantControl:
       'Spotify won’t let the game control the speaker the music is on now (often a Sonos). Pause and play in the Spotify app instead, or pick “The Music Quiz” in its device list to play in the browser again.',
-    serverUnreachable: 'Can’t reach the connection server.',
-    serverUnreachableType: (type: string) => `Can’t reach the connection server (${type}).`,
     serverRetrying: 'Can’t reach the connection server. Retrying…',
     connectionCode: (why: string) => `Couldn’t load the connection code: ${why}`,
     noWebRtcShare: 'This browser can’t share the game (no WebRTC).',
