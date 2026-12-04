@@ -2,7 +2,7 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **654 of 654**. classic 160, movies 49, musicals 45, tv 33, games 38, swedish 50, party 45, summer 40, love 36.
+Songs with a Spotify id: **709 of 709**. classic 160, movies 52, musicals 52, tv 53, games 58, swedish 50, party 56, summer 53, love 53.
 
 ## Not looked up yet
 
@@ -135,13 +135,13 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Strange Fruit – Billie Holiday (catalogue): the catalogue says 1939; the recording used is from 1956 (Lady Sings The Blues).
 - Hound Dog – Big Mama Thornton (catalogue): the catalogue says 1953; the recording used is from 1966 (In Europe).
 - Shake, Rattle and Roll – Big Joe Turner (catalogue): the catalogue says 1954; the recording used is from 1957 (Rock & Roll).
-- Love Me Tender – Elvis Presley (catalogue): the catalogue says 1956; the recording used is from 1958 (Elvis' Golden Records).
+- Love Me Tender – Elvis Presley (love): the catalogue says 1956; the recording used is from 1958 (Elvis' Golden Records).
 - Diana – Paul Anka (catalogue): the catalogue says 1957; the recording used is from 1966 (Sings His Favorites).
 - Volare (Nel blu dipinto di blu) – Domenico Modugno (catalogue): the catalogue says 1958; the recording used is from 2001 (Encore).
 - Dream Lover – Bobby Darin (catalogue): the catalogue says 1959; the recording used is from 2007 (Sing & Swing with Bobby Darin).
-- Ack Värmeland, du sköna – Jan Johansson (catalogue): the catalogue says 1964; the recording used is from 1968 (Musik genom fyra sekler).
-- Hej clown – Jan Malmsjö (catalogue): the catalogue says 1969; the recording used is from 1971 (Hej clown).
-- S.O.S. – ABBA (catalogue): the catalogue says 1975, Spotify's earliest release is 1992 (Plays Abba Hits).
+- Ack Värmeland, du sköna – Jan Johansson (swedish): the catalogue says 1964; the recording used is from 1968 (Musik genom fyra sekler).
+- Hej clown – Jan Malmsjö (swedish): the catalogue says 1969; the recording used is from 1971 (Hej clown).
+- S.O.S. – ABBA (swedish): the catalogue says 1975, Spotify's earliest release is 1992 (Plays Abba Hits).
 - Got to Give It Up – Marvin Gaye (catalogue): the catalogue says 1977; the recording used is from 2008 (Favorites).
 - Crazy Train – Ozzy Osbourne (catalogue): the catalogue says 1980; the recording used is from 2002 (The Osbourne Family Album (Clean Version)).
 - On the Road Again – Willie Nelson (catalogue): the catalogue says 1980; the recording used is from 1988 (Willie Nelson The Collection).
@@ -150,29 +150,29 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Blue Monday – New Order (catalogue): the catalogue says 1983; the recording used is from 1987 (Substance).
 - Back to Life (However Do You Want Me) – Soul II Soul (catalogue): the catalogue says 1989; the recording used is from 1995 (Club Classics Vol. One).
 - Friends in Low Places – Garth Brooks (catalogue): the catalogue says 1990; the recording used is from 2014 (All Time Legends of Country Music).
-- Show Me Love – Robin S. (catalogue): the catalogue says 1990, Spotify's earliest release is 1993 (Show Me Love).
-- Fångad av en stormvind – Carola (catalogue): the catalogue says 1991, Spotify's earliest release is 1983 (Carola Gospel Concert).
+- Show Me Love – Robin S. (party): the catalogue says 1990, Spotify's earliest release is 1993 (Show Me Love).
+- Fångad av en stormvind – Carola (swedish): the catalogue says 1991, Spotify's earliest release is 1983 (Carola Gospel Concert).
 - Nothing Else Matters – Metallica (catalogue): the catalogue says 1991, Spotify's earliest release is 2021 (Metallica (Remastered Deluxe Box Set)).
-- California Love – 2Pac (catalogue): the catalogue says 1995, Spotify's earliest release is 1998 (Greatest Hits).
-- Mr. Boombastic – Shaggy (catalogue): the catalogue says 1995, Spotify's earliest release is 2019 (Oldies Ragga Dancehall, Vol. 2).
+- California Love – 2Pac (summer): the catalogue says 1995, Spotify's earliest release is 1998 (Greatest Hits).
+- Mr. Boombastic – Shaggy (summer): the catalogue says 1995, Spotify's earliest release is 2019 (Oldies Ragga Dancehall, Vol. 2).
 - Man! I Feel Like a Woman! – Shania Twain (catalogue): the catalogue says 1999, Spotify's earliest release is 1997 (Come On Over (International Version)).
-- Lassie – Ainbusk (catalogue): the catalogue says 2002, Spotify's earliest release is 1993 (Ainbusk Singers).
+- Lassie – Ainbusk (swedish): the catalogue says 2002, Spotify's earliest release is 1993 (Ainbusk Singers).
 - Primo Victoria – Sabaton (catalogue): the catalogue says 2005, Spotify's earliest release is 2010 (Primo Victoria (Re-Armed)).
 - Kids – MGMT (catalogue): the catalogue says 2007, Spotify's earliest release is 2005 (Oracular Spectacular).
-- With Every Heartbeat – Robyn (catalogue): the catalogue says 2007, Spotify's earliest release is 2005 (With Every Heartbeat).
-- Don't Start Now – Dua Lipa (catalogue): the catalogue says 2019, Spotify's earliest release is 2021 (Future Nostalgia (The Moonlight Edition)).
+- With Every Heartbeat – Robyn (swedish): the catalogue says 2007, Spotify's earliest release is 2005 (With Every Heartbeat).
+- Don't Start Now – Dua Lipa (party): the catalogue says 2019, Spotify's earliest release is 2021 (Future Nostalgia (The Moonlight Edition)).
 
 ## Songs per genre ("By genre")
 
-Genres from MusicBrainz/Last.fm tags: 465 songs; hand-set: 189; changed by hand: 0.
+Genres from MusicBrainz/Last.fm tags: 465 songs; hand-set: 244; changed by hand: 0.
 
 | Genre | 50s | 60s | 70s | 80s | 90s | 00s | 10s | 20s | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| pop | 5 | 12 | 22 | 24 | 24 | 26 | 32 | 23 | 168 |
-| rock | 11 | 21 | 29 | 32 | 22 | 23 | 15 | 3 | 156 |
-| hiphop | 0 | 0 | 1 | 4 | 10 | 14 | 7 | 4 | 40 |
+| pop | 5 | 13 | 23 | 24 | 24 | 26 | 34 | 23 | 172 |
+| rock | 11 | 22 | 30 | 32 | 22 | 23 | 15 | 3 | 158 |
+| hiphop | 0 | 0 | 1 | 4 | 11 | 14 | 7 | 4 | 41 |
 | rnb | 4 | 3 | 3 | 4 | 5 | 7 | 4 | 3 | 33 |
-| soul | 1 | 11 | 16 | 10 | 5 | 7 | 5 | 1 | 56 |
+| soul | 1 | 11 | 16 | 10 | 5 | 7 | 6 | 1 | 57 |
 | disco | 0 | 0 | 20 | 4 | 0 | 2 | 3 | 1 | 30 |
 | dance | 0 | 0 | 3 | 8 | 14 | 10 | 20 | 5 | 60 |
 | country | 1 | 4 | 4 | 3 | 4 | 3 | 4 | 5 | 28 |

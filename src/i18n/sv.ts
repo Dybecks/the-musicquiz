@@ -142,7 +142,7 @@ export const sv: Messages = {
     love: { title: 'Kärlekslåtar', detail: 'Ballader och kärlekssånger från Elvis till Bruno Mars.' },
     movies: { title: 'Filmlåtar', detail: 'Från Trollkarlen från Oz till Barbie.' },
     musicals: { title: 'Musikaler', detail: 'Från Oklahoma! till Hamilton.' },
-    tv: { title: 'TV-teman', detail: 'Från Peter Gunn till Arcane.' },
+    tv: { title: 'TV-teman', detail: 'Från Peter Gunn till Wednesday.' },
     games: { title: 'TV-spelsmusik', detail: 'Från Super Mario Bros. till Baldur’s Gate 3.' },
   },
 
