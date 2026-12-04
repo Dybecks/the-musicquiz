@@ -322,6 +322,19 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .tag { justify-self: start; margin-top: 4px; font-size: 0.78rem; border-radius: 999px; padding: 2px 8px; }
 .tag.ok { color: var(--good); background: #173328; }
 .tag.warn { color: var(--accent-2); background: #3a2f17; }
+
+/* Checking the years of a YouTube playlist */
+.yt-review { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.yt-review li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--panel); border-radius: 12px; padding: 8px 10px; }
+.yt-review li.skipped { opacity: 0.45; }
+.yt-review input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }
+.yt-song { display: grid; gap: 2px; min-width: 0; }
+.yt-song input { padding: 2px 6px; border-color: transparent; background: transparent; text-overflow: ellipsis; }
+.yt-song input:first-child { font-weight: 600; }
+.yt-song input:hover { border-color: var(--panel-2); }
+.yt-year { display: grid; justify-items: end; gap: 2px; }
+.yt-year input { width: 5.2em; padding: 6px 8px; text-align: center; }
+.yt-year .tag { margin: 0; white-space: nowrap; }
 .deck { grid-template-columns: 24px 1fr auto; }
 .deck .count { grid-row: span 2; color: var(--muted); font-size: 0.85rem; align-self: center; }
 .deck .detail { grid-column: 2; }
