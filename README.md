@@ -59,6 +59,12 @@ On the **Players & play** screen the host picks a game mode:
   the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
   of the card. The host can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
+- **Same song**: every team places the same song on its own timeline. The teams lock in one
+  after another while the song plays (with phones, only the team whose turn it is sees its own
+  votes), and nobody sees where the others put it until all have locked in. Then every team that
+  placed it right gets the card, so several teams can reach the target on the same song and win
+  together. A song nobody got right goes back in the pile for later. Each new song starts with
+  the next team, so everyone gets to go first in turn.
 
 In the modes with ⭐, cards plus stars count toward the target.
 

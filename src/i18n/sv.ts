@@ -295,6 +295,18 @@ export const sv: Messages = {
     bonusNone: (answer) => `Inget svar, ingen bonuspoäng. Det var **${answer}**.`,
     stars: (n) => `${n} bonuspoäng`,
     points: (cards, stars) => `(${cards} kort + ${stars} ⭐)`,
+    shared: 'Samma låt',
+    sharedDetail:
+      'Alla lag placerar samma låt på sin egen tidslinje och låser i tur och ordning medan den spelas. Ingen ser de andras placering förrän alla har låst, och varje lag som har rätt får kortet.',
+    sharedBanner: (locked, total) =>
+      `🎶 Samma låt för alla lag: ${locked} av ${total} har låst. Placeringarna syns först när alla är klara.`,
+    sharedAllRight: '🎶 Alla lag hade rätt!',
+    sharedSomeRight: (right, total) => `🎶 ${right} av ${total} lag hade rätt.`,
+    sharedNobody: 'Ingen hade rätt. Ingen får kortet.',
+    sharedRight: (teams) => `✓ Rätt: ${teams.join(', ')}`,
+    sharedWrong: (teams) => `✗ Fel: ${teams.join(', ')}`,
+    sharedWaitTurn: (team) => `${team} placerar den på sin tidslinje. Ert lag får sin tur med samma låt innan svaret visas, så fundera på var den hör hemma hos er.`,
+    sharedWaitOthers: 'Ert lag har låst. Placeringen hålls hemlig tills alla lag är klara.',
   },
 
   timeline: {

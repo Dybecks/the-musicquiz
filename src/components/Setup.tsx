@@ -766,6 +766,7 @@ export function Setup(props: Props) {
           <ModeOption value="betting" current={gameMode} onSelect={setGameMode} title={`🎲 ${t.modes.betting}`} detail={t.modes.bettingDetail} />
           <ModeOption value="speed" current={gameMode} onSelect={setGameMode} title={`⚡ ${t.modes.speed}`} detail={t.modes.speedDetail} />
           <ModeOption value="intro" current={gameMode} onSelect={setGameMode} title={`🎧 ${t.modes.intro}`} detail={t.modes.introDetail} />
+          <ModeOption value="shared" current={gameMode} onSelect={setGameMode} title={`🎶 ${t.modes.shared}`} detail={t.modes.sharedDetail} />
         </div>
       </section>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { addSongs, applyPower, clipMs, currentPlayer, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
+import { addSongs, applyPower, clipMs, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -392,6 +392,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   )}
                   {songError && <p className="warn">{songError}</p>}
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
+                  {gameMode === 'shared' && (
+                    <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
+                  )}
                   {gameMode === 'betting' && <BetPicker bet={state.bet ?? 0} onSet={(n) => onChange(setBet(state, n))} />}
                   {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
                   {gameMode === 'intro' && (
@@ -622,13 +625,33 @@ export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'curr
 export function Reveal({ guess, players }: { guess: LastGuess; players: readonly Player[] }) {
   const t = useT();
   const tm = t.modes;
-  const { correct, song, bonus } = guess;
+  const { correct, song, bonus, shared } = guess;
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '';
+  const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
+  const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
   return (
-    <div className={`reveal ${correct ? 'right' : 'wrong'}`}>
+    <div className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'}`}>
       <p className="verdict">
-        {guess.steal ? (correct ? tm.stolen : tm.stealMissed) : correct ? t.game.correct : t.game.wrong}
+        {shared
+          ? !right.length
+            ? tm.sharedNobody
+            : !wrong.length
+              ? tm.sharedAllRight
+              : tm.sharedSomeRight(right.length, shared.length)
+          : guess.steal
+            ? correct
+              ? tm.stolen
+              : tm.stealMissed
+            : correct
+              ? t.game.correct
+              : t.game.wrong}
       </p>
+      {shared && right.length > 0 && wrong.length > 0 && (
+        <>
+          <p className="mode-note">{tm.sharedRight(right)}</p>
+          <p className="mode-note out">{tm.sharedWrong(wrong)}</p>
+        </>
+      )}
       {bonus && <BonusOutcome result={bonus} />}
       {guess.coin && <p className="mode-note">{tm.coinEarned}</p>}
       {guess.timeout && <p className="mode-note out">{tm.timeout}</p>}

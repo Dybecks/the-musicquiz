@@ -299,6 +299,18 @@ export const en = {
     bonusNone: (answer: string) => `No answer, no bonus point. It was **${answer}**.`,
     stars: (n: number) => `${n} bonus ${n === 1 ? 'point' : 'points'}`,
     points: (cards: number, stars: number) => `(${cards} ${cards === 1 ? 'card' : 'cards'} + ${stars} ⭐)`,
+    shared: 'Same song',
+    sharedDetail:
+      'Every team places the same song on its own timeline, locking in one after another while it plays. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
+    sharedBanner: (locked: number, total: number) =>
+      `🎶 Same song for every team: ${locked} of ${total} locked in. The spots stay hidden until everyone has.`,
+    sharedAllRight: '🎶 Every team got it right!',
+    sharedSomeRight: (right: number, total: number) => `🎶 ${right} of ${total} teams got it right.`,
+    sharedNobody: 'Nobody got it right. Nobody gets the card.',
+    sharedRight: (teams: string[]) => `✓ Right: ${teams.join(', ')}`,
+    sharedWrong: (teams: string[]) => `✗ Wrong: ${teams.join(', ')}`,
+    sharedWaitTurn: (team: string) => `${team} is placing it on their timeline. Your team gets its turn on the same song before the reveal, so think about where it goes on yours.`,
+    sharedWaitOthers: 'Your team has locked in. The spot stays secret until every team has.',
   },
 
   timeline: {
