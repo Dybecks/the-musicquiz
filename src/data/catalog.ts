@@ -61,3 +61,8 @@ export function catalogSongs(genreIds: readonly string[], from: number, to: numb
     .filter((r) => r.year >= from && r.year <= to && r.genres.some((g) => genreIds.includes(g)))
     .map((r) => BY_ID.get(r.id)!);
 }
+
+/** The catalogue song with this Spotify track id, if there is one. */
+export function catalogSong(spotifyId: string): Song | undefined {
+  return BY_ID.get(spotifyId);
+}

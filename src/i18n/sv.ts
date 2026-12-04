@@ -78,6 +78,8 @@ export const sv: Messages = {
     byGenreDetail: 'Välj genrer och år. Vi hittar kända låtar som passar.',
     fromPlaylists: 'Från mina spellistor',
     fromPlaylistsDetail: 'Välj bland dina egna spellistor på Spotify.',
+    fromLinks: 'Klistra in låtlänkar',
+    fromLinksDetail: 'Kopiera låtar från vilken spellista som helst på Spotify, även en kompis lista, och klistra in dem här.',
     playlistsTag: 'Kräver Spotify-inloggning',
     lastList: 'Använd min senaste lista',
     lastListDetail: (label, n) => `${label} · ${n} låtar. Inga nya anrop.`,
@@ -406,16 +408,34 @@ export const sv: Messages = {
     wantNext: (yes, needed) => `${yes} av ${needed} som behövs vill ha nästa låt`,
   },
 
+  links: {
+    title: 'Klistra in låtlänkar',
+    how: 'Öppna en spellista i Spotify-appen, markera låtarna (**Ctrl+A** eller **⌘A** på en dator) och kopiera dem (**Ctrl+C** eller **⌘C**). Klistra sedan in här. På mobilen trycker du på **⋯ → Dela → Kopiera länk** på en låt. Ingen inloggning behövs.',
+    placeholder: 'https://open.spotify.com/track/…',
+    found: (n) => `${n} ${plural(n, 'låt', 'låtar')} hittades.`,
+    noneFound: 'Inga låtlänkar hittades. En länk ser ut så här: https://open.spotify.com/track/….',
+    playlistLink:
+      'Det där är en länk till en hel spellista eller ett album, och Spotify låter inte spelet läsa sådana. Öppna den i Spotify-appen, markera låtarna och kopiera dem i stället.',
+    playlistIgnored: 'Länkar till spellistor och album hoppas över, bara låtlänkar används.',
+    send: (n) => (n ? `Skicka ${n} ${plural(n, 'låt', 'låtar')}` : 'Skicka låtar'),
+    use: (n) => (n ? `Använd ${n} ${plural(n, 'låt', 'låtar')}` : 'Använd låtarna'),
+    label: (n) => `${n} inklistrade ${plural(n, 'låt', 'låtar')}`,
+    skipped: (n) => `${n} ${plural(n, 'länk', 'länkar')} gav ingen låt. Logga in på Spotify för att slå upp låtar som inte finns i spelets egen låtlista.`,
+  },
+
   addMusic: {
     title: 'Lägga till din egen musik?',
     optional: '(valfritt)',
-    intro: 'Logga in på Spotify för att lägga in låtar från dina spellistor i spelet. Du kan spela utan.',
+    intro: 'Klistra in länkar till låtar från Spotify, eller logga in och skicka låtar från dina spellistor. Du kan spela utan.',
     open: 'Lägg till låtar från mitt Spotify',
     notNow: 'Inte nu',
     heading: 'Lägg till låtar från ditt Spotify',
     loginHint:
       'Du kommer direkt tillbaka hit efter inloggningen. Bara dina spellistor läses, och låtarna går bara till det här spelet. Så länge spelets Spotify-app är i utvecklingsläge måste ditt konto läggas till i den av den som driver den.',
     login: 'Logga in med Spotify',
+    orLogin: 'Eller logga in och välj bland dina egna spellistor',
+    skipped: (n) =>
+      `${n} ${plural(n, 'länk', 'länkar')} gick inte att lägga till. Låtar som inte finns i spelets egen låtlista kräver att värden är inloggad på Spotify.`,
     noYear: 'Inga låtar med utgivningsår hittades i de spellistorna.',
     reading: 'Läser dina spellistor…',
     noPlaylists: 'Inga spellistor med låtar hittades.',
@@ -438,6 +458,7 @@ export const sv: Messages = {
     loginIncomplete: 'Spotify-inloggningen kunde inte slutföras. Försök igen.',
     loginFailed: (status) => `Spotify-inloggningen misslyckades (${status}).`,
     readingPlaylists: 'Läser dina spellistor',
+    readingSongs: 'Slår upp låtarna',
     untitledPlaylist: 'Namnlös spellista',
     mysterySong: 'Hemlig låt',
     couldNotLoad: (src) => `Kunde inte ladda ${src}`,

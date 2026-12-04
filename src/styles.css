@@ -433,3 +433,19 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .clock { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--accent-2); }
 .speed-clock.urgent .clock { color: var(--bad); }
 .intro-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* Pasting song links */
+.paste-links textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--panel-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+.paste-links textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.add-music h3 { margin: 16px 0 6px; font-size: 1rem; }
