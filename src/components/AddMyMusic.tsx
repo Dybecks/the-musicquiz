@@ -13,25 +13,36 @@ import {
 } from '../spotify/listening';
 import { msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { PasteLinks } from './PasteLinks';
 
 /** Songs sent per tap: a few batches from the chosen playlists. */
 const SEND_AT_ONCE = 40;
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
+/** What the host said it did with the songs a phone sent. */
+export interface SongsAdded {
+  added: number;
+  /** Pasted links that gave no song. */
+  skipped: number;
+}
+
 interface Props {
   profile: SpotifyProfile | null;
   /** Sends the songs to the host. */
   onSend: (songs: Song[]) => void;
+  /** Sends pasted song links (Spotify track ids) to the host, which looks them up. */
+  onSendLinks: (ids: string[]) => void;
   /** What the host said it added, or null while nothing was sent. */
-  added: number | null;
+  added: SongsAdded | null;
 }
 
 /**
- * Optional, on a joined phone or computer: log in to Spotify and send songs
- * from your own playlists into the game. Nothing here is needed to play.
+ * Optional, on a joined phone or computer: paste song links (no login), or
+ * log in to Spotify and send songs from your own playlists into the game.
+ * Nothing here is needed to play.
  */
-export function AddMyMusic({ profile, onSend, added }: Props) {
+export function AddMyMusic({ profile, onSend, onSendLinks, added }: Props) {
   const tt = useT();
   const t = tt.addMusic;
   const loggedIn = !!profile && isLoggedIn();
@@ -65,6 +76,28 @@ export function AddMyMusic({ profile, onSend, added }: Props) {
     );
   }
 
+  const result =
+    added !== null && sent > 0 ? (
+      <>
+        {(added.added > 0 || added.skipped === 0) && <p className="info">{added.added > 0 ? t.added(added.added) : t.alreadyIn}</p>}
+        {added.skipped > 0 && <p className="warn">{t.skipped(added.skipped)}</p>}
+      </>
+    ) : null;
+
+  const pasteLinks = (
+    <>
+      <h3>{tt.links.title}</h3>
+      <PasteLinks
+        clearAfter
+        buttonLabel={tt.links.send}
+        onIds={(ids) => {
+          onSendLinks(ids);
+          setSent((n) => n + ids.length);
+        }}
+      />
+    </>
+  );
+
   const close = (
     <button className="link" onClick={() => setOpen(false)}>
       {t.notNow}
@@ -75,6 +108,9 @@ export function AddMyMusic({ profile, onSend, added }: Props) {
     return (
       <section className="panel add-music">
         <h2>{t.heading}</h2>
+        {pasteLinks}
+        {result}
+        <h3>{t.orLogin}</h3>
         <p className="hint">{t.loginHint}</p>
         {error && <p className="warn">{error}</p>}
         <div className="row-actions">
@@ -156,11 +192,7 @@ export function AddMyMusic({ profile, onSend, added }: Props) {
           <progress max={progress.total} value={progress.done} />
         </div>
       )}
-      {added !== null && sent > 0 && (
-        <p className="info">
-          {added > 0 ? t.added(added) : t.alreadyIn}
-        </p>
-      )}
+      {result}
       {error && <p className="warn">{error}</p>}
       <div className="row-actions">
         <button className="primary" disabled={!!progress || (!plan && chosen.size === 0)} onClick={send}>
@@ -173,6 +205,7 @@ export function AddMyMusic({ profile, onSend, added }: Props) {
         )}
         {close}
       </div>
+      {pasteLinks}
     </section>
   );
 }

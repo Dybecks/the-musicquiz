@@ -18,7 +18,7 @@ import {
   type RoomView,
 } from '../multiplayer/protocol';
 import type { SpotifyProfile } from '../spotify/api';
-import { AddMyMusic } from './AddMyMusic';
+import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { Finished, Reveal, Scoreboard } from './Game';
 import { Timeline } from './Timeline';
 import { BonusQuestion } from './BonusQuestion';
@@ -195,7 +195,7 @@ function Joined({
   const [view, setView] = useState<RoomView | null>(null);
   /** When the last view arrived here, to count down the speed round's clock on this device. */
   const [viewAt, setViewAt] = useState(0);
-  const [added, setAdded] = useState<number | null>(null);
+  const [added, setAdded] = useState<SongsAdded | null>(null);
   const link = useRef<ClientLink | null>(null);
   const me = useRef(memberId()).current;
 
@@ -210,7 +210,7 @@ function Joined({
         setView(v);
         setViewAt(Date.now());
       },
-      onSongsAdded: setAdded,
+      onSongsAdded: (n, skipped) => setAdded({ added: n, skipped }),
     });
     link.current = l;
     return () => l.close();
@@ -272,7 +272,12 @@ function Joined({
 
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
-  const addMusic = <AddMyMusic profile={profile} added={added} onSend={(songs) => send({ type: 'songs', songs })} />;
+  const addMusic = <AddMyMusic
+      profile={profile}
+      added={added}
+      onSend={(songs) => send({ type: 'songs', songs })}
+      onSendLinks={(ids) => send({ type: 'song-links', ids })}
+    />;
 
   const teamPicker = (
     <>
@@ -350,7 +355,12 @@ function Joined({
   const speedDeadline = game.timeLeftMs !== undefined ? viewAt + game.timeLeftMs : null;
 
   // The votes, plus the spot the host has tapped (when the host isn't voting on this team).
-  const votes = game.phase === 'guessing' ? votesBySlot(teamMembers) : undefined;
+  // Same song for every team: the waiting teams don't see where the others vote.
+  const shared = game.mode === 'shared';
+  // With the same song for every team, each phone shows its own team's timeline.
+  const shown = (shared && game.players.find((p) => p.id === myTeam.id)) || active;
+  const shownRight = shared ? !!game.lastGuess?.shared?.find((r) => r.playerId === shown.id)?.correct : !!game.lastGuess?.correct;
+  const votes = game.phase === 'guessing' && (!shared || myTurn) ? votesBySlot(teamMembers) : undefined;
   if (votes && view.live.hostPick !== null && host?.teamId !== active.id) {
     const tag = t.hostTag(host ? label(host) : tt.app.defaultHost);
     votes.set(view.live.hostPick, [...(votes.get(view.live.hostPick) ?? []), tag]);
@@ -388,9 +398,12 @@ function Joined({
                 </div>
                 {myTurn ? (
                   <p>{t.voteHint}</p>
+                ) : shared ? (
+                  <p className="hint">{game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitOthers : tt.modes.sharedWaitTurn(active.name)}</p>
                 ) : (
                   <p className="hint">{t.otherVoting(active.name)}</p>
                 )}
+                {shared && <p className="steal-banner">{tt.modes.sharedBanner(game.picked?.length ?? 0, game.players.length)}</p>}
                 {game.stealing && <p className="steal-banner">{tt.modes.stealBanner}</p>}
                 {game.mode === 'betting' && game.bet !== undefined && (
                   <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
@@ -439,19 +452,19 @@ function Joined({
 
         <section className="panel board-timeline">
           <h2>
-            {tt.game.timeline(active.name)}{' '}
+            {tt.game.timeline(shown.name)}{' '}
             <span className="muted">
-              ({scoreOf(active)}/{game.targetCards})
+              ({scoreOf(shown)}/{game.targetCards})
             </span>
           </h2>
           <Timeline
-            cards={active.timeline}
+            cards={shown.timeline}
             selectable={myTurn}
             selectedSlot={myTurn ? mine.vote : null}
             onSelect={(slot) => send({ type: 'vote', slot: slot === mine.vote ? null : slot })}
             votes={votes}
-            highlightId={game.phase === 'revealed' && game.lastGuess?.correct ? game.lastGuess.song.id : undefined}
-            wrongCard={game.phase === 'revealed' && game.lastGuess && !game.lastGuess.correct ? game.lastGuess.song : undefined}
+            highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
+            wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight ? game.lastGuess.song : undefined}
           />
         </section>
       </div>

@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, clipMs, decadeOf, isOpenSlot, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 
 /**
  * Shared play: the host device (the one that plays the music) opens a room
@@ -132,6 +132,10 @@ export interface GameView {
   timeLeftMs?: number;
   /** How long the clip plays (mode 'intro'). */
   clipMs?: number;
+  /** The teams that have locked in on the song so far, without their spots (mode 'shared'). */
+  picked?: string[];
+  /** The team that started the current song (mode 'shared'). */
+  opener?: number;
 }
 
 /** A bonus question as phones see it: the right answer stays on the host until the reveal. */
@@ -179,6 +183,8 @@ export type ClientMessage =
   /** A new random emoji picture. */
   | { type: 'reroll' }
   | { type: 'songs'; songs: Song[] }
+  /** Pasted Spotify song links (track ids); the host turns them into songs. */
+  | { type: 'song-links'; ids: string[] }
   /** A new name for the sender's own team. */
   | { type: 'team-name'; name: string }
   /**
@@ -200,7 +206,8 @@ export const turnOf = (game: Pick<GameState, 'round' | 'currentPlayerIndex' | 's
 /** Host → phone. */
 export type HostMessage =
   | { type: 'state'; view: RoomView }
-  | { type: 'songs-added'; added: number }
+  /** `skipped`: pasted links that gave no song (for example, the host isn't logged in to look them up). */
+  | { type: 'songs-added'; added: number; skipped?: number }
   | { type: 'closed'; reason: string };
 
 export function gameView(game: GameState | null, now: number = Date.now()): GameView | null {
@@ -234,6 +241,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
     ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
+    ...(mode === 'shared' ? { picked: lockedTeams(game), opener: game.opener ?? 0 } : {}),
   };
 }
 
@@ -430,7 +438,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
