@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, clipMs, decadeOf, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, clipMs, decadeOf, lockedTeams, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 
 /**
  * Shared play: the host device (the one that plays the music) opens a room
@@ -132,6 +132,10 @@ export interface GameView {
   timeLeftMs?: number;
   /** How long the clip plays (mode 'intro'). */
   clipMs?: number;
+  /** The teams that have locked in on the song so far, without their spots (mode 'shared'). */
+  picked?: string[];
+  /** The team that started the current song (mode 'shared'). */
+  opener?: number;
 }
 
 /** A bonus question as phones see it: the right answer stays on the host until the reveal. */
@@ -234,6 +238,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
     ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
+    ...(mode === 'shared' ? { picked: lockedTeams(game), opener: game.opener ?? 0 } : {}),
   };
 }
 
