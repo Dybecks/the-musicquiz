@@ -1,0 +1,165 @@
+/**
+ * Plays songs from a YouTube playlist with YouTube's own embedded player
+ * (the IFrame Player API), kept behind the same cover as the hidden Spotify
+ * player so nobody sees the video or its title. The host can open it from
+ * the player bar if the Play button doesn't work (some phones only let
+ * YouTube start after a tap on its own player).
+ */
+import { msg } from '../i18n';
+import { loadScript, SongNotFoundError, type Playback, type Progress } from '../spotify/playback';
+
+interface YTPlayer {
+  cueVideoById(id: string): void;
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  getCurrentTime(): number;
+  getDuration(): number;
+  destroy(): void;
+}
+
+interface YTNamespace {
+  Player: new (
+    el: HTMLElement,
+    opts: {
+      width?: string | number;
+      height?: string | number;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: () => void;
+        onStateChange?: (e: { data: number }) => void;
+        onError?: (e: { data: number }) => void;
+      };
+    },
+  ) => YTPlayer;
+}
+
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+/** YouTube's player states. */
+const ENDED = 0;
+const PLAYING = 1;
+const BUFFERING = 3;
+const CUED = 5;
+/** Error codes for a video that is gone, private, or not allowed in other sites' players. */
+const UNAVAILABLE = new Set([100, 101, 150]);
+
+let api: Promise<YTNamespace> | null = null;
+function loadApi(): Promise<YTNamespace> {
+  api ??= new Promise<YTNamespace>((resolve, reject) => {
+    if (window.YT?.Player) return resolve(window.YT);
+    const before = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      before?.();
+      resolve(window.YT!);
+    };
+    loadScript('https://www.youtube.com/iframe_api').catch((e) => {
+      api = null;
+      reject(e);
+    });
+  });
+  return api;
+}
+
+export async function createYouTubePlayback(host: HTMLElement): Promise<Playback> {
+  const YT = await loadApi();
+  const mount = document.createElement('div');
+  host.replaceChildren(mount);
+  let listener: (playing: boolean) => void = () => {};
+  let progress: (p: Progress) => void = () => {};
+  /** Called once with the result of cueing a video. */
+  let cued: ((error: number | null) => void) | null = null;
+  let videoId: string | null = null;
+  let ticker: ReturnType<typeof setInterval> | undefined;
+
+  const report = () => {
+    const pos = player.getCurrentTime?.() ?? 0;
+    const dur = player.getDuration?.() ?? 0;
+    progress({ positionMs: Math.round(pos * 1000), durationMs: dur > 0 ? Math.round(dur * 1000) : 0 });
+  };
+
+  let player!: YTPlayer;
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(msg().errors.youtubePlayerTimeout)), 15000);
+    player = new YT.Player(mount, {
+      width: '100%',
+      height: 200,
+      playerVars: { playsinline: 1, controls: 1, rel: 0, modestbranding: 1, disablekb: 1, fs: 0, iv_load_policy: 3 },
+      events: {
+        onReady: () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        onStateChange: ({ data }) => {
+          if (data === CUED) {
+            cued?.(null);
+            cued = null;
+          }
+          const playing = data === PLAYING || data === BUFFERING;
+          listener(playing);
+          clearInterval(ticker);
+          if (playing) ticker = setInterval(report, 500);
+          if (data !== CUED) report();
+          if (data === ENDED) listener(false);
+        },
+        onError: ({ data }) => {
+          listener(false);
+          cued?.(data);
+          cued = null;
+        },
+      },
+    });
+  });
+
+  return {
+    kind: 'youtube',
+    async prepare(song) {
+      player.pauseVideo();
+      if (!song.youtubeId) throw new SongNotFoundError(msg().errors.videoMissing);
+      if (song.youtubeId === videoId) return;
+      videoId = song.youtubeId;
+      const error = await new Promise<number | null>((resolve) => {
+        cued = resolve;
+        player.cueVideoById(song.youtubeId!);
+        // Some browsers don't report "cued": carry on after a while; a broken video still reports its error on Play.
+        setTimeout(() => resolve(null), 5000);
+      });
+      cued = null;
+      if (error !== null) {
+        videoId = null;
+        throw UNAVAILABLE.has(error) ? new SongNotFoundError(msg().errors.videoUnavailable) : new Error(msg().errors.youtubeError(error));
+      }
+      progress({ positionMs: 0, durationMs: 0 });
+    },
+    async play() {
+      player.playVideo();
+    },
+    async pause() {
+      player.pauseVideo();
+    },
+    async seek(ms) {
+      player.seekTo(ms / 1000, true);
+      report();
+    },
+    async stop() {
+      player.pauseVideo();
+      listener(false);
+    },
+    onStateChange(cb) {
+      listener = cb;
+    },
+    onProgress(cb) {
+      progress = cb;
+    },
+    destroy() {
+      clearInterval(ticker);
+      player.destroy();
+      host.replaceChildren();
+    },
+  };
+}

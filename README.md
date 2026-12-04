@@ -363,6 +363,28 @@ Step 1 of setup decides how the music plays:
 | Log in with Spotify (Premium) | Full songs via the [Web Playback SDK](https://developer.spotify.com/documentation/web-playback-sdk). The browser tab becomes a Spotify device. If it can't start, the game offers the hidden player instead. |
 | Log in with Spotify (Free) | The hidden player below, for any song. |
 | Play without login | A covered-up [Spotify Embed](https://developer.spotify.com/documentation/embeds) player. Uses the songs that have a known Spotify id. Full songs if the browser is signed in to Spotify, otherwise 30-second previews. |
+| Play from YouTube | A covered-up [YouTube player](https://developers.google.com/youtube/iframe_api_reference) playing the videos of a YouTube playlist. No Spotify needed. See "YouTube playlists" below. |
+
+### YouTube playlists
+
+The host pastes a link to a public or unlisted YouTube playlist (up to 500 videos):
+
+1. **Reading the playlist** uses the [YouTube Data API](https://developers.google.com/youtube/v3)
+   with an API key: one request per 50 videos, out of the key's free 10,000 a day. The site's
+   own key is set with the build variable `VITE_YOUTUBE_API_KEY` (the repository variable
+   `YOUTUBE_API_KEY` in the deploy workflow). A host can also type their own key in setup;
+   it is kept in that browser only. Create the key in Google Cloud, allow only the YouTube
+   Data API v3, and limit it to the site's address (HTTP referrers), since everyone can see it.
+2. **Artist and title** come from the video title ("Artist - Title (Official Video)"), or the
+   channel name for YouTube's music uploads ("Artist - Topic"). See `src/youtube/titles.ts`.
+3. **The year** comes from the game's own catalogue, otherwise the earliest release of the
+   same recording by the same artist on [MusicBrainz](https://musicbrainz.org) (no key, about
+   one request a second), otherwise Spotify if the host is logged in. See `src/youtube/years.ts`.
+4. **The host checks the list**: songs without a year come first, every year and name can be
+   changed, and songs can be left out. Songs without a year aren't played.
+
+YouTube's developer policies don't allow covering its player, so the hidden player is a
+known risk: if YouTube objects, the key can be turned off.
 
 The music plays from the device the game is open on, so it goes wherever that device
 sends its sound: its own speaker, headphones, Bluetooth or AirPlay. To play on a bigger
