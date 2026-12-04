@@ -59,6 +59,12 @@ On the **Players & play** screen the host picks a game mode:
   the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
   of the card. The host can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
+- **Same song**: every team places the same song on its own timeline. The teams lock in one
+  after another while the song plays (with phones, only the team whose turn it is sees its own
+  votes), and nobody sees where the others put it until all have locked in. Then every team that
+  placed it right gets the card, so several teams can reach the target on the same song and win
+  together. A song nobody got right goes back in the pile for later. Each new song starts with
+  the next team, so everyone gets to go first in turn.
 
 In the modes with ⭐, cards plus stars count toward the target.
 
@@ -112,6 +118,17 @@ songs at a time (**Send more songs** fetches more). Songs sent before the start 
 deck when the game starts; songs sent during a game go straight into the deck. While the
 game's Spotify app is in development mode, their account must be listed under **User
 Management** in the Spotify dashboard, like any other login.
+
+Without a login, a phone can **paste song links** instead: in the Spotify app, select songs
+in any playlist (a friend's too) and copy them, or use **Share → Copy link** on one song.
+Since March 2026 Spotify only lets development-mode apps read the songs of playlists the
+logged-in person owns, so a link to a whole playlist can't be read; links to single songs
+can. The phone sends the track ids to the host. Songs in the game's own catalogue cost no
+requests; the others are looked up with `GET /tracks/{id}` (one request each, at most 50
+per paste) using the host's login, and are skipped when the host isn't logged in. The host
+can paste links too, under **Make your own → Paste song links**. The code:
+`src/spotify/songLinks.ts` (reading the links) and `songsFromLinks` in
+`src/spotify/listening.ts`.
 
 The phones talk to the host directly over WebRTC ([PeerJS](https://peerjs.com/)); the
 free public PeerJS server only puts them in touch, so the game still needs no backend.

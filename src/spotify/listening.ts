@@ -8,7 +8,7 @@ import { shuffle, type Rng, type Song } from '../game/engine';
 import { RateLimitError, spotifyGet, SpotifyError } from './api';
 import { msg } from '../i18n';
 import { SEARCH_GENRE_DEFS } from '../data/searchGenres';
-import { catalogSongs } from '../data/catalog';
+import { catalogSong, catalogSongs } from '../data/catalog';
 import {
   earliestYear,
   needsYearCheck,
@@ -270,6 +270,73 @@ export function genreSongs(genreIds: readonly string[], from: number, to: number
 
 export function newPlaylistPlan(playlists: readonly PlaylistSummary[]): RefillPlan {
   return { kind: 'playlists', playlists: playlists.map(({ id, name, tracks }) => ({ id, name, tracks })), asked: {} };
+}
+
+// ---- Pasted song links ----
+
+/** At most this many songs from one paste are looked up on Spotify (one request each). */
+export const MAX_LOOKUPS = 50;
+
+export interface LinkedSongs {
+  songs: Song[];
+  /** Links that gave no song: not in the catalogue and not looked up, or unknown to Spotify. */
+  skipped: number;
+}
+
+/**
+ * Songs for pasted track ids (see songLinks.ts). Songs in the game's
+ * catalogue cost nothing. The rest are looked up one by one with
+ * GET /tracks/{id}, which needs someone's login (`canAsk`); without one they
+ * are skipped. A reissue may cost one more search for its original year.
+ */
+export async function songsFromLinks(
+  ids: readonly string[],
+  canAsk: boolean,
+  onProgress: (p: BuildProgress) => void = () => {},
+): Promise<LinkedSongs> {
+  const songs: Song[] = [];
+  const unknown: string[] = [];
+  for (const id of ids) {
+    const known = catalogSong(id);
+    if (known) songs.push(known);
+    else unknown.push(id);
+  }
+  if (!canAsk || unknown.length === 0) return { songs: mergeById(songs), skipped: unknown.length };
+
+  const toAsk = unknown.slice(0, MAX_LOOKUPS);
+  let skipped = unknown.length - toAsk.length;
+  const yearCache = readYearCache();
+  let yearChecks = 0;
+  const label = msg().errors.readingSongs;
+  for (let i = 0; i < toAsk.length; i++) {
+    onProgress({ label, done: i, total: toAsk.length });
+    let track: SpotifyTrack;
+    try {
+      track = await spotifyGet<SpotifyTrack>(`/tracks/${encodeURIComponent(toAsk[i])}`);
+    } catch (e) {
+      // Out of requests: the rest can't be looked up now.
+      if (e instanceof RateLimitError) {
+        skipped += toAsk.length - i;
+        break;
+      }
+      skipped++;
+      continue;
+    }
+    const [t] = uniqueTracks([track]);
+    let year: number | null = null;
+    if (t && t.id in yearCache) year = yearCache[t.id];
+    else if (t && needsYearCheck(t) && yearChecks < YEAR_CHECKS_PER_BATCH) {
+      yearChecks++;
+      year = await searchOriginalYear(t).catch(() => releaseYear(t.album.release_date));
+      yearCache[t.id] = year;
+    } else if (t) year = releaseYear(t.album.release_date);
+    if (t && year != null) songs.push(trackToSong(t, year));
+    else skipped++;
+    if (i < toAsk.length - 1) await pause(PAUSE_MS);
+  }
+  writeYearCache(yearCache);
+  onProgress({ label, done: toAsk.length, total: toAsk.length });
+  return { songs: mergeById(songs), skipped };
 }
 
 // ---- Both ----

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { CATALOG } from '../data/catalog';
 import type { PoolTrack } from './listening';
 
 /** A fake playlist of `size` tracks, track n released in 1960 + n % 60. */
@@ -22,7 +23,7 @@ vi.mock('./api', async (original) => ({
   },
 }));
 
-const { dealFromPool, fetchBatch, newPlaylistPlan, startList } = await import('./listening');
+const { dealFromPool, fetchBatch, newPlaylistPlan, songsFromLinks, startList } = await import('./listening');
 const playlist = { id: 'pl', name: 'Mine', owner: 'me', image: null, tracks: SIZE };
 const numberOf = (id: string) => Number(id.replace(/^sp:t/, ''));
 
@@ -69,5 +70,14 @@ describe('songs from playlists', () => {
     expect(checked).toHaveLength(2);
     expect(songs).toHaveLength(2);
     expect(rest).toHaveLength(4);
+  });
+});
+
+describe('songsFromLinks', () => {
+  it('takes catalogue songs with no login and skips the rest', async () => {
+    const known = CATALOG[0];
+    const { songs, skipped } = await songsFromLinks([known.spotifyId!, 'zzzzzzzzzzzzzzzzzzzzzz'], false);
+    expect(songs).toEqual([known]);
+    expect(skipped).toBe(1);
   });
 });
