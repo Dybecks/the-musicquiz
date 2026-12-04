@@ -504,13 +504,17 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               </span>
             </h2>
             {state.phase === 'guessing' ? (
-              <p className="hint">
-                {hostVoting
-                  ? tg.hintVote
-                  : host.decision.kind === 'none'
-                    ? tg.hintTap
-                    : tg.hintPhones}
-              </p>
+              hostVoting ? (
+                <p className="hint">{tg.hintVote}</p>
+              ) : (
+                // Phones dropping off and coming back switch between these two hints.
+                // Both are laid out on top of each other, so the space is that of the
+                // longer one and the timeline below never jumps.
+                <p className="hint hint-stack">
+                  <span className={host.decision.kind === 'none' ? undefined : 'off'}>{tg.hintTap}</span>
+                  <span className={host.decision.kind === 'none' ? 'off' : undefined}>{tg.hintPhones}</span>
+                </p>
+              )
             ) : null}
             <Timeline
               cards={player.timeline}
