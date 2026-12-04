@@ -183,6 +183,8 @@ export type ClientMessage =
   /** A new random emoji picture. */
   | { type: 'reroll' }
   | { type: 'songs'; songs: Song[] }
+  /** Pasted Spotify song links (track ids); the host turns them into songs. */
+  | { type: 'song-links'; ids: string[] }
   /** A new name for the sender's own team. */
   | { type: 'team-name'; name: string }
   /**
@@ -204,7 +206,8 @@ export const turnOf = (game: Pick<GameState, 'round' | 'currentPlayerIndex' | 's
 /** Host → phone. */
 export type HostMessage =
   | { type: 'state'; view: RoomView }
-  | { type: 'songs-added'; added: number }
+  /** `skipped`: pasted links that gave no song (for example, the host isn't logged in to look them up). */
+  | { type: 'songs-added'; added: number; skipped?: number }
   | { type: 'closed'; reason: string };
 
 export function gameView(game: GameState | null, now: number = Date.now()): GameView | null {
@@ -435,7 +438,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };

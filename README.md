@@ -119,6 +119,17 @@ deck when the game starts; songs sent during a game go straight into the deck. W
 game's Spotify app is in development mode, their account must be listed under **User
 Management** in the Spotify dashboard, like any other login.
 
+Without a login, a phone can **paste song links** instead: in the Spotify app, select songs
+in any playlist (a friend's too) and copy them, or use **Share → Copy link** on one song.
+Since March 2026 Spotify only lets development-mode apps read the songs of playlists the
+logged-in person owns, so a link to a whole playlist can't be read; links to single songs
+can. The phone sends the track ids to the host. Songs in the game's own catalogue cost no
+requests; the others are looked up with `GET /tracks/{id}` (one request each, at most 50
+per paste) using the host's login, and are skipped when the host isn't logged in. The host
+can paste links too, under **Make your own → Paste song links**. The code:
+`src/spotify/songLinks.ts` (reading the links) and `songsFromLinks` in
+`src/spotify/listening.ts`.
+
 The phones talk to the host directly over WebRTC ([PeerJS](https://peerjs.com/)); the
 free public PeerJS server only puts them in touch, so the game still needs no backend.
 Some networks (strict mobile carrier or company NATs) block direct connections; being on

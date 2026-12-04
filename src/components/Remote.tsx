@@ -18,7 +18,7 @@ import {
   type RoomView,
 } from '../multiplayer/protocol';
 import type { SpotifyProfile } from '../spotify/api';
-import { AddMyMusic } from './AddMyMusic';
+import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { Finished, Reveal, Scoreboard } from './Game';
 import { Timeline } from './Timeline';
 import { BonusQuestion } from './BonusQuestion';
@@ -195,7 +195,7 @@ function Joined({
   const [view, setView] = useState<RoomView | null>(null);
   /** When the last view arrived here, to count down the speed round's clock on this device. */
   const [viewAt, setViewAt] = useState(0);
-  const [added, setAdded] = useState<number | null>(null);
+  const [added, setAdded] = useState<SongsAdded | null>(null);
   const link = useRef<ClientLink | null>(null);
   const me = useRef(memberId()).current;
 
@@ -210,7 +210,7 @@ function Joined({
         setView(v);
         setViewAt(Date.now());
       },
-      onSongsAdded: setAdded,
+      onSongsAdded: (n, skipped) => setAdded({ added: n, skipped }),
     });
     link.current = l;
     return () => l.close();
@@ -272,7 +272,12 @@ function Joined({
 
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
-  const addMusic = <AddMyMusic profile={profile} added={added} onSend={(songs) => send({ type: 'songs', songs })} />;
+  const addMusic = <AddMyMusic
+      profile={profile}
+      added={added}
+      onSend={(songs) => send({ type: 'songs', songs })}
+      onSendLinks={(ids) => send({ type: 'song-links', ids })}
+    />;
 
   const teamPicker = (
     <>
