@@ -171,7 +171,7 @@ export interface ClientHandlers {
   onStatus: (status: ClientStatus) => void;
   onView: (view: RoomView) => void;
   /** The host added songs this phone sent. */
-  onSongsAdded?: (added: number) => void;
+  onSongsAdded?: (added: number, skipped: number) => void;
 }
 
 export interface ClientLink {
@@ -214,7 +214,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     c.on('data', (data) => {
       const msg = data as HostMessage;
       if (msg?.type === 'state') handlers.onView(msg.view);
-      else if (msg?.type === 'songs-added') handlers.onSongsAdded?.(msg.added);
+      else if (msg?.type === 'songs-added') handlers.onSongsAdded?.(msg.added, msg.skipped ?? 0);
       else if (msg?.type === 'closed') {
         closed = true;
         handlers.onStatus({ kind: 'closed', reason: msg.reason });

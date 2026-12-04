@@ -80,6 +80,8 @@ export const en = {
     byGenreDetail: 'Choose genres and years. We find well-known songs that fit.',
     fromPlaylists: 'From my playlists',
     fromPlaylistsDetail: 'Pick any of your own Spotify playlists.',
+    fromLinks: 'Paste song links',
+    fromLinksDetail: 'Copy songs from any Spotify playlist, even a friend’s, and paste them.',
     playlistsTag: 'Needs Spotify login',
     lastList: 'Use my last list',
     lastListDetail: (label: string, n: number) => `${label} · ${n} songs. No new requests.`,
@@ -299,6 +301,18 @@ export const en = {
     bonusNone: (answer: string) => `No answer, no bonus point. It was **${answer}**.`,
     stars: (n: number) => `${n} bonus ${n === 1 ? 'point' : 'points'}`,
     points: (cards: number, stars: number) => `(${cards} ${cards === 1 ? 'card' : 'cards'} + ${stars} ⭐)`,
+    shared: 'Same song',
+    sharedDetail:
+      'Every team places the same song on its own timeline, locking in one after another while it plays. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
+    sharedBanner: (locked: number, total: number) =>
+      `🎶 Same song for every team: ${locked} of ${total} locked in. The spots stay hidden until everyone has.`,
+    sharedAllRight: '🎶 Every team got it right!',
+    sharedSomeRight: (right: number, total: number) => `🎶 ${right} of ${total} teams got it right.`,
+    sharedNobody: 'Nobody got it right. Nobody gets the card.',
+    sharedRight: (teams: string[]) => `✓ Right: ${teams.join(', ')}`,
+    sharedWrong: (teams: string[]) => `✗ Wrong: ${teams.join(', ')}`,
+    sharedWaitTurn: (team: string) => `${team} is placing it on their timeline. Your team gets its turn on the same song before the reveal, so think about where it goes on yours.`,
+    sharedWaitOthers: 'Your team has locked in. The spot stays secret until every team has.',
   },
 
   timeline: {
@@ -411,16 +425,35 @@ export const en = {
     wantNext: (yes: number, needed: number) => `${yes} of ${needed} needed want the next song`,
   },
 
+  /** Pasting song links instead of logging in. */
+  links: {
+    title: 'Paste song links',
+    how: 'In the Spotify app, open a playlist, select the songs (**Ctrl+A** or **⌘A** on a computer) and copy them (**Ctrl+C** or **⌘C**), then paste here. On a phone, tap **⋯ → Share → Copy link** on a song. No login needed.',
+    placeholder: 'https://open.spotify.com/track/…',
+    found: (n: number) => `${n} ${plural(n, 'song', 'songs')} found.`,
+    noneFound: 'No song links found. Links look like https://open.spotify.com/track/….',
+    playlistLink:
+      'That’s a link to a whole playlist or album, which Spotify won’t let the game read. Open it in the Spotify app, select the songs and copy those instead.',
+    playlistIgnored: 'Playlist and album links are skipped; only song links are used.',
+    send: (n: number) => (n ? `Send ${n} ${plural(n, 'song', 'songs')}` : 'Send songs'),
+    use: (n: number) => (n ? `Use ${n} ${plural(n, 'song', 'songs')}` : 'Use the songs'),
+    label: (n: number) => `${n} pasted ${plural(n, 'song', 'songs')}`,
+    skipped: (n: number) => `${n} ${plural(n, 'link', 'links')} gave no song. Log in to Spotify to look up songs that aren’t in the game’s own song list.`,
+  },
+
   addMusic: {
     title: 'Add your own music?',
     optional: '(optional)',
-    intro: 'Log in to Spotify to put songs from your playlists into the game. You can play without it.',
+    intro: 'Paste links to songs from Spotify, or log in to send songs from your playlists. You can play without it.',
     open: 'Add songs from my Spotify',
     notNow: 'Not now',
     heading: 'Add songs from your Spotify',
     loginHint:
       'You’ll come straight back here after logging in. Only your playlists are read, and the songs go to this game only. While the game’s Spotify app is in development mode, your account must be added to it by the person who runs it.',
     login: 'Log in with Spotify',
+    orLogin: 'Or log in to pick from your own playlists',
+    skipped: (n: number) =>
+      `${n} ${plural(n, 'link', 'links')} couldn’t be added. Songs that aren’t in the game’s own song list need the host to be logged in to Spotify.`,
     noYear: 'No songs with a release year were found in those playlists.',
     reading: 'Reading your playlists…',
     noPlaylists: 'No playlists with songs were found.',
@@ -444,6 +477,7 @@ export const en = {
     loginIncomplete: 'Spotify login could not be completed. Please try again.',
     loginFailed: (status: number) => `Spotify login failed (${status}).`,
     readingPlaylists: 'Reading your playlists',
+    readingSongs: 'Looking up the songs',
     untitledPlaylist: 'Untitled playlist',
     mysterySong: 'Mystery song',
     couldNotLoad: (src: string) => `Could not load ${src}`,

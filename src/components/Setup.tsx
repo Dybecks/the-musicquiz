@@ -14,12 +14,14 @@ import {
   type RefillPlan,
   fetchPlaylists,
   savePersonalDeck,
+  songsFromLinks,
   type BuildProgress,
   type PlaylistSummary,
 } from '../spotify/listening';
 import { hostContributor, personalSongs, summarize, type PersonalDeck } from '../spotify/personalDeck';
 import { locale, msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { PasteLinks } from './PasteLinks';
 
 export interface SetupValues {
   players: string[];
@@ -57,7 +59,7 @@ interface Props {
 type Account = 'login' | 'guest';
 /** Where the songs come from. */
 type Source = 'ready' | 'own';
-type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'building' | 'players';
+type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'links' | 'building' | 'players';
 
 const PLAYERS_KEY = 'mq.players';
 const TARGET_KEY = 'mq.target';
@@ -272,6 +274,17 @@ export function Setup(props: Props) {
     startList(newPlaylistPlan(chosenPlaylists), setProgress).then(
       ({ songs: built, plan, note }) => finishBuild(id, built, label, 'playlists', ['playlists'], note, plan),
       (e) => failBuild(id, e, 'playlists'),
+    );
+  };
+
+  // Pasted song links: catalogue songs cost nothing, others one request each (with a login).
+  const buildLinks = (ids: string[]) => {
+    const id = ++buildId.current;
+    setBuildReturn('links');
+    go('building');
+    songsFromLinks(ids, canAsk, setProgress).then(
+      ({ songs: built, skipped }) => finishBuild(id, built, msg().links.label(built.length), 'links', [], skipped ? msg().links.skipped(skipped) : null, null),
+      (e) => failBuild(id, e, 'links'),
     );
   };
 
@@ -548,6 +561,7 @@ export function Setup(props: Props) {
             disabled={!loggedIn}
             onSelect={() => go('playlists')}
           />
+          <Choice icon="🔗" title={ts.fromLinks} detail={ts.fromLinksDetail} onSelect={() => go('links')} />
           {ownList && ownSongs.length > 0 && (
             <Choice
               icon="↺"
@@ -698,11 +712,25 @@ export function Setup(props: Props) {
     );
   }
 
+  if (step === 'links') {
+    return (
+      <main className="setup flow">
+        {stepBar}
+        {back('own')}
+        <h2 className="screen-title">{t.links.title}</h2>
+        <section className="panel">
+          <PasteLinks buttonLabel={t.links.use} onIds={buildLinks} />
+        </section>
+        {errorLine}
+      </main>
+    );
+  }
+
   if (step === 'building') {
     return (
       <main className="setup flow">
         {stepBar}
-        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : ts.readingPlaylists}</h2>
+        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : buildReturn === 'links' ? t.errors.readingSongs : ts.readingPlaylists}</h2>
         {waitNotice}
         <section className="panel">
           <p className="progress" role="status">
@@ -766,6 +794,7 @@ export function Setup(props: Props) {
           <ModeOption value="betting" current={gameMode} onSelect={setGameMode} title={`🎲 ${t.modes.betting}`} detail={t.modes.bettingDetail} />
           <ModeOption value="speed" current={gameMode} onSelect={setGameMode} title={`⚡ ${t.modes.speed}`} detail={t.modes.speedDetail} />
           <ModeOption value="intro" current={gameMode} onSelect={setGameMode} title={`🎧 ${t.modes.intro}`} detail={t.modes.introDetail} />
+          <ModeOption value="shared" current={gameMode} onSelect={setGameMode} title={`🎶 ${t.modes.shared}`} detail={t.modes.sharedDetail} />
         </div>
       </section>
 
