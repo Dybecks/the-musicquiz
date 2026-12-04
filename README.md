@@ -213,11 +213,13 @@ Setup asks one thing per screen, in three steps:
 
 ### Fetched a few songs at a time
 
-Playlist lists aren't loaded up front. **Use N playlists** fetches one
-batch (one request, a dozen or more songs) and the game starts; whenever only a few songs
-are left in the deck, the next batch is fetched in the background. A short game therefore
-costs two or three requests. Each batch is a random pick, so the songs stay random within
-what you chose, and a page that was fetched once is not fetched again. Where to fetch the
+Playlist lists aren't loaded all at once. **Use N playlists** reads pages of 50 songs, in
+random order, into a pool of up to about 300 songs (for most playlists that is all of
+them, at most six requests), then deals a dozen songs drawn uniformly at random from the
+whole pool, and the game starts. Whenever only a few songs are left in the deck, the next
+songs are drawn from the pool in the background; more pages are read only when the pool
+runs low. So the songs are well shuffled across everything you chose, not played in
+playlist order, and a page that was read once is not read again. Where to fetch the
 next batch from is saved with the game, so a reload carries on. **Use my last list** starts
 with the songs from last time and fetches new ones from where it left off.
 
@@ -232,11 +234,11 @@ it makes **no Spotify requests** at all and works without a login. If a pick has
 
 Opening the screen makes ONE request (`/me/playlists`) that lists up to 50 playlists with
 name, cover and number of songs; **Show more** fetches the next 50 only when tapped. Tick
-the playlists to use. Each batch is one random page of 50 songs from one of them (bigger
-playlists are picked more often). Songs that look like reissues (a compilation, an album
+the playlists to use. Pages are read from all of them at random (bigger playlists have
+more pages, so they come up more often). Songs that look like reissues (a compilation, an album
 called "Remastered" or "Greatest Hits", or a title like "Song - Remastered 2011") need a
-search for the original year; at most three are checked per batch, and everything else is
-dated by its album. Year lookups are remembered in the browser.
+search for the original year; at most three are checked per batch (the rest wait in the
+pool for a later one), and everything else is dated by its album. Year lookups are remembered in the browser.
 
 If Spotify answers "too many requests" with a short pause (up to two minutes), the loading
 screen counts down and carries on by itself.
