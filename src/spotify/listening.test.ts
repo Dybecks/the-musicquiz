@@ -93,7 +93,10 @@ describe('a wide range of years', () => {
 
   it('picks evenly until a decade runs out, and leaves the rest', () => {
     const dated = [1975, 1985, 1985, 1995, 1995, 1995, 1995, 1995].map((year) => ({ year }));
-    const { picked, left } = spreadPick(dated, 6);
+    // A fixed sequence, so the random decade choice can't make this flaky.
+    let n = 0;
+    const rng = () => (n++ % 3) / 3;
+    const { picked, left } = spreadPick(dated, 6, rng);
     expect(new Set(picked.map((d) => Math.floor(d.year / 10))).size).toBe(3);
     expect(picked.length + left.length).toBe(dated.length);
   });
