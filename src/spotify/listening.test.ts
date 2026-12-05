@@ -23,7 +23,7 @@ vi.mock('./api', async (original) => ({
   },
 }));
 
-const { dealFromPool, fetchBatch, newPlaylistPlan, songsFromLinks, startList } = await import('./listening');
+const { dealFromPool, fetchBatch, newPlaylistPlan, songsFromLinks, spreadPick, startList } = await import('./listening');
 const playlist = { id: 'pl', name: 'Mine', owner: 'me', image: null, tracks: SIZE };
 const numberOf = (id: string) => Number(id.replace(/^sp:t/, ''));
 
@@ -70,6 +70,53 @@ describe('songs from playlists', () => {
     expect(checked).toHaveLength(2);
     expect(songs).toHaveLength(2);
     expect(rest).toHaveLength(4);
+  });
+});
+
+describe('a wide range of years', () => {
+  it('spreads the songs over the decades, however few songs a decade has', async () => {
+    // 5 songs from the 1990s, 95 from the 2000s.
+    const pool = Array.from({ length: 100 }, (_, n) => ({
+      ...track(n),
+      album: { name: 'Album', album_type: 'album', release_date: String(n < 5 ? 1995 : 2005) },
+    }));
+    let nineties = 0;
+    for (let i = 0; i < 200; i++) {
+      const { songs, rest } = await dealFromPool(pool, 10, {}, async () => null);
+      expect(songs).toHaveLength(10);
+      expect(rest).toHaveLength(90);
+      nineties += songs.filter((s) => s.year < 2000).length;
+    }
+    // A plain random pick would give about 0.5 per deal.
+    expect(nineties / 200).toBeGreaterThan(3);
+  });
+
+  it('picks evenly until a decade runs out, and leaves the rest', () => {
+    const dated = [1975, 1985, 1985, 1995, 1995, 1995, 1995, 1995].map((year) => ({ year }));
+    const { picked, left } = spreadPick(dated, 6);
+    expect(new Set(picked.map((d) => Math.floor(d.year / 10))).size).toBe(3);
+    expect(picked.length + left.length).toBe(dated.length);
+  });
+
+  it('dates a reissue of a catalogue song without a search', async () => {
+    const known = CATALOG.find((s) => s.year < 1990)!;
+    const reissue: PoolTrack = {
+      id: 'reissue',
+      name: `${known.title} - 2011 Remaster`,
+      artists: [{ id: 'x', name: known.artist }],
+      album: { name: 'Greatest Hits', album_type: 'compilation', release_date: '2011' },
+    };
+    const { songs } = await dealFromPool([reissue], 1, {}, async () => {
+      throw new Error('no search expected');
+    }, 0);
+    expect(songs.map((s) => s.year)).toEqual([known.year]);
+  });
+
+  it('reads a page of every playlist before a second page of any', async () => {
+    requests.length = 0;
+    const small = { ...playlist, id: 'small', tracks: 40 };
+    await startList(newPlaylistPlan([{ ...playlist, tracks: 2000 }, small]), undefined, 12);
+    expect(requests.slice(0, 2).some((r) => r.includes('/small/'))).toBe(true);
   });
 });
 
