@@ -552,6 +552,28 @@ function nextIndex(state: Pick<GameState, 'currentPlayerIndex' | 'round'>, playe
   return { index: state.currentPlayerIndex, round, players: out };
 }
 
+/**
+ * Gives a song a better year (found after it was dealt, see
+ * src/facts/yearCheck.ts): every copy waiting in the deck, and the song now
+ * playing as long as nothing about it depends on the old year yet (no spot
+ * locked in, no question asked about it, not a second try or a steal).
+ */
+export function correctYear(state: GameState, songId: string, year: number): GameState {
+  const fix = (s: Song) => (s.id === songId && s.year !== year ? { ...s, year } : s);
+  const deck = state.deck.some((s) => s.id === songId && s.year !== year) ? state.deck.map(fix) : state.deck;
+  const current =
+    state.current?.id === songId &&
+    state.current.year !== year &&
+    state.phase === 'guessing' &&
+    !asksQuestion(modeOf(state)) &&
+    !state.stealing &&
+    state.powers?.missedSlot === undefined &&
+    Object.keys(state.picks ?? {}).length === 0
+      ? fix(state.current)
+      : state.current;
+  return deck === state.deck && current === state.current ? state : { ...state, deck, current };
+}
+
 /** Move on after a reveal: either the game is won, or the next player draws. */
 export function nextTurn(state: GameState): GameState {
   if (state.phase !== 'revealed') return state;

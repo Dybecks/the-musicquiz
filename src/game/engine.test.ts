@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, canUsePower, clipMs, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, canUsePower, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -556,5 +556,31 @@ describe('shared', () => {
     const view = gameView(g)!;
     expect(view.picked).toEqual(['p1']);
     expect(JSON.stringify(view)).not.toContain('picks');
+  });
+});
+
+describe('correctYear', () => {
+  const game = () => createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, rng: noShuffle });
+  it('fixes the song playing while nobody has placed it', () => {
+    const g = game();
+    const id = g.current!.id;
+    expect(correctYear(g, id, 1901).current!.year).toBe(1901);
+  });
+  it('fixes a song waiting in the deck', () => {
+    const g = game();
+    const id = g.deck[0].id;
+    expect(correctYear(g, id, 1901).deck[0].year).toBe(1901);
+  });
+  it('leaves the song alone once it has been placed', () => {
+    const g = placeCurrent(game(), 0);
+    expect(correctYear(g, g.lastGuess!.song.id, 1901)).toBe(g);
+  });
+  it('leaves the song playing alone when a question about it is showing', () => {
+    const g = createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, rng: noShuffle, mode: 'decades' });
+    expect(correctYear(g, g.current!.id, 1901).current).toBe(g.current);
+  });
+  it('returns the same state when nothing changes', () => {
+    const g = game();
+    expect(correctYear(g, 'nope', 1901)).toBe(g);
   });
 });

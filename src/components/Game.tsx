@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { addSongs, applyPower, clipMs, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
+import { addSongs, applyPower, clipMs, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -12,6 +12,7 @@ import { createYouTubePlayback } from '../youtube/playback';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
+import { betterYear } from '../facts/yearCheck';
 import { SongArt } from './SongArt';
 import { Timeline } from './Timeline';
 import type { HostRoom } from '../multiplayer/useHostRoom';
@@ -73,10 +74,44 @@ function useRefill(state: GameState, onChange: (s: GameState) => void): string |
   return note;
 }
 
+/** Songs checked ahead of the one playing (see useYearCheck). */
+const YEAR_CHECK_AHEAD = 2;
+
+/**
+ * Checks the year of the song playing and the next few against their fun
+ * fact (src/facts/yearCheck.ts), and gives a song the fact's year when the
+ * card's is later than the song. Songs further ahead are checked while
+ * earlier ones play, so their cards are right before they come up.
+ */
+function useYearCheck(state: GameState, onChange: (s: GameState) => void): void {
+  const latest = useRef(state);
+  latest.current = state;
+  const checked = useRef(new Set<string>());
+  const songs = [state.current, ...state.deck.slice(0, YEAR_CHECK_AHEAD)];
+  const key = songs.map((s) => s?.id ?? '').join('|');
+  useEffect(() => {
+    if (state.phase === 'finished') return;
+    for (const song of songs) {
+      if (!song || checked.current.has(song.id)) continue;
+      checked.current.add(song.id);
+      betterYear(song)
+        .then((year) => {
+          if (year === null) return;
+          const next = correctYear(latest.current, song.id, year);
+          if (next !== latest.current) onChange(next);
+        })
+        .catch(() => {});
+    }
+    // Runs again when the song playing or the next ones change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+}
+
 export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Props) {
   const t = useT();
   const tg = t.game;
   const refillNote = useRefill(state, onChange);
+  useYearCheck(state, onChange);
   const voters = host.room && state.phase === 'guessing' ? activeVoters(host.room, state) : null;
   const votes = voters ? votesBySlot(voters) : undefined;
   const answerVotes = voters ? votesByAnswer(voters) : undefined;

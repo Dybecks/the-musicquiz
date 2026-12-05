@@ -164,9 +164,10 @@ export function withContributor(deck: PersonalDeck | null, contributor: Contribu
   return { version: 1, contributors };
 }
 
-// Album names that suggest a later release of older songs.
+// Album names that suggest a later release of older songs. Soundtracks are
+// often full of older songs too ("Guardians of the Galaxy: Awesome Mix").
 const REISSUE_WORDS =
-  /\b(remaster(ed)?|deluxe|anniversary|expanded|edition|greatest|best of|hits|collection|essential|anthology|definitive|ultimate|gold|platinum|classics|reissue|live|years|retrospective|complete|the very best)\b/i;
+  /\b(remaster(ed|s)?|deluxe|anniversary|expanded|edition|greatest|best of|hits|collection|essential|anthology|definitive|ultimate|gold|platinum|classics|reissue|live|years|retrospective|complete|the very best|singles|box ?set|originals|number ones|favou?rites|legacy|jubilee|now that's what i call|soundtrack|motion picture|music from)\b/i;
 
 /**
  * Whether the album year may be later than the song's first release, so the
