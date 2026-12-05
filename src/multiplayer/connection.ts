@@ -28,6 +28,13 @@ export async function makePeer(id?: string): Promise<Peer> {
 }
 
 const RETRY_MS = 3000;
+/**
+ * Phones on Wi-Fi or mobile data drop out for a moment now and then. A phone
+ * gone for less than this is still counted as in the game on the host (its
+ * vote and lock kept), and a phone shows "reconnecting" only after this long,
+ * so a short blip changes nothing on any screen.
+ */
+export const GRACE_MS = 8000;
 
 export type HostStatus =
   | { kind: 'opening' }
@@ -62,6 +69,8 @@ export function openHost(code: string, handlers: HostHandlers): HostLink {
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** Open connections, by member id. */
   const conns = new Map<string, DataConnection>();
+  /** Phones whose connection dropped: they count as left only if not back within GRACE_MS. */
+  const leaving = new Map<string, ReturnType<typeof setTimeout>>();
 
   const start = async (roomCode: string) => {
     handlers.onStatus({ kind: 'opening' });
@@ -86,6 +95,8 @@ export function openHost(code: string, handlers: HostHandlers): HostLink {
         if (msg.type === 'hello') {
           if (typeof msg.memberId !== 'string' || !msg.memberId) return;
           memberId = msg.memberId.slice(0, 40);
+          clearTimeout(leaving.get(memberId));
+          leaving.delete(memberId);
           const old = conns.get(memberId);
           if (old && old !== conn) old.close();
           conns.set(memberId, conn);
@@ -93,10 +104,17 @@ export function openHost(code: string, handlers: HostHandlers): HostLink {
         if (memberId) handlers.onMessage(memberId, msg);
       });
       const gone = () => {
-        if (memberId && conns.get(memberId) === conn) {
-          conns.delete(memberId);
-          handlers.onLeave(memberId);
-        }
+        const id = memberId;
+        if (!id || conns.get(id) !== conn) return;
+        conns.delete(id);
+        clearTimeout(leaving.get(id));
+        leaving.set(
+          id,
+          setTimeout(() => {
+            leaving.delete(id);
+            if (!closed && !conns.has(id)) handlers.onLeave(id);
+          }, GRACE_MS),
+        );
       };
       conn.on('close', gone);
       conn.on('error', gone);
@@ -145,6 +163,8 @@ export function openHost(code: string, handlers: HostHandlers): HostLink {
       if (closed) return;
       closed = true;
       clearTimeout(timer);
+      for (const t of leaving.values()) clearTimeout(t);
+      leaving.clear();
       let said = false;
       for (const conn of conns.values()) {
         if (!conn.open) continue;
@@ -182,19 +202,52 @@ export interface ClientLink {
 /**
  * Joins the room `code`. Once joined, a lost connection is retried until
  * `close` is called, so a host reload or a phone going to sleep is survived.
+ * A short drop is retried quietly: "reconnecting" is reported only once the
+ * phone has been away for GRACE_MS.
  */
 export function joinRoom(code: string, memberId: string, name: string, handlers: ClientHandlers): ClientLink {
   let peer: Peer | null = null;
   let conn: DataConnection | null = null;
   let closed = false;
   let joined = false;
+  /** Retries since the connection was last open: the first one goes quickly. */
+  let attempts = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let serverTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Shows "reconnecting" if the phone isn't back in time. */
+  let graceTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const connected = () => {
+    clearTimeout(graceTimer);
+    graceTimer = undefined;
+    attempts = 0;
+    handlers.onStatus({ kind: 'connected' });
+  };
+
+  const away = () => {
+    if (!joined) return handlers.onStatus({ kind: 'reconnecting' });
+    if (graceTimer) return;
+    graceTimer = setTimeout(() => !closed && handlers.onStatus({ kind: 'reconnecting' }), GRACE_MS);
+  };
 
   const retry = () => {
     if (closed) return;
     clearTimeout(timer);
-    handlers.onStatus({ kind: 'reconnecting' });
-    timer = setTimeout(connect, RETRY_MS);
+    away();
+    timer = setTimeout(connect, attempts++ === 0 ? 300 : RETRY_MS);
+  };
+
+  /**
+   * Lost the PeerJS server, which only introduces phones to the host. An
+   * open connection to the host keeps working without it: keep it, and get
+   * back to the server in the background for when it is needed.
+   */
+  const serverLost = (p: Peer) => {
+    if (!conn?.open) return retry();
+    clearTimeout(serverTimer);
+    serverTimer = setTimeout(() => {
+      if (!closed && !p.destroyed && p.disconnected) p.reconnect();
+    }, RETRY_MS);
   };
 
   const connect = () => {
@@ -208,7 +261,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     conn = c;
     c.on('open', () => {
       joined = true;
-      handlers.onStatus({ kind: 'connected' });
+      connected();
       c.send({ type: 'hello', memberId, name } satisfies ClientMessage);
     });
     c.on('data', (data) => {
@@ -217,6 +270,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
       else if (msg?.type === 'songs-added') handlers.onSongsAdded?.(msg.added, msg.skipped ?? 0);
       else if (msg?.type === 'closed') {
         closed = true;
+        clearTimeout(graceTimer);
         handlers.onStatus({ kind: 'closed', reason: msg.reason });
         peer?.destroy();
       }
@@ -235,8 +289,11 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     }
     if (closed) return p.destroy();
     peer = p;
-    p.on('open', connect);
-    p.on('disconnected', retry);
+    // Back on the server: connect, unless the connection to the host never went away.
+    p.on('open', () => {
+      if (!conn?.open) connect();
+    });
+    p.on('disconnected', () => serverLost(p));
     p.on('error', (err) => {
       if (closed || peer !== p) return;
       if (err.type === 'peer-unavailable' && !joined) {
@@ -248,9 +305,11 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
         handlers.onStatus({ kind: 'error', message: msg().errors.noWebRtcJoin });
       } else if (p.destroyed) {
         // This peer is gone for good: start over with a new one.
-        handlers.onStatus({ kind: 'reconnecting' });
+        away();
         clearTimeout(timer);
         timer = setTimeout(() => void setupPeer(), RETRY_MS);
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(err.type)) {
+        serverLost(p);
       } else {
         retry();
       }
@@ -267,6 +326,8 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     close() {
       closed = true;
       clearTimeout(timer);
+      clearTimeout(serverTimer);
+      clearTimeout(graceTimer);
       conn?.close();
       peer?.destroy();
     },
