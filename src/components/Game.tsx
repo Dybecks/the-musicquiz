@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { addSongs, applyPower, clipMs, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player } from '../game/engine';
+import { addSongs, applyPower, clipMs, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -22,7 +22,7 @@ import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { SharePanel } from './SharePanel';
-import { msg, useLang, useT } from '../i18n';
+import { msg, useLang, useT, type Messages } from '../i18n';
 import { SongNotFoundError } from '../spotify/playback';
 import { PlayerBar, type Clock } from './PlayerBar';
 
@@ -677,6 +677,11 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '';
   const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
   const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
+  // Where each wrong team thought the song belonged, as a span of years on its timeline.
+  const misses = (shared ?? [{ playerId: guess.playerId, slot: guess.slot, correct }])
+    .filter((r) => !r.correct)
+    .map((r) => ({ playerId: r.playerId, span: guessedSpan(players.find((p) => p.id === r.playerId)?.timeline ?? [], r.slot, t.game) }))
+    .filter((m): m is { playerId: string; span: string } => m.span !== null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => scrollToReveal(box.current), [song.id]);
   return (
@@ -702,6 +707,11 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
           <p className="mode-note out">{tm.sharedWrong(wrong)}</p>
         </>
       )}
+      {misses.map((m) => (
+        <p key={m.playerId} className="mode-note out guessed">
+          {t.game.guessed(nameOf(m.playerId), m.span)}
+        </p>
+      ))}
       {bonus && <BonusOutcome result={bonus} />}
       {guess.coin && <p className="mode-note">{tm.coinEarned}</p>}
       {guess.timeout && <p className="mode-note out">{tm.timeout}</p>}
@@ -724,6 +734,21 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
       <FunFact song={song} />
     </div>
   );
+}
+
+/**
+ * The years around a spot on a timeline, as "between 1964 and 1990". Null when there is
+ * nothing to show: an empty timeline, or no spot picked (the time ran out).
+ */
+export function guessedSpan(
+  cards: readonly Song[],
+  slot: number,
+  t: Pick<Messages['game'], 'guessedBefore' | 'guessedAfter' | 'guessedBetween'>,
+): string | null {
+  if (!cards.length || slot < 0 || slot > cards.length) return null;
+  if (slot === 0) return t.guessedBefore(cards[0].year);
+  if (slot === cards.length) return t.guessedAfter(cards[cards.length - 1].year);
+  return t.guessedBetween(cards[slot - 1].year, cards[slot].year);
 }
 
 /**
