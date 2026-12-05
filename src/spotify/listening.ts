@@ -8,10 +8,12 @@ import { shuffle, type Rng, type Song } from '../game/engine';
 import { RateLimitError, spotifyGet, SpotifyError } from './api';
 import { msg } from '../i18n';
 import { SEARCH_GENRE_DEFS } from '../data/searchGenres';
-import { catalogSong, catalogSongs } from '../data/catalog';
+import { CATALOG, catalogSong, catalogSongs } from '../data/catalog';
 import {
+  cleanTitle,
   earliestYear,
   needsYearCheck,
+  normalizeKey,
   releaseYear,
   trackToSong,
   uniqueTracks,
@@ -30,10 +32,14 @@ export const MAX_GENRES = 4;
 const PLAYLIST_PAGE = 50;
 /** Tracks per playlist request. */
 const TRACK_PAGE = 50;
-/** Songs fetched before the game starts; more are fetched while playing. */
-export const FIRST_BATCH = 12;
+/**
+ * Songs dealt before the game starts; more are fetched while playing. Dealing
+ * costs no requests (the pool is read either way), so a big first deal gives
+ * the game a wide mix of years from the start.
+ */
+export const FIRST_BATCH = 40;
 /** Songs dealt per batch while playing. */
-const BATCH = 20;
+const BATCH = 25;
 /**
  * Tracks read from the playlists and kept to draw from. Songs are drawn at
  * random from all of them, so a game mixes every part of the playlists
@@ -42,8 +48,14 @@ const BATCH = 20;
 const POOL_TARGET = 300;
 /** At most this many playlist pages are read per batch. */
 const READS_PER_BATCH = 6;
-/** At most this many original-year searches per batch. */
+/** At most this many original-year searches per batch while playing. */
 const YEAR_CHECKS_PER_BATCH = 3;
+/**
+ * At most this many before the game starts. Reissues and compilations ("2011
+ * Remaster", "Greatest Hits") are mostly older songs, so leaving them for
+ * later would make the first songs lean towards recent years.
+ */
+const START_YEAR_CHECKS = 10;
 /**
  * Requests are sent one after the other with a short pause, so a list never
  * comes as a burst; Spotify answers bursts with "too many requests".
@@ -179,11 +191,55 @@ const slim = (t: PoolTrack): PoolTrack => ({
   album: { name: t.album.name, album_type: t.album.album_type, release_date: t.album.release_date },
 });
 
+/** Original years of catalogue songs, by title and artist: known without a search. */
+let catalogYears: Map<string, number> | null = null;
+const catalogKey = (title: string, artist: string) => `${normalizeKey(cleanTitle(title))}|${normalizeKey(artist)}`;
+function catalogYear(t: PoolTrack): number | undefined {
+  if (!catalogYears) {
+    catalogYears = new Map();
+    for (const s of CATALOG) {
+      const key = catalogKey(s.title, s.artist);
+      catalogYears.set(key, Math.min(s.year, catalogYears.get(key) ?? Infinity));
+    }
+  }
+  return catalogSong(t.id)?.year ?? catalogYears.get(catalogKey(t.name, t.artists[0]?.name ?? ''));
+}
+
+/** The track's year without a search; undefined when it needs one, null when it has none. */
+function yearWithoutSearch(t: PoolTrack, yearCache: Record<string, number | null>): number | null | undefined {
+  if (t.id in yearCache) return yearCache[t.id];
+  const known = catalogYear(t);
+  if (known != null) return known;
+  return needsYearCheck(t) ? undefined : releaseYear(t.album.release_date);
+}
+
 /**
- * Draws up to `want` songs from `pool` in a uniformly random order. A track
- * whose original year is unknown (a reissue) needs a search: `yearOf` gets
- * at most `yearChecks` of those, the rest stay in the pool for a later batch.
- * Tracks with no year at all are dropped.
+ * Picks up to `want` of `dated` spread over the decades: each pick takes a
+ * random song from a random decade, so a decade with a handful of songs comes
+ * up as often as one with hundreds, until it runs out.
+ */
+export function spreadPick<T extends { year: number }>(dated: readonly T[], want: number, rng: Rng = Math.random): { picked: T[]; left: T[] } {
+  const groups = new Map<number, T[]>();
+  for (const d of shuffle(dated, rng)) {
+    const decade = Math.floor(d.year / 10) * 10;
+    groups.set(decade, [...(groups.get(decade) ?? []), d]);
+  }
+  const lists = [...groups.values()];
+  const picked: T[] = [];
+  while (picked.length < want && lists.length) {
+    const i = Math.min(lists.length - 1, Math.floor(rng() * lists.length));
+    picked.push(lists[i].pop()!);
+    if (lists[i].length === 0) lists.splice(i, 1);
+  }
+  return { picked, left: lists.flat() };
+}
+
+/**
+ * Deals up to `want` songs from `pool`, spread over the decades (see
+ * spreadPick). Years come from the cache, the game's catalogue or the album;
+ * a reissue's original year needs a search, and `yearOf` gets at most
+ * `yearChecks` of those (if it fails, the rest wait). Unchecked reissues stay
+ * in the pool for a later batch; tracks with no year at all are dropped.
  */
 export async function dealFromPool(
   pool: readonly PoolTrack[],
@@ -193,40 +249,58 @@ export async function dealFromPool(
   yearChecks = YEAR_CHECKS_PER_BATCH,
   rng: Rng = Math.random,
 ): Promise<{ songs: Song[]; rest: PoolTrack[] }> {
-  const songs: Song[] = [];
+  const dated: { t: PoolTrack; year: number }[] = [];
   const rest: PoolTrack[] = [];
-  let checks = 0;
+  const unknown: PoolTrack[] = [];
   for (const t of shuffle(pool, rng)) {
-    if (songs.length >= want) {
-      rest.push(t);
-      continue;
-    }
-    let year: number | null;
-    if (t.id in yearCache) year = yearCache[t.id];
-    else if (!needsYearCheck(t)) year = releaseYear(t.album.release_date);
-    else if (checks < yearChecks) {
-      checks++;
-      year = await yearOf(t);
-      yearCache[t.id] = year;
-    } else {
-      rest.push(t);
-      continue;
-    }
-    if (year != null) songs.push(trackToSong(t, year));
+    const year = yearWithoutSearch(t, yearCache);
+    if (year === undefined) unknown.push(t);
+    else if (year !== null) dated.push({ t, year });
   }
-  return { songs, rest };
+  let checks = 0;
+  for (const t of unknown) {
+    if (checks >= yearChecks) {
+      rest.push(t);
+      continue;
+    }
+    checks++;
+    let year: number | null;
+    try {
+      year = await yearOf(t);
+    } catch {
+      // Out of requests for now: the rest wait for a later batch.
+      checks = yearChecks;
+      rest.push(t);
+      continue;
+    }
+    yearCache[t.id] = year;
+    if (year != null) dated.push({ t, year });
+  }
+  const { picked, left } = spreadPick(dated, want, rng);
+  return { songs: picked.map(({ t, year }) => trackToSong(t, year)), rest: [...rest, ...left.map((d) => d.t)] };
 }
 
 /**
- * Reads random unread pages of the chosen playlists (bigger playlists have
- * more pages, so they come up more often) until the pool is big enough, then
- * draws `want` songs at random from the whole pool.
+ * Unread pages of the playlists read the fewest times so far: every chosen
+ * playlist gets a page in the pool before any gets a second one, so a small
+ * playlist next to a big one is still in the mix from the start.
  */
-async function playlistBatch(plan: RefillPlan, want: number, rng: Rng = Math.random): Promise<Batch> {
+function nextPageOptions(plan: RefillPlan) {
+  const options = pageOptions(plan);
+  const fewest = Math.min(...options.map(({ p }) => plan.asked[p.id]?.length ?? 0));
+  return options.filter(({ p }) => (plan.asked[p.id]?.length ?? 0) === fewest);
+}
+
+/**
+ * Reads random unread pages of the chosen playlists, taking turns between
+ * them, until the pool is big enough, then deals `want` songs from the whole
+ * pool, spread over the decades.
+ */
+async function playlistBatch(plan: RefillPlan, want: number, yearChecks: number, rng: Rng = Math.random): Promise<Batch> {
   let next: RefillPlan = { ...plan, pool: plan.pool ?? [] };
   const known = new Set(next.pool!.map((t) => t.id));
   for (let reads = 0; next.pool!.length < POOL_TARGET && reads < READS_PER_BATCH; reads++) {
-    const options = pageOptions(next);
+    const options = nextPageOptions(next);
     if (options.length === 0) break;
     const { p, offset } = options[Math.floor(rng() * options.length)];
     if (reads > 0) await pause(PAUSE_MS);
@@ -248,7 +322,12 @@ async function playlistBatch(plan: RefillPlan, want: number, rng: Rng = Math.ran
     next = { ...next, pool: [...next.pool!, ...fresh], asked: { ...next.asked, [p.id]: [...(next.asked[p.id] ?? []), offset] } };
   }
   const yearCache = readYearCache();
-  const { songs, rest } = await dealFromPool(next.pool!, want, yearCache, searchOriginalYear, YEAR_CHECKS_PER_BATCH, rng);
+  let searches = 0;
+  const yearOf = async (t: PoolTrack) => {
+    if (searches++ > 0) await pause(PAUSE_MS);
+    return searchOriginalYear(t);
+  };
+  const { songs, rest } = await dealFromPool(next.pool!, want, yearCache, yearOf, yearChecks, rng);
   writeYearCache(yearCache);
   next = { ...next, pool: rest };
   const done = rest.length === 0 && pageOptions(next).length === 0;
@@ -345,8 +424,8 @@ export async function songsFromLinks(
  * Fetches the next batch of songs for a list. A game saved by an earlier
  * version may still hold a genre plan: it gets no more songs.
  */
-export function fetchBatch(plan: RefillPlan, want = BATCH): Promise<Batch> {
-  return plan.kind === 'playlists' ? playlistBatch(plan, want) : Promise.resolve({ songs: [], plan: null });
+export function fetchBatch(plan: RefillPlan, want = BATCH, yearChecks = YEAR_CHECKS_PER_BATCH): Promise<Batch> {
+  return plan.kind === 'playlists' ? playlistBatch(plan, want, yearChecks) : Promise.resolve({ songs: [], plan: null });
 }
 
 /** Fetches the first few songs, one batch (request) after another, until there are enough to start. */
@@ -362,7 +441,7 @@ export async function startList(
   while (next && (tries === 0 || songs.length < want) && tries < 5) {
     onProgress({ label, done: Math.min(songs.length, want), total: want });
     try {
-      const batch = await fetchBatch(next, want - songs.length);
+      const batch = await fetchBatch(next, want - songs.length, tries === 0 ? START_YEAR_CHECKS : YEAR_CHECKS_PER_BATCH);
       songs = mergeById([...songs, ...batch.songs]);
       next = batch.plan;
     } catch (e) {
