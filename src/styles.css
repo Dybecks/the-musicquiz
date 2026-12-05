@@ -239,6 +239,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .board .turn { order: 1; }
 .board .board-timeline { order: 2; }
 .board .action-bar { order: 3; }
+.board .missed-songs { order: 4; }
+.missed-songs { margin: 0 0 14px; text-align: center; }
+.missed-songs .missed-list { margin-top: 10px; text-align: left; }
 
 .finished { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 18px; }
 .finished h1, .finished > button { grid-column: 1 / -1; }
@@ -269,6 +272,8 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
   .board .panel { margin-bottom: 0; }
   .board .action-bar { position: static; margin: 14px 0 0; }
   .board .action-bar button { box-shadow: none; }
+  .board .missed-songs { margin: 12px 0 0; }
+  .board .missed-list { max-height: 40vh; overflow-y: auto; }
   .app:has(.game) { max-width: 1180px; }
 }
 

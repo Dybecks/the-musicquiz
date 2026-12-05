@@ -108,7 +108,9 @@ deciding for a team they aren't on. Phones never receive the song that is playin
 timelines, votes and the reveal. The host can still tap a spot and lock in for a team, for
 example when someone's phone stops responding, and a team with nobody on a phone plays on the
 host's screen as before. Phones reconnect by themselves after a reload or a dropped
-connection, and so does the room after the host's page reloads.
+connection, and so does the room after the host's page reloads. A phone that drops out for
+a few seconds is still counted as in the game, with its vote and lock kept, and no screen
+shows anything about it unless it stays away for more than eight seconds.
 
 ### Adding your own songs from a phone (optional)
 

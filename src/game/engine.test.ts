@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, canUsePower, clipMs, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, canUsePower, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -80,6 +80,19 @@ describe('game flow', () => {
     g = placeCurrent(g, wrongSlot);
     expect(g.lastGuess?.correct).toBe(false);
     expect(g.players[0].timeline).toHaveLength(1);
+  });
+
+  it('lists the songs placed wrong, and keeps them after they are dealt again', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 99, songs: songs.slice(0, 3), rng: noShuffle });
+    const missed = g.current!;
+    g = placeCurrent(g, 99);
+    expect(g.misses).toEqual([{ song: missed, playerIds: ['p1'] }]);
+    expect(gameView(g)?.misses).toEqual(g.misses);
+    g = nextTurn(g); // the missed song is dealt again
+    expect(g.misses).toEqual([{ song: missed, playerIds: ['p1'] }]);
+    const start = g.players[1].timeline[0].year;
+    g = placeCurrent(g, g.current!.year < start ? 0 : 1); // right this time
+    expect(g.misses).toHaveLength(1);
   });
 
   it('ends the game when a player reaches the target', () => {
@@ -512,6 +525,7 @@ describe('shared', () => {
     expect(g.lastGuess?.shared?.map((r) => r.correct)).toEqual([true, false, true]);
     expect(g.players.map((p) => p.timeline.includes(song))).toEqual([true, false, true]);
     expect(g.missed ?? []).not.toContain(song);
+    expect(g.misses).toEqual([{ song, playerIds: ['p2'] }]);
   });
 
   it('starts the next song with the next team, one round per song', () => {
@@ -556,5 +570,31 @@ describe('shared', () => {
     const view = gameView(g)!;
     expect(view.picked).toEqual(['p1']);
     expect(JSON.stringify(view)).not.toContain('picks');
+  });
+});
+
+describe('correctYear', () => {
+  const game = () => createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, rng: noShuffle });
+  it('fixes the song playing while nobody has placed it', () => {
+    const g = game();
+    const id = g.current!.id;
+    expect(correctYear(g, id, 1901).current!.year).toBe(1901);
+  });
+  it('fixes a song waiting in the deck', () => {
+    const g = game();
+    const id = g.deck[0].id;
+    expect(correctYear(g, id, 1901).deck[0].year).toBe(1901);
+  });
+  it('leaves the song alone once it has been placed', () => {
+    const g = placeCurrent(game(), 0);
+    expect(correctYear(g, g.lastGuess!.song.id, 1901)).toBe(g);
+  });
+  it('leaves the song playing alone when a question about it is showing', () => {
+    const g = createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, rng: noShuffle, mode: 'decades' });
+    expect(correctYear(g, g.current!.id, 1901).current).toBe(g.current);
+  });
+  it('returns the same state when nothing changes', () => {
+    const g = game();
+    expect(correctYear(g, 'nope', 1901)).toBe(g);
   });
 });

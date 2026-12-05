@@ -109,6 +109,8 @@ describe('needsYearCheck', () => {
     expect(needsYearCheck(t('Bohemian Rhapsody', 'A Night at the Opera (2011 Remaster)'))).toBe(true);
     expect(needsYearCheck(t('Bohemian Rhapsody', 'Greatest Hits'))).toBe(true);
     expect(needsYearCheck(t('Bohemian Rhapsody', 'Now 80s', 'compilation'))).toBe(true);
+    expect(needsYearCheck(t('Hooked on a Feeling', 'Guardians of the Galaxy: Awesome Mix Vol. 1 (Original Motion Picture Soundtrack)'))).toBe(true);
+    expect(needsYearCheck(t('Dancing Queen', 'The Singles (The First Ten Years)'))).toBe(true);
     expect(needsYearCheck(t('Bohemian Rhapsody - Remastered 2011', 'A Night at the Opera'))).toBe(true);
   });
 });

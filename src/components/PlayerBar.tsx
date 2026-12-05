@@ -108,7 +108,12 @@ export function PlayerBar({ playing, canPlay, status, progress, onToggle, onSeek
                     aria-label={tg.seekAria}
                     aria-valuetext={`${time(shown)} / ${time(duration)}`}
                     style={{ ['--pct' as string]: `${pct}%` }}
-                    onChange={(e) => setDrag(Number(e.target.value))}
+                    onChange={(e) => {
+                      // React also calls this on the "change" that ends the drag, after the
+                      // handle snapped the new spot to a whole second: that would start a new
+                      // drag that never ends and freeze the bar. The listener above handles it.
+                      if (e.nativeEvent.type === 'input') setDrag(Number(e.target.value));
+                    }}
                   />
                   <span className="player-time">{duration > 0 ? time(duration) : '–:––'}</span>
                 </>

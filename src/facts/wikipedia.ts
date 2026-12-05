@@ -210,3 +210,53 @@ export async function findFact(song: Song, fetcher: Fetcher = (url) => fetch(url
   const artistPage = pickArtistPage(await search(`${artist} ${words.artist}`, fetcher, lang), song.artist, lang);
   return artistPage ? toFact(artistPage, 'artist', lang) : null;
 }
+
+// ---- The year the fact gives ----
+
+const YEAR = String.raw`(1[89]\d\d|20\d\d)`;
+/** Phrases that date the song's own release, per Wikipedia language. "Re-released" is left out. */
+const RELEASED: Record<Lang, RegExp[]> = {
+  en: [
+    new RegExp(String.raw`(?<!re-?)\b(?:released|issued)\b[^.;]{0,60}?\b${YEAR}\b`, 'gi'),
+    new RegExp(String.raw`\b${YEAR}\s+(?:[a-z-]+\s+){0,2}(?:song|single|album|ep|track)\b`, 'gi'),
+  ],
+  sv: [
+    new RegExp(String.raw`\b(?:släpptes|släppt|utgavs|utgiven|gavs ut|kom ut|lanserades)\b[^.;]{0,60}?\b${YEAR}\b`, 'gi'),
+    new RegExp(String.raw`\b(?:sång|låt|singel|album|skiva)\w*\b[^.;]{0,40}?\bfrån\s+(?:år\s+)?${YEAR}\b`, 'gi'),
+  ],
+};
+/** Words that, just before the artist's name, say the artist performs the song: "a song by …". */
+const PERFORMER = /\b(by|av|med|from|recorded|performed|sung|inspelad|framförd|sjungen)\b/;
+/** Words that say the artist only wrote it: "written by …", unless also "and recorded by". */
+const WRITER = /\b(written|composed|skriven|skrivet|komponerad)\b/;
+
+/** Sentences of a plain text, roughly. */
+const sentences = (text: string) => text.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [text];
+
+/**
+ * The year the fact says the song came out, when it is the song's own
+ * Wikipedia article and its first sentence names the artist as the one who
+ * performs it (so a cover is never dated by the original). The earliest year
+ * given for a release in the first two sentences; null when none is.
+ */
+export function statedYear(fact: SongFact, artist: string, lang: Lang = 'en'): number | null {
+  if (fact.about !== 'song' || !fact.url) return null;
+  const [first = '', second = ''] = sentences(fact.text);
+  const words = ` ${normalize(first)} `;
+  const performs = artistNames(artist).some((name) => {
+    const at = words.indexOf(` ${name} `);
+    if (at < 0) return false;
+    const before = words.slice(0, at).trim().split(' ').slice(-7).join(' ');
+    return PERFORMER.test(before) && (!WRITER.test(before) || /\b(recorded|performed|sung|inspelad|framförd)\b/.test(before));
+  });
+  if (!performs) return null;
+  const text = `${first} ${second}`;
+  let best: number | null = null;
+  for (const pattern of RELEASED[lang]) {
+    for (const m of text.matchAll(pattern)) {
+      const year = Number(m[1]);
+      if (best === null || year < best) best = year;
+    }
+  }
+  return best;
+}
