@@ -13,6 +13,7 @@ import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } fr
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
 import { SongArt } from './SongArt';
+import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { HOST_ID, gameView, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
@@ -501,6 +502,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 </>
               )}
             </div>
+            <MissedSongs misses={state.misses} players={state.players} />
           </div>
 
           <section className="panel board-timeline">
