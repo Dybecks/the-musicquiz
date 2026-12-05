@@ -82,6 +82,19 @@ describe('game flow', () => {
     expect(g.players[0].timeline).toHaveLength(1);
   });
 
+  it('lists the songs placed wrong, and keeps them after they are dealt again', () => {
+    let g = createGame({ playerNames: ['A', 'B'], targetCards: 99, songs: songs.slice(0, 3), rng: noShuffle });
+    const missed = g.current!;
+    g = placeCurrent(g, 99);
+    expect(g.misses).toEqual([{ song: missed, playerIds: ['p1'] }]);
+    expect(gameView(g)?.misses).toEqual(g.misses);
+    g = nextTurn(g); // the missed song is dealt again
+    expect(g.misses).toEqual([{ song: missed, playerIds: ['p1'] }]);
+    const start = g.players[1].timeline[0].year;
+    g = placeCurrent(g, g.current!.year < start ? 0 : 1); // right this time
+    expect(g.misses).toHaveLength(1);
+  });
+
   it('ends the game when a player reaches the target', () => {
     let g = createGame({ playerNames: ['A'], targetCards: 2, songs, rng: noShuffle });
     const start = g.players[0].timeline[0].year;
@@ -512,6 +525,7 @@ describe('shared', () => {
     expect(g.lastGuess?.shared?.map((r) => r.correct)).toEqual([true, false, true]);
     expect(g.players.map((p) => p.timeline.includes(song))).toEqual([true, false, true]);
     expect(g.missed ?? []).not.toContain(song);
+    expect(g.misses).toEqual([{ song, playerIds: ['p2'] }]);
   });
 
   it('starts the next song with the next team, one round per song', () => {

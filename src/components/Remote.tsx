@@ -20,6 +20,7 @@ import {
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { Finished, Reveal, Scoreboard } from './Game';
+import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { BonusQuestion } from './BonusQuestion';
 import { scoreOf, upNext } from '../game/engine';
@@ -448,6 +449,7 @@ function Joined({
               )}
             </div>
           )}
+          <MissedSongs misses={game.misses} players={game.players} />
         </div>
 
         <section className="panel board-timeline">
