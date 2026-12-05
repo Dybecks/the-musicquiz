@@ -13,8 +13,8 @@ import {
   cleanTitle,
   earliestYear,
   needsYearCheck,
-  normalizeKey,
   releaseYear,
+  songKey,
   trackToSong,
   uniqueTracks,
   withContributor,
@@ -123,9 +123,18 @@ function writeYearCache(years: Record<string, number | null>): void {
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The year the song first came out, searched for by its clean title (without
+ * "- 2011 Remaster" or "(Remastered)", which would only find that release
+ * again). Only releases from before the track's own album are asked for:
+ * Spotify returns at most 10 results, and for a well-known song those would
+ * otherwise be filled with later compilations and remasters.
+ */
 async function searchOriginalYear(track: SpotifyTrack & { id: string }): Promise<number | null> {
-  const title = track.name.replace(/["]/g, '').replace(/\s+-\s+.*$/, '');
-  const q = `track:"${title}" artist:"${track.artists[0].name.replace(/["]/g, '')}"`;
+  const ownYear = releaseYear(track.album.release_date);
+  const title = cleanTitle(track.name).replace(/["]/g, '');
+  const before = ownYear !== null ? ` year:1900-${ownYear - 1}` : '';
+  const q = `track:"${title}" artist:"${track.artists[0].name.replace(/["]/g, '')}"${before}`;
   try {
     const body = await spotifyGet<{ tracks?: { items: SpotifyTrack[] } }>(
       `/search?${new URLSearchParams({ q, type: 'track', limit: '10' })}`,
@@ -193,22 +202,25 @@ const slim = (t: PoolTrack): PoolTrack => ({
 
 /** Original years of catalogue songs, by title and artist: known without a search. */
 let catalogYears: Map<string, number> | null = null;
-const catalogKey = (title: string, artist: string) => `${normalizeKey(cleanTitle(title))}|${normalizeKey(artist)}`;
-function catalogYear(t: PoolTrack): number | undefined {
+/**
+ * Keyed by title and first artist on both sides: the catalogue writes
+ * "Marvin Gaye & Tammi Terrell" where Spotify lists two artists.
+ */
+export function catalogYear(id: string, title: string, artist: string): number | undefined {
   if (!catalogYears) {
     catalogYears = new Map();
     for (const s of CATALOG) {
-      const key = catalogKey(s.title, s.artist);
+      const key = songKey(s.title, s.artist);
       catalogYears.set(key, Math.min(s.year, catalogYears.get(key) ?? Infinity));
     }
   }
-  return catalogSong(t.id)?.year ?? catalogYears.get(catalogKey(t.name, t.artists[0]?.name ?? ''));
+  return catalogSong(id)?.year ?? catalogYears.get(songKey(title, artist));
 }
 
 /** The track's year without a search; undefined when it needs one, null when it has none. */
 function yearWithoutSearch(t: PoolTrack, yearCache: Record<string, number | null>): number | null | undefined {
   if (t.id in yearCache) return yearCache[t.id];
-  const known = catalogYear(t);
+  const known = catalogYear(t.id, t.name, t.artists[0]?.name ?? '');
   if (known != null) return known;
   return needsYearCheck(t) ? undefined : releaseYear(t.album.release_date);
 }
@@ -366,7 +378,7 @@ export interface LinkedSongs {
  * Songs for pasted track ids (see songLinks.ts). Songs in the game's
  * catalogue cost nothing. The rest are looked up one by one with
  * GET /tracks/{id}, which needs someone's login (`canAsk`); without one they
- * are skipped. A reissue may cost one more search for its original year.
+ * are skipped. A reissue costs one more search for its original year.
  */
 export async function songsFromLinks(
   ids: readonly string[],
@@ -385,7 +397,6 @@ export async function songsFromLinks(
   const toAsk = unknown.slice(0, MAX_LOOKUPS);
   let skipped = unknown.length - toAsk.length;
   const yearCache = readYearCache();
-  let yearChecks = 0;
   const label = msg().errors.readingSongs;
   for (let i = 0; i < toAsk.length; i++) {
     onProgress({ label, done: i, total: toAsk.length });
@@ -403,12 +414,14 @@ export async function songsFromLinks(
     }
     const [t] = uniqueTracks([track]);
     let year: number | null = null;
-    if (t && t.id in yearCache) year = yearCache[t.id];
-    else if (t && needsYearCheck(t) && yearChecks < YEAR_CHECKS_PER_BATCH) {
-      yearChecks++;
+    const known = t ? yearWithoutSearch(t, yearCache) : null;
+    if (known !== undefined) year = known;
+    else if (t) {
+      // A reissue's own album year is the wrong answer, so every one is searched.
+      await pause(PAUSE_MS);
       year = await searchOriginalYear(t).catch(() => releaseYear(t.album.release_date));
       yearCache[t.id] = year;
-    } else if (t) year = releaseYear(t.album.release_date);
+    }
     if (t && year != null) songs.push(trackToSong(t, year));
     else skipped++;
     if (i < toAsk.length - 1) await pause(PAUSE_MS);

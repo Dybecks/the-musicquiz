@@ -10,6 +10,7 @@ import {
   pickArtistPage,
   pickSongPage,
   shorten,
+  statedYear,
   type WikiPage,
 } from './wikipedia';
 
@@ -175,5 +176,31 @@ describe('findFact', () => {
   it('returns null when nothing matches', async () => {
     const { f } = fetcher([[], []]);
     expect(await findFact(song('Unknown', 'Nobody'), f)).toBeNull();
+  });
+});
+
+describe('statedYear', () => {
+  const fact = (text: string) => ({ text, about: 'song' as const, title: 'T', url: 'https://en.wikipedia.org/wiki/T' });
+  it('reads the release year of a song by the artist', () => {
+    expect(statedYear(fact('"Everything" is a song by South African band City of the Sun. It was released in 2014.'), 'City of the Sun')).toBe(2014);
+    expect(statedYear(fact('"Thriller" is a song by American singer Michael Jackson, from his 1982 album Thriller.'), 'Michael Jackson')).toBe(1982);
+  });
+  it('takes the earliest of the album and the single', () => {
+    expect(
+      statedYear(fact('"Dreams" is a song by Fleetwood Mac, from their 1977 album Rumours. It was released as a single in 1977 and again in 2020.'), 'Fleetwood Mac'),
+    ).toBe(1977);
+    expect(statedYear(fact('"Song" is a song by Band, from their 1990 album X. It was re-released in 1985.'), 'Band')).toBe(1990);
+  });
+  it('reads Swedish', () => {
+    expect(statedYear(fact('Vi mot världen är en låt av Veronica Maggio. Den släpptes 2016 som singel.'), 'Veronica Maggio', 'sv')).toBe(2016);
+    expect(statedYear(fact('Sommartider är en sång framförd av Gyllene Tider, utgiven på singel 1982.'), 'Gyllene Tider', 'sv')).toBe(1982);
+  });
+  it("doesn't date a cover by the original", () => {
+    expect(statedYear(fact('"Fast Car" is a song written and released by Tracy Chapman in 1988.'), 'Luke Combs')).toBeNull();
+    expect(statedYear(fact('"Will You Love Me Tomorrow" is a song written by Gerry Goffin and Carole King. It was first released by the Shirelles in 1960.'), 'Carole King')).toBeNull();
+  });
+  it('only trusts Wikipedia articles about the song', () => {
+    expect(statedYear({ ...fact('Michael Jackson was a singer, released in 1982.'), about: 'artist' }, 'Michael Jackson')).toBeNull();
+    expect(statedYear({ text: 'A song by Band, released in 1990.', about: 'song' }, 'Band')).toBeNull();
   });
 });
