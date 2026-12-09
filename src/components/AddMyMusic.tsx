@@ -112,7 +112,11 @@ export function AddMyMusic({ profile, onSend, onSendLinks, added }: Props) {
         {result}
         <h3>{t.orLogin}</h3>
         <p className="hint">{t.loginHint}</p>
-        {error && <p className="warn">{error}</p>}
+        {error && (
+        <p className="warn">
+          <Rich text={error} />
+        </p>
+      )}
         <div className="row-actions">
           <button
             className="spotify"
@@ -193,7 +197,11 @@ export function AddMyMusic({ profile, onSend, onSendLinks, added }: Props) {
         </div>
       )}
       {result}
-      {error && <p className="warn">{error}</p>}
+      {error && (
+        <p className="warn">
+          <Rich text={error} />
+        </p>
+      )}
       <div className="row-actions">
         <button className="primary" disabled={!!progress || (!plan && chosen.size === 0)} onClick={send}>
           {plan ? t.sendMore : chosen.size ? t.sendFrom(chosen.size) : t.pickPlaylists}

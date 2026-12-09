@@ -116,7 +116,7 @@ export async function handleRedirect(): Promise<string | null> {
 
   if (error) {
     cleanUrl();
-    return msg().errors.loginCancelled(error);
+    return error === 'access_denied' ? msg().errors.loginDenied : msg().errors.loginCancelled(error);
   }
   const returnedState = url.searchParams.get('state');
   const expectedState = sessionStorage.getItem(KEYS.state);

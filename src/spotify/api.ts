@@ -1,5 +1,5 @@
 import type { Song } from '../game/engine';
-import { getAccessToken, getClientId } from './auth';
+import { getAccessToken, getClientId, logout } from './auth';
 import { locale, msg } from '../i18n';
 
 export class SpotifyError extends Error {
@@ -29,6 +29,22 @@ export class RateLimitError extends SpotifyError {
   constructor(public until: number) {
     super(msg().errors.rateLimit(formatTime(until)), 429);
   }
+}
+
+/**
+ * The account logged in fine, but the game's Spotify app is in Development
+ * Mode and the account isn't on its user list in the developer dashboard.
+ * Spotify then refuses every request with a 403.
+ */
+export class NotRegisteredError extends SpotifyError {
+  constructor() {
+    super(msg().errors.notRegistered, 403);
+  }
+}
+
+/** Spotify's wording, e.g. "User not registered in the Developer Dashboard" or "…the user may not be registered." */
+export function isNotRegistered(status: number, message: string): boolean {
+  return status === 403 && /not (be )?registered/i.test(message);
 }
 
 function formatTime(ms: number): string {
@@ -116,8 +132,15 @@ async function spotifyFetch(path: string, init: RequestInit = {}, attempt = 0): 
     let message = msg().errors.requestFailed(res.status);
     try {
       const body = await res.json();
-      if (body?.error?.message) message = `Spotify: ${body.error.message}`;
-    } catch {
+      const reason: string = body?.error?.message ?? '';
+      if (isNotRegistered(res.status, reason)) {
+        // The login is of no use: drop it so the game offers to log in again.
+        logout();
+        throw new NotRegisteredError();
+      }
+      if (reason) message = `Spotify: ${reason}`;
+    } catch (e) {
+      if (e instanceof NotRegisteredError) throw e;
       /* empty body */
     }
     throw new SpotifyError(message, res.status);
