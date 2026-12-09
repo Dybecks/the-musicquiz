@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('./auth', () => ({ getAccessToken: async () => 'token', getClientId: () => 'test-client' }));
+vi.mock('./auth', () => ({ getAccessToken: async () => 'token', getClientId: () => 'test-client', logout: () => {} }));
 
 const reply = (status: number, headers: Record<string, string> = {}) =>
   new Response(status === 200 ? '{"ok":true}' : '{}', { status, headers });
@@ -64,5 +64,22 @@ describe('spotifyGet and rate limits', () => {
     await vi.advanceTimersByTimeAsync(2100);
     await expect(result).resolves.toEqual({ ok: true });
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('accounts missing from the developer dashboard', () => {
+  it('explains why Spotify refuses the account', async () => {
+    const body = { error: { status: 403, message: 'Check settings on developer.spotify.com/dashboard, the user may not be registered.' } };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status: 403 })));
+    const { getProfile, NotRegisteredError } = await import('./api');
+    await expect(getProfile()).rejects.toBeInstanceOf(NotRegisteredError);
+  });
+
+  it("knows both of Spotify's wordings, and nothing else", async () => {
+    const { isNotRegistered } = await import('./api');
+    expect(isNotRegistered(403, 'User not registered in the Developer Dashboard')).toBe(true);
+    expect(isNotRegistered(403, 'Check settings on developer.spotify.com/dashboard, the user may not be registered.')).toBe(true);
+    expect(isNotRegistered(403, 'Player command failed: Premium required')).toBe(false);
+    expect(isNotRegistered(404, 'User not registered')).toBe(false);
   });
 });

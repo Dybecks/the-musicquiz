@@ -424,7 +424,11 @@ export function Setup(props: Props) {
       </button>
     </p>
   );
-  const errorLine = error && <p className="warn center">{error}</p>;
+  const errorLine = error && (
+    <p className="warn center">
+      <Rich text={error} />
+    </p>
+  );
 
   // The game ships with its own Spotify app, so the Client ID field is tucked
   // away for hosts who want to use their own app instead.
@@ -520,7 +524,11 @@ export function Setup(props: Props) {
             </p>
           )}
           {useLogin && !profile && clientIdField}
-          {authMessage && <p className="warn">{authMessage}</p>}
+          {authMessage && (
+            <p className="warn">
+              <Rich text={authMessage} />
+            </p>
+          )}
         </section>
 
         {needsLogin ? (

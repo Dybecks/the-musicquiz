@@ -523,6 +523,9 @@ export const en = {
     today: (time: string) => `${time} today`,
     addClientId: 'Add your Spotify Client ID first.',
     loginCancelled: (error: string) => `Spotify login was cancelled (${error}).`,
+    loginDenied: 'You chose not to give the game access on Spotify, so you are not logged in. Log in again and press **Agree** to play with Spotify.',
+    notRegistered:
+      "**Spotify won't let this account in yet.** The game's Spotify app is in development mode, so Spotify only accepts accounts that the app's owner has added by email in the Spotify developer dashboard. Ask the owner to add the email of your Spotify account, then log in again.",
     loginIncomplete: 'Spotify login could not be completed. Please try again.',
     loginFailed: (status: number) => `Spotify login failed (${status}).`,
     readingPlaylists: 'Reading your playlists',

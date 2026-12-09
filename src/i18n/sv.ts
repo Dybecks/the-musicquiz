@@ -516,6 +516,9 @@ export const sv: Messages = {
     today: (time) => `${time} i dag`,
     addClientId: 'Lägg till ditt Spotify Client ID först.',
     loginCancelled: (error) => `Spotify-inloggningen avbröts (${error}).`,
+    loginDenied: 'Du gav inte spelet tillgång på Spotify, så du är inte inloggad. Logga in igen och tryck på **Godkänn** för att spela med Spotify.',
+    notRegistered:
+      '**Spotify släpper inte in det här kontot än.** Spelets Spotify-app är i utvecklingsläge, och då godkänner Spotify bara konton som appens ägare har lagt till med e-post i Spotifys utvecklarpanel. Be ägaren lägga till e-postadressen för ditt Spotify-konto och logga sedan in igen.',
     loginIncomplete: 'Spotify-inloggningen kunde inte slutföras. Försök igen.',
     loginFailed: (status) => `Spotify-inloggningen misslyckades (${status}).`,
     readingPlaylists: 'Läser dina spellistor',
