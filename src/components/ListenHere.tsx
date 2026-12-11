@@ -27,7 +27,7 @@ type Kind = 'spotify' | 'youtube';
  * in the song the host is. The player is hidden like the host's, since it shows
  * the title.
  */
-export function ListenHere({ audio, onStop }: { audio: Audio | null; onStop: () => void }) {
+export function ListenHere({ audio }: { audio: Audio | null }) {
   const t = useT();
   const tr = t.remote;
   const mount = useRef<HTMLDivElement>(null);
@@ -223,19 +223,13 @@ export function ListenHere({ audio, onStop }: { audio: Audio | null; onStop: () 
         ) : (
           <p className="hint">{tr.listenVolumeButtons}</p>
         ))}
-      <p className="hint">
-        {kind && (
-          <>
-            <button className="link" onClick={() => setShowPlayer((v) => !v)} aria-pressed={showPlayer}>
-              {showPlayer ? tr.hidePlayer : tr.showPlayer}
-            </button>
-            {' · '}
-          </>
-        )}
-        <button className="link" onClick={onStop}>
-          {tr.listenStop}
-        </button>
-      </p>
+      {kind && (
+        <p className="hint">
+          <button className="link" onClick={() => setShowPlayer((v) => !v)} aria-pressed={showPlayer}>
+            {showPlayer ? tr.hidePlayer : tr.showPlayer}
+          </button>
+        </p>
+      )}
       <div className={`listen-embed ${showPlayer ? 'open' : ''}`} aria-hidden={!showPlayer}>
         {showPlayer && <p className="hint embed-note">{kind === 'youtube' ? t.game.youtubeShowsTitle : t.game.spotifyShowsTitle}</p>}
         <div ref={mount} className="embed-host" />
