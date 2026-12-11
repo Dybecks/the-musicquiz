@@ -518,6 +518,8 @@ export const sv: Messages = {
     listenTap: '▶ Starta ljudet här',
     listenPreview: 'Bara ett klipp på 30 sekunder spelas här. Logga in på open.spotify.com i den här webbläsaren för att höra hela låten i takt med värden.',
     listenStop: 'Sluta spela här',
+    listenVolume: 'Musikens volym på den här enheten',
+    listenVolumeButtons: 'Volym: använd enhetens knappar. Spotifys spelare går inte att sänka från spelet.',
     showPlayer: 'Visa spelaren',
     hidePlayer: 'Dölj spelaren',
     listenError: (error) => `Låten går inte att spela här: ${error}`,

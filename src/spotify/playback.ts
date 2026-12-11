@@ -34,6 +34,8 @@ export interface Playback {
   onStateChange(cb: (playing: boolean) => void): void;
   /** Called whenever the player says where in the song it is. */
   onProgress(cb: (p: Progress) => void): void;
+  /** Sets the volume here, 0 to 1. Missing where the player can't (Spotify's embed). */
+  setVolume?(volume: number): void;
   destroy(): void;
 }
 

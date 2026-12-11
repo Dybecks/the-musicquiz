@@ -12,6 +12,12 @@ const PREVIEW_MS = 31000;
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const VOLUME_KEY = 'mq.listenVolume';
+function savedVolume(): number {
+  const v = Number(localStorage.getItem(VOLUME_KEY));
+  return localStorage.getItem(VOLUME_KEY) !== null && v >= 0 && v <= 1 ? v : 1;
+}
+
 type Kind = 'spotify' | 'youtube';
 
 /**
@@ -32,6 +38,9 @@ export function ListenHere({ audio, onStop }: { audio: Audio | null; onStop: () 
   const [blocked, setBlocked] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [kind, setKind] = useState<Kind | null>(null);
+  /** 0 to 1, kept for next time. */
+  const [volume, setVolume] = useState(savedVolume);
+  const [canSetVolume, setCanSetVolume] = useState(false);
 
   /** Everything the player needs between renders. */
   const s = useRef({
@@ -77,6 +86,8 @@ export function ListenHere({ audio, onStop }: { audio: Audio | null; onStop: () 
     s.player = p;
     s.kind = k;
     setKind(k);
+    p.setVolume?.(savedVolume());
+    setCanSetVolume(!!p.setVolume);
     return p;
   };
 
@@ -190,6 +201,28 @@ export function ListenHere({ audio, onStop }: { audio: Audio | null; onStop: () 
         )}
       </div>
       {preview && <p className="hint">{tr.listenPreview}</p>}
+      {kind &&
+        (canSetVolume ? (
+          <label className="listen-volume">
+            <span aria-hidden>🔈</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(volume * 100)}
+              aria-label={tr.listenVolume}
+              onChange={(e) => {
+                const v = Number(e.target.value) / 100;
+                setVolume(v);
+                localStorage.setItem(VOLUME_KEY, String(v));
+                s.player?.setVolume?.(v);
+              }}
+            />
+            <span aria-hidden>🔊</span>
+          </label>
+        ) : (
+          <p className="hint">{tr.listenVolumeButtons}</p>
+        ))}
       <p className="hint">
         {kind && (
           <>

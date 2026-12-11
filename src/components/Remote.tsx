@@ -175,20 +175,7 @@ function JoinForm({
         </label>
         <fieldset className="field hear">
           <legend>{t.hearWhere}</legend>
-          <div className="choices hear-choices">
-            {[false, true].map((here) => (
-              <button
-                key={String(here)}
-                type="button"
-                className={`choice ${listen === here ? 'selected' : ''}`}
-                aria-pressed={listen === here}
-                onClick={() => setListen(here)}
-              >
-                <strong>{here ? t.hearHere : t.hearHost}</strong>
-                <span>{here ? t.hearHereHint : t.hearHostHint}</span>
-              </button>
-            ))}
-          </div>
+          <HearChoice value={listen} onChoose={setListen} />
         </fieldset>
         {notice && <p className="warn">{notice}</p>}
         <button className="primary big" type="submit" disabled={!ok}>
@@ -197,6 +184,27 @@ function JoinForm({
       </form>
       <p className="hint center">{t.joinHint}</p>
     </main>
+  );
+}
+
+/** Where this phone hears the music: from the host's device (false) or here (true). */
+function HearChoice({ value, onChoose }: { value: boolean | null; onChoose: (here: boolean) => void }) {
+  const t = useT().remote;
+  return (
+    <div className="choices hear-choices">
+      {[false, true].map((here) => (
+        <button
+          key={String(here)}
+          type="button"
+          className={`choice ${value === here ? 'selected' : ''}`}
+          aria-pressed={value === here}
+          onClick={() => onChoose(here)}
+        >
+          <strong>{here ? t.hearHere : t.hearHost}</strong>
+          <span>{here ? t.hearHereHint : t.hearHostHint}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -235,6 +243,8 @@ function Joined({
   const [added, setAdded] = useState<SongsAdded | null>(null);
   /** The music plays on this phone too, in step with the host. */
   const [listenHere, setListenHere] = useState(() => savedListen() === true);
+  /** Asked where to hear the music. Phones that joined before the question (or carried on a saved game) are asked here. */
+  const [asked, setAsked] = useState(() => savedListen() !== null);
   const [audio, setAudio] = useState<Audio | null>(null);
   const link = useRef<ClientLink | null>(null);
   const me = useRef(memberId()).current;
@@ -274,6 +284,7 @@ function Joined({
   }, [hostKnows, listenHere, view]);
   const chooseListen = (on: boolean) => {
     saveListen(on);
+    setAsked(true);
     setListenHere(on);
     if (!on) setAudio(null);
     send({ type: 'listen', on });
@@ -326,8 +337,12 @@ function Joined({
 
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
-  const listenPanel =
-    game && game.phase !== 'finished' && listenHere ? (
+  const listenPanel = !asked ? (
+    <section className="panel">
+      <h2>{t.hearWhere}</h2>
+      <HearChoice value={null} onChoose={chooseListen} />
+    </section>
+  ) : game && game.phase !== 'finished' && listenHere ? (
       <ListenHere audio={audio} onStop={() => chooseListen(false)} />
     ) : (
       <p className="hint center">

@@ -488,3 +488,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .hear-choices { margin: 0; gap: 8px; }
 .hear-choices .choice { grid-template-columns: 1fr; padding: 12px 14px; background: var(--panel-2); }
 .hear-choices .choice.selected { background: #35284f; }
+
+.listen-volume { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.listen-volume input { flex: 1; accent-color: var(--accent); }

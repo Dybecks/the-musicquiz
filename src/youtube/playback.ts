@@ -15,6 +15,7 @@ interface YTPlayer {
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   getCurrentTime(): number;
   getDuration(): number;
+  setVolume(volume: number): void;
   destroy(): void;
 }
 
@@ -155,6 +156,9 @@ export async function createYouTubePlayback(host: HTMLElement): Promise<Playback
     },
     onProgress(cb) {
       progress = cb;
+    },
+    setVolume(volume) {
+      player.setVolume(Math.round(Math.max(0, Math.min(1, volume)) * 100));
     },
     destroy() {
       clearInterval(ticker);

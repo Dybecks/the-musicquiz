@@ -523,6 +523,8 @@ export const en = {
     listenTap: '▶ Start the sound here',
     listenPreview: 'Only a 30-second clip plays here. Log in at open.spotify.com in this browser to hear the whole song in step with the host.',
     listenStop: 'Stop playing here',
+    listenVolume: 'Music volume on this device',
+    listenVolumeButtons: 'Volume: use this device’s buttons. Spotify’s player can’t be turned down from the game.',
     showPlayer: 'Show the player',
     hidePlayer: 'Hide the player',
     listenError: (error: string) => `The song can’t play here: ${error}`,

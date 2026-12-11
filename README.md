@@ -102,7 +102,9 @@ Playing over a video call? Each phone can play the music too (see step 2).
    host's share panel marks those phones with 🎧. A browser that isn't logged in to Spotify
    only plays a 30-second clip from the Spotify embed, which can't follow the host's spot;
    the phone says so. Some phones won't start sound by themselves: then a **Start the sound
-   here** button appears.
+   here** button appears. With YouTube music the phone has a volume slider; Spotify's embed
+   can't be turned down from the page, so there the device's own buttons are the volume.
+   A phone that joined without being asked (a saved game from before) is asked on its game screen.
 3. Pick a team. Before the start the teams are the names typed in setup, so a renamed or
    added team shows up on the phones right away. The host picks a team too (or
    **Just running the game**) in the same panel.
