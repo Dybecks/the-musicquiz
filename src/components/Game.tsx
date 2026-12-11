@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { addSongs, applyPower, clipMs, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -119,7 +119,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const question = hasQuestion(state) ? state.question! : null;
   // The host on the team whose turn it is votes like everyone else on it.
   const hostMember = host.room?.members.find((m) => m.id === HOST_ID);
-  const hostVoting = !!hostMember && state.phase === 'guessing' && hostMember.teamId === currentPlayer(state).id;
+  /** Mode 'buzz': no turns and no timelines to place on; the first to buzz in answers out loud. */
+  const buzzMode = modeOf(state) === 'buzz';
+  const hostVoting = !buzzMode && !!hostMember && state.phase === 'guessing' && hostMember.teamId === currentPlayer(state).id;
   const embedHost = useRef<HTMLDivElement>(null);
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
@@ -304,6 +306,16 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameMode, state.phase, state.deadline]);
 
+  // ---- Name that song: the song pauses while the team that buzzed in answers, and the
+  // answer shows on this screen only when asked for, so the team can't read it off.
+  const buzzedBy = state.buzzer?.playerId;
+  const [showAnswer, setShowAnswer] = useState(false);
+  useEffect(() => {
+    setShowAnswer(false);
+    if (buzzedBy) void playback?.pause().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buzzedBy, songId]);
+
   // ---- Intro challenge: only the clip plays, then the song pauses.
   const intro = gameMode === 'intro' && state.phase === 'guessing';
   const clip = clipMs(state);
@@ -416,10 +428,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         <div className="board">
           <div className="board-main">
             <section className="panel turn">
-              <h1>
-                {player.name}
-                <span className="muted">{tg.turnSuffix(player.name)}</span>
-              </h1>
+              {buzzMode ? (
+                <h1>{t.modes.buzzHeading}</h1>
+              ) : (
+                <h1>
+                  {player.name}
+                  <span className="muted">{tg.turnSuffix(player.name)}</span>
+                </h1>
+              )}
 
               {state.phase === 'guessing' ? (
                 <div className="mystery">
@@ -435,6 +451,27 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   )}
                   {songError && <p className="warn">{songError}</p>}
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
+                  {buzzMode &&
+                    (state.buzzer && state.current ? (
+                      <>
+                        <p className="steal-banner">
+                          {t.modes.buzzedFirst(state.players.find((p) => p.id === state.buzzer!.playerId)?.name ?? '', state.buzzer.by)}
+                        </p>
+                        <p>{t.modes.buzzSayIt}</p>
+                        {showAnswer ? (
+                          <AnswerCard song={state.current} />
+                        ) : (
+                          <button className="ghost" onClick={() => setShowAnswer(true)}>
+                            {t.modes.showAnswer}
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <p>{t.modes.buzzHint}</p>
+                        <p className="hint">{t.modes.buzzHostHint}</p>
+                      </>
+                    ))}
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
                   )}
@@ -480,7 +517,31 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             </section>
 
             <div className="action-bar">
-              {state.phase === 'guessing' && hostVoting ? (
+              {state.phase === 'guessing' && buzzMode ? (
+                state.buzzer ? (
+                  <div className="buzz-buttons">
+                    <button className="primary big" onClick={() => onChange(judgeBuzz(state, true))}>
+                      {t.modes.buzzRight}
+                    </button>
+                    <button className="ghost big" onClick={() => onChange(judgeBuzz(state, false))}>
+                      {t.modes.buzzWrong}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="buzz-buttons">
+                      {state.players.map((p) => (
+                        <button key={p.id} className="primary big" onClick={() => onChange(buzzIn(state, p.id))}>
+                          {t.modes.buzzFor(p.name)}
+                        </button>
+                      ))}
+                    </div>
+                    <button className="ghost buzz-nobody" onClick={() => onChange(nobodyKnows(state))}>
+                      {t.modes.nobodyKnows}
+                    </button>
+                  </>
+                )
+              ) : state.phase === 'guessing' && hostVoting ? (
                 <>
                   {hostMember.locked ? (
                     <button className="ghost big" onClick={() => host.act({ type: 'lock', locked: false })}>
@@ -529,7 +590,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   <button className="primary big" onClick={next}>
                     {state.winnerIds.length
                       ? tg.seeWinner
-                      : state.lastGuess?.stealNext
+                      : buzzMode
+                        ? t.modes.buzzNext
+                        : state.lastGuess?.stealNext
                         ? t.modes.nextSteal(nextPlayer.name)
                         : tg.next(nextPlayer.name)}
                   </button>
@@ -540,40 +603,48 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             <MissedSongs misses={state.misses} players={state.players} />
           </div>
 
-          <section className="panel board-timeline">
-            <h2>
-              {tg.timeline(player.name)}{' '}
-              <span className="muted">
-                ({scoreOf(player)}/{state.targetCards})
-              </span>
-            </h2>
-            {state.phase === 'guessing' ? (
-              hostVoting ? (
-                <p className="hint">{tg.hintVote}</p>
-              ) : (
-                // Phones dropping off and coming back switch between these two hints.
-                // Both are laid out on top of each other, so the space is that of the
-                // longer one and the timeline below never jumps.
-                <p className="hint hint-stack">
-                  <span className={host.decision.kind === 'none' ? undefined : 'off'}>{tg.hintTap}</span>
-                  <span className={host.decision.kind === 'none' ? 'off' : undefined}>{tg.hintPhones}</span>
-                </p>
-              )
-            ) : null}
-            <Timeline
-              cards={player.timeline}
-              selectable={state.phase === 'guessing'}
-              selectedSlot={hostVoting ? hostMember.vote : selectedSlot}
-              onSelect={(slot) =>
-                hostVoting
-                  ? host.act({ type: 'vote', slot: slot === hostMember.vote ? null : slot })
-                  : setSelectedSlot(slot)
-              }
+          {buzzMode ? (
+            <BuzzBoard
+              players={state.players}
+              targetCards={state.targetCards}
               highlightId={state.phase === 'revealed' && state.lastGuess?.correct ? state.lastGuess.song.id : undefined}
-              wrongCard={state.phase === 'revealed' && state.lastGuess && !state.lastGuess.correct ? state.lastGuess.song : undefined}
-              votes={votes}
             />
-          </section>
+          ) : (
+            <section className="panel board-timeline">
+              <h2>
+                {tg.timeline(player.name)}{' '}
+                <span className="muted">
+                  ({scoreOf(player)}/{state.targetCards})
+                </span>
+              </h2>
+              {state.phase === 'guessing' ? (
+                hostVoting ? (
+                  <p className="hint">{tg.hintVote}</p>
+                ) : (
+                  // Phones dropping off and coming back switch between these two hints.
+                  // Both are laid out on top of each other, so the space is that of the
+                  // longer one and the timeline below never jumps.
+                  <p className="hint hint-stack">
+                    <span className={host.decision.kind === 'none' ? undefined : 'off'}>{tg.hintTap}</span>
+                    <span className={host.decision.kind === 'none' ? 'off' : undefined}>{tg.hintPhones}</span>
+                  </p>
+                )
+              ) : null}
+              <Timeline
+                cards={player.timeline}
+                selectable={state.phase === 'guessing'}
+                selectedSlot={hostVoting ? hostMember.vote : selectedSlot}
+                onSelect={(slot) =>
+                  hostVoting
+                    ? host.act({ type: 'vote', slot: slot === hostMember.vote ? null : slot })
+                    : setSelectedSlot(slot)
+                }
+                highlightId={state.phase === 'revealed' && state.lastGuess?.correct ? state.lastGuess.song.id : undefined}
+                wrongCard={state.phase === 'revealed' && state.lastGuess && !state.lastGuess.correct ? state.lastGuess.song : undefined}
+                votes={votes}
+              />
+            </section>
+          )}
         </div>
       )}
 
@@ -639,12 +710,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   );
 }
 
-export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards'> }) {
+export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> }) {
   const t = useT();
+  // Mode 'buzz' has no turns: nobody is highlighted.
+  const turns = modeOf(state) !== 'buzz';
   return (
     <ol className="scoreboard">
       {state.players.map((p, i) => (
-        <li key={p.id} className={`${i === state.currentPlayerIndex && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''}`}>
+        <li key={p.id} className={`${turns && i === state.currentPlayerIndex && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''}`}>
           <span className="name">
             {p.name}
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}
@@ -673,7 +746,7 @@ export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'curr
 export function Reveal({ guess, players }: { guess: LastGuess; players: readonly Player[] }) {
   const t = useT();
   const tm = t.modes;
-  const { correct, song, bonus, shared } = guess;
+  const { correct, song, bonus, shared, buzz } = guess;
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '';
   const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
   const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
@@ -687,7 +760,13 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
   return (
     <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'}`}>
       <p className="verdict">
-        {shared
+        {buzz
+          ? buzz.playerId === null
+            ? tm.buzzVerdictNobody
+            : buzz.right
+              ? tm.buzzVerdictRight(nameOf(buzz.playerId))
+              : tm.buzzVerdictWrong(nameOf(buzz.playerId))
+          : shared
           ? !right.length
             ? tm.sharedNobody
             : !wrong.length
@@ -733,6 +812,42 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
       </div>
       <FunFact song={song} />
     </div>
+  );
+}
+
+/** The song's title and artist (and where it's from), for judging an answer in mode 'buzz'. */
+export function AnswerCard({ song }: { song: Song }) {
+  const t = useT();
+  return (
+    <div className="song-card big-card">
+      <span className="year">{song.year}</span>
+      <span className="title">{song.title}</span>
+      <span className="artist">
+        {song.artist}
+        {song.from && <span className="from">{t.game.fromWork(song.from)}</span>}
+      </span>
+    </div>
+  );
+}
+
+/** Mode 'buzz': every team's songs it knew, in place of a timeline to place on. */
+export function BuzzBoard({ players, targetCards, highlightId }: { players: readonly Player[]; targetCards: number; highlightId?: string }) {
+  const t = useT();
+  return (
+    <section className="panel board-timeline">
+      <h2>{t.modes.buzzKnown}</h2>
+      {players.map((p) => (
+        <div key={p.id} className="final-timeline">
+          <h3>
+            {p.name}{' '}
+            <span className="muted">
+              ({p.timeline.length}/{targetCards})
+            </span>
+          </h3>
+          <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} highlightId={highlightId} compact />
+        </div>
+      ))}
+    </section>
   );
 }
 

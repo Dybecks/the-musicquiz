@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPower, createGame, placeCurrent, type GameState, type Song } from '../game/engine';
+import { applyPower, buzzIn, createGame, placeCurrent, type GameState, type Song } from '../game/engine';
 import {
   AVATARS,
   HOST_ID,
@@ -27,6 +27,10 @@ import {
   teamDecision,
   powerRequest,
   betRequest,
+  buzzRequest,
+  canJudge,
+  judgeRequest,
+  label,
   votesBySlot,
   type Room,
 } from './protocol';
@@ -343,5 +347,43 @@ describe('betting, speed and intro on phones', () => {
   it('shows the clip length in the intro challenge', () => {
     const g = createGame({ playerNames: ['Red'], targetCards: 5, songs, mode: 'intro' });
     expect(gameView(g)!.clipMs).toBe(2000);
+  });
+});
+
+describe('buzz (name that song)', () => {
+  const buzzGame = () => createGame({ playerNames: ['Red', 'Blue'], targetCards: 5, songs, mode: 'buzz', rng: () => 0.5 });
+
+  it('lets any member on a team buzz in once, for their team', () => {
+    const g = buzzGame();
+    const room = roomWith(g, ['a', 'p1'], ['b', 'p2'], ['c', null]);
+    expect(buzzRequest(room, g, 'b')).toEqual({ playerId: 'p2', by: label(room.members[1]) });
+    expect(buzzRequest(room, g, 'c')).toBeNull();
+    expect(buzzRequest(room, buzzIn(g, 'p1'), 'b')).toBeNull();
+    expect(buzzRequest(room, game(), 'a')).toBeNull();
+  });
+
+  it('shows phones the song only once someone has buzzed in', () => {
+    const g = buzzGame();
+    expect(gameView(g)!.buzzer).toBeUndefined();
+    expect(gameView(buzzIn(g, 'p1', 'x'))!.buzzer).toEqual({ playerId: 'p1', by: 'x', song: g.current });
+  });
+
+  it('lets the other teams judge, and the team itself only when nobody else is here', () => {
+    const g = buzzIn(buzzGame(), 'p1');
+    let room = roomWith(g, ['a', 'p1'], ['b', 'p2']);
+    expect(judgeRequest(room, g, 'b', { type: 'judge', right: true })).toBe(true);
+    expect(judgeRequest(room, g, 'b', { type: 'judge', right: 'yes' })).toBeNull();
+    expect(judgeRequest(room, g, 'a', { type: 'judge', right: true })).toBeNull();
+    expect(judgeRequest(room, buzzGame(), 'b', { type: 'judge', right: true })).toBeNull();
+    room = setConnected(room, 'b', false);
+    expect(canJudge(room.members, g, 'a')).toBe(true);
+    expect(judgeRequest(room, g, 'a', { type: 'judge', right: false })).toBe(false);
+  });
+
+  it('leaves votes alone for buzz and judge messages', () => {
+    const g = buzzGame();
+    const room = roomWith(g, ['a', 'p1']);
+    expect(applyMessage(room, g, 'a', { type: 'buzz' })).toBe(room);
+    expect(applyMessage(room, g, 'a', { type: 'judge', right: true })).toBe(room);
   });
 });

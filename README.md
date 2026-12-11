@@ -65,6 +65,12 @@ On the **Players & play** screen the host picks a game mode:
   placed it right gets the card, so several teams can reach the target on the same song and win
   together. A song nobody got right goes back in the pile for later. Each new song starts with
   the next team, so everyone gets to go first in turn.
+- **Name that song**: no timelines to place on. Everyone listens to the same song, and the first to
+  buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
+  host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
+  and the other teams judge the answer on their phones, where they see the right one (playing alone,
+  the team judges itself). A right answer gives the team the song as a point; a wrong one gives nobody
+  anything, and **Nobody knows it** on the host's screen shows the answer. First to the target wins.
 
 In the modes with ⭐, cards plus stars count toward the target.
 
