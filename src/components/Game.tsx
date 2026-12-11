@@ -17,7 +17,7 @@ import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import type { HostRoom } from '../multiplayer/useHostRoom';
-import { HOST_ID, gameView, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
+import { HOST_ID, canJudge, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
@@ -310,6 +310,12 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   // answer shows on this screen only when asked for, so the team can't read it off.
   const buzzedBy = state.buzzer?.playerId;
   const [showAnswer, setShowAnswer] = useState(false);
+  // The host on a team buzzes in only for that team, and judges only other teams' answers,
+  // like a phone. "Show every team" brings back the buttons for all teams, when needed.
+  const hostTeamId = buzzMode && host.room ? (hostMember?.teamId ?? null) : null;
+  const [allTeams, setAllTeams] = useState(false);
+  const ownTeamOnly = !!hostTeamId && !allTeams;
+  const hostJudges = !ownTeamOnly || (!!state.buzzer && canJudge(host.room!.members, state, HOST_ID));
   useEffect(() => {
     setShowAnswer(false);
     if (buzzedBy) void playback?.pause().catch(() => {});
@@ -457,8 +463,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                         <p className="steal-banner">
                           {t.modes.buzzedFirst(state.players.find((p) => p.id === state.buzzer!.playerId)?.name ?? '', state.buzzer.by)}
                         </p>
-                        <p>{t.modes.buzzSayIt}</p>
-                        {showAnswer ? (
+                        <p>{hostJudges ? t.modes.buzzSayIt : t.modes.buzzYouBuzzed}</p>
+                        {!hostJudges ? null : showAnswer ? (
                           <AnswerCard song={state.current} />
                         ) : (
                           <button className="ghost" onClick={() => setShowAnswer(true)}>
@@ -469,9 +475,16 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                     ) : (
                       <>
                         <p>{t.modes.buzzHint}</p>
-                        <p className="hint">{t.modes.buzzHostHint}</p>
+                        {!ownTeamOnly && <p className="hint">{t.modes.buzzHostHint}</p>}
                       </>
                     ))}
+                  {hostTeamId && (
+                    <p className="hint">
+                      <button className="link" onClick={() => setAllTeams((v) => !v)}>
+                        {allTeams ? t.modes.buzzOnlyMine : t.modes.buzzShowAll}
+                      </button>
+                    </p>
+                  )}
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
                   )}
@@ -519,22 +532,30 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             <div className="action-bar">
               {state.phase === 'guessing' && buzzMode ? (
                 state.buzzer ? (
-                  <div className="buzz-buttons">
-                    <button className="primary big" onClick={() => onChange(judgeBuzz(state, true))}>
-                      {t.modes.buzzRight}
-                    </button>
-                    <button className="ghost big" onClick={() => onChange(judgeBuzz(state, false))}>
-                      {t.modes.buzzWrong}
-                    </button>
-                  </div>
+                  hostJudges && (
+                    <div className="buzz-buttons">
+                      <button className="primary big" onClick={() => onChange(judgeBuzz(state, true))}>
+                        {t.modes.buzzRight}
+                      </button>
+                      <button className="ghost big" onClick={() => onChange(judgeBuzz(state, false))}>
+                        {t.modes.buzzWrong}
+                      </button>
+                    </div>
+                  )
                 ) : (
                   <>
                     <div className="buzz-buttons">
-                      {state.players.map((p) => (
-                        <button key={p.id} className="primary big" onClick={() => onChange(buzzIn(state, p.id))}>
-                          {t.modes.buzzFor(p.name)}
+                      {ownTeamOnly ? (
+                        <button className="primary big" onClick={() => onChange(buzzIn(state, hostTeamId!, label(hostMember!)))}>
+                          {t.modes.buzzButton}
                         </button>
-                      ))}
+                      ) : (
+                        state.players.map((p) => (
+                          <button key={p.id} className="primary big" onClick={() => onChange(buzzIn(state, p.id))}>
+                            {t.modes.buzzFor(p.name)}
+                          </button>
+                        ))
+                      )}
                     </div>
                     <button className="ghost buzz-nobody" onClick={() => onChange(nobodyKnows(state))}>
                       {t.modes.nobodyKnows}
