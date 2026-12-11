@@ -173,6 +173,8 @@ function statusText(status: ClientStatus): string | null {
       return msg().remote.connecting;
     case 'reconnecting':
       return msg().remote.reconnecting;
+    case 'stuck':
+      return msg().remote.stuck;
     case 'error':
       return status.message;
     default:

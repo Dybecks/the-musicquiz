@@ -34,6 +34,11 @@ jobs:
           VITE_SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
           # Optional: a repository variable YOUTUBE_API_KEY lets hosts read YouTube playlists without their own key.
           VITE_YOUTUBE_API_KEY: ${{ vars.YOUTUBE_API_KEY }}
+          # Optional: a TURN relay of your own, for phones on networks that block direct
+          # connections (see "Playing together on phones" in README.md). Comma-separated URLs.
+          VITE_TURN_URLS: ${{ vars.TURN_URLS }}
+          VITE_TURN_USERNAME: ${{ vars.TURN_USERNAME }}
+          VITE_TURN_CREDENTIAL: ${{ vars.TURN_CREDENTIAL }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

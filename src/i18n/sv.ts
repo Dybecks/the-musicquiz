@@ -462,6 +462,8 @@ export const sv: Messages = {
     joinHint: 'Musiken spelas på värdens enhet. Din mobil visar spelet och låter dig rösta.',
     connecting: 'Ansluter…',
     reconnecting: 'Tappade anslutningen till värden. Återansluter…',
+    stuck:
+      'Försöker fortfarande nå värden… Nätverket kanske blockerar anslutningen. Prova att byta mellan wifi och mobildata på telefonen, stäng av eventuell VPN och kolla att spelet fortfarande är öppet på värdens skärm.',
     gameLabel: 'Spel',
     leave: 'Lämna',
     gameOver: 'Spelet är slut',
