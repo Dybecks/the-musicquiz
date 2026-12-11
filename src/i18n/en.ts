@@ -385,6 +385,8 @@ export const en = {
     buzzVerdictNobody: 'Nobody knew it. No point this time.',
     buzzKnown: 'Songs the teams knew',
     buzzNext: 'Next song',
+    buzzShowAll: 'Show every team (as host)',
+    buzzOnlyMine: 'Only my team',
   },
 
   timeline: {

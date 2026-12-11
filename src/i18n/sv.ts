@@ -381,6 +381,8 @@ export const sv: Messages = {
     buzzVerdictNobody: 'Ingen kunde den. Ingen poäng den här gången.',
     buzzKnown: 'Låtarna lagen kunde',
     buzzNext: 'Nästa låt',
+    buzzShowAll: 'Visa alla lag (som värd)',
+    buzzOnlyMine: 'Bara mitt lag',
   },
 
   timeline: {
