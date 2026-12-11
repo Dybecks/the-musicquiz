@@ -78,7 +78,8 @@ The rules are in `src/game/engine.ts` (`GameMode`, `makeQuestion`, `scoreOf`, `a
 
 ## Playing together on phones
 
-The host's device plays the music, and everyone else can follow along on their own phone or computer:
+The host's device plays the music, and everyone else can follow along on their own phone or computer.
+Playing over a video call? Each phone can play the music too (see step 2).
 
 1. Invite people before the game starts, on the **Players & play** screen, or at any time
    during a game: tap **Share a game code**. A four-letter code appears (and
@@ -87,7 +88,16 @@ The host's device plays the music, and everyone else can follow along on their o
    out of the game right away.
 2. On a phone, open the game, tap **Join a game on this phone**, type the code and a name,
    or just open the link. Everyone gets a random emoji as a profile picture (tap it for
-   another one), shown next to their name, also on their votes.
+   another one), shown next to their name, also on their votes. Joining asks **Where will
+   you hear the music?**: **From the host's device** (same room) or **On this device**
+   (for example on a video call). On this device the phone plays the same song in a hidden
+   Spotify or YouTube player and follows the host's player: play, pause, and where in the
+   song it is (the host sends its position on every change and every 10 seconds; a phone
+   more than 2 seconds off jumps there). It can be switched any time on the phone, and the
+   host's share panel marks those phones with 🎧. A browser that isn't logged in to Spotify
+   only plays a 30-second clip from the Spotify embed, which can't follow the host's spot;
+   the phone says so. Some phones won't start sound by themselves: then a **Start the sound
+   here** button appears.
 3. Pick a team. Before the start the teams are the names typed in setup, so a renamed or
    added team shows up on the phones right away. The host picks a team too (or
    **Just running the game**) in the same panel.
@@ -111,7 +121,8 @@ again until the host taps **let back in**.
 Everything that happens is sent to every device as it happens: votes, lock-ins, team
 changes, the reveal, whether the song is playing, and the spot the host has tapped when
 deciding for a team they aren't on. Phones never receive the song that is playing, only the
-timelines, votes and the reveal. The host can still tap a spot and lock in for a team, for
+timelines, votes and the reveal, except the phones that chose to play the music themselves: they
+get its Spotify track or YouTube video id (sent to them alone, never in what every phone sees). The host can still tap a spot and lock in for a team, for
 example when someone's phone stops responding, and a team with nobody on a phone plays on the
 host's screen as before. Phones reconnect by themselves after a reload or a dropped
 connection, and so does the room after the host's page reloads. A phone that drops out for
@@ -147,7 +158,7 @@ the same Wi-Fi works best. To use your own PeerJS server, set `VITE_PEER_HOST`
 The code: `src/multiplayer/protocol.ts` (messages, votes and what phones see, tested in
 `protocol.test.ts`), `src/multiplayer/connection.ts` (the connections),
 `src/multiplayer/useHostRoom.ts` (the host side), `src/components/SharePanel.tsx` (inviting),
-`src/components/Remote.tsx` (the phone) and `src/components/AddMyMusic.tsx` (songs from a phone).
+`src/components/Remote.tsx` (the phone), `src/components/ListenHere.tsx` (music on the phone) and `src/components/AddMyMusic.tsx` (songs from a phone).
 
 ## Song decks
 

@@ -243,6 +243,11 @@ function MemberName({ member, picked, onPick }: { member: Member; picked: boolea
       {member.name}
       {member.id === HOST_ID && s.host}
       {member.locked && ' ✓'}
+      {member.listen && (
+        <span title={s.listensHere} aria-label={s.listensHere}>
+          {' 🎧'}
+        </span>
+      )}
       {member.songs ? <span className="muted">{s.memberSongs(member.songs)}</span> : null}
     </>
   );

@@ -35,6 +35,8 @@ import {
   judgeRequest,
   teamRename,
   teamsOf,
+  listeners,
+  type Audio,
   type ClientMessage,
   type Command,
   type Decision,
@@ -104,6 +106,8 @@ export interface HostRoom {
   /** The game screen carries out what phones ask (next song, play, pause); returns an unsubscribe function. */
   onCommand: (fn: (cmd: Command, memberId: string) => void) => () => void;
   setNextRule: (rule: NextRule) => void;
+  /** The song playing here and where it is, for the phones that play the music themselves. */
+  setAudio: (audio: Audio | null) => void;
 }
 
 /**
@@ -126,6 +130,7 @@ export function useHostRoom(
   const [off, setOff] = useState(sharingOff);
   const [status, setStatus] = useState<HostStatus | null>(null);
   const [live, setLiveState] = useState<Live>(NO_LIVE);
+  const [audio, setAudio] = useState<Audio | null>(null);
   const link = useRef<HostLink | null>(null);
   /** Pasted song links waiting to be looked up, one paste after another. */
   const linkQueue = useRef<Promise<unknown>>(Promise.resolve());
@@ -280,6 +285,21 @@ export function useHostRoom(
     if (room && status?.kind === 'open') link.current?.broadcast({ type: 'state', view: roomView(room, game, teams, live) });
   }, [room, game, teams, live, status]);
 
+  // The song goes only to the phones that play the music themselves: the others
+  // never get it before the reveal. Sent again when someone starts listening or comes back.
+  const listening = room ? listeners(room.members).map((m) => m.id).join(',') : '';
+  const sentAudio = useRef(new Map<string, Audio | null>());
+  useEffect(() => {
+    if (status?.kind !== 'open') return sentAudio.current.clear();
+    const now = new Set(listening ? listening.split(',') : []);
+    for (const id of [...sentAudio.current.keys()]) if (!now.has(id)) sentAudio.current.delete(id);
+    for (const id of now) {
+      if (sentAudio.current.has(id) && sentAudio.current.get(id) === audio) continue;
+      sentAudio.current.set(id, audio);
+      link.current?.sendTo(id, { type: 'audio', audio });
+    }
+  }, [audio, listening, status]);
+
   const share = useCallback(() => {
     setOff(false);
     setSharingOff(false);
@@ -371,5 +391,5 @@ export function useHostRoom(
     };
   }, []);
 
-  return { room, status, decision, teams, share, stop, act, setLive, takePending, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule };
+  return { room, status, decision, teams, share, stop, act, setLive, takePending, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
 }

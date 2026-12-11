@@ -476,3 +476,14 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 }
 .paste-links textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .add-music h3 { margin: 16px 0 6px; font-size: 1rem; }
+
+/* A phone that plays the music itself (on a video call): its player stays hidden unless opened. */
+.listen-here h2 { margin: 0 0 6px; font-size: 1rem; }
+.listen-here .hint { margin: 6px 0 0; }
+.listen-embed:not(.open) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.listen-embed.open { margin-top: 10px; border-radius: var(--radius); overflow: hidden; background: var(--panel-2); }
+.hear { border: 0; padding: 0; margin: 4px 0 14px; min-width: 0; }
+.hear legend { padding: 0; margin-bottom: 6px; font-size: 0.9rem; color: var(--muted); }
+.hear-choices { margin: 0; gap: 8px; }
+.hear-choices .choice { grid-template-columns: 1fr; padding: 12px 14px; background: var(--panel-2); }
+.hear-choices .choice.selected { background: #35284f; }

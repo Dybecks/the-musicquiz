@@ -58,6 +58,8 @@ export interface Member {
   emoji?: string;
   /** The turn (`turnOf`) after whose reveal this member wants the next song. */
   next?: string;
+  /** Plays the music on their own device too, in step with the host (for example on a video call). */
+  listen?: boolean;
 }
 
 /** The emoji people get as their picture. */
@@ -205,7 +207,9 @@ export type ClientMessage =
   /** Buzz in for the sender's team: they know the song (mode 'buzz'). */
   | { type: 'buzz' }
   /** The verdict on the answer of the team that buzzed in (mode 'buzz'). */
-  | { type: 'judge'; right: boolean };
+  | { type: 'judge'; right: boolean }
+  /** Play the music on this phone too (true), or only on the host's device. */
+  | { type: 'listen'; on: boolean };
 
 /** Something a phone asks the host's screen to do. */
 export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' }>;
@@ -219,7 +223,44 @@ export type HostMessage =
   | { type: 'state'; view: RoomView }
   /** `skipped`: pasted links that gave no song (for example, the host isn't logged in to look them up). */
   | { type: 'songs-added'; added: number; skipped?: number }
-  | { type: 'closed'; reason: string };
+  | { type: 'closed'; reason: string }
+  /** The song to play and where it is, sent only to members who listen on their own device. Null: nothing to play. */
+  | { type: 'audio'; audio: Audio | null };
+
+/**
+ * What a phone that plays the music itself needs: the song (its Spotify track
+ * or YouTube video), whether it plays, and how far into it the host is.
+ */
+export interface Audio {
+  spotifyId?: string;
+  youtubeId?: string;
+  playing: boolean;
+  positionMs: number;
+}
+
+const SPOTIFY_ID = /^[A-Za-z0-9]{10,40}$/;
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
+
+/** Only a well-formed audio message from the host is played; null otherwise. */
+export function cleanAudio(input: unknown): Audio | null {
+  if (!input || typeof input !== 'object') return null;
+  const { spotifyId, youtubeId, playing, positionMs } = input as Record<string, unknown>;
+  const sid = typeof spotifyId === 'string' && SPOTIFY_ID.test(spotifyId) ? spotifyId : undefined;
+  const yid = typeof youtubeId === 'string' && YOUTUBE_ID.test(youtubeId) ? youtubeId : undefined;
+  if (!sid && !yid) return null;
+  const pos = typeof positionMs === 'number' && Number.isFinite(positionMs) ? Math.max(0, positionMs) : 0;
+  return { ...(yid ? { youtubeId: yid } : { spotifyId: sid }), playing: playing === true, positionMs: pos };
+}
+
+/** The Spotify track id in a `spotify:track:…` uri, or null. */
+export function spotifyIdOf(uri: string | null | undefined): string | null {
+  const id = /^spotify:track:([A-Za-z0-9]+)$/.exec(uri ?? '')?.[1];
+  return id && SPOTIFY_ID.test(id) ? id : null;
+}
+
+/** The members (not the host's own device) who play the music on their own device and are here now. */
+export const listeners = (members: readonly Member[]): Member[] =>
+  members.filter((m) => m.listen && m.connected && m.id !== HOST_ID);
 
 export function gameView(game: GameState | null, now: number = Date.now()): GameView | null {
   if (!game) return null;
@@ -487,6 +528,13 @@ export function applyMessage(
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
+  } else if (msg.type === 'listen') {
+    if (!!m.listen === (msg.on === true)) return room;
+    if (msg.on === true) members[i] = { ...m, listen: true };
+    else {
+      const { listen: _, ...rest } = m;
+      members[i] = rest;
+    }
   } else if (msg.type === 'team') {
     const valid = msg.teamId === null || teams.some((t) => t.id === msg.teamId);
     if (!valid) return room;
