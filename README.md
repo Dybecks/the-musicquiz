@@ -98,7 +98,7 @@ Playing over a video call? Each phone can play the music too (see step 2).
    (for example on a video call). On this device the phone plays the same song in a hidden
    Spotify or YouTube player and follows the host's player: play, pause, and where in the
    song it is (the host sends its position on every change and every 10 seconds; a phone
-   more than 2 seconds off jumps there). It can be switched any time on the phone, and the
+   more than 2 seconds off jumps there). It can be switched any time on the phone with the **Music: Host’s device / This device** buttons at the top of its screen, and the
    host's share panel marks those phones with 🎧. A browser that isn't logged in to Spotify
    only plays a 30-second clip from the Spotify embed, which can't follow the host's spot;
    the phone says so. Some phones won't start sound by themselves: then a **Start the sound

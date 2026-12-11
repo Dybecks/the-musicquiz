@@ -342,23 +342,21 @@ function Joined({
       <h2>{t.hearWhere}</h2>
       <HearChoice value={null} onChoose={chooseListen} />
     </section>
-  ) : game && game.phase !== 'finished' && listenHere ? (
-      <ListenHere audio={audio} onStop={() => chooseListen(false)} />
-    ) : (
-      <p className="hint center">
-        {listenHere ? tt.remote.listenTitle : t.musicOnHost}{' '}
-        {!listenHere && (
-          <button className="link" onClick={() => chooseListen(true)}>
-            {t.playHereInstead}
-          </button>
-        )}
-        {listenHere && (
-          <button className="link" onClick={() => chooseListen(false)}>
-            {t.listenStop}
-          </button>
-        )}
-      </p>
-    );
+  ) : (
+    <>
+      {/* Switch any time, before or during the game. */}
+      <div className="hear-toggle" role="group" aria-label={t.hearWhere}>
+        <span className="muted">{t.musicLabel}</span>
+        <button className={!listenHere ? 'selected' : ''} aria-pressed={!listenHere} onClick={() => listenHere && chooseListen(false)}>
+          {t.hearHostShort}
+        </button>
+        <button className={listenHere ? 'selected' : ''} aria-pressed={listenHere} onClick={() => !listenHere && chooseListen(true)}>
+          {t.hearHereShort}
+        </button>
+      </div>
+      {game && game.phase !== 'finished' && listenHere && <ListenHere audio={audio} />}
+    </>
+  );
   const addMusic = <AddMyMusic
       profile={profile}
       added={added}
