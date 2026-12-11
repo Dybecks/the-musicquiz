@@ -144,6 +144,16 @@ Some networks (strict mobile carrier or company NATs) block direct connections; 
 the same Wi-Fi works best. To use your own PeerJS server, set `VITE_PEER_HOST`
 (and optionally `VITE_PEER_PORT`, `VITE_PEER_PATH`, `VITE_PEER_SECURE=false`).
 
+When a direct connection can't be made, the link has to go through a TURN relay. The game
+tries PeerJS's free relay, which is often down. For a relay that works, get TURN credentials
+(for example the free tier of [Metered](https://www.metered.ca/stun-turn) or
+[Cloudflare](https://developers.cloudflare.com/realtime/turn/)) and set the repository
+variables `TURN_URLS` (comma-separated, e.g. `turn:host:80,turns:host:443?transport=tcp`),
+`TURN_USERNAME` and `TURN_CREDENTIAL` (locally `VITE_TURN_URLS` etc.). The relay password
+ends up in the site's code, like any browser-side key, so use a relay with a usage cap.
+A phone that hasn't got through after about half a minute says so and suggests what to try,
+and keeps trying.
+
 The code: `src/multiplayer/protocol.ts` (messages, votes and what phones see, tested in
 `protocol.test.ts`), `src/multiplayer/connection.ts` (the connections),
 `src/multiplayer/useHostRoom.ts` (the host side), `src/components/SharePanel.tsx` (inviting),

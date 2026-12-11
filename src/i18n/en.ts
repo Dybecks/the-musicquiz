@@ -458,6 +458,8 @@ export const en = {
     joinHint: 'The music plays on the host’s device. Your phone shows the game and lets you vote.',
     connecting: 'Connecting…',
     reconnecting: 'Lost the connection to the host. Reconnecting…',
+    stuck:
+      'Still trying to reach the host… The network may be blocking the connection. Try switching this phone between Wi-Fi and mobile data, turn off any VPN, and check that the game is still open on the host’s screen.',
     gameLabel: 'Game',
     leave: 'Leave',
     gameOver: 'Game over',
