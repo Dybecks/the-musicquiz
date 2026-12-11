@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -355,6 +355,22 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     await seek(0);
     if (!playing) await togglePlay();
   };
+
+  // ---- Where songs start: once a song plays and its length is known, jump to the
+  // chosen spot. Only once per song, so a pause (or a buzz) and Play goes on from there.
+  const songStart = startOf(state);
+  const startRoll = useMemo(() => Math.random(), [songId]);
+  const startedFor = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (songStart === 'beginning' || !songId || startedFor.current === songId) return;
+    if (!playing || progress.durationMs <= 0) return;
+    startedFor.current = songId;
+    // Moved by hand already (more than a few seconds in): leave it there.
+    if (progress.positionMs > 5_000) return;
+    const at = startPositionMs(songStart, progress.durationMs, startRoll);
+    if (at > 0) void seek(at);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songStart, songId, playing, progress.durationMs]);
 
   // Tell the phones what happens here: the song playing, and the spot tapped.
   const { setLive } = host;

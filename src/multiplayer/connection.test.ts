@@ -60,7 +60,7 @@ class FakePeer extends Emitter {
 let peers: FakePeer[] = [];
 vi.mock('peerjs', () => ({ Peer: FakePeer }));
 
-const { joinRoom, openHost, GRACE_MS } = await import('./connection');
+const { joinRoom, openHost, iceServers, GRACE_MS, OPEN_TIMEOUT_MS } = await import('./connection');
 
 /** Lets the dynamic import of PeerJS in makePeer finish. */
 const settle = async () => {
@@ -113,6 +113,59 @@ describe('a phone in a room', () => {
     expect(peer.conns).toHaveLength(1);
     expect(peer.conns[0].open).toBe(true);
     expect(statuses).toEqual([]);
+  });
+});
+
+describe('a phone joining', () => {
+  async function joining() {
+    const statuses: string[] = [];
+    const link = joinRoom('ABCD', 'm1', 'Pelle', { onStatus: (s) => statuses.push(s.kind), onView: () => {} });
+    await settle();
+    return { statuses, link };
+  }
+
+  it('tries again when the connection to the host never opens', async () => {
+    const { statuses } = await joining();
+    const peer = peers[0];
+    peer.emit('open');
+    expect(peer.conns).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS + 500);
+    expect(peer.conns).toHaveLength(2);
+    expect(statuses).not.toContain('reconnecting');
+    peer.conns[1].up();
+    expect(statuses.at(-1)).toBe('connected');
+  });
+
+  it('says why it is waiting when it keeps not getting through', async () => {
+    const { statuses } = await joining();
+    peers[0].emit('open');
+    await vi.advanceTimersByTimeAsync((OPEN_TIMEOUT_MS + 3500) * 2);
+    expect(statuses).toContain('stuck');
+    expect(statuses).not.toContain('reconnecting');
+  });
+
+  it('starts over with a new peer when the PeerJS server never answers', async () => {
+    await joining();
+    expect(peers).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS + 10);
+    await settle();
+    expect(peers[0].destroyed).toBe(true);
+    expect(peers).toHaveLength(2);
+  });
+});
+
+describe('ICE servers', () => {
+  it('uses STUN and the PeerJS relay by default', () => {
+    const urls = iceServers({}).flatMap((s) => s.urls);
+    expect(urls.some((u) => u.startsWith('stun:'))).toBe(true);
+    expect(urls).toContain('turn:eu-0.turn.peerjs.com:3478');
+  });
+
+  it('adds a relay of your own, before the PeerJS one', () => {
+    const servers = iceServers({ VITE_TURN_URLS: 'turn:a.example:3478, turns:a.example:443', VITE_TURN_USERNAME: 'u', VITE_TURN_CREDENTIAL: 'p' });
+    const mine = servers.findIndex((s) => String(s.urls).includes('a.example'));
+    expect(servers[mine]).toEqual({ urls: ['turn:a.example:3478', 'turns:a.example:443'], username: 'u', credential: 'p' });
+    expect(mine).toBeLessThan(servers.findIndex((s) => String(s.urls).includes('peerjs')));
   });
 });
 

@@ -10,14 +10,44 @@ import { msg } from '../i18n';
  * backend of its own.
  */
 
+/**
+ * How the two browsers find a way to each other. STUN servers tell each
+ * browser its public address, which is enough on most networks. When the
+ * routers in between won't let a direct link through (some home routers when
+ * both are on the same Wi-Fi, mobile carriers, company networks), the link has
+ * to go through a TURN relay. PeerJS's own free relay is often down, so a
+ * relay of your own can be set with VITE_TURN_URLS (comma separated),
+ * VITE_TURN_USERNAME and VITE_TURN_CREDENTIAL.
+ */
+export function iceServers(env: Record<string, string | undefined> = import.meta.env): RTCIceServer[] {
+  const servers: RTCIceServer[] = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+  ];
+  const own = (env.VITE_TURN_URLS ?? '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean);
+  if (own.length) servers.push({ urls: own, username: env.VITE_TURN_USERNAME, credential: env.VITE_TURN_CREDENTIAL });
+  // PeerJS's free relay, last: it is used when nothing else gets through.
+  servers.push({
+    urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'],
+    username: 'peerjs',
+    credential: 'peerjsp',
+  });
+  return servers;
+}
+
 function peerOptions(): PeerOptions {
   const env = import.meta.env;
-  if (!env.VITE_PEER_HOST) return {};
+  const config: RTCConfiguration = { iceServers: iceServers(), sdpSemantics: 'unified-plan' } as RTCConfiguration;
+  if (!env.VITE_PEER_HOST) return { config };
   return {
     host: env.VITE_PEER_HOST,
     port: env.VITE_PEER_PORT ? Number(env.VITE_PEER_PORT) : undefined,
     path: env.VITE_PEER_PATH || '/',
     secure: env.VITE_PEER_SECURE !== 'false',
+    config,
   };
 }
 
@@ -28,6 +58,14 @@ export async function makePeer(id?: string): Promise<Peer> {
 }
 
 const RETRY_MS = 3000;
+/**
+ * A connection that isn't open after this long is stuck (the browsers can
+ * wait forever for a way through that never comes): drop it and try again.
+ * The same goes for reaching the PeerJS server.
+ */
+export const OPEN_TIMEOUT_MS = 12000;
+/** Tries that never got through, before a phone that hasn't joined yet says why it is waiting. */
+const STUCK_TRIES = 2;
 /**
  * Phones on Wi-Fi or mobile data drop out for a moment now and then. A phone
  * gone for less than this is still counted as in the game on the host (its
@@ -184,6 +222,8 @@ export type ClientStatus =
   | { kind: 'connected' }
   | { kind: 'reconnecting' }
   | { kind: 'not-found' }
+  /** Never got through to the host yet: still trying, but probably a network that blocks it. */
+  | { kind: 'stuck' }
   | { kind: 'closed'; reason: string }
   | { kind: 'error'; message: string };
 
@@ -218,16 +258,27 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
   let serverTimer: ReturnType<typeof setTimeout> | undefined;
   /** Shows "reconnecting" if the phone isn't back in time. */
   let graceTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Gives up on a connection or a PeerJS server that doesn't open in time. */
+  let openTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Tries that timed out or failed before the phone ever joined. */
+  let failed = 0;
 
   const connected = () => {
     clearTimeout(graceTimer);
+    clearTimeout(openTimer);
     graceTimer = undefined;
     attempts = 0;
+    failed = 0;
     handlers.onStatus({ kind: 'connected' });
   };
 
   const away = () => {
-    if (!joined) return handlers.onStatus({ kind: 'reconnecting' });
+    // Not in the game yet: there is nothing to reconnect to. Keep saying
+    // "connecting", and say why it takes so long once it clearly does.
+    if (!joined) {
+      if (++failed >= STUCK_TRIES) handlers.onStatus({ kind: 'stuck' });
+      return;
+    }
     if (graceTimer) return;
     graceTimer = setTimeout(() => !closed && handlers.onStatus({ kind: 'reconnecting' }), GRACE_MS);
   };
@@ -261,6 +312,13 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     conn?.close();
     const c = peer.connect(peerIdFor(code), { reliable: true, serialization: 'json' });
     conn = c;
+    clearTimeout(openTimer);
+    openTimer = setTimeout(() => {
+      if (closed || conn !== c || c.open) return;
+      conn = null;
+      c.close();
+      retry();
+    }, OPEN_TIMEOUT_MS);
     c.on('open', () => {
       joined = true;
       connected();
@@ -292,6 +350,15 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     }
     if (closed) return p.destroy();
     peer = p;
+    // Couldn't reach the PeerJS server: start over with a new peer.
+    clearTimeout(openTimer);
+    openTimer = setTimeout(() => {
+      if (closed || peer !== p || p.open) return;
+      peer = null;
+      p.destroy();
+      away();
+      void setupPeer();
+    }, OPEN_TIMEOUT_MS);
     // Back on the server: connect, unless the connection to the host never went away.
     p.on('open', () => {
       if (!conn?.open) connect();
@@ -331,6 +398,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
       clearTimeout(timer);
       clearTimeout(serverTimer);
       clearTimeout(graceTimer);
+      clearTimeout(openTimer);
       conn?.close();
       peer?.destroy();
     },
