@@ -476,3 +476,4 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 }
 .paste-links textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .add-music h3 { margin: 16px 0 6px; font-size: 1rem; }
+.panel h3.start-title { margin: 18px 0 8px; font-size: 1rem; }

@@ -133,7 +133,7 @@ export function App() {
     setMode(values.mode);
     // Songs the phones sent from their Spotify join the deck.
     const songs = mergeSongs(values.songs, host.takePending());
-    setGame({ ...createGame({ playerNames: values.players, targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode }), refill: values.refill });
+    setGame({ ...createGame({ playerNames: values.players, targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, start: values.songStart }), refill: values.refill });
   };
 
   return (

@@ -74,6 +74,11 @@ On the **Players & play** screen the host picks a game mode:
 
 In the modes with ⭐, cards plus stars count toward the target.
 
+Under the modes, **Where songs start** picks where each song starts playing: from the beginning
+(as before), in the middle (halfway in, often right in a chorus), or anywhere (a random spot 15–75%
+into the song). It always leaves at least 20 seconds to hear, and the intro challenge always starts at
+the beginning. The jump happens once the song plays and its length is known (`startPositionMs`).
+
 The rules are in `src/game/engine.ts` (`GameMode`, `makeQuestion`, `scoreOf`, `applyPower`, `nextTurn`).
 
 ## Playing together on phones

@@ -60,6 +60,28 @@ export const GAME_MODES: GameMode[] = ['classic', 'bonus', 'steal', 'powerups', 
 
 /** Modes with a multiple-choice question while the song plays. */
 export const asksQuestion = (mode: GameMode) => mode === 'bonus' || mode === 'decades';
+/** Where in each song playback starts: at the beginning, around the middle, or at a random spot. */
+export type SongStart = 'beginning' | 'middle' | 'random';
+export const SONG_STARTS: SongStart[] = ['beginning', 'middle', 'random'];
+
+/** Where songs start in this game. Mode 'intro' is about the intro, so it always starts at the beginning. */
+export const startOf = (state: Pick<GameState, 'mode' | 'start'>): SongStart =>
+  modeOf(state) === 'intro' || !state.start || !SONG_STARTS.includes(state.start) ? 'beginning' : state.start;
+
+/** At least this much of the song is left to hear after a start past the beginning. */
+const START_LEAVES_MS = 20_000;
+
+/**
+ * Where to start a song `durationMs` long. `roll` (0 to 1) picks the spot for
+ * 'random', between 15% and 75% into the song. Never so late that less than
+ * 20 seconds are left; 0 for songs too short for that.
+ */
+export function startPositionMs(start: SongStart, durationMs: number, roll = Math.random()): number {
+  if (start === 'beginning' || !(durationMs > 0)) return 0;
+  const fraction = start === 'middle' ? 0.5 : 0.15 + 0.6 * Math.min(1, Math.max(0, roll));
+  return Math.round(Math.max(0, Math.min(durationMs * fraction, durationMs - START_LEAVES_MS)));
+}
+
 /** Modes where stars count toward the target besides cards. */
 export const usesStars = (mode: GameMode) => mode === 'bonus' || mode === 'decades' || mode === 'betting' || mode === 'speed' || mode === 'intro';
 
@@ -202,6 +224,8 @@ export interface GameState {
   misses?: Miss[];
   /** Missing in games saved before there were modes: 'classic'. */
   mode?: GameMode;
+  /** Where songs start playing; missing: 'beginning'. See startOf. */
+  start?: SongStart;
   /** The bonus question about `current`, in mode 'bonus' (null when no good one could be made). */
   question?: BonusQuestion | null;
   /** The current player is trying to steal the song the previous team missed (mode 'steal'). */
@@ -353,6 +377,8 @@ export interface NewGameOptions {
   playerNames: string[];
   /** Missing: 'classic'. */
   mode?: GameMode;
+  /** Where songs start playing. Missing: 'beginning'. */
+  start?: SongStart;
   targetCards: number;
   songs: readonly Song[];
   /** 'decades' spreads the songs evenly over the decades; 'random' (default) is a plain shuffle. */
@@ -360,7 +386,7 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, targetCards, songs, mode = 'classic', order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, targetCards, songs, mode = 'classic', start = 'beginning', order = 'random', rng = Math.random }: NewGameOptions): GameState {
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -387,6 +413,7 @@ export function createGame({ playerNames, targetCards, songs, mode = 'classic', 
   const current = deck.shift() ?? null;
   return withQuestion({
     mode,
+    ...(start !== 'beginning' && mode !== 'intro' ? { start } : {}),
     players,
     currentPlayerIndex: 0,
     deck,
