@@ -32,6 +32,9 @@ import {
   judgeRequest,
   label,
   votesBySlot,
+  cleanAudio,
+  listeners,
+  spotifyIdOf,
   type Room,
 } from './protocol';
 
@@ -385,5 +388,61 @@ describe('buzz (name that song)', () => {
     const room = roomWith(g, ['a', 'p1']);
     expect(applyMessage(room, g, 'a', { type: 'buzz' })).toBe(room);
     expect(applyMessage(room, g, 'a', { type: 'judge', right: true })).toBe(room);
+  });
+});
+
+describe('playing the music on a phone too', () => {
+  const lobby = (): Room => ({
+    code: 'ABCD',
+    members: [
+      { id: HOST_ID, name: 'Host', teamId: null, connected: true, vote: null, locked: false },
+      { id: 'a', name: 'Ann', teamId: null, connected: true, vote: null, locked: false },
+      { id: 'b', name: 'Bo', teamId: null, connected: true, vote: null, locked: false },
+    ],
+  });
+
+  it('remembers who listens on their own device, and only counts those who are here', () => {
+    let room = applyMessage(lobby(), null, 'a', { type: 'listen', on: true });
+    room = applyMessage(room, null, HOST_ID, { type: 'listen', on: true });
+    expect(listeners(room.members).map((m) => m.id)).toEqual(['a']);
+    expect(applyMessage(room, null, 'a', { type: 'listen', on: true })).toBe(room);
+    expect(listeners(setConnected(room, 'a', false).members)).toEqual([]);
+    room = applyMessage(room, null, 'a', { type: 'listen', on: false });
+    expect(room.members.find((m) => m.id === 'a')).not.toHaveProperty('listen');
+    expect(listeners(room.members)).toEqual([]);
+  });
+
+  it('keeps votes and locks when someone changes where they listen', () => {
+    const g = game();
+    const room: Room = { ...lobby(), members: lobby().members.map((m) => (m.id === 'a' ? { ...m, teamId: 'p1', vote: 0, locked: true } : m)) };
+    const after = applyMessage(room, g, 'a', { type: 'listen', on: true }).members.find((m) => m.id === 'a')!;
+    expect(after).toMatchObject({ vote: 0, locked: true, listen: true });
+  });
+
+  it('never puts the song in what every phone sees', () => {
+    const room = applyMessage(lobby(), null, 'a', { type: 'listen', on: true });
+    const g = game();
+    const view = JSON.stringify(roomView(room, g, [], { playing: true, hostPick: null }));
+    expect(view).not.toContain(`"${g.current!.id}"`);
+    expect(view).not.toContain(`"${g.current!.title}"`);
+  });
+
+  it('only plays well-formed songs from the host', () => {
+    expect(cleanAudio({ spotifyId: '5kI61e8YOAxhQO7UBKQ0CW', playing: true, positionMs: 1234 })).toEqual({
+      spotifyId: '5kI61e8YOAxhQO7UBKQ0CW',
+      playing: true,
+      positionMs: 1234,
+    });
+    expect(cleanAudio({ youtubeId: 'dQw4w9WgXcQ', playing: 'yes', positionMs: -5 })).toEqual({ youtubeId: 'dQw4w9WgXcQ', playing: false, positionMs: 0 });
+    expect(cleanAudio({ spotifyId: 'javascript:alert(1)', playing: true, positionMs: 0 })).toBeNull();
+    expect(cleanAudio({ youtubeId: '"><script>', playing: true })).toBeNull();
+    expect(cleanAudio(null)).toBeNull();
+    expect(cleanAudio('spotify:track:5kI61e8YOAxhQO7UBKQ0CW')).toBeNull();
+  });
+
+  it('reads the track id from a Spotify uri', () => {
+    expect(spotifyIdOf('spotify:track:5kI61e8YOAxhQO7UBKQ0CW')).toBe('5kI61e8YOAxhQO7UBKQ0CW');
+    expect(spotifyIdOf('spotify:album:5kI61e8YOAxhQO7UBKQ0CW')).toBeNull();
+    expect(spotifyIdOf(null)).toBeNull();
   });
 });

@@ -17,7 +17,8 @@ import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import type { HostRoom } from '../multiplayer/useHostRoom';
-import { HOST_ID, canJudge, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
+import { findTrackUri } from '../spotify/api';
+import { HOST_ID, canJudge, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
@@ -140,6 +141,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const [starting, setStarting] = useState(false);
   /** Bumped by "Try again" to load the song again. */
   const [attempt, setAttempt] = useState(0);
+  /** The loaded song's Spotify track or YouTube video, for phones that play the music themselves. */
+  const [source, setSource] = useState<{ spotifyId?: string; youtubeId?: string } | null>(null);
 
   // Create the player for the chosen mode.
   useEffect(() => {
@@ -183,12 +186,23 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     setPlaying(false);
     setShowPlayer(false);
     setProgress({ positionMs: 0, durationMs: 0, at: performance.now() });
+    setSource(null);
+    const song = state.current;
     playback
-      .prepare(state.current)
+      .prepare(song)
       .then(() => {
         if (cancelled) return;
         setSongStatus('ready');
         void autoStart(playback);
+        // Already looked up by prepare, so this costs no request.
+        if (playback.kind === 'youtube') setSource(song.youtubeId ? { youtubeId: song.youtubeId } : null);
+        else if (playback.kind !== 'none')
+          void findTrackUri(song)
+            .then((uri) => {
+              const spotifyId = spotifyIdOf(uri);
+              if (!cancelled && spotifyId) setSource({ spotifyId });
+            })
+            .catch(() => {});
       })
       .catch((e) => {
         if (cancelled) return;
@@ -280,6 +294,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     setProgress((p) => ({ ...p, positionMs: ms, at: performance.now() }));
     try {
       await playback.seek(ms);
+      setSyncTick((n) => n + 1);
     } catch (e) {
       setSongError(message(e));
     }
@@ -363,6 +378,27 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     setLive({ playing: state.phase === 'guessing' && playing, hostPick: state.phase === 'guessing' && !hostVoting ? selectedSlot : null });
   }, [setLive, playing, selectedSlot, hostVoting, state.phase]);
   useEffect(() => () => setLive({ playing: false, hostPick: null }), [setLive]);
+
+  // Phones that play the music themselves (on a video call) follow this player:
+  // the song, play and pause, and where in the song it is. Sent again on a jump,
+  // and now and then while it plays, so they stay in step.
+  const { setAudio } = host;
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  const [syncTick, setSyncTick] = useState(0);
+  useEffect(() => {
+    if (!playing || !source) return;
+    const id = setInterval(() => setSyncTick((n) => n + 1), 10000);
+    return () => clearInterval(id);
+  }, [playing, source]);
+  const audioSource = state.phase !== 'finished' && mode !== 'none' ? source : null;
+  useEffect(() => {
+    if (!audioSource) return setAudio(null);
+    const p = progressRef.current;
+    const positionMs = Math.round(p.positionMs + (playing ? performance.now() - p.at : 0));
+    setAudio({ ...audioSource, playing, positionMs });
+  }, [setAudio, audioSource, playing, syncTick]);
+  useEffect(() => () => setAudio(null), [setAudio]);
 
   // A new turn starts with nothing picked.
   const turn = `${state.round}:${state.currentPlayerIndex}:${state.current?.id ?? ''}:${state.stealing ? 's' : ''}:${state.powers?.missedSlot ?? ''}`;

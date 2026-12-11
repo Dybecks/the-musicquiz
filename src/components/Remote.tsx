@@ -14,12 +14,14 @@ import {
   votesBySlot,
   votesByAnswer,
   readyToLock,
+  type Audio,
   type ClientMessage,
   type Member,
   type RoomView,
 } from '../multiplayer/protocol';
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
+import { ListenHere } from './ListenHere';
 import { AnswerCard, BuzzBoard, Finished, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
@@ -34,6 +36,17 @@ import { Rich } from '../i18n/Rich';
 const REMOTE_KEY = 'mq.remote';
 const MEMBER_KEY = 'mq.memberId';
 const NAME_KEY = 'mq.remoteName';
+/** '1': the music plays on this phone too; '0': only on the host's device. Missing: not asked yet. */
+const LISTEN_KEY = 'mq.listenHere';
+
+function savedListen(): boolean | null {
+  const v = localStorage.getItem(LISTEN_KEY);
+  return v === '1' ? true : v === '0' ? false : null;
+}
+
+function saveListen(on: boolean) {
+  localStorage.setItem(LISTEN_KEY, on ? '1' : '0');
+}
 
 interface Session {
   code: string;
@@ -123,7 +136,8 @@ function JoinForm({
   const t = useT().remote;
   const [code, setCode] = useState(initialCode ?? '');
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
-  const ok = isValidCode(code) && name.trim().length > 0;
+  const [listen, setListen] = useState<boolean | null>(savedListen);
+  const ok = isValidCode(code) && name.trim().length > 0 && listen !== null;
   return (
     <main className="setup flow remote">
       <p>
@@ -136,7 +150,9 @@ function JoinForm({
         className="panel"
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok) onJoin({ code, name: name.trim() });
+          if (!ok) return;
+          saveListen(listen);
+          onJoin({ code, name: name.trim() });
         }}
       >
         <label className="field">
@@ -157,6 +173,23 @@ function JoinForm({
           <span>{t.yourName}</span>
           <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="nickname" placeholder={t.namePlaceholder} />
         </label>
+        <fieldset className="field hear">
+          <legend>{t.hearWhere}</legend>
+          <div className="choices hear-choices">
+            {[false, true].map((here) => (
+              <button
+                key={String(here)}
+                type="button"
+                className={`choice ${listen === here ? 'selected' : ''}`}
+                aria-pressed={listen === here}
+                onClick={() => setListen(here)}
+              >
+                <strong>{here ? t.hearHere : t.hearHost}</strong>
+                <span>{here ? t.hearHereHint : t.hearHostHint}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
         {notice && <p className="warn">{notice}</p>}
         <button className="primary big" type="submit" disabled={!ok}>
           {t.join}
@@ -200,6 +233,9 @@ function Joined({
   /** When the last view arrived here, to count down the speed round's clock on this device. */
   const [viewAt, setViewAt] = useState(0);
   const [added, setAdded] = useState<SongsAdded | null>(null);
+  /** The music plays on this phone too, in step with the host. */
+  const [listenHere, setListenHere] = useState(() => savedListen() === true);
+  const [audio, setAudio] = useState<Audio | null>(null);
   const link = useRef<ClientLink | null>(null);
   const me = useRef(memberId()).current;
 
@@ -215,6 +251,7 @@ function Joined({
         setViewAt(Date.now());
       },
       onSongsAdded: (n, skipped) => setAdded({ added: n, skipped }),
+      onAudio: setAudio,
     });
     link.current = l;
     return () => l.close();
@@ -228,6 +265,19 @@ function Joined({
   };
 
   const mine = view?.members.find((m) => m.id === me);
+
+  // Tell the host where this phone hears the music (again after the host's page reloads).
+  const hostKnows = mine ? !!mine.listen === listenHere : true;
+  useEffect(() => {
+    if (!hostKnows) send({ type: 'listen', on: listenHere });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKnows, listenHere, view]);
+  const chooseListen = (on: boolean) => {
+    saveListen(on);
+    setListenHere(on);
+    if (!on) setAudio(null);
+    send({ type: 'listen', on });
+  };
 
   const header = (
     <div className="remote-head">
@@ -276,6 +326,24 @@ function Joined({
 
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
+  const listenPanel =
+    game && game.phase !== 'finished' && listenHere ? (
+      <ListenHere audio={audio} onStop={() => chooseListen(false)} />
+    ) : (
+      <p className="hint center">
+        {listenHere ? tt.remote.listenTitle : t.musicOnHost}{' '}
+        {!listenHere && (
+          <button className="link" onClick={() => chooseListen(true)}>
+            {t.playHereInstead}
+          </button>
+        )}
+        {listenHere && (
+          <button className="link" onClick={() => chooseListen(false)}>
+            {t.listenStop}
+          </button>
+        )}
+      </p>
+    );
   const addMusic = <AddMyMusic
       profile={profile}
       added={added}
@@ -324,6 +392,7 @@ function Joined({
           {myTeam && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
           {view.pendingSongs > 0 && <p className="hint">{t.pendingSongs(view.pendingSongs)}</p>}
         </section>
+        {listenPanel}
         {teamPicker}
         {addMusic}
       </main>
@@ -335,6 +404,7 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
+        {listenPanel}
         {teamPicker}
         {addMusic}
       </main>
@@ -376,6 +446,7 @@ function Joined({
     <main className="remote game">
       {header}
       {noteLine}
+      {listenPanel}
       <Scoreboard state={game} />
       <div className="board">
         <div className="board-main">
