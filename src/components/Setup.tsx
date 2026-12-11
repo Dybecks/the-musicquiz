@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { GAME_MODES, usesStars, type GameMode, type Song } from '../game/engine';
+import { GAME_MODES, SONG_STARTS, usesStars, type GameMode, type Song, type SongStart } from '../game/engine';
 import { onSpotifyWait, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
 import { BUILT_IN_CLIENT_ID, getClientIdOverride, hasScopes, redirectUri, setClientId } from '../spotify/auth';
 import type { PlaybackKind } from '../spotify/playback';
@@ -30,6 +30,8 @@ export interface SetupValues {
   targetCards: number;
   /** Classic, or with bonus questions. */
   gameMode: GameMode;
+  /** Where songs start playing (not used in mode 'intro'). */
+  songStart: SongStart;
   mode: PlaybackKind;
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
@@ -66,6 +68,7 @@ type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playl
 const PLAYERS_KEY = 'mq.players';
 const TARGET_KEY = 'mq.target';
 const GAME_MODE_KEY = 'mq.gameMode';
+const SONG_START_KEY = 'mq.songStart';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -117,6 +120,7 @@ export function Setup(props: Props) {
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(() => Number(localStorage.getItem(TARGET_KEY)) || 10);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
+  const [songStart, setSongStart] = useState<SongStart>(() => loadJson<SongStart>(SONG_START_KEY, 'beginning', (v) => SONG_STARTS.includes(v as SongStart)));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
@@ -170,6 +174,7 @@ export function Setup(props: Props) {
   }, [props.players]);
   useEffect(() => localStorage.setItem(TARGET_KEY, String(target)), [target]);
   useEffect(() => saveJson(GAME_MODE_KEY, gameMode), [gameMode]);
+  useEffect(() => saveJson(SONG_START_KEY, songStart), [songStart]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -398,6 +403,7 @@ export function Setup(props: Props) {
       players: names,
       targetCards: target,
       gameMode,
+      songStart,
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
@@ -981,6 +987,16 @@ export function Setup(props: Props) {
           <ModeOption value="shared" current={gameMode} onSelect={setGameMode} title={`🎶 ${t.modes.shared}`} detail={t.modes.sharedDetail} />
           <ModeOption value="buzz" current={gameMode} onSelect={setGameMode} title={`🔔 ${t.modes.buzz}`} detail={t.modes.buzzDetail} />
         </div>
+        {gameMode !== 'intro' && (
+          <>
+            <h3 className="start-title">{t.modes.startTitle}</h3>
+            <div className="mode-options" role="radiogroup" aria-label={t.modes.startTitle}>
+              <ModeOption value="beginning" current={songStart} onSelect={setSongStart} title={`⏮️ ${t.modes.startBeginning}`} detail={t.modes.startBeginningDetail} />
+              <ModeOption value="middle" current={songStart} onSelect={setSongStart} title={`⏯️ ${t.modes.startMiddle}`} detail={t.modes.startMiddleDetail} />
+              <ModeOption value="random" current={songStart} onSelect={setSongStart} title={`🎲 ${t.modes.startRandom}`} detail={t.modes.startRandomDetail} />
+            </div>
+          </>
+        )}
       </section>
 
       <section className="panel">

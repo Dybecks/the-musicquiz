@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, buzzIn, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, buzzIn, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -666,5 +666,32 @@ describe('buzz (name that song)', () => {
     const g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many });
     expect(buzzIn(g, 'p1')).toBe(g);
     expect(nobodyKnows(g)).toBe(g);
+  });
+});
+
+describe('where songs start', () => {
+  const songs = Array.from({ length: 10 }, (_, i) => ({ id: `s${i}`, title: `T${i}`, artist: 'A', year: 1960 + i * 5 }));
+
+  it('starts at the beginning unless asked otherwise', () => {
+    expect(startOf(createGame({ playerNames: ['A', 'B'], targetCards: 5, songs }))).toBe('beginning');
+    expect(startOf(createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, mode: 'buzz', start: 'middle' }))).toBe('middle');
+    expect(startOf({ start: 'nonsense' as never })).toBe('beginning');
+  });
+
+  it('always starts the intro challenge at the beginning', () => {
+    expect(startOf(createGame({ playerNames: ['A', 'B'], targetCards: 5, songs, mode: 'intro', start: 'random' }))).toBe('beginning');
+    expect(startOf({ mode: 'intro', start: 'middle' })).toBe('beginning');
+  });
+
+  it('picks a spot that leaves at least 20 seconds to hear', () => {
+    expect(startPositionMs('beginning', 200_000)).toBe(0);
+    expect(startPositionMs('middle', 200_000)).toBe(100_000);
+    expect(startPositionMs('middle', 0)).toBe(0);
+    // A 30-second preview: halfway would leave 15 seconds.
+    expect(startPositionMs('middle', 30_000)).toBe(10_000);
+    expect(startPositionMs('middle', 15_000)).toBe(0);
+    expect(startPositionMs('random', 200_000, 0)).toBe(30_000);
+    expect(startPositionMs('random', 200_000, 1)).toBe(150_000);
+    expect(startPositionMs('random', 200_000, 0.5)).toBe(90_000);
   });
 });
