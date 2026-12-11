@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { addSongs, applyPower, placeCurrent, setBet, type GameState, type Song } from '../game/engine';
+import { addSongs, applyPower, buzzIn, judgeBuzz, placeCurrent, setBet, type GameState, type Song } from '../game/engine';
 import { mergeSongs } from '../spotify/personalDeck';
 import { isLoggedIn } from '../spotify/auth';
 import { spotifyBlockedUntil } from '../spotify/api';
@@ -31,6 +31,8 @@ import {
   teamDecision,
   powerRequest,
   betRequest,
+  buzzRequest,
+  judgeRequest,
   teamRename,
   teamsOf,
   type ClientMessage,
@@ -203,6 +205,18 @@ export function useHostRoom(
           const r = latest.current.room;
           const req = r && powerRequest(r, latest.current.game, memberId, msg);
           if (req) setGame((g) => (g ? applyPower(g, req.power, req.target) : g));
+          return;
+        }
+        if (msg.type === 'buzz') {
+          const r = latest.current.room;
+          const req = r && buzzRequest(r, latest.current.game, memberId);
+          if (req) setGame((g) => (g ? buzzIn(g, req.playerId, req.by) : g));
+          return;
+        }
+        if (msg.type === 'judge') {
+          const r = latest.current.room;
+          const right = r ? judgeRequest(r, latest.current.game, memberId, msg) : null;
+          if (right !== null) setGame((g) => (g ? judgeBuzz(g, right) : g));
           return;
         }
         if (msg.type === 'team-name') {

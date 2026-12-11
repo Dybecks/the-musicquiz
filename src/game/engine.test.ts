@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, canUsePower, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, buzzIn, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -122,7 +122,9 @@ describe('game flow', () => {
           // Team B always misses; team A gets every second song right.
           const right = p.id === 'p1' && turn % 4 === 0;
           const slot = right ? p.timeline.filter((s) => s.year < g.current!.year).length : 99;
-          g = placeCurrent(g, slot);
+          // Name that song has no turns: A knows every second song, B buzzes in wrong on the rest.
+          if (mode === 'buzz') g = judgeBuzz(buzzIn(g, turn % 4 === 0 ? 'p1' : 'p2'), turn % 4 === 0);
+          else g = placeCurrent(g, slot);
         } else g = nextTurn(g);
       }
       if (mode === 'sudden') {
@@ -596,5 +598,73 @@ describe('correctYear', () => {
   it('returns the same state when nothing changes', () => {
     const g = game();
     expect(correctYear(g, 'nope', 1901)).toBe(g);
+  });
+});
+
+describe('buzz (name that song)', () => {
+  const many = Array.from({ length: 20 }, (_, i): Song => ({ id: `z${i}`, title: `Z${i}`, artist: `C${i}`, year: 1950 + i * 3 }));
+  const start = (target = 9) => createGame({ playerNames: ['A', 'B'], targetCards: target, songs: many, mode: 'buzz' });
+
+  it('starts with no cards: every card is a song the team knew', () => {
+    const g = start();
+    expect(g.players.map((p) => p.timeline.length)).toEqual([0, 0]);
+    expect(g.used).toEqual([songKeyOf(g.current!)]);
+  });
+
+  it('gives the song to the team that buzzed in first when the others judge it right', () => {
+    let g = start();
+    const song = g.current!;
+    g = buzzIn(g, 'p2', '🦊 Anna');
+    expect(g.buzzer).toEqual({ playerId: 'p2', by: '🦊 Anna' });
+    // Only the first buzz counts.
+    expect(buzzIn(g, 'p1')).toBe(g);
+    expect(placeCurrent(g, 0)).toBe(g);
+    g = judgeBuzz(g, true);
+    expect(g.phase).toBe('revealed');
+    expect(g.players[1].timeline).toEqual([song]);
+    expect(scoreOf(g.players[1])).toBe(1);
+    expect(g.lastGuess?.buzz).toEqual({ playerId: 'p2', by: '🦊 Anna', right: true });
+    expect(g.buzzer).toBeUndefined();
+    // A second verdict does nothing.
+    expect(judgeBuzz(g, false)).toBe(g);
+  });
+
+  it('gives no point for a wrong answer or when nobody knows, and plays every song for everyone', () => {
+    let g = start();
+    const song = g.current!;
+    g = judgeBuzz(g, true); // nobody buzzed yet: nothing to judge
+    expect(g.phase).toBe('guessing');
+    g = judgeBuzz(buzzIn(g, 'p1'), false);
+    expect(g.players.map((p) => p.timeline.length)).toEqual([0, 0]);
+    expect(g.lastGuess?.buzz).toEqual({ playerId: 'p1', right: false });
+    expect(g.misses).toEqual([{ song, playerIds: ['p1'] }]);
+    expect(g.missed).toEqual([song]);
+    const round = g.round;
+    g = nextTurn(g);
+    expect(g.round).toBe(round + 1);
+    expect(g.currentPlayerIndex).toBe(0);
+    g = nobodyKnows(g);
+    expect(g.phase).toBe('revealed');
+    expect(g.lastGuess?.buzz).toEqual({ playerId: null, right: false });
+    expect(g.lastGuess?.correct).toBe(false);
+  });
+
+  it('is won by the first team to know the target number of songs', () => {
+    let g = start(2);
+    for (let i = 0; i < 2; i++) g = nextTurn(judgeBuzz(buzzIn(g, 'p1'), true));
+    expect(g.phase).toBe('finished');
+    expect(g.winnerIds).toEqual(['p1']);
+  });
+
+  it('clears the buzz when the song is skipped, and keeps the year of a song being judged', () => {
+    const g = buzzIn(start(), 'p1');
+    expect(skipSong(g).buzzer).toBeUndefined();
+    expect(correctYear(g, g.current!.id, 1900)).toBe(g);
+  });
+
+  it('only buzzes in mode buzz', () => {
+    const g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many });
+    expect(buzzIn(g, 'p1')).toBe(g);
+    expect(nobodyKnows(g)).toBe(g);
   });
 });

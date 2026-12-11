@@ -4,6 +4,7 @@ import {
   cleanTeamName,
   HOST_ID,
   KICKED_REASON,
+  canJudge,
   MAX_TEAM_NAME,
   nextVotes,
   turnOf,
@@ -19,7 +20,7 @@ import {
 } from '../multiplayer/protocol';
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
-import { Finished, Reveal, Scoreboard } from './Game';
+import { AnswerCard, BuzzBoard, Finished, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { BonusQuestion } from './BonusQuestion';
@@ -350,7 +351,9 @@ function Joined({
 
   const active = game.players[game.currentPlayerIndex];
   const teamMembers = view.members.filter((m) => m.teamId === active.id && m.connected);
-  const myTurn = myTeam.id === active.id && game.phase === 'guessing';
+  /** Mode 'buzz': no turns; anyone buzzes in, and the others judge. */
+  const buzz = game.mode === 'buzz';
+  const myTurn = !buzz && myTeam.id === active.id && game.phase === 'guessing';
   const host = view.members.find((m) => m.id === HOST_ID);
   const question = game.phase === 'guessing' ? game.question ?? null : null;
   const speedDeadline = game.timeLeftMs !== undefined ? viewAt + game.timeLeftMs : null;
@@ -375,10 +378,14 @@ function Joined({
       <div className="board">
         <div className="board-main">
           <section className="panel turn">
-            <h1>
-              {active.name}
-              <span className="muted">{tt.game.turnSuffix(active.name)}</span>
-            </h1>
+            {buzz ? (
+              <h1>{tt.modes.buzzHeading}</h1>
+            ) : (
+              <h1>
+                {active.name}
+                <span className="muted">{tt.game.turnSuffix(active.name)}</span>
+              </h1>
+            )}
             {game.phase === 'revealed' && game.lastGuess ? (
               <>
                 <Reveal guess={game.lastGuess} players={game.players} />
@@ -397,7 +404,9 @@ function Joined({
                     </button>
                   )}
                 </div>
-                {myTurn ? (
+                {buzz ? (
+                  <BuzzPhone view={view} me={me} myTeamId={myTeam.id} send={send} />
+                ) : myTurn ? (
                   <p>{t.voteHint}</p>
                 ) : shared ? (
                   <p className="hint">{game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitOthers : tt.modes.sharedWaitTurn(active.name)}</p>
@@ -423,14 +432,16 @@ function Joined({
                     votes={votesByAnswer(teamMembers)}
                   />
                 )}
-                <ul className="voters">
-                  {teamMembers.map((m) => (
-                    <li key={m.id} className={m.locked ? 'locked' : m.vote !== null ? 'voted' : ''}>
-                      <Who member={m} />
-                      {m.id === me && t.you}: {m.locked ? t.lockedIn : m.vote !== null ? t.voted : t.thinking}
-                    </li>
-                  ))}
-                </ul>
+                {!buzz && (
+                  <ul className="voters">
+                    {teamMembers.map((m) => (
+                      <li key={m.id} className={m.locked ? 'locked' : m.vote !== null ? 'voted' : ''}>
+                        <Who member={m} />
+                        {m.id === me && t.you}: {m.locked ? t.lockedIn : m.vote !== null ? t.voted : t.thinking}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {view.split && <p className="warn">{question ? tt.modes.split : tt.game.split}</p>}
               </>
             )}
@@ -452,23 +463,31 @@ function Joined({
           <MissedSongs misses={game.misses} players={game.players} />
         </div>
 
-        <section className="panel board-timeline">
-          <h2>
-            {tt.game.timeline(shown.name)}{' '}
-            <span className="muted">
-              ({scoreOf(shown)}/{game.targetCards})
-            </span>
-          </h2>
-          <Timeline
-            cards={shown.timeline}
-            selectable={myTurn}
-            selectedSlot={myTurn ? mine.vote : null}
-            onSelect={(slot) => send({ type: 'vote', slot: slot === mine.vote ? null : slot })}
-            votes={votes}
-            highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
-            wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight ? game.lastGuess.song : undefined}
+        {buzz ? (
+          <BuzzBoard
+            players={game.players}
+            targetCards={game.targetCards}
+            highlightId={game.phase === 'revealed' && game.lastGuess?.correct ? game.lastGuess.song.id : undefined}
           />
-        </section>
+        ) : (
+          <section className="panel board-timeline">
+            <h2>
+              {tt.game.timeline(shown.name)}{' '}
+              <span className="muted">
+                ({scoreOf(shown)}/{game.targetCards})
+              </span>
+            </h2>
+            <Timeline
+              cards={shown.timeline}
+              selectable={myTurn}
+              selectedSlot={myTurn ? mine.vote : null}
+              onSelect={(slot) => send({ type: 'vote', slot: slot === mine.vote ? null : slot })}
+              votes={votes}
+              highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
+              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight ? game.lastGuess.song : undefined}
+            />
+          </section>
+        )}
       </div>
       <p className="hint center">
         <Rich text={t.onTeam(myTeam.name)} />{' '}
@@ -554,7 +573,9 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
   const nextTeam = upNext(game);
   const label = game.winnerIds.length
     ? tt.game.seeWinner
-    : game.lastGuess?.stealNext
+    : game.mode === 'buzz'
+      ? tt.modes.buzzNext
+      : game.lastGuess?.stealNext
       ? tt.modes.nextSteal(nextTeam.name)
       : t.nextSong(nextTeam.name);
   if (view.nextRule === 'host') return <p className="hint center">{t.hostStartsNext}</p>;
@@ -583,5 +604,61 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
         {t.wantNext(yes, needed)}
       </p>
     </div>
+  );
+}
+
+/**
+ * Mode 'buzz' on a phone: a buzzer while the song plays; once a team has buzzed
+ * in, the answer and a verdict for the judges (the other teams, or the team
+ * itself when nobody else is here), and a note for the team that answers.
+ */
+function BuzzPhone({ view, me, myTeamId, send }: { view: RoomView; me: string; myTeamId: string; send: (msg: ClientMessage) => void }) {
+  const tm = useT().modes;
+  const game = view.game!;
+  const [peek, setPeek] = useState(false);
+  const buzzer = game.buzzer;
+  const songId = buzzer?.song.id;
+  useEffect(() => setPeek(false), [songId]);
+  if (!buzzer) {
+    return (
+      <>
+        <p>{tm.buzzHint}</p>
+        <div className="action-bar">
+          <button className="primary big" onClick={() => send({ type: 'buzz' })}>
+            {tm.buzzButton}
+          </button>
+        </div>
+      </>
+    );
+  }
+  const team = game.players.find((p) => p.id === buzzer.playerId)?.name ?? '';
+  const judge = canJudge(view.members, { mode: game.mode, phase: game.phase, buzzer }, me);
+  const ownTeam = buzzer.playerId === myTeamId;
+  return (
+    <>
+      <p className="steal-banner">{tm.buzzedFirst(team, buzzer.by)}</p>
+      {!judge ? (
+        <p>{tm.buzzYouBuzzed}</p>
+      ) : (
+        <>
+          <p>{ownTeam ? tm.buzzSelfJudge : tm.buzzJudgeHint}</p>
+          {ownTeam && !peek ? (
+            <button className="ghost" onClick={() => setPeek(true)}>
+              {tm.showAnswer}
+            </button>
+          ) : (
+            <AnswerCard song={buzzer.song} />
+          )}
+          <div className="action-bar buzz-buttons">
+            <button className="primary big" onClick={() => send({ type: 'judge', right: true })}>
+              {tm.buzzRight}
+            </button>
+            <button className="ghost big" onClick={() => send({ type: 'judge', right: false })}>
+              {tm.buzzWrong}
+            </button>
+          </div>
+        </>
+      )}
+    </>
   );
 }

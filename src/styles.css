@@ -193,6 +193,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
 .finished h1 { text-align: center; margin-bottom: 18px; }
 .final-timeline { margin-bottom: 18px; }
+.buzz-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.buzz-buttons button { flex: 1 1 140px; }
+.buzz-nobody { display: block; margin: 8px auto 0; }
 .game-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
 
 /* My Spotify music */

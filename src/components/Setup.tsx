@@ -979,6 +979,7 @@ export function Setup(props: Props) {
           <ModeOption value="speed" current={gameMode} onSelect={setGameMode} title={`⚡ ${t.modes.speed}`} detail={t.modes.speedDetail} />
           <ModeOption value="intro" current={gameMode} onSelect={setGameMode} title={`🎧 ${t.modes.intro}`} detail={t.modes.introDetail} />
           <ModeOption value="shared" current={gameMode} onSelect={setGameMode} title={`🎶 ${t.modes.shared}`} detail={t.modes.sharedDetail} />
+          <ModeOption value="buzz" current={gameMode} onSelect={setGameMode} title={`🔔 ${t.modes.buzz}`} detail={t.modes.buzzDetail} />
         </div>
       </section>
 
@@ -1008,7 +1009,7 @@ export function Setup(props: Props) {
         )}
 
         <label className="field">
-          <span>{usesStars(gameMode) ? t.modes.pointsToWin : ts.cardsToWin}</span>
+          <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(gameMode) ? t.modes.pointsToWin : ts.cardsToWin}</span>
           <input type="number" min={3} max={30} value={target} onChange={(e) => setTarget(Math.max(3, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
         <p className="hint">

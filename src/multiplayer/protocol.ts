@@ -138,6 +138,11 @@ export interface GameView {
   opener?: number;
   /** Songs placed wrong so far. Missing from older hosts. */
   misses?: Miss[];
+  /**
+   * The team that buzzed in first and the song, so the others can judge its answer
+   * (mode 'buzz'). The only time phones get the song before the reveal.
+   */
+  buzzer?: { playerId: string; by?: string; song: Song };
 }
 
 /** A bonus question as phones see it: the right answer stays on the host until the reveal. */
@@ -196,7 +201,11 @@ export type ClientMessage =
    */
   | { type: 'next'; turn: string; want?: boolean }
   /** Start or pause the song on the host's device. */
-  | { type: 'play'; playing: boolean };
+  | { type: 'play'; playing: boolean }
+  /** Buzz in for the sender's team: they know the song (mode 'buzz'). */
+  | { type: 'buzz' }
+  /** The verdict on the answer of the team that buzzed in (mode 'buzz'). */
+  | { type: 'judge'; right: boolean };
 
 /** Something a phone asks the host's screen to do. */
 export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' }>;
@@ -245,7 +254,40 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
     ...(mode === 'shared' ? { picked: lockedTeams(game), opener: game.opener ?? 0 } : {}),
     ...(game.misses?.length ? { misses: game.misses } : {}),
+    ...(mode === 'buzz' && guessing && game.buzzer && game.current ? { buzzer: { ...game.buzzer, song: game.current } } : {}),
   };
+}
+
+/** Mode 'buzz': the team a member buzzes in for, and their name tag, or null when they can't buzz now. */
+export function buzzRequest(room: Room, game: GameState | null, memberId: string): { playerId: string; by: string } | null {
+  if (!game || modeOf(game) !== 'buzz' || game.phase !== 'guessing' || game.buzzer) return null;
+  const member = room.members.find((m) => m.id === memberId);
+  if (!member?.teamId || !game.players.some((p) => p.id === member.teamId)) return null;
+  return { playerId: member.teamId, by: label(member) };
+}
+
+/**
+ * Mode 'buzz': whether a member judges the answer of the team that buzzed in.
+ * The other teams judge; only when nobody on another team is here (playing
+ * alone) does the team judge itself.
+ */
+export function canJudge(
+  members: readonly Member[],
+  game: Pick<GameState, 'mode' | 'phase'> & { buzzer?: { playerId: string } },
+  memberId: string,
+): boolean {
+  if (modeOf(game) !== 'buzz' || game.phase !== 'guessing' || !game.buzzer) return false;
+  const member = members.find((m) => m.id === memberId);
+  if (!member?.teamId) return false;
+  if (member.teamId !== game.buzzer.playerId) return true;
+  return !members.some((m) => m.connected && m.teamId && m.teamId !== game.buzzer!.playerId);
+}
+
+/** Mode 'buzz': a member's verdict (true for right), or null when they may not judge now. */
+export function judgeRequest(room: Room, game: GameState | null, memberId: string, msg: unknown): boolean | null {
+  if (!game || !msg || typeof msg !== 'object' || !canJudge(room.members, game, memberId)) return null;
+  const { right } = msg as Record<string, unknown>;
+  return typeof right === 'boolean' ? right : null;
 }
 
 /** A member on the team whose turn it is, while it guesses. */
@@ -441,7 +483,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
