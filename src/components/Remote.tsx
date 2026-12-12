@@ -710,9 +710,11 @@ function BuzzPhone({ view, me, myTeamId, send }: { view: RoomView; me: string; m
       <>
         <p>{tm.buzzHint}</p>
         <div className="action-bar">
-          <button className="primary big" onClick={() => send({ type: 'buzz' })}>
-            {tm.buzzButton}
-          </button>
+          <div className="buzz-buttons buzz-pad">
+            <button className="primary big" onClick={() => send({ type: 'buzz' })}>
+              {tm.buzzButton}
+            </button>
+          </div>
         </div>
       </>
     );

@@ -596,7 +596,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   )
                 ) : (
                   <>
-                    <div className="buzz-buttons">
+                    <div className="buzz-buttons buzz-pad">
                       {ownTeamOnly ? (
                         <button className="primary big" onClick={() => onChange(buzzIn(state, hostTeamId!, label(hostMember!)))}>
                           {t.modes.buzzButton}
