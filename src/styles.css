@@ -196,6 +196,13 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .buzz-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .buzz-buttons button { flex: 1 1 140px; }
 .buzz-nobody { display: block; margin: 8px auto 0; }
+/* The buzzer itself: about half the screen, so nobody has to aim while the song plays.
+   Several teams on one screen share that space. It stays in place rather than sticky,
+   so it never covers the rest of the page. */
+.buzz-pad { min-height: max(240px, 45dvh); align-content: stretch; }
+.buzz-pad button { min-height: 96px; border-radius: 28px; font-size: clamp(1.4rem, 6vw, 2.4rem); }
+.action-bar:has(.buzz-pad) { position: static; }
+.action-bar:has(.buzz-pad) button { box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
 .game-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
 
 /* My Spotify music */
