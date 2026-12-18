@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "spotify-data": "vite-node scripts/spotify-precompute.ts",
+    "fill-songs": "UNTIL_DONE=1 vite-node scripts/spotify-precompute.ts",
     "source-songs": "vite-node scripts/source-candidates.ts"
   },
   "dependencies": {

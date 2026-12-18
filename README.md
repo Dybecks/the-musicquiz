@@ -227,8 +227,16 @@ and that every deck song is in the catalogue with an id.
 Every song in the catalogue has a Spotify id (a test checks this). To add songs, put them
 in `scripts/candidates.json` (`{"title", "artist", "year", "genres"}`, no id), and add one
 to a deck by id once it is in the catalogue. `scripts/spotify-precompute.ts` looks the
-candidates up and moves each one it finds into the catalogue: Wikidata first (checked with Spotify's public oEmbed, which costs no API requests),
-then at most two Spotify searches each. Songs Spotify doesn't have are dropped, never guessed. `src/data/catalog/REVIEW.md` lists them, songs not looked up
+candidates up and moves each one it finds into the catalogue, trying the free sources first:
+
+1. Wikidata's Spotify ids (checked with Spotify's public oEmbed);
+2. [ListenBrainz](https://labs.api.listenbrainz.org/spotify-id-from-metadata), which knows
+   Spotify's track ids for a title and artist. Each id is read on Spotify's public embed
+   page (title, artists, release date), and the same rules as a search pick the release
+   closest to the song's year;
+3. only then Spotify's search, at most two searches each.
+
+Steps 1 and 2 cost no Spotify API requests, so the quota goes to the songs they can't place. Songs Spotify doesn't have are dropped, never guessed. `src/data/catalog/REVIEW.md` lists them, songs not looked up
 yet, years that differ from Spotify's, and how many songs each genre has per decade.
 
 The same script sets each song's genres from the tags people gave that recording on
@@ -248,6 +256,15 @@ shared by every app on the developer account, so a run makes at most 300 request
 (`MAX_REQUESTS=…` changes that), one every 1.5 seconds, and stops by itself if Spotify asks
 for a long pause. Running it again carries on where it stopped, and once everything is
 looked up it makes no requests at all.
+
+To look everything up without starting it again by hand, run `npm run fill-songs` (best
+overnight). It does the same, but when Spotify stops it (300 requests, or a quota pause of
+hours) it commits and pushes what it has to a branch of its own, `songs/fill-<date>`
+(never `main`; it pulls `main` first if you are on it), looks up genres while it waits, and
+carries on by itself after the pause (`BATCH_PAUSE_MIN=…`, default 60 minutes, when Spotify
+doesn't say how long). It keeps the Mac awake while it runs and stops when every song is
+looked up, or if Spotify asks for a pause of more than a day. `PUSH=0` commits without
+pushing. Then open a pull request from the branch it printed.
 
 New songs for a genre come from Wikidata rather than by hand: `GENRE=schlager npm run source-songs`
 lists the genre's best-known songs (by how many Wikipedia languages have an article;
