@@ -260,12 +260,12 @@ To fill and check one genre at a time, run `GENRE=schlager npm run spotify-data`
 
 ### Music videos
 
-`src/data/catalog/videos.json` gives catalogue songs their YouTube music video (Spotify track id →
-YouTube video id), for showing the videos on a big screen. `npm run youtube-data` fills it, locally like
-`spotify-data`:
+Catalogue songs get their YouTube music video ahead of time, saved with the song in `songs.json` as
+`"youtube": "<video id>"`, so a game asks YouTube nothing. `npm run youtube-data` fills them in, locally like
+`spotify-data` (not both at once, since both write `songs.json`):
 
 1. **Wikidata** first, for free: many songs list their video (property P1651), found by the song's
-   Spotify id, so the match is exact.
+   Spotify id or by its title and performer. In December 2026 that covered about 470 of the 1,223 songs.
 2. **YouTube search** for the rest. A search costs 100 of an API key's 10,000 free units a day, so a run
    does about 90 songs and stops by itself (`MAX_UNITS=…` lowers that). Songs in the ready-made decks go
    first. YouTube's day starts at 9:00 Swedish time; the next run carries on where this one stopped.
@@ -276,7 +276,7 @@ YouTube video id), for showing the videos on a big screen. `npm run youtube-data
 
 The site's YouTube key only works from the site's address, so the script needs a key of its own: in
 Google Cloud, create an API key limited to the YouTube Data API v3 (no website limit) and put
-`YOUTUBE_API_KEY=…` in `.env.local`. Commit `src/data/catalog/videos.json` and
+`YOUTUBE_API_KEY=…` in `.env.local`. Commit `src/data/catalog/songs.json` and
 `scripts/youtube-progress.json` after a run. Songs without a video are listed in the progress file and
 not searched again (`RETRY=1` searches them again); `GENRE=…` does one genre, and `RECHECK=1` checks the
 saved videos again and looks anew for those that were removed or blocked. The rules are in

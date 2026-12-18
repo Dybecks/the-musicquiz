@@ -1,10 +1,11 @@
 /**
- * Finds a YouTube music video for every song in the catalogue and saves it
- * in src/data/catalog/videos.json (Spotify track id → YouTube video id), so
- * the game can show the videos without asking YouTube anything at game time.
+ * Finds a YouTube music video for every song in the catalogue and saves its
+ * id with the song in src/data/catalog/songs.json ("youtube"), so the game
+ * can show the videos without asking YouTube anything at game time.
+ * Don't run it at the same time as `npm run spotify-data`: both write songs.json.
  *
  * 1. Wikidata (free): many songs list their video (property P1651). The song
- *    is found by its Spotify id (P2207), so the match is exact.
+ *    is found by its Spotify id (P2207), or by its title and performer.
  * 2. YouTube search for the rest. A search costs 100 of the key's 10,000
  *    daily units, so about 90 songs a run. Songs in the ready-made decks go
  *    first. YouTube's day starts at midnight Pacific time (9:00 in Sweden).
@@ -31,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import type { CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS } from '../src/data/searchGenres';
 import { bestVideo, unplayableReason, type YouTubeVideo } from '../src/youtube/musicVideo';
+import { sameArtist } from '../src/youtube/years';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -46,7 +48,6 @@ try {
 
 const SONGS_FILE = file('../src/data/catalog/songs.json');
 const DECKS_FILE = file('../src/data/catalog/decks.json');
-const VIDEOS_FILE = file('../src/data/catalog/videos.json');
 const PROGRESS_FILE = file('./youtube-progress.json');
 
 const KEY = process.env.YOUTUBE_API_KEY || '';
@@ -83,16 +84,16 @@ const readJson = <T,>(path: string, fallback: T): T => {
 
 const songs = readJson<CatalogRow[]>(SONGS_FILE, []);
 const decks = readJson<Record<string, string[]>>(DECKS_FILE, {});
-const videos = readJson<Record<string, string>>(VIDEOS_FILE, {});
+/** Spotify id → YouTube video id, as saved in songs.json. */
+const videos: Record<string, string> = Object.fromEntries(songs.filter((s) => s.youtube).map((s) => [s.id, s.youtube!]));
 const progress = readJson<Progress>(PROGRESS_FILE, { wikidata: {}, searched: {}, none: {} });
 const label = (s: CatalogRow) => `${s.title} – ${s.artist}`;
 
 function save(): void {
   const sorted = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
-  // Only songs still in the catalogue.
-  const inCatalogue = new Set(songs.map((s) => s.id));
-  const kept = sorted(Object.fromEntries(Object.entries(videos).filter(([id]) => inCatalogue.has(id))));
-  writeFileSync(VIDEOS_FILE, '{\n' + Object.entries(kept).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
+  // The same layout as spotify-precompute.ts: one song per line.
+  const rows = songs.map(({ youtube: _old, ...row }) => (videos[row.id] ? { ...row, youtube: videos[row.id] } : row));
+  writeFileSync(SONGS_FILE, '[\n' + rows.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n');
   writeFileSync(
     PROGRESS_FILE,
     JSON.stringify({ wikidata: sorted(progress.wikidata), searched: sorted(progress.searched), none: sorted(progress.none) }, null, 1) + '\n',
@@ -156,35 +157,54 @@ async function search(song: CatalogRow): Promise<string | null> {
 
 // ---- Wikidata ----
 
-/** Video ids that Wikidata lists for these Spotify ids. */
-async function wikidataVideos(spotifyIds: readonly string[]): Promise<Map<string, string[]>> {
-  const query = `SELECT ?sp ?yt WHERE {
-    VALUES ?sp { ${spotifyIds.map((id) => JSON.stringify(id)).join(' ')} }
-    ?item wdt:P2207 ?sp; wdt:P1651 ?yt.
-  }`;
+async function sparql<T>(query: string): Promise<T[]> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, {
       headers: { ...AGENT, Accept: 'application/sparql-results+json' },
     });
-    if (res.ok) {
-      const data = (await res.json()) as { results: { bindings: { sp: { value: string }; yt: { value: string } }[] } };
-      const out = new Map<string, string[]>();
-      for (const b of data.results.bindings) out.set(b.sp.value, [...(out.get(b.sp.value) ?? []), b.yt.value]);
-      return out;
-    }
+    if (res.ok) return ((await res.json()) as { results: { bindings: T[] } }).results.bindings;
     if (attempt >= 3 || (res.status !== 429 && res.status < 500)) throw new Error(`Wikidata answered ${res.status}`);
     await sleep(5000 * (attempt + 1));
   }
 }
 
+/**
+ * Video ids that Wikidata lists for these songs: found by Spotify id, and
+ * by English title with a performer of the same name (many song items
+ * have a video but no Spotify id). The video's own title is checked later.
+ */
+async function wikidataVideos(chunk: readonly CatalogRow[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const add = (spotifyId: string, video: string) => {
+    const list = out.get(spotifyId) ?? [];
+    if (!list.includes(video)) out.set(spotifyId, [...list, video]);
+  };
+  const bySpotify = await sparql<{ sp: { value: string }; yt: { value: string } }>(`SELECT ?sp ?yt WHERE {
+    VALUES ?sp { ${chunk.map((s) => JSON.stringify(s.id)).join(' ')} }
+    ?item wdt:P2207 ?sp; wdt:P1651 ?yt.
+  }`);
+  for (const b of bySpotify) add(b.sp.value, b.yt.value);
+  await sleep(1000);
+  const titles = [...new Set(chunk.map((s) => s.title))];
+  const byTitle = await sparql<{ label: { value: string }; yt: { value: string }; performerLabel: { value: string } }>(`SELECT ?label ?yt ?performerLabel WHERE {
+    VALUES ?label { ${titles.map((t) => JSON.stringify(t) + '@en').join(' ')} }
+    ?item rdfs:label ?label; wdt:P1651 ?yt; wdt:P175 ?performer.
+    ?performer rdfs:label ?performerLabel. FILTER(LANG(?performerLabel) = "en")
+  }`);
+  for (const song of chunk) {
+    for (const b of byTitle) if (b.label.value === song.title && sameArtist([b.performerLabel.value], song.artist)) add(song.id, b.yt.value);
+  }
+  return out;
+}
+
 async function fromWikidata(todo: CatalogRow[]): Promise<void> {
   const ask = todo.filter((s) => !progress.wikidata[s.id]);
   let found = 0;
-  for (let i = 0; i < ask.length; i += 100) {
-    const chunk = ask.slice(i, i + 100);
+  for (let i = 0; i < ask.length; i += 40) {
+    const chunk = ask.slice(i, i + 40);
     let listed: Map<string, string[]>;
     try {
-      listed = await wikidataVideos(chunk.map((s) => s.id));
+      listed = await wikidataVideos(chunk);
     } catch (e) {
       console.log(`Wikidata not available (${(e as Error).message}); searching YouTube instead.`);
       return;

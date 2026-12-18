@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { bestVideo, durationSeconds, unplayableReason, videoScore, type YouTubeVideo } from './musicVideo';
-import VIDEOS from '../data/catalog/videos.json';
 import { CATALOG_ROWS } from '../data/catalog';
 
 const video = (id: string, title: string, channel: string, extra: Partial<YouTubeVideo> = {}): YouTubeVideo => ({
@@ -64,11 +63,9 @@ describe('music videos', () => {
     expect(bestVideo([blocked], song)).toBeNull();
   });
 
-  it('saved videos belong to catalogue songs', () => {
-    const ids = new Set(CATALOG_ROWS.map((r) => r.id));
-    for (const [spotifyId, videoId] of Object.entries(VIDEOS as Record<string, string>)) {
-      expect(ids.has(spotifyId), spotifyId).toBe(true);
-      expect(videoId).toMatch(/^[\w-]{11}$/);
-    }
+  it('saved videos are YouTube ids, each used once', () => {
+    const ids = CATALOG_ROWS.flatMap((r) => (r.youtube ? [r.youtube] : []));
+    for (const id of ids) expect(id).toMatch(/^[\w-]{11}$/);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Picks the music video for a catalogue song among YouTube videos, and
  * checks that a video can be shown in the game. Used by
- * scripts/youtube-videos.ts, which fills src/data/catalog/videos.json.
+ * scripts/youtube-videos.ts, which saves the ids in src/data/catalog/songs.json.
  * No network calls here, so the rules are easy to test.
  */
 import { cleanTitle, normalizeKey } from '../spotify/personalDeck';
