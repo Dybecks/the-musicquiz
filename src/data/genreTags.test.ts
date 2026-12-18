@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { genresFromTags, mergeGenres, tagGenres } from './genreTags';
+import { autoGenres, genresFromTags, mergeGenres, tagGenres, wikidataTags } from './genreTags';
 import { SEARCH_GENRE_DEFS } from './searchGenres';
 
 const ORDER = SEARCH_GENRE_DEFS.map((g) => g.id);
@@ -43,5 +43,29 @@ describe('mergeGenres', () => {
   });
   it('keeps the hand-set genres when the tags have nothing', () => {
     expect(mergeGenres(['rock'], [], ORDER)).toEqual(['rock']);
+  });
+});
+
+describe('autoGenres', () => {
+  const order = SEARCH_GENRE_DEFS.map((g) => g.id);
+
+  it('takes the recording tags first', () => {
+    expect(autoGenres({ tags: [[['rock', 5]]], song: wikidataTags(['pop music']) }, order)).toEqual(['rock']);
+  });
+
+  it("falls back to the song's Wikidata genres, then the artist's", () => {
+    expect(autoGenres({ tags: [[]], song: wikidataTags(['disco']), artist: wikidataTags(['rock music']) }, order)).toEqual(['disco']);
+    expect(autoGenres({ tags: [[]], song: [], artist: wikidataTags(['hip hop music']) }, order)).toEqual(['hiphop']);
+  });
+
+  it('never sets schlager', () => {
+    expect(autoGenres({ tags: [[['schlager', 9], ['pop', 9]]] }, order)).toEqual(['pop']);
+    expect(autoGenres({ tags: [], artist: wikidataTags(['dansband music']) }, order)).toEqual([]);
+  });
+
+  it('makes a Swedish artist pop song Swedish pop too', () => {
+    expect(autoGenres({ tags: [[['pop', 3]]], swedish: true }, order)).toEqual(['pop', 'swedishpop']);
+    expect(autoGenres({ tags: [[['jazz', 3]]], swedish: true }, order)).toEqual(['jazz']);
+    expect(autoGenres({ tags: [], swedish: true }, order)).toEqual([]);
   });
 });
