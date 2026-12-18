@@ -29,7 +29,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { BuiltInDeckId, CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS as SEARCH_GENRES } from '../src/data/searchGenres';
-import { genresFromTags, mergeGenres, type Tags } from '../src/data/genreTags';
+import { autoGenres, genresFromTags, mergeGenres, wikidataTags, type Tags } from '../src/data/genreTags';
 import {
   cleanTitle,
   needsYearCheck,
@@ -145,6 +145,12 @@ interface GenreEntry {
   mbAt?: string;
   lastfm?: Tags;
   lastfmAt?: string;
+  /** For songs with no hand-set genres (from the charts): the song's and the artist's genres on Wikidata. */
+  wdSong?: string[];
+  wdArtist?: string[];
+  /** The artist is from Sweden, by Wikidata. */
+  swedish?: boolean;
+  wdAt?: string;
 }
 const genreData = readJson<Record<string, GenreEntry>>(GENRES_FILE, {});
 
@@ -782,11 +788,75 @@ async function lastFmTags(row: Row, key: string): Promise<Tags> {
   return (body?.toptags?.tag ?? []).slice(0, 15).map((t) => [t.name, Number(t.count) || 0]);
 }
 
+/** Rows of a Wikidata query, or null when Wikidata can't answer now. */
+async function wikidataRows(query: string): Promise<Record<string, { value: string }>[] | null> {
+  try {
+    const body = await getJson<{ results: { bindings: Record<string, { value: string }>[] } }>(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, 1000);
+    return body?.results.bindings ?? [];
+  } catch (e) {
+    console.log(`Wikidata not available for genres (${(e as Error).message}); trying next run.`);
+    return null;
+  }
+}
+
+/**
+ * For songs with no hand-set genres (the ones from the charts): their genres on Wikidata, their
+ * artist's genres, and whether the artist is from Sweden. The song is found by its title and a
+ * performer with the same name; the artist by name, and only when one music act has that name.
+ */
+async function wikidataGenres(): Promise<void> {
+  const todo = rows.filter((r) => {
+    const e = genreData[keyOf(r)];
+    return r.id && inFocus(r) && !r.from && e && !e.manual && e.handSet.length === 0 && !e.wdAt;
+  });
+  if (todo.length) console.log(`Looking up genres on Wikidata for ${todo.length} chart songs.`);
+  const literals = (list: string[]) => [...new Set(list)].map((t) => `${JSON.stringify(t)}@en ${JSON.stringify(t)}@sv`).join(' ');
+  const swedishOf = '(EXISTS { ?perf wdt:P27|wdt:P495 wd:Q34 } AS ?swedish)';
+  for (let i = 0; i < todo.length; i += 30) {
+    const chunk = todo.slice(i, i + 30);
+    const songRows = await wikidataRows(`SELECT ?label ?perfLabel ?genreLabel ?swedish WHERE {
+      VALUES ?label { ${literals(chunk.map((s) => s.title))} }
+      ?song rdfs:label ?label; wdt:P175 ?perf.
+      ?perf rdfs:label ?perfLabel. FILTER(LANG(?perfLabel) = "en")
+      OPTIONAL { ?song wdt:P136 ?genre. ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel) = "en") }
+      BIND${swedishOf}
+    }`);
+    const names = chunk.flatMap((s) => [s.artist, firstArtistOf(s.artist)]);
+    const artistRows = await wikidataRows(`SELECT ?perf ?name ?genreLabel ?swedish WHERE {
+      VALUES ?name { ${literals(names)} }
+      ?perf rdfs:label ?name; wdt:P136 ?genre.
+      { ?perf wdt:P31 wd:Q5. } UNION { ?perf wdt:P31/wdt:P279* wd:Q215380. }
+      ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel) = "en")
+      BIND${swedishOf}
+    }`);
+    if (!songRows || !artistRows) return;
+    for (const song of chunk) {
+      const entry = genreData[keyOf(song)];
+      const byPerformer = songRows.filter((r) => r.label.value === song.title && sameArtist({ artists: [{ id: '', name: r.perfLabel.value }] } as SpotifyTrack, song.artist));
+      // The artist: the whole credit, else the first name; skipped when two acts share the name.
+      const act = [song.artist, firstArtistOf(song.artist)]
+        .map((name) => artistRows.filter((r) => r.name.value === name))
+        .find((list) => list.length && new Set(list.map((r) => r.perf.value)).size === 1) ?? [];
+      entry.wdSong = [...new Set(byPerformer.map((r) => r.genreLabel?.value).filter((g): g is string => !!g))];
+      entry.wdArtist = [...new Set(act.map((r) => r.genreLabel.value))];
+      entry.swedish = [...byPerformer, ...act].some((r) => r.swedish?.value === 'true');
+      entry.wdAt = today();
+    }
+  }
+}
+
 /** Sets each song's genres from the tags; looks up songs not asked yet. */
 async function fillGenres(): Promise<void> {
   const lastFmKey = process.env.LASTFM_API_KEY;
   let asked = 0;
   let failures = 0;
+  for (const row of rows) {
+    if (!row.id || !inFocus(row)) continue;
+    const entry = (genreData[keyOf(row)] ??= { handSet: [...row.genres] });
+    if (entry.applied && !sameList(entry.applied, row.genres)) entry.manual = true;
+  }
+  // Wikidata first, in batches: it is only a fallback, but asking song by song would be slow.
+  await wikidataGenres();
   for (const row of rows) {
     if (!row.id || !inFocus(row)) continue; // a candidate not found yet, or another genre
     const key = keyOf(row);
@@ -816,7 +886,12 @@ async function fillGenres(): Promise<void> {
       continue;
     }
     // Film, TV, game and stage songs keep their hand-set genres: score tags ("soundtrack", "ambient") say little.
-    const genres = row.from ? [...entry.handSet] : mergeGenres(entry.handSet, genresFromTags(entry.mb ?? [], entry.lastfm ?? []), ORDER);
+    // Songs from the charts have no hand-set genres: tags first, then Wikidata (song, then artist), never schlager.
+    const genres = row.from
+      ? [...entry.handSet]
+      : entry.handSet.length
+        ? mergeGenres(entry.handSet, genresFromTags(entry.mb ?? [], entry.lastfm ?? []), ORDER)
+        : autoGenres({ tags: [entry.mb ?? [], entry.lastfm ?? []], song: wikidataTags(entry.wdSong ?? []), artist: wikidataTags(entry.wdArtist ?? []), swedish: entry.swedish }, ORDER);
     if (!sameList(genres, row.genres)) console.log(`♪ ${row.title} – ${row.artist}: ${row.genres.join(', ') || '–'} → ${genres.join(', ') || '–'}`);
     row.genres = genres;
     entry.applied = genres;

@@ -72,3 +72,36 @@ export function mergeGenres(handSet: readonly string[], fromTags: readonly strin
   const out = new Set([...handSet, ...fromTags]);
   return order.filter((g) => out.has(g));
 }
+
+/** Genres that make a Swedish artist's song "Swedish pop" too (Europe is rock and metal, and still Swedish pop). */
+const SWEDISH_POP_WITH = new Set(['pop', 'rock', 'dance', 'indie', 'hiphop', 'disco', 'rnb', 'soul', 'metal']);
+
+/** Where a song without hand-set genres gets them from, best first. */
+export interface AutoGenreSources {
+  /** The recording's tags (MusicBrainz, Last.fm). */
+  tags: Tags[];
+  /** The song's genres on Wikidata. */
+  song?: Tags;
+  /** The artist's genres on Wikidata, used only when the song has none. */
+  artist?: Tags;
+  /** Whether the artist is from Sweden (Wikidata). */
+  swedish?: boolean;
+}
+
+/**
+ * Genres for a song that came from a chart list with none set by hand: the recording's tags,
+ * else the song's genres on Wikidata, else the artist's. Schlager is never set this way (it is
+ * only the Melodifestivalen and Eurovision songs, Markus 2026-11-22), and a Swedish artist's
+ * song in one of the popular genres is Swedish pop too. A song nothing is known about gets none.
+ */
+export function autoGenres(from: AutoGenreSources, order: readonly string[]): string[] {
+  let genres = genresFromTags(...from.tags);
+  if (!genres.length && from.song?.length) genres = genresFromTags(from.song);
+  if (!genres.length && from.artist?.length) genres = genresFromTags(from.artist);
+  const out = new Set(genres.filter((g) => g !== 'schlager'));
+  if (from.swedish && [...out].some((g) => SWEDISH_POP_WITH.has(g))) out.add('swedishpop');
+  return order.filter((g) => out.has(g));
+}
+
+/** Wikidata genre statements as tags: each statement counts as two votes, since people chose it on purpose. */
+export const wikidataTags = (labels: readonly string[]): Tags => labels.map((l) => [l, 2]);

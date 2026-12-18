@@ -271,6 +271,23 @@ lists the genre's best-known songs (by how many Wikipedia languages have an arti
 for schlager also every Melodifestivalen entry) in `scripts/sources/schlager.md`, and
 `APPLY=1` adds the new ones to `scripts/candidates.json` (`TOP=…`, default 150).
 
+Songs in bulk come from the charts: `SOURCE=sweden npm run chart-songs` reads a chart list
+from English Wikipedia and writes every song in it, with the first year it charted, to
+`scripts/sources/chart-sweden.md`, marking which ones are new. Look the list through, then
+run it again with `APPLY=1` to add the new ones to `scripts/candidates.json`, and
+`npm run fill-songs` to find them on Spotify. One source at a time:
+
+- `sweden`: every number one in Sweden (Kvällstoppen 1962–1975, Topplistan since 1975);
+- `tioitopp`: every number one on Tio i Topp (1961–1974);
+- `uk`: every UK top ten single since 1952;
+- `billboard`: the top 40 of every Billboard Year-End Hot 100 since 1950 (`TOP_PER_YEAR=…`).
+
+Songs from the charts have no genres to begin with. Once a song is found on Spotify it gets
+them from its tags on MusicBrainz, or else from the song's genres on Wikidata, or else from
+the artist's genres on Wikidata (only when exactly one music act has that name). Schlager is
+never set this way, and a song by a Swedish artist in one of the popular genres is Swedish
+pop too. A song none of them know anything about gets no genre, and isn't in **By genre**.
+
 To fill and check one genre at a time, run `GENRE=schlager npm run spotify-data`
 (any of the 16 genre ids). `RETRY=1` searches that genre's songs that weren't found before again. Only that genre's songs are looked up and tagged, and
 `REVIEW.md` then lists every song in the genre, oldest first, with a Spotify link.
