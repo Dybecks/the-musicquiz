@@ -1,0 +1,277 @@
+/**
+ * Finds a YouTube music video for every song in the catalogue and saves it
+ * in src/data/catalog/videos.json (Spotify track id → YouTube video id), so
+ * the game can show the videos without asking YouTube anything at game time.
+ *
+ * 1. Wikidata (free): many songs list their video (property P1651). The song
+ *    is found by its Spotify id (P2207), so the match is exact.
+ * 2. YouTube search for the rest. A search costs 100 of the key's 10,000
+ *    daily units, so about 90 songs a run. Songs in the ready-made decks go
+ *    first. YouTube's day starts at midnight Pacific time (9:00 in Sweden).
+ * 3. Every video is checked before it's kept (1 unit per 50 videos): public,
+ *    allowed on other sites, not age-restricted, shown in Sweden, and
+ *    1–15 minutes long. The title and channel must name the song and the
+ *    artist, and live versions, covers, remixes and the like are left out.
+ *    The official video wins, then other uploads, then YouTube's own audio
+ *    uploads ("Artist - Topic"), and lyric videos last.
+ *
+ * Songs without a video are listed in scripts/youtube-progress.json and not
+ * searched again (RETRY=1 searches them again). Everything is saved as it
+ * goes, and the next run carries on where this one stopped.
+ *
+ * Put YOUTUBE_API_KEY=… in .env.local (never committed). The site's own key
+ * is limited to the site's address and won't work here: make a second key in
+ * Google Cloud, limited to the YouTube Data API v3 only. Then
+ * `npm run youtube-data`. GENRE=schlager does one genre; MAX_UNITS=… lowers
+ * the units a run may use; RECHECK=1 checks the saved videos again (removed
+ * or blocked ones are looked for anew).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { CatalogRow } from '../src/data/catalog';
+import { SEARCH_GENRE_DEFS } from '../src/data/searchGenres';
+import { bestVideo, unplayableReason, type YouTubeVideo } from '../src/youtube/musicVideo';
+
+const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+// Values from .env.local (KEY=value lines), unless already set.
+try {
+  for (const line of readFileSync(file('../.env.local'), 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+  }
+} catch {
+  /* no .env.local */
+}
+
+const SONGS_FILE = file('../src/data/catalog/songs.json');
+const DECKS_FILE = file('../src/data/catalog/decks.json');
+const VIDEOS_FILE = file('../src/data/catalog/videos.json');
+const PROGRESS_FILE = file('./youtube-progress.json');
+
+const KEY = process.env.YOUTUBE_API_KEY || '';
+/** YouTube units a run may use; the key has 10,000 a day. */
+const MAX_UNITS = Number(process.env.MAX_UNITS || 9500);
+const SEARCH_UNITS = 100;
+/** Videos must play here. */
+const REGION = process.env.YOUTUBE_REGION || 'SE';
+const GENRE = process.env.GENRE || null;
+if (GENRE && !SEARCH_GENRE_DEFS.some((g) => g.id === GENRE)) {
+  console.error(`Unknown GENRE "${GENRE}". Use one of: ${SEARCH_GENRE_DEFS.map((g) => g.id).join(', ')}`);
+  process.exit(1);
+}
+const AGENT = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, process.env.NO_SLEEP ? 0 : ms));
+const today = () => new Date().toISOString().slice(0, 10);
+
+interface Progress {
+  /** Songs looked up on Wikidata (Spotify id → when). */
+  wikidata: Record<string, string>;
+  /** Songs searched on YouTube (Spotify id → when). */
+  searched: Record<string, string>;
+  /** Songs with no video that can be shown ("title – artist" by Spotify id). */
+  none: Record<string, string>;
+}
+
+const readJson = <T,>(path: string, fallback: T): T => {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T;
+  } catch {
+    return fallback;
+  }
+};
+
+const songs = readJson<CatalogRow[]>(SONGS_FILE, []);
+const decks = readJson<Record<string, string[]>>(DECKS_FILE, {});
+const videos = readJson<Record<string, string>>(VIDEOS_FILE, {});
+const progress = readJson<Progress>(PROGRESS_FILE, { wikidata: {}, searched: {}, none: {} });
+const label = (s: CatalogRow) => `${s.title} – ${s.artist}`;
+
+function save(): void {
+  const sorted = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  // Only songs still in the catalogue.
+  const inCatalogue = new Set(songs.map((s) => s.id));
+  const kept = sorted(Object.fromEntries(Object.entries(videos).filter(([id]) => inCatalogue.has(id))));
+  writeFileSync(VIDEOS_FILE, '{\n' + Object.entries(kept).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
+  writeFileSync(
+    PROGRESS_FILE,
+    JSON.stringify({ wikidata: sorted(progress.wikidata), searched: sorted(progress.searched), none: sorted(progress.none) }, null, 1) + '\n',
+  );
+}
+
+// ---- YouTube ----
+
+let units = 0;
+class OutOfUnits extends Error {}
+
+async function youtube<T>(path: string, params: Record<string, string>, cost: number): Promise<T> {
+  if (units + cost > MAX_UNITS) throw new OutOfUnits(`This run's ${MAX_UNITS} units are used up.`);
+  units += cost;
+  await sleep(200);
+  const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key: KEY })}`);
+  if (res.ok) return (await res.json()) as T;
+  const body = (await res.json().catch(() => ({}))) as { error?: { message?: string; errors?: { reason?: string }[] } };
+  const reason = body.error?.errors?.[0]?.reason ?? '';
+  if (/quota/i.test(reason)) throw new OutOfUnits("The key's units for today are used up. Run again after 9:00 Swedish time.");
+  if (/referer|referrer/i.test(reason + (body.error?.message ?? ''))) {
+    throw new Error('The key is limited to a website. Make a key limited to the YouTube Data API v3 only (see the top of this script).');
+  }
+  throw new Error(`YouTube answered ${res.status} ${reason}: ${body.error?.message ?? ''}`);
+}
+
+/** Full details of up to 50 videos per request (1 unit each). */
+async function details(ids: readonly string[]): Promise<Map<string, YouTubeVideo>> {
+  const out = new Map<string, YouTubeVideo>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const page = await youtube<{ items?: YouTubeVideo[] }>(
+      'videos',
+      { part: 'snippet,status,contentDetails', id: ids.slice(i, i + 50).join(','), maxResults: '50' },
+      1,
+    );
+    for (const v of page.items ?? []) out.set(v.id, v);
+  }
+  return out;
+}
+
+/** Searches YouTube for the song and keeps the best video, if any. */
+async function search(song: CatalogRow): Promise<string | null> {
+  const page = await youtube<{ items?: { id?: { videoId?: string } }[] }>(
+    'search',
+    {
+      part: 'id',
+      type: 'video',
+      q: `${song.artist} - ${song.title}`,
+      maxResults: '10',
+      regionCode: REGION,
+      videoEmbeddable: 'true',
+    },
+    SEARCH_UNITS,
+  );
+  const ids = (page.items ?? []).map((i) => i.id?.videoId).filter((id): id is string => !!id);
+  if (ids.length === 0) return null;
+  const found = await details(ids);
+  // Keep YouTube's order (best match first) for ties.
+  return bestVideo(ids.map((id) => found.get(id)).filter((v): v is YouTubeVideo => !!v), song, REGION)?.id ?? null;
+}
+
+// ---- Wikidata ----
+
+/** Video ids that Wikidata lists for these Spotify ids. */
+async function wikidataVideos(spotifyIds: readonly string[]): Promise<Map<string, string[]>> {
+  const query = `SELECT ?sp ?yt WHERE {
+    VALUES ?sp { ${spotifyIds.map((id) => JSON.stringify(id)).join(' ')} }
+    ?item wdt:P2207 ?sp; wdt:P1651 ?yt.
+  }`;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, {
+      headers: { ...AGENT, Accept: 'application/sparql-results+json' },
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { results: { bindings: { sp: { value: string }; yt: { value: string } }[] } };
+      const out = new Map<string, string[]>();
+      for (const b of data.results.bindings) out.set(b.sp.value, [...(out.get(b.sp.value) ?? []), b.yt.value]);
+      return out;
+    }
+    if (attempt >= 3 || (res.status !== 429 && res.status < 500)) throw new Error(`Wikidata answered ${res.status}`);
+    await sleep(5000 * (attempt + 1));
+  }
+}
+
+async function fromWikidata(todo: CatalogRow[]): Promise<void> {
+  const ask = todo.filter((s) => !progress.wikidata[s.id]);
+  let found = 0;
+  for (let i = 0; i < ask.length; i += 100) {
+    const chunk = ask.slice(i, i + 100);
+    let listed: Map<string, string[]>;
+    try {
+      listed = await wikidataVideos(chunk.map((s) => s.id));
+    } catch (e) {
+      console.log(`Wikidata not available (${(e as Error).message}); searching YouTube instead.`);
+      return;
+    }
+    const all = [...new Set([...listed.values()].flat())];
+    const checked = all.length ? await details(all) : new Map<string, YouTubeVideo>();
+    for (const song of chunk) {
+      const candidates = (listed.get(song.id) ?? []).map((id) => checked.get(id)).filter((v): v is YouTubeVideo => !!v);
+      const best = bestVideo(candidates, song, REGION);
+      if (best) {
+        videos[song.id] = best.id;
+        found++;
+        console.log(`✓ ${label(song)}: ${best.id} (Wikidata)`);
+      }
+      progress.wikidata[song.id] = today();
+    }
+    save();
+    await sleep(1000);
+  }
+  if (ask.length) console.log(`Wikidata: ${found} of ${ask.length} songs had a video that fits.`);
+}
+
+/** Saved videos that were removed, made private or blocked since: looked for anew. */
+async function recheck(): Promise<void> {
+  const ids = Object.values(videos);
+  const found = await details(ids);
+  for (const [spotifyId, videoId] of Object.entries(videos)) {
+    const v = found.get(videoId);
+    const why = v ? unplayableReason(v, REGION) : 'removed';
+    if (!why) continue;
+    console.log(`✗ ${videoId} (${why}): looking again`);
+    delete videos[spotifyId];
+    delete progress.wikidata[spotifyId];
+    delete progress.searched[spotifyId];
+  }
+  save();
+}
+
+async function main(): Promise<void> {
+  if (!KEY) {
+    console.error('Put YOUTUBE_API_KEY=… in .env.local first (see the top of scripts/youtube-videos.ts).');
+    process.exit(1);
+  }
+  if (process.env.RETRY) {
+    for (const id of Object.keys(progress.none)) delete progress.searched[id];
+    progress.none = {};
+  }
+  // Songs in the ready-made decks first: they're played the most.
+  const inDeck = new Set(Object.values(decks).flat());
+  const todo = songs
+    .filter((s) => s.id && !videos[s.id] && (!GENRE || s.genres.includes(GENRE)))
+    .sort((a, b) => Number(inDeck.has(b.id)) - Number(inDeck.has(a.id)));
+  try {
+    if (process.env.RECHECK) await recheck();
+    await fromWikidata(todo);
+    for (const song of todo) {
+      if (videos[song.id] || progress.searched[song.id]) continue;
+      const id = await search(song);
+      progress.searched[song.id] = today();
+      if (id) {
+        videos[song.id] = id;
+        delete progress.none[song.id];
+        console.log(`✓ ${label(song)}: ${id}`);
+      } else {
+        progress.none[song.id] = label(song);
+        console.log(`– ${label(song)}: no video that fits`);
+      }
+      save();
+    }
+  } catch (e) {
+    if (!(e instanceof OutOfUnits)) throw e;
+    console.log(e.message);
+  } finally {
+    save();
+  }
+  const scope = songs.filter((s) => s.id && (!GENRE || s.genres.includes(GENRE)));
+  const withVideo = scope.filter((s) => videos[s.id]).length;
+  const left = scope.filter((s) => !videos[s.id] && !progress.searched[s.id]).length;
+  console.log(
+    `\n${withVideo} of ${scope.length} songs${GENRE ? ` (${GENRE})` : ''} have a video. ` +
+      `${left} not searched yet, ${scope.length - withVideo - left} without a video. Used ${units} units.`,
+  );
+  if (left) console.log(`About ${Math.ceil(left / Math.floor(MAX_UNITS / (SEARCH_UNITS + 1)))} more runs (one a day).`);
+}
+
+main().catch((e) => {
+  save();
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});
