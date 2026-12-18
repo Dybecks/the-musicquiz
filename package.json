@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "spotify-data": "vite-node scripts/spotify-precompute.ts",
-    "source-songs": "vite-node scripts/source-candidates.ts"
+    "source-songs": "vite-node scripts/source-candidates.ts",
+    "youtube-data": "vite-node scripts/youtube-videos.ts"
   },
   "dependencies": {
     "peerjs": "^1.5.5",

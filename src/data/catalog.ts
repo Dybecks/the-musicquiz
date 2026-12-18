@@ -26,6 +26,8 @@ export interface CatalogRow {
   genres: string[];
   /** The film, show, game or musical the song is from. */
   from?: string;
+  /** Its YouTube music video, found by `npm run youtube-data`. */
+  youtube?: string;
 }
 
 export type BuiltInDeckId = 'classic' | 'swedish' | 'party' | 'summer' | 'love' | 'movies' | 'musicals' | 'tv' | 'games';
