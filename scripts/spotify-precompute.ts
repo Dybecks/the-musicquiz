@@ -606,6 +606,9 @@ async function fromListenBrainz(): Promise<void> {
       const found = bestMatch(song, tracks);
       if (found) {
         setId(song, found.track.id);
+        // The embed page already named the artist, so the Wikidata check in auditIds isn't needed.
+        progress.audited ??= {};
+        progress.audited[keyOf(song)] = today();
         const year = releaseYear(found.track.album.release_date);
         if (year !== null && Math.abs(year - song.year) > 1) {
           progress.yearNotes![keyOf(song)] = `the catalogue says ${song.year}; the recording used is from ${year} (found via ListenBrainz).`;
