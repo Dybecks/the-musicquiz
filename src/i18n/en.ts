@@ -409,6 +409,7 @@ export const en = {
   share: {
     inviteTitle: 'Invite players to their phones',
     playTogether: 'Play together on phones',
+    playersAndTeams: (phones: number) => (phones ? `Players and teams · ${phones} phone${phones === 1 ? '' : 's'} connected` : 'Players and teams'),
     intro:
       'Share a code so everyone can follow the game on their own phone or computer, join a team and vote for the spot before the team locks in together. They can also add songs from their own Spotify if they like. The music still plays here.',
     shareCode: 'Share a game code',

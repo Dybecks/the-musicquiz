@@ -405,6 +405,7 @@ export const sv: Messages = {
   share: {
     inviteTitle: 'Bjud in spelare till deras mobiler',
     playTogether: 'Spela tillsammans på mobilerna',
+    playersAndTeams: (phones) => (phones ? `Spelare och lag · ${phones} ${phones === 1 ? 'mobil ansluten' : 'mobiler anslutna'}` : 'Spelare och lag'),
     intro:
       'Dela en kod så att alla kan följa spelet på sin egen mobil eller dator, gå med i ett lag och rösta på platsen innan laget låser tillsammans. De kan också lägga till låtar från sitt eget Spotify om de vill. Musiken spelas fortfarande här.',
     shareCode: 'Dela en spelkod',

@@ -721,7 +721,13 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         </div>
       )}
 
-      {state.phase !== 'finished' && <SharePanel host={host} />}
+      {/* During the game the code stays in the header; players, teams and sharing open on a tap. */}
+      {state.phase !== 'finished' && (
+        <details className="share-more">
+          <summary>{host.room ? t.share.playersAndTeams(phones) : t.share.playTogether}</summary>
+          <SharePanel host={host} />
+        </details>
+      )}
 
       {/* The Spotify or YouTube embed lives here, invisible above the player bar unless opened: it shows the title. */}
       <section
