@@ -279,7 +279,9 @@ run it again with `APPLY=1` to add the new ones to `scripts/candidates.json`, an
 
 - `sweden`: every number one in Sweden (Kvällstoppen 1962–1975, Topplistan since 1975);
 - `tioitopp`: every number one on Tio i Topp (1961–1974);
-- `uk`: every UK top ten single since 1952;
+- `uk`: UK singles since 1952: before 1995 the ones that reached the top 3, from 1995 the 50
+  biggest top ten singles of each year (highest peak, then most weeks in the top 10;
+  `MAX_PEAK=…`, `RECENT_FROM=…`, `RECENT_TOP=…`);
 - `billboard`: the top 40 of every Billboard Year-End Hot 100 since 1950 (`TOP_PER_YEAR=…`).
 
 Songs from the charts have no genres to begin with. Once a song is found on Spotify it gets

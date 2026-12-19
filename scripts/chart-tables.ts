@@ -12,6 +12,9 @@ export interface ChartSong {
   artist: string;
   /** The year the song entered or topped the chart. */
   year: number;
+  /** The highest place it reached and the weeks it spent in the list, where the table says. */
+  peak?: number;
+  weeks?: number;
 }
 
 const decode = (s: string) =>
@@ -77,6 +80,7 @@ const heading = (t: string) => t.toLowerCase().replace(/\[[^\]]*\]/g, '').trim()
 const isSongColumn = (t: string) => /\b(song|single|title)s?\b/.test(heading(t)) && !/^album/.test(heading(t));
 const isArtistColumn = (t: string) => /\b(artist|performer)/.test(heading(t));
 const isPeakColumn = (t: string) => /^(peak|peak position|highest position)$/.test(heading(t));
+const isWeeksColumn = (t: string) => /^weeks( in top ?\d+)?$/.test(heading(t).replace(/\s+/g, ' '));
 const isDateColumn = (t: string) => /\b(date|entered|week ending|issue)/.test(heading(t));
 
 /** The quoted titles in a cell: one, or two for a double A-side ("Penny Lane" / "Strawberry Fields Forever"). */
@@ -108,6 +112,7 @@ export function chartSongs(html: string, pageYear?: number, top = Infinity, maxP
     if (a < 0) continue;
     const d = head.findIndex(isDateColumn);
     const p = head.findIndex(isPeakColumn);
+    const w = head.findIndex(isWeeksColumn);
     const sectionYear = Number(section.match(YEAR)?.[1]) || undefined;
     let taken = 0;
     for (const r of rows.slice(hi + 1)) {
@@ -117,9 +122,12 @@ export function chartSongs(html: string, pageYear?: number, top = Infinity, maxP
       if (!titles.length || !artist || artist.startsWith('"')) continue;
       const year = Number((d >= 0 ? r[d]?.text.match(YEAR)?.[1] : undefined) ?? NaN) || sectionYear || pageYear;
       if (!year) continue;
-      if (p >= 0 && Number.parseInt(r[p]?.text ?? '', 10) > maxPeak) continue;
+      const peak = p >= 0 ? Number.parseInt(r[p]?.text ?? '', 10) : NaN;
+      const weeks = w >= 0 ? Number.parseInt(r[w]?.text ?? '', 10) : NaN;
+      if (peak > maxPeak) continue;
       if (++taken > top) break;
-      for (const title of titles) out.push({ title, artist, year });
+      for (const title of titles)
+        out.push({ title, artist, year, ...(Number.isFinite(peak) ? { peak } : {}), ...(Number.isFinite(weeks) ? { weeks } : {}) });
     }
   }
   return out;

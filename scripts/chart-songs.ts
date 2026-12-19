@@ -34,8 +34,14 @@ const FIRST_YEAR = 1950;
 const LAST_YEAR = new Date().getFullYear();
 const years = (from: number) => Array.from({ length: LAST_YEAR - from + 1 }, (_, i) => from + i);
 const TOP_PER_YEAR = Number(process.env.TOP_PER_YEAR || 40);
-/** MAX_PEAK=3 keeps only songs that reached the top 3, where the list says how high a song got (the UK lists). */
-const MAX_PEAK = Number(process.env.MAX_PEAK || Infinity);
+/**
+ * The UK lists: every top ten single would be about 9,000 songs, many only known in Britain. So
+ * (Markus, 2026-12-19) before RECENT_FROM only singles that reached the top MAX_PEAK, and from
+ * RECENT_FROM on the RECENT_TOP biggest of each year (highest peak first, then most weeks in the top 10).
+ */
+const MAX_PEAK = Number(process.env.MAX_PEAK || 3);
+const RECENT_FROM = Number(process.env.RECENT_FROM || 1995);
+const RECENT_TOP = Number(process.env.RECENT_TOP || 50);
 
 interface Source {
   name: string;
@@ -53,7 +59,7 @@ const SOURCES: Record<string, Source> = {
     pages: [['List of number-one singles on Tio i Topp']],
   },
   uk: {
-    name: Number.isFinite(MAX_PEAK) ? `Every UK single that reached the top ${MAX_PEAK} (since 1952)` : 'Every UK top ten single (since 1952)',
+    name: `UK singles: the top ${MAX_PEAK} before ${RECENT_FROM}, then the ${RECENT_TOP} biggest top ten singles of each year`,
     pages: years(1952).map((y) => [`List of UK top-ten singles in ${y}`, y]),
   },
   billboard: {
@@ -114,7 +120,13 @@ async function main(): Promise<void> {
       missing++;
       continue;
     }
-    const songs = chartSongs(html, year, top, MAX_PEAK);
+    let songs = chartSongs(html, year, top);
+    if (SOURCE === 'uk' && year) {
+      songs =
+        year < RECENT_FROM
+          ? songs.filter((s) => (s.peak ?? Infinity) <= MAX_PEAK)
+          : [...songs].sort((a, b) => (a.peak ?? 99) - (b.peak ?? 99) || (b.weeks ?? 0) - (a.weeks ?? 0)).slice(0, RECENT_TOP);
+    }
     console.log(`${title}: ${songs.length} songs`);
     found.push(...songs);
   }
@@ -156,7 +168,7 @@ async function main(): Promise<void> {
     ...songs.map((s) => `| ${s.year} | ${s.title.replace(/\|/g, '/')} | ${s.artist.replace(/\|/g, '/')} | ${status(s)} |`),
     '',
   ].join('\n');
-  const name = `chart-${SOURCE}${Number.isFinite(MAX_PEAK) ? `-top${MAX_PEAK}` : ''}`;
+  const name = `chart-${SOURCE}`;
   writeFileSync(file(`./sources/${name}.md`), report);
   console.log(`\n${songs.length} songs, ${fresh.length} new. Wrote scripts/sources/${name}.md.`);
 
