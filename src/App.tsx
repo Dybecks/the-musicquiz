@@ -93,6 +93,8 @@ export function App() {
       return next;
     });
   }, []);
+  // The game code shows in the header only while choosing players and during the game.
+  const [onPlayersStep, setOnPlayersStep] = useState(false);
   const host = useHostRoom(game, setGame, lobby, renameTeam, !remote);
 
   const refreshProfile = useCallback(async () => {
@@ -141,6 +143,7 @@ export function App() {
       <header className="brand">
         <span className="brand-mark">♪</span> <span className="brand-name">{t.app.name}</span>
         {!remote &&
+          (game || onPlayersStep) &&
           (host.room ? (
             <RoomCode code={host.room.code} small />
           ) : (
@@ -186,6 +189,7 @@ export function App() {
           players={teamNames}
           onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}
           invite={<SharePanel host={host} lobby />}
+          onPlayersStep={setOnPlayersStep}
         />
       )}
     </div>
