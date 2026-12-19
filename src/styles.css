@@ -502,3 +502,39 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .hear-toggle { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0 0 12px; }
 .hear-toggle button { padding: 7px 12px; border-radius: 999px; border: 2px solid #4a4466; background: var(--panel); font-weight: 600; font-size: 0.9rem; }
 .hear-toggle button.selected { border-color: var(--accent); background: #35284f; }
+
+/* TV screen: the music video big, and every team's timeline (Game.tsx, "📺 TV screen") */
+.footer-actions { display: flex; gap: 16px; align-items: center; }
+.tv-stage { margin-bottom: 14px; }
+.tv-stage.hidden { display: none; }
+.tv-screen { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
+.tv-video, .tv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tv-video { pointer-events: none; }
+.tv-video.off { visibility: hidden; }
+.tv-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center;
+  background: radial-gradient(circle at 50% 40%, #2c2346, #0e0b18 70%); }
+.tv-cover .vinyl { width: clamp(120px, 18vw, 260px); font-size: clamp(2.4rem, 5vw, 4.4rem); }
+.tv-art { max-height: 75%; max-width: 75%; border-radius: 12px; box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); justify-self: center; }
+.tv-art.album { aspect-ratio: 1; object-fit: cover; }
+.tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(#000 70%, transparent); }
+.tv-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
+.tv-options .hint { flex: 1 1 260px; margin: 0; }
+.tv-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
+.tv-team { border: 2px solid transparent; border-radius: 12px; padding: 8px; min-width: 0; }
+.tv-team.active { border-color: var(--accent); background: rgb(255 255 255 / 0.03); }
+.tv-team.out { opacity: 0.55; }
+.tv-team h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.app:has(.game.tv) { max-width: none; }
+
+@media (min-width: 900px) {
+  html:has(.game.tv) { font-size: clamp(16px, 0.55vw + 8px, 22px); }
+  .game.tv { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: 18px; align-items: start;
+    grid-template-areas: "score score" "stage boards" "turn boards" "rest rest"; }
+  .game.tv > * { grid-column: 1 / -1; }
+  .game.tv > .scoreboard { grid-area: score; }
+  .game.tv > .tv-stage { grid-area: stage; }
+  .game.tv > .board { display: contents; }
+  .game.tv .board-main { grid-area: turn; position: static; display: block; }
+  .game.tv .board-timeline { grid-area: boards; max-height: calc(100vh - 120px); overflow-y: auto; position: sticky; top: 12px; }
+  .game.tv .board-main .action-bar { position: static; margin: 14px 0 0; }
+}

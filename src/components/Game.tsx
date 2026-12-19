@@ -9,6 +9,7 @@ import {
   type PlaybackKind,
 } from '../spotify/playback';
 import { createYouTubePlayback } from '../youtube/playback';
+import { withVideos } from '../youtube/tvPlayback';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
@@ -38,6 +39,24 @@ interface Props {
 }
 
 type SongStatus = 'loading' | 'ready' | 'error';
+
+/** When the TV screen shows the music video: right away, or once the song is revealed. */
+type VideoWhen = 'now' | 'answer';
+const TV_KEY = 'mq.tv';
+const VIDEO_WHEN_KEY = 'mq.tvVideo';
+
+/** A choice kept in this browser. */
+function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(() => {
+    const saved = localStorage.getItem(key) as T | null;
+    return saved && allowed.includes(saved) ? saved : fallback;
+  });
+  const set = (v: T) => {
+    localStorage.setItem(key, v);
+    setValue(v);
+  };
+  return [value, set];
+}
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -124,6 +143,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const buzzMode = modeOf(state) === 'buzz';
   const hostVoting = !buzzMode && !!hostMember && state.phase === 'guessing' && hostMember.teamId === currentPlayer(state).id;
   const embedHost = useRef<HTMLDivElement>(null);
+  /** The TV screen: the music video big, and every team's timeline. For a host who isn't playing. */
+  const [tvSetting, setTvSetting] = useStored<'on' | 'off'>(TV_KEY, 'off', ['on', 'off']);
+  const tv = tvSetting === 'on';
+  const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'now', ['now', 'answer']);
+  const videoHost = useRef<HTMLDivElement>(null);
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [songStatus, setSongStatus] = useState<SongStatus>('loading');
@@ -150,14 +174,25 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     let created: Playback | null = null;
     setPlayback(null);
     setPlaybackError(null);
-    const make =
+    const usual =
       mode === 'premium'
         ? createPremiumPlayback()
         : mode === 'embed'
           ? createEmbedPlayback(embedHost.current!)
           : mode === 'youtube'
-            ? createYouTubePlayback(embedHost.current!)
+            ? createYouTubePlayback(tv ? videoHost.current! : embedHost.current!, { video: tv })
             : Promise.resolve(createSilentPlayback());
+    // On the TV screen, songs with a music video play as the video (and its sound).
+    const make =
+      !tv || mode === 'youtube'
+        ? usual
+        : usual.then(async (base) => {
+            try {
+              return withVideos(base, await createYouTubePlayback(videoHost.current!, { video: true }));
+            } catch {
+              return base;
+            }
+          });
     make
       .then((p) => {
         if (cancelled) return p.destroy();
@@ -172,7 +207,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       created?.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, tv]);
 
   // Load each new song as it is drawn.
   const songId = state.phase === 'guessing' ? state.current?.id : undefined;
@@ -220,7 +255,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   // the song is hidden; their play/pause buttons still control the real song.
   const playbackRef = useRef<Playback | null>(null);
   playbackRef.current = playback;
-  const hidden = state.phase === 'guessing' && mode !== 'none' && !!playback && songStatus === 'ready';
+  /** No sound: the game was started without music. On the TV screen a song with a music video still plays it. */
+  const silent = playback ? playback.kind === 'none' : mode === 'none';
+  const hidden = state.phase === 'guessing' && !silent && !!playback && songStatus === 'ready';
   useEffect(() => {
     if (!hidden) return showNowPlaying();
     hideNowPlaying(playing, {
@@ -241,7 +278,12 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
 
   const player = currentPlayer(state);
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
-  const embedded = mode === 'embed' || mode === 'youtube';
+  const embedded = mode === 'embed' || (mode === 'youtube' && !tv);
+  /** The song plays as its music video on the TV screen. */
+  const video = tv && playback?.kind === 'youtube' && songStatus === 'ready';
+  // The video gives the title away: in the modes that ask for it, it waits for the answer.
+  const videoForced = buzzMode || modeOf(state) === 'bonus';
+  const videoHidden = state.phase === 'guessing' && (videoWhen === 'answer' || videoForced);
   const showLabel =
     mode === 'youtube' ? (showPlayer ? tg.hideYouTube : tg.showYouTube) : showPlayer ? tg.hideSpotify : tg.showSpotify;
 
@@ -391,7 +433,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     const id = setInterval(() => setSyncTick((n) => n + 1), 10000);
     return () => clearInterval(id);
   }, [playing, source]);
-  const audioSource = state.phase !== 'finished' && mode !== 'none' ? source : null;
+  const audioSource = state.phase !== 'finished' && !silent ? source : null;
   useEffect(() => {
     if (!audioSource) return setAudio(null);
     const p = progressRef.current;
@@ -431,8 +473,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   }, [awaitingSongs, state.deck.length, state.refill]);
 
   // What the phones ask for: the next song after the reveal, play and pause.
-  const commands = useRef({ state, playing, ready: false, next, togglePlay });
-  commands.current = { state, playing, ready: !!playback && songStatus === 'ready' && !starting, next, togglePlay };
+  const commands = useRef({ state, playing, silent, ready: false, next, togglePlay });
+  commands.current = { state, playing, silent, ready: !!playback && songStatus === 'ready' && !starting, next, togglePlay };
   const { onCommand } = host;
   useEffect(
     () =>
@@ -440,11 +482,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         const c = commands.current;
         if (cmd.type === 'next') {
           if (c.state.phase === 'revealed' && cmd.turn === turnOf(c.state)) c.next();
-        } else if (c.state.phase === 'guessing' && mode !== 'none' && c.ready && cmd.playing !== c.playing) {
+        } else if (c.state.phase === 'guessing' && !c.silent && c.ready && cmd.playing !== c.playing) {
           void c.togglePlay(true);
         }
       }),
-    [onCommand, mode],
+    [onCommand],
   );
 
   const skip = () => {
@@ -476,9 +518,60 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         ? tg.anyoneMovesOn
         : null;
 
+  const activeTimeline = (
+    <Timeline
+      cards={player.timeline}
+      selectable={state.phase === 'guessing'}
+      selectedSlot={hostVoting ? hostMember.vote : selectedSlot}
+      onSelect={(slot) =>
+        hostVoting
+          ? host.act({ type: 'vote', slot: slot === hostMember.vote ? null : slot })
+          : setSelectedSlot(slot)
+      }
+      highlightId={state.phase === 'revealed' && state.lastGuess?.correct ? state.lastGuess.song.id : undefined}
+      wrongCard={state.phase === 'revealed' && state.lastGuess && !state.lastGuess.correct ? state.lastGuess.song : undefined}
+      votes={votes}
+    />
+  );
+
   return (
-    <main className="game">
+    <main className={tv ? 'game tv' : 'game'}>
       <Scoreboard state={state} />
+
+      {tv && (
+        <section className={`tv-stage ${state.phase === 'finished' ? 'hidden' : ''}`}>
+          <div className="tv-screen">
+            {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
+            <div ref={videoHost} className={`tv-video ${video ? '' : 'off'}`} />
+            {(!video || videoHidden) && (
+              <div className="tv-cover">
+                {state.phase === 'revealed' && state.lastGuess ? (
+                  <>
+                    <SongArt song={state.lastGuess.song} className="tv-art" />
+                    {!video && <p className="hint">{t.tv.noVideo}</p>}
+                  </>
+                ) : (
+                  <div className={`vinyl ${playing ? 'spinning' : ''}`} aria-hidden>
+                    ?
+                  </div>
+                )}
+              </div>
+            )}
+            {/* YouTube shows the video's title at the top now and then: covered until the answer. */}
+            {video && !videoHidden && state.phase === 'guessing' && <div className="tv-title-cover" />}
+          </div>
+          <div className="tv-options">
+            <span>{t.tv.videoWhen}</span>
+            <button className={`chip ${videoWhen === 'now' && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'now'} onClick={() => setVideoWhen('now')}>
+              {t.tv.videoNow}
+            </button>
+            <button className={`chip ${videoWhen === 'answer' || videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'answer'} onClick={() => setVideoWhen('answer')}>
+              {t.tv.videoAtAnswer}
+            </button>
+            <span className="hint">{videoForced ? t.tv.videoForced : t.tv.hint}</span>
+          </div>
+        </section>
+      )}
 
       {state.phase === 'finished' ? (
         <Finished state={state} onPlayAgain={onQuit} />
@@ -682,6 +775,24 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               targetCards={state.targetCards}
               highlightId={state.phase === 'revealed' && state.lastGuess?.correct ? state.lastGuess.song.id : undefined}
             />
+          ) : tv ? (
+            <section className="panel board-timeline tv-boards">
+              {state.players.map((p, i) => (
+                <div key={p.id} className={`tv-team ${i === state.currentPlayerIndex ? 'active' : ''} ${p.out ? 'out' : ''}`}>
+                  <h2>
+                    {p.name}{' '}
+                    <span className="muted">
+                      ({scoreOf(p)}/{state.targetCards})
+                    </span>
+                  </h2>
+                  {i === state.currentPlayerIndex ? (
+                    activeTimeline
+                  ) : (
+                    <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} compact />
+                  )}
+                </div>
+              ))}
+            </section>
           ) : (
             <section className="panel board-timeline">
               <h2>
@@ -703,19 +814,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   </p>
                 )
               ) : null}
-              <Timeline
-                cards={player.timeline}
-                selectable={state.phase === 'guessing'}
-                selectedSlot={hostVoting ? hostMember.vote : selectedSlot}
-                onSelect={(slot) =>
-                  hostVoting
-                    ? host.act({ type: 'vote', slot: slot === hostMember.vote ? null : slot })
-                    : setSelectedSlot(slot)
-                }
-                highlightId={state.phase === 'revealed' && state.lastGuess?.correct ? state.lastGuess.song.id : undefined}
-                wrongCard={state.phase === 'revealed' && state.lastGuess && !state.lastGuess.correct ? state.lastGuess.song : undefined}
-                votes={votes}
-              />
+              {activeTimeline}
             </section>
           )}
         </div>
@@ -732,9 +831,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         <div ref={embedHost} className="embed-host" />
       </section>
 
-      {state.phase !== 'finished' && (mode !== 'none' || state.phase === 'guessing') && (
+      {state.phase !== 'finished' && (!silent || state.phase === 'guessing') && (
         <PlayerBar
-          silent={mode === 'none'}
+          silent={silent}
           note={tg.noAudio}
           playing={playing}
           canPlay={!!playback && songStatus === 'ready' && !starting}
@@ -775,9 +874,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         <span className="muted">
           {tg.round(state.round)} · {state.refill ? tg.moreOnTheWay : tg.songsLeft(state.deck.length)}
         </span>
-        <button className="link" onClick={quit}>
-          {tg.endGame}
-        </button>
+        <span className="footer-actions">
+          <button className="link" onClick={() => setTvSetting(tv ? 'off' : 'on')}>
+            {tv ? t.tv.leave : t.tv.enter}
+          </button>
+          <button className="link" onClick={quit}>
+            {tg.endGame}
+          </button>
+        </span>
       </footer>
     </main>
   );
@@ -946,6 +1050,8 @@ export function guessedSpan(
  * already near the top of the screen.
  */
 function scrollToReveal(reveal: HTMLElement | null) {
+  // The TV screen stays put: the video is at the top.
+  if (reveal?.closest('.game.tv')) return;
   const target = reveal?.closest<HTMLElement>('.panel') ?? reveal;
   if (!target || typeof target.scrollIntoView !== 'function') return;
   const top = target.getBoundingClientRect().top;

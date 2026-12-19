@@ -392,6 +392,16 @@ export const sv: Messages = {
     buzzOnlyMine: 'Bara mitt lag',
   },
 
+  tv: {
+    enter: '📺 TV-läge',
+    leave: 'Lämna TV-läget',
+    hint: 'Koppla den här skärmen till TV:n (HDMI, AirPlay eller Chromecast). Låtar med musikvideo spelar den här, med ljud, och alla spelar på sina telefoner.',
+    videoWhen: 'Musikvideo:',
+    videoNow: 'Direkt',
+    videoAtAnswer: 'Vid svaret',
+    videoForced: 'I det här spelläget visas videon först vid svaret, eftersom den avslöjar låten.',
+    noVideo: 'Den här låten har ingen musikvideo.',
+  },
   timeline: {
     placeHere: 'Placera här',
     before: (year) => `Före ${year}`,

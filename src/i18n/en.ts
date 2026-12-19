@@ -396,6 +396,16 @@ export const en = {
     buzzOnlyMine: 'Only my team',
   },
 
+  tv: {
+    enter: '📺 TV screen',
+    leave: 'Leave the TV screen',
+    hint: 'Connect this screen to the TV (HDMI, AirPlay or Chromecast). Songs with a music video play it here, sound and all, and everyone plays on their phones.',
+    videoWhen: 'Music video:',
+    videoNow: 'Right away',
+    videoAtAnswer: 'At the answer',
+    videoForced: 'In this game mode the video waits for the answer, since it gives the song away.',
+    noVideo: 'No music video for this song.',
+  },
   timeline: {
     placeHere: 'Place here',
     before: (year: number) => `Before ${year}`,
