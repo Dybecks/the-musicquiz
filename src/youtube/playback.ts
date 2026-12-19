@@ -67,10 +67,15 @@ function loadApi(): Promise<YTNamespace> {
   return api;
 }
 
-export async function createYouTubePlayback(host: HTMLElement): Promise<Playback> {
+/**
+ * `video`: the player is shown as a music video (the TV screen), so YouTube's
+ * own buttons are left out; the game's player bar controls it.
+ */
+export async function createYouTubePlayback(host: HTMLElement, { video = false } = {}): Promise<Playback> {
   const YT = await loadApi();
   const mount = document.createElement('div');
-  host.replaceChildren(mount);
+  // Added, not replacing: a player being closed may still be in there, and removes only itself.
+  host.append(mount);
   let listener: (playing: boolean) => void = () => {};
   let progress: (p: Progress) => void = () => {};
   /** Called once with the result of cueing a video. */
@@ -90,7 +95,7 @@ export async function createYouTubePlayback(host: HTMLElement): Promise<Playback
     player = new YT.Player(mount, {
       width: '100%',
       height: 200,
-      playerVars: { playsinline: 1, controls: 1, rel: 0, modestbranding: 1, disablekb: 1, fs: 0, iv_load_policy: 3 },
+      playerVars: { playsinline: 1, controls: video ? 0 : 1, rel: 0, modestbranding: 1, disablekb: 1, fs: 0, iv_load_policy: 3 },
       events: {
         onReady: () => {
           clearTimeout(timer);
@@ -162,8 +167,9 @@ export async function createYouTubePlayback(host: HTMLElement): Promise<Playback
     },
     destroy() {
       clearInterval(ticker);
+      // YouTube's destroy() removes its own frame (which took the place of `mount`).
       player.destroy();
-      host.replaceChildren();
+      mount.remove();
     },
   };
 }

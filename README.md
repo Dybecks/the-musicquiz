@@ -136,6 +136,23 @@ connection, and so does the room after the host's page reloads. A phone that dro
 a few seconds is still counted as in the game, with its vote and lock kept, and no screen
 shows anything about it unless it stays away for more than eight seconds.
 
+### The TV screen
+
+For a host who leads the game without playing: tap **📺 TV screen** at the bottom of the game and
+connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows the song's music
+video big, every team's timeline side by side (the team whose turn it is outlined, with its votes on
+the gaps), the scores, and the answer and fun fact under the video. Everyone plays on their phones, which
+can also start the next song, so nobody needs to touch the TV screen. **Leave the TV screen** goes back.
+The choice is kept in that browser.
+
+Songs with a music video (`"youtube"` in `songs.json`, see "Music videos" below) play as the video, with
+its sound, so Spotify isn't asked anything for them. Songs without one, or whose video can't be played
+any more, play as usual, with the vinyl on the screen and the album picture at the answer.
+**Music video: Right away / At the answer** decides when the video shows; until then the vinyl covers it.
+Right away, the top of the video is covered until the answer, since YouTube shows the video's title
+there. Name that song and bonus questions always wait for the answer, since the video gives the song away.
+The code: `src/youtube/tvPlayback.ts` (which player plays the song) and `tv` in `Game.tsx`.
+
 ### Adding your own songs from a phone (optional)
 
 Joining needs no Spotify login. Anyone who wants to can tap **Add songs from my Spotify**
