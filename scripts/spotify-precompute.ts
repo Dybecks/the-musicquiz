@@ -557,6 +557,8 @@ async function embedTrack(id: string): Promise<EmbedTrack | null> {
 
 /** At most this many of ListenBrainz's ids are checked per song (each is one free page load). */
 const LISTENBRAINZ_IDS = 15;
+/** Embed pages loaded at the same time. */
+const EMBED_AT_ONCE = 5;
 
 /**
  * Free of Spotify API requests: ListenBrainz (the MusicBrainz people) keeps a
@@ -591,17 +593,16 @@ async function fromListenBrainz(): Promise<void> {
       const ids = [...new Set(asks.flatMap((a, j) => (a.song === song ? (answers[j].spotify_track_ids ?? []) : [])))]
         .filter((id) => /^[0-9A-Za-z]{22}$/.test(id) && !rows.some((o) => o !== song && o.id === id))
         .slice(0, LISTENBRAINZ_IDS);
-      const tracks: EmbedTrack[] = [];
-      for (const id of ids) {
-        const t = await embedTrack(id);
-        embedFailures = t ? 0 : embedFailures + 1;
-        if (t?.playable) tracks.push(t);
-        if (embedFailures >= 10) {
-          console.log("Spotify's embed pages can't be read right now; searching Spotify instead.");
-          save();
-          return;
-        }
+      // A few pages at a time: one by one, a thousand songs took hours.
+      const pages: (EmbedTrack | null)[] = [];
+      for (let k = 0; k < ids.length; k += EMBED_AT_ONCE) pages.push(...(await Promise.all(ids.slice(k, k + EMBED_AT_ONCE).map(embedTrack))));
+      for (const t of pages) embedFailures = t ? 0 : embedFailures + 1;
+      if (embedFailures >= 10) {
+        console.log("Spotify's embed pages can't be read right now; searching Spotify instead.");
+        save();
+        return;
       }
+      const tracks = pages.filter((t): t is EmbedTrack => !!t?.playable);
       const found = bestMatch(song, tracks);
       if (found) {
         setId(song, found.track.id);
