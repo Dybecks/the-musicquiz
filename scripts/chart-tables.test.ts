@@ -46,3 +46,10 @@ describe('chartSongs', () => {
     expect(chartSongs(table('<th>Artist</th><th>First entry</th>', '<tr><td>A</td><td>"X"</td></tr>'), 2000)).toEqual([]);
   });
 });
+
+describe('plain', () => {
+  it('drops links to articles in other languages', async () => {
+    const { plain } = await import('./chart-tables');
+    expect(plain('<a>23</a> <span class="ilh-lang">[<a>sv</a>]</span>')).toBe('23');
+  });
+});

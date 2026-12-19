@@ -72,11 +72,14 @@ async function page(title: string): Promise<string> {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { headers: agent, signal: AbortSignal.timeout(30_000) });
-      await sleep(300);
+      await sleep(1000);
+      // Wikipedia answers "too many requests" (429, as text) when asked too fast: wait and try again.
+      if (!res.ok) throw new Error(`Wikipedia answered ${res.status}`, { cause: Number(res.headers.get('retry-after')) || 0 });
       return ((await res.json()) as { parse?: { text?: string } }).parse?.text ?? '';
     } catch (e) {
-      if (attempt >= 3) throw e;
-      await sleep(5000);
+      if (attempt >= 6) throw e;
+      const asked = Number((e as Error).cause) || 0;
+      await sleep(Math.max(asked * 1000, 5000 * 2 ** (attempt - 1)));
     }
   }
 }

@@ -34,6 +34,8 @@ export const plain = (html: string) =>
       .replace(/<[^>]+>/g, ''),
   )
     .replace(/[“”]/g, '"')
+    // Links to another language's article: "23 [sv]".
+    .replace(/\s*\[[a-z]{2,3}\]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
