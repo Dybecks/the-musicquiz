@@ -791,12 +791,16 @@ async function lastFmTags(row: Row, key: string): Promise<Tags> {
 
 /** Rows of a Wikidata query, or null when Wikidata can't answer now. */
 async function wikidataRows(query: string): Promise<Record<string, { value: string }>[] | null> {
-  try {
-    const body = await getJson<{ results: { bindings: Record<string, { value: string }>[] } }>(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, 1000);
-    return body?.results.bindings ?? [];
-  } catch (e) {
-    console.log(`Wikidata not available for genres (${(e as Error).message}); trying next run.`);
-    return null;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const body = await getJson<{ results: { bindings: Record<string, { value: string }>[] } }>(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, 1000);
+      return body?.results.bindings ?? [];
+    } catch (e) {
+      // A long answer is sometimes cut off on the way: ask again.
+      if (attempt < 3) continue;
+      console.log(`Wikidata not available for genres (${(e as Error).message}); trying next run.`);
+      return null;
+    }
   }
 }
 
@@ -813,8 +817,8 @@ async function wikidataGenres(): Promise<void> {
   if (todo.length) console.log(`Looking up genres on Wikidata for ${todo.length} chart songs.`);
   const literals = (list: string[]) => [...new Set(list)].map((t) => `${JSON.stringify(t)}@en ${JSON.stringify(t)}@sv`).join(' ');
   const swedishOf = '(EXISTS { ?perf wdt:P27|wdt:P495 wd:Q34 } AS ?swedish)';
-  for (let i = 0; i < todo.length; i += 30) {
-    const chunk = todo.slice(i, i + 30);
+  for (let i = 0; i < todo.length; i += 10) {
+    const chunk = todo.slice(i, i + 10);
     const songRows = await wikidataRows(`SELECT ?label ?perfLabel ?genreLabel ?swedish WHERE {
       VALUES ?label { ${literals(chunk.map((s) => s.title))} }
       ?song rdfs:label ?label; wdt:P175 ?perf.
@@ -865,7 +869,8 @@ async function fillGenres(): Promise<void> {
     if (entry.applied && !sameList(entry.applied, row.genres)) entry.manual = true;
     if (entry.manual) continue;
     try {
-      if (!entry.mbAt) {
+      // MUSICBRAINZ=0 skips MusicBrainz (it may turn a busy network away); a later run asks it.
+      if (!entry.mbAt && process.env.MUSICBRAINZ !== '0') {
         entry.mb = await musicBrainzTags(row);
         entry.mbAt = today();
         asked++;
