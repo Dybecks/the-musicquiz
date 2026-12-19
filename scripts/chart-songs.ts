@@ -34,6 +34,8 @@ const FIRST_YEAR = 1950;
 const LAST_YEAR = new Date().getFullYear();
 const years = (from: number) => Array.from({ length: LAST_YEAR - from + 1 }, (_, i) => from + i);
 const TOP_PER_YEAR = Number(process.env.TOP_PER_YEAR || 40);
+/** MAX_PEAK=3 keeps only songs that reached the top 3, where the list says how high a song got (the UK lists). */
+const MAX_PEAK = Number(process.env.MAX_PEAK || Infinity);
 
 interface Source {
   name: string;
@@ -51,7 +53,7 @@ const SOURCES: Record<string, Source> = {
     pages: [['List of number-one singles on Tio i Topp']],
   },
   uk: {
-    name: 'Every UK top ten single (since 1952)',
+    name: Number.isFinite(MAX_PEAK) ? `Every UK single that reached the top ${MAX_PEAK} (since 1952)` : 'Every UK top ten single (since 1952)',
     pages: years(1952).map((y) => [`List of UK top-ten singles in ${y}`, y]),
   },
   billboard: {
@@ -112,7 +114,7 @@ async function main(): Promise<void> {
       missing++;
       continue;
     }
-    const songs = chartSongs(html, year, top);
+    const songs = chartSongs(html, year, top, MAX_PEAK);
     console.log(`${title}: ${songs.length} songs`);
     found.push(...songs);
   }
@@ -154,8 +156,9 @@ async function main(): Promise<void> {
     ...songs.map((s) => `| ${s.year} | ${s.title.replace(/\|/g, '/')} | ${s.artist.replace(/\|/g, '/')} | ${status(s)} |`),
     '',
   ].join('\n');
-  writeFileSync(file(`./sources/chart-${SOURCE}.md`), report);
-  console.log(`\n${songs.length} songs, ${fresh.length} new. Wrote scripts/sources/chart-${SOURCE}.md.`);
+  const name = `chart-${SOURCE}${Number.isFinite(MAX_PEAK) ? `-top${MAX_PEAK}` : ''}`;
+  writeFileSync(file(`./sources/${name}.md`), report);
+  console.log(`\n${songs.length} songs, ${fresh.length} new. Wrote scripts/sources/${name}.md.`);
 
   if (process.env.APPLY === '1') {
     const lines = (list: object[]) => '[\n' + list.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n';

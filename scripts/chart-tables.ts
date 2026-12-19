@@ -76,6 +76,7 @@ const YEAR = /\b(19[0-9]\d|20\d\d)\b/;
 const heading = (t: string) => t.toLowerCase().replace(/\[[^\]]*\]/g, '').trim();
 const isSongColumn = (t: string) => /\b(song|single|title)s?\b/.test(heading(t)) && !/^album/.test(heading(t));
 const isArtistColumn = (t: string) => /\b(artist|performer)/.test(heading(t));
+const isPeakColumn = (t: string) => /^(peak|peak position|highest position)$/.test(heading(t));
 const isDateColumn = (t: string) => /\b(date|entered|week ending|issue)/.test(heading(t));
 
 /** The quoted titles in a cell: one, or two for a double A-side ("Penny Lane" / "Strawberry Fields Forever"). */
@@ -87,9 +88,9 @@ export function quotedTitles(text: string): string[] {
  * Every song in the page's chart tables. A row's year comes from its date cell, else from the
  * heading the table stands under, else `pageYear` (the year in the page's title). Tables under
  * a heading about albums are left out. `top` keeps only the first rows of each table (a year-end
- * list's top 40).
+ * list's top 40). `maxPeak` keeps only songs that reached that place or higher, in tables with a peak column.
  */
-export function chartSongs(html: string, pageYear?: number, top = Infinity): ChartSong[] {
+export function chartSongs(html: string, pageYear?: number, top = Infinity, maxPeak = Infinity): ChartSong[] {
   const out: ChartSong[] = [];
   let section = '';
   for (const m of html.matchAll(/<h[234][^>]*>([\s\S]*?)<\/h[234]>|<table[^>]*class="[^"]*wikitable[^"]*"[^>]*>([\s\S]*?)<\/table>/g)) {
@@ -106,6 +107,7 @@ export function chartSongs(html: string, pageYear?: number, top = Infinity): Cha
     const a = head.findIndex((t, i) => i > s && isArtistColumn(t));
     if (a < 0) continue;
     const d = head.findIndex(isDateColumn);
+    const p = head.findIndex(isPeakColumn);
     const sectionYear = Number(section.match(YEAR)?.[1]) || undefined;
     let taken = 0;
     for (const r of rows.slice(hi + 1)) {
@@ -115,6 +117,7 @@ export function chartSongs(html: string, pageYear?: number, top = Infinity): Cha
       if (!titles.length || !artist || artist.startsWith('"')) continue;
       const year = Number((d >= 0 ? r[d]?.text.match(YEAR)?.[1] : undefined) ?? NaN) || sectionYear || pageYear;
       if (!year) continue;
+      if (p >= 0 && Number.parseInt(r[p]?.text ?? '', 10) > maxPeak) continue;
       if (++taken > top) break;
       for (const title of titles) out.push({ title, artist, year });
     }

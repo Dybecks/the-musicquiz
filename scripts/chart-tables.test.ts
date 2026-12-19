@@ -53,3 +53,15 @@ describe('plain', () => {
     expect(plain('<a>23</a> <span class="ilh-lang">[<a>sv</a>]</span>')).toBe('23');
   });
 });
+
+describe('chartSongs with maxPeak', () => {
+  it('keeps only songs that got high enough', async () => {
+    const { chartSongs } = await import('./chart-tables');
+    const html =
+      '<table class="wikitable"><tr><th>Entered (week ending)</th><th>Single</th><th>Artist</th><th>Peak</th><th>Peak reached (week ending)</th></tr>' +
+      '<tr><td>8 September 1984</td><td>"Ghostbusters"</td><td>Ray Parker Jr.</td><td>2</td><td>22 September 1984</td></tr>' +
+      '<tr><td>5 January 1985</td><td>"Since Yesterday"</td><td>Strawberry Switchblade</td><td>5</td><td>19 January 1985</td></tr></table>';
+    expect(chartSongs(html, 1985, Infinity, 3)).toEqual([{ title: 'Ghostbusters', artist: 'Ray Parker Jr.', year: 1984 }]);
+    expect(chartSongs(html, 1985)).toHaveLength(2);
+  });
+});
