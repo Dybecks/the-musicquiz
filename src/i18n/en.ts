@@ -399,11 +399,14 @@ export const en = {
   tv: {
     enter: '📺 TV screen',
     leave: 'Leave the TV screen',
-    hint: 'Connect this screen to the TV (HDMI, AirPlay or Chromecast). Songs with a music video play it here, sound and all, and everyone plays on their phones.',
+    hint: 'Connect this screen to the TV (HDMI, AirPlay or Chromecast). Only songs with a music video are played, sound and all, and everyone answers on their phones.',
     videoWhen: 'Music video:',
     videoNow: 'Right away',
     videoAtAnswer: 'At the answer',
     videoForced: 'In this game mode the video waits for the answer, since it gives the song away.',
+    answerOnPhones: 'Answer on your phones.',
+    joinWithCode: (code: string) => `Join on your phone with the code **${code}** to answer.`,
+    noVideos: 'None of the songs left have a music video. Leave the TV screen to play them with sound.',
     noVideo: 'No music video for this song.',
   },
   timeline: {
