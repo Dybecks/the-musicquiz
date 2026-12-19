@@ -850,6 +850,11 @@ async function wikidataGenres(): Promise<void> {
       entry.swedish = [...byPerformer, ...act].some((r) => r.swedish?.value === 'true');
       entry.wdAt = today();
     }
+    // Saved as it goes: thousands of songs take a while.
+    if ((i / 10) % 20 === 19) {
+      console.log(`  Wikidata genres: ${Math.min(i + 10, todo.length)} of ${todo.length}`);
+      save();
+    }
   }
 }
 
