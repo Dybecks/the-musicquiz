@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, scoreOf, skipSong, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
@@ -62,6 +62,11 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Fetch more songs when this few are left in the deck. */
 const REFILL_AT = 6;
+/** Jumping to where songs start: tries, time between them, and how close counts as there. */
+const JUMP_TRIES = 4;
+const JUMP_RETRY_MS = 2_000;
+const JUMP_SETTLE_MS = 700;
+const JUMP_SLACK_MS = 4_000;
 
 /**
  * Keeps the deck topped up for lists that are fetched a few songs at a
@@ -399,20 +404,42 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   };
 
   // ---- Where songs start: once a song plays and its length is known, jump to the
-  // chosen spot. Only once per song, so a pause (or a buzz) and Play goes on from there.
+  // chosen spot. Players often ignore a jump made just as the song starts, so it is
+  // tried again until the song is there. Once there, or moved by hand, it is left
+  // alone, so a pause (or a buzz) and Play goes on from there.
   const songStart = startOf(state);
-  const startRoll = useMemo(() => Math.random(), [songId]);
-  const startedFor = useRef<string | undefined>(undefined);
+  const jump = useRef<{ songId?: string; at?: number; tries: number; last: number; done: boolean }>({ tries: 0, last: 0, done: false });
+  if (jump.current.songId !== songId) jump.current = { songId, tries: 0, last: 0, done: false };
+  const seekByHand = (ms: number) => {
+    jump.current.done = true;
+    void seek(ms);
+  };
   useEffect(() => {
-    if (songStart === 'beginning' || !songId || startedFor.current === songId) return;
-    if (!playing || progress.durationMs <= 0) return;
-    startedFor.current = songId;
-    // Moved by hand already (more than a few seconds in): leave it there.
-    if (progress.positionMs > 5_000) return;
-    const at = startPositionMs(songStart, progress.durationMs, startRoll);
-    if (at > 0) void seek(at);
+    const j = jump.current;
+    if (songStart === 'beginning' || !songId || j.done) return;
+    if (!playing || songStatus !== 'ready' || progress.durationMs <= 0) return;
+    j.at ??= startPositionMs(songStart, progress.durationMs);
+    const at = j.at;
+    // Got there, by the player's own report a moment after the jump (not the bar's
+    // own guess, nor a report from before the jump, which may be the last song's).
+    const reported = j.tries > 0 && progress.at > j.last + JUMP_SETTLE_MS;
+    if (at <= 0 || (reported && progress.positionMs >= at - JUMP_SLACK_MS)) {
+      j.done = true;
+      return;
+    }
+    if (j.tries >= JUMP_TRIES) return;
+    const jumpNow = () => {
+      if (j !== jump.current || j.done) return;
+      j.tries += 1;
+      j.last = performance.now();
+      void seek(at);
+    };
+    const wait = j.tries === 0 ? 0 : Math.max(0, j.last + JUMP_RETRY_MS - performance.now());
+    if (wait === 0) return jumpNow();
+    const timer = setTimeout(jumpNow, wait);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songStart, songId, playing, progress.durationMs]);
+  }, [songStart, songId, playing, songStatus, progress.durationMs, progress.positionMs, progress.at]);
 
   // Tell the phones what happens here: the song playing, and the spot tapped.
   const { setLive } = host;
@@ -856,7 +883,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           }
           progress={progress}
           onToggle={() => void togglePlay()}
-          onSeek={songStatus === 'ready' && !intro ? (ms) => void seek(ms) : undefined}
+          onSeek={songStatus === 'ready' && !intro ? seekByHand : undefined}
           onSkip={state.phase === 'guessing' ? skip : undefined}
           extra={
             embedded && (
