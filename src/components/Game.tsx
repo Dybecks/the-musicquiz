@@ -9,7 +9,6 @@ import {
   type PlaybackKind,
 } from '../spotify/playback';
 import { createYouTubePlayback } from '../youtube/playback';
-import { withVideos } from '../youtube/tvPlayback';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
@@ -27,6 +26,7 @@ import { SharePanel } from './SharePanel';
 import { msg, useLang, useT, type Messages } from '../i18n';
 import { SongNotFoundError } from '../spotify/playback';
 import { PlayerBar, type Clock } from './PlayerBar';
+import { Rich } from '../i18n/Rich';
 
 interface Props {
   state: GameState;
@@ -153,6 +153,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const tv = tvSetting === 'on';
   const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'now', ['now', 'answer']);
   const videoHost = useRef<HTMLDivElement>(null);
+  const tvRef = useRef(tv);
+  tvRef.current = tv;
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [songStatus, setSongStatus] = useState<SongStatus>('loading');
@@ -179,25 +181,16 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     let created: Playback | null = null;
     setPlayback(null);
     setPlaybackError(null);
-    const usual =
+    const usual = () =>
       mode === 'premium'
         ? createPremiumPlayback()
         : mode === 'embed'
           ? createEmbedPlayback(embedHost.current!)
           : mode === 'youtube'
-            ? createYouTubePlayback(tv ? videoHost.current! : embedHost.current!, { video: tv })
+            ? createYouTubePlayback(embedHost.current!)
             : Promise.resolve(createSilentPlayback());
-    // On the TV screen, songs with a music video play as the video (and its sound).
-    const make =
-      !tv || mode === 'youtube'
-        ? usual
-        : usual.then(async (base) => {
-            try {
-              return withVideos(base, await createYouTubePlayback(videoHost.current!, { video: true }));
-            } catch {
-              return base;
-            }
-          });
+    // The TV screen plays only music videos, with their own sound: no Spotify.
+    const make = tv ? createYouTubePlayback(videoHost.current!, { video: true }) : usual();
     make
       .then((p) => {
         if (cancelled) return p.destroy();
@@ -246,6 +239,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       })
       .catch((e) => {
         if (cancelled) return;
+        // The TV screen only plays music videos: a song without one (or whose video can't be played) is skipped.
+        if (tvRef.current && e instanceof SongNotFoundError && latestState.current.deck.some((s) => s.youtubeId)) {
+          onChange(skipSong(latestState.current));
+          return;
+        }
         setSongStatus('error');
         setSongError(message(e));
         setSongMissing(e instanceof SongNotFoundError);
@@ -260,7 +258,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   // the song is hidden; their play/pause buttons still control the real song.
   const playbackRef = useRef<Playback | null>(null);
   playbackRef.current = playback;
-  /** No sound: the game was started without music. On the TV screen a song with a music video still plays it. */
+  /** No sound: the game was started without music (the TV screen always plays the videos). */
   const silent = playback ? playback.kind === 'none' : mode === 'none';
   const hidden = state.phase === 'guessing' && !silent && !!playback && songStatus === 'ready';
   useEffect(() => {
@@ -284,8 +282,10 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const player = currentPlayer(state);
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
   const embedded = mode === 'embed' || (mode === 'youtube' && !tv);
-  /** The song plays as its music video on the TV screen. */
-  const video = tv && playback?.kind === 'youtube' && songStatus === 'ready';
+  /** The song's music video is loaded on the TV screen. */
+  const video = tv && songStatus === 'ready';
+  /** Songs left with a music video, for the TV screen. */
+  const videosLeft = [state.current, ...state.deck].some((s) => s?.youtubeId);
   // The video gives the title away: in the modes that ask for it, it waits for the answer.
   const videoForced = buzzMode || modeOf(state) === 'bonus';
   const videoHidden = state.phase === 'guessing' && (videoWhen === 'answer' || videoForced);
@@ -548,7 +548,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const activeTimeline = (
     <Timeline
       cards={player.timeline}
-      selectable={state.phase === 'guessing'}
+      selectable={state.phase === 'guessing' && !tv}
       selectedSlot={hostVoting ? hostMember.vote : selectedSlot}
       onSelect={(slot) =>
         hostVoting
@@ -615,7 +615,28 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 </h1>
               )}
 
-              {state.phase === 'guessing' ? (
+              {state.phase === 'guessing' && tv ? (
+                // The TV screen only shows the game: everyone answers on their phones.
+                <div className="mystery">
+                  {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
+                  {buzzMode && state.buzzer && (
+                    <p className="steal-banner">
+                      {t.modes.buzzedFirst(state.players.find((p) => p.id === state.buzzer!.playerId)?.name ?? '', state.buzzer.by)}
+                    </p>
+                  )}
+                  {gameMode === 'shared' && (
+                    <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
+                  )}
+                  {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
+                  {!videosLeft ? (
+                    <p className="warn">{t.tv.noVideos}</p>
+                  ) : (
+                    <p className="hint">
+                      <Rich text={phones ? t.tv.answerOnPhones : t.tv.joinWithCode(host.room?.code ?? '')} />
+                    </p>
+                  )}
+                </div>
+              ) : state.phase === 'guessing' ? (
                 <div className="mystery">
                   {playbackError && (
                     <div className="warn">
@@ -701,6 +722,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               )}
             </section>
 
+            {(!tv || (state.phase === 'revealed' && (rule === 'host' || !phones))) && (
             <div className="action-bar">
               {state.phase === 'guessing' && buzzMode ? (
                 state.buzzer ? (
@@ -793,7 +815,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 </>
               )}
             </div>
-            <MissedSongs misses={state.misses} players={state.players} />
+            )}
+            {!tv && <MissedSongs misses={state.misses} players={state.players} />}
           </div>
 
           {buzzMode ? (
@@ -848,7 +871,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       )}
 
       {/* During the game the code stays in the header; players, teams and sharing open on a tap. */}
-      {state.phase !== 'finished' && (
+      {state.phase !== 'finished' && !tv && (
         <details className="share-more">
           <summary>{host.room ? t.share.playersAndTeams(phones) : t.share.playTogether}</summary>
           <SharePanel host={host} />
@@ -864,7 +887,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         <div ref={embedHost} className="embed-host" />
       </section>
 
-      {state.phase !== 'finished' && (!silent || state.phase === 'guessing') && (
+      {state.phase !== 'finished' && !tv && (!silent || state.phase === 'guessing') && (
         <PlayerBar
           silent={silent}
           note={tg.noAudio}

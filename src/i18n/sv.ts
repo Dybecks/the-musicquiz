@@ -395,11 +395,14 @@ export const sv: Messages = {
   tv: {
     enter: '📺 TV-läge',
     leave: 'Lämna TV-läget',
-    hint: 'Koppla den här skärmen till TV:n (HDMI, AirPlay eller Chromecast). Låtar med musikvideo spelar den här, med ljud, och alla spelar på sina telefoner.',
+    hint: 'Koppla den här skärmen till TV:n (HDMI, AirPlay eller Chromecast). Bara låtar med musikvideo spelas, med ljud, och alla svarar på mobilen.',
     videoWhen: 'Musikvideo:',
     videoNow: 'Direkt',
     videoAtAnswer: 'Vid svaret',
     videoForced: 'I det här spelläget visas videon först vid svaret, eftersom den avslöjar låten.',
+    answerOnPhones: 'Svara på mobilen.',
+    joinWithCode: (code: string) => `Gå med på mobilen med koden **${code}** för att svara.`,
+    noVideos: 'Ingen av låtarna som är kvar har en musikvideo. Lämna TV-läget för att spela dem med ljud.',
     noVideo: 'Den här låten har ingen musikvideo.',
   },
   timeline: {

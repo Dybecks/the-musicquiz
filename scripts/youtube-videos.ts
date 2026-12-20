@@ -20,6 +20,11 @@
  * searched again (RETRY=1 searches them again). Everything is saved as it
  * goes, and the next run carries on where this one stopped.
  *
+ * Without a key, only step 1 runs, and the videos are checked with YouTube's
+ * public oEmbed endpoint instead (free): it says whether a video exists and
+ * may be shown on other sites, and gives its title and channel, but not its
+ * length, age limit or countries; the game skips a video that won't play.
+ *
  * Put YOUTUBE_API_KEY=… in .env.local (never committed). The site's own key
  * is limited to the site's address and won't work here: make a second key in
  * Google Cloud, limited to the YouTube Data API v3 only. Then
@@ -120,8 +125,26 @@ async function youtube<T>(path: string, params: Record<string, string>, cost: nu
   throw new Error(`YouTube answered ${res.status} ${reason}: ${body.error?.message ?? ''}`);
 }
 
-/** Full details of up to 50 videos per request (1 unit each). */
+/** Without a key: what YouTube's oEmbed endpoint says about each video (free, no quota). */
+async function oembed(ids: readonly string[]): Promise<Map<string, YouTubeVideo>> {
+  const out = new Map<string, YouTubeVideo>();
+  for (const id of ids) {
+    await sleep(300);
+    const url = `https://www.youtube.com/oembed?${new URLSearchParams({ url: `https://www.youtube.com/watch?v=${id}`, format: 'json' })}`;
+    const res = await fetch(url, { headers: AGENT }).catch(() => null);
+    // 401: not allowed on other sites; 400/403/404: removed or private.
+    if (!res) continue;
+    if (res.status === 401) out.set(id, { id, status: { embeddable: false } });
+    if (!res.ok) continue;
+    const { title, author_name } = (await res.json()) as { title?: string; author_name?: string };
+    out.set(id, { id, snippet: { title, channelTitle: author_name }, status: { embeddable: true, privacyStatus: 'public' } });
+  }
+  return out;
+}
+
+/** Full details of up to 50 videos per request (1 unit each), or the oEmbed check without a key. */
 async function details(ids: readonly string[]): Promise<Map<string, YouTubeVideo>> {
+  if (!KEY) return oembed(ids);
   const out = new Map<string, YouTubeVideo>();
   for (let i = 0; i < ids.length; i += 50) {
     const page = await youtube<{ items?: YouTubeVideo[] }>(
@@ -244,10 +267,7 @@ async function recheck(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  if (!KEY) {
-    console.error('Put YOUTUBE_API_KEY=… in .env.local first (see the top of scripts/youtube-videos.ts).');
-    process.exit(1);
-  }
+  if (!KEY) console.log('No YOUTUBE_API_KEY: only Wikidata, checked with oEmbed. Searching YouTube needs a key (see the top of this script).');
   if (process.env.RETRY) {
     for (const id of Object.keys(progress.none)) delete progress.searched[id];
     progress.none = {};
@@ -260,7 +280,7 @@ async function main(): Promise<void> {
   try {
     if (process.env.RECHECK) await recheck();
     await fromWikidata(todo);
-    for (const song of todo) {
+    for (const song of KEY ? todo : []) {
       if (videos[song.id] || progress.searched[song.id]) continue;
       const id = await search(song);
       progress.searched[song.id] = today();
