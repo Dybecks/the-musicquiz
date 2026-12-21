@@ -408,6 +408,9 @@ export const en = {
     joinWithCode: (code: string) => `Join on your phone with the code **${code}** to answer.`,
     noVideos: 'None of the songs left have a music video. Leave the TV screen to play them with sound.',
     noVideo: 'No music video for this song.',
+    videosOn: '🎬 Music videos',
+    videosOff: 'Hide music videos',
+    videosHint: 'Songs with a music video play as the video, the rest as usual. Its first and last seconds and anything showing the song’s name stay covered until the answer.',
   },
   timeline: {
     placeHere: 'Place here',

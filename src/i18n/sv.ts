@@ -404,6 +404,9 @@ export const sv: Messages = {
     joinWithCode: (code: string) => `Gå med på mobilen med koden **${code}** för att svara.`,
     noVideos: 'Ingen av låtarna som är kvar har en musikvideo. Lämna TV-läget för att spela dem med ljud.',
     noVideo: 'Den här låten har ingen musikvideo.',
+    videosOn: '🎬 Musikvideor',
+    videosOff: 'Dölj musikvideor',
+    videosHint: 'Låtar med musikvideo spelas som video, resten som vanligt. Videons första och sista sekunder, och allt som visar låtens namn, döljs tills svaret.',
   },
   timeline: {
     placeHere: 'Placera här',

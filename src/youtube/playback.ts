@@ -124,6 +124,7 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
 
   return {
     kind: 'youtube',
+    video,
     async prepare(song) {
       player.pauseVideo();
       if (!song.youtubeId) throw new SongNotFoundError(msg().errors.videoMissing);

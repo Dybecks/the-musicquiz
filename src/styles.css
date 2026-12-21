@@ -510,8 +510,12 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .footer-actions { display: flex; gap: 16px; align-items: center; }
 .tv-stage { margin-bottom: 14px; }
 .tv-stage.hidden { display: none; }
+/* Music videos on the normal game screen: smaller than on the TV screen. */
+.game:not(.tv) .tv-stage { max-width: 640px; margin-inline: auto; }
 .tv-screen { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
-.tv-video, .tv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tv-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Zoomed in a little, so YouTube's bars and logo at the edges fall outside the screen. */
+.tv-video iframe { position: absolute; inset: -10%; width: 120%; height: 120%; border: 0; }
 .tv-video { pointer-events: none; }
 .tv-video.off { visibility: hidden; }
 .tv-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center;
@@ -519,7 +523,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-cover .vinyl { width: clamp(120px, 18vw, 260px); font-size: clamp(2.4rem, 5vw, 4.4rem); }
 .tv-art { max-height: 75%; max-width: 75%; border-radius: 12px; box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); justify-self: center; }
 .tv-art.album { aspect-ratio: 1; object-fit: cover; }
-.tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(#000 70%, transparent); }
+.tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: max(12%, 40px); background: linear-gradient(#000 70%, transparent); }
 .tv-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
 .tv-options .hint { flex: 1 1 260px; margin: 0; }
 .tv-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }

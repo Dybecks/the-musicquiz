@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestVideo, durationSeconds, unplayableReason, videoScore, type YouTubeVideo } from './musicVideo';
+import { bestVideo, durationSeconds, showsTitle, unplayableReason, videoScore, type YouTubeVideo } from './musicVideo';
 import { CATALOG_ROWS } from '../data/catalog';
 
 const video = (id: string, title: string, channel: string, extra: Partial<YouTubeVideo> = {}): YouTubeVideo => ({
@@ -67,5 +67,17 @@ describe('music videos', () => {
     const ids = CATALOG_ROWS.flatMap((r) => (r.youtube ? [r.youtube] : []));
     for (const id of ids) expect(id).toMatch(/^[\w-]{11}$/);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+});
+
+describe('showsTitle', () => {
+  const v = (title: string, channelTitle: string) => ({ id: 'x', snippet: { title, channelTitle } });
+  it('marks lyric videos and still pictures', () => {
+    expect(showsTitle(v('Africa', 'Toto - Topic'))).toBe(true);
+    expect(showsTitle(v('Toto - Africa (Lyrics)', 'Some Channel'))).toBe(true);
+    expect(showsTitle(v('Toto - Africa (Official Audio)', 'TotoVEVO'))).toBe(true);
+  });
+  it('leaves music videos alone', () => {
+    expect(showsTitle(v('Toto - Africa (Official HD Video)', 'TotoVEVO'))).toBe(false);
   });
 });

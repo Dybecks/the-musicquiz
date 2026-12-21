@@ -150,9 +150,20 @@ the choice is kept in that browser.
 The TV screen plays only music videos, with their own sound: Spotify isn't used at all. Songs without a
 video (`"youtube"` in `songs.json`, see "Music videos" below), or whose video won't play here, are skipped
 by themselves. **Music video: Right away / At the answer** decides when the video shows; until then a vinyl
-covers it, while the sound plays. Right away, the top of the video is covered until the answer, since
-YouTube shows the video's title there. Name that song and bonus questions always wait for the answer.
-The code: `tv` in `Game.tsx`.
+covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
+answer. The code: `tv` in `Game.tsx`.
+
+**🎬 Music videos** at the bottom of the normal game screen shows the videos there too (kept in that browser):
+a song with a video plays as the video, with its own sound, and any other song plays as usual, so nothing is
+skipped (`src/youtube/videoFirst.ts`). On both screens, so the video doesn't give the song away before the
+answer (`src/youtube/videoCover.ts`):
+
+- the vinyl covers it while it isn't playing (YouTube then shows the title and other videos), in its first
+  12 seconds (many videos show the artist and the song's name in a corner then) and its last 20 (credits and
+  YouTube's end screen);
+- videos that show the title or the cover the whole time (lyric videos, still pictures: `"youtubeShowsTitle"`
+  in `songs.json`) stay covered until the answer;
+- the video is zoomed in a little so YouTube's bars fall outside the screen, and the top stays covered.
 
 ### Adding your own songs from a phone (optional)
 
@@ -291,6 +302,7 @@ Catalogue songs get their YouTube music video ahead of time, saved with the song
    shown in Sweden and 1–15 minutes long. The title and channel must name the song and the artist, and
    live versions, covers, remixes and karaoke are left out. The official video wins, then other uploads
    of the song, then YouTube's own audio uploads ("Artist - Topic", a still picture), and lyric videos last.
+   Those two get `"youtubeShowsTitle": true`, so the game covers them until the answer.
 
 Without a key, only the Wikidata step runs, and its videos are checked with YouTube's public oEmbed
 endpoint instead (free): whether the video exists and may be shown on other sites, and its title and
@@ -301,7 +313,8 @@ Google Cloud, create an API key limited to the YouTube Data API v3 (no website l
 `YOUTUBE_API_KEY=…` in `.env.local`. Commit `src/data/catalog/songs.json` and
 `scripts/youtube-progress.json` after a run. Songs without a video are listed in the progress file and
 not searched again (`RETRY=1` searches them again); `GENRE=…` does one genre, and `RECHECK=1` checks the
-saved videos again and looks anew for those that were removed or blocked. The rules are in
+saved videos again, looks anew for those that were removed or blocked, and marks the rest with
+`youtubeShowsTitle` where it fits (works without a key too). The rules are in
 `src/youtube/musicVideo.ts`.
 
 ## Setting up a game

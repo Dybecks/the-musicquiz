@@ -96,3 +96,19 @@ export function bestVideo(videos: readonly YouTubeVideo[], song: { title: string
   }
   return best;
 }
+
+/**
+ * The video shows the song's name, or its cover, the whole time, so it is
+ * covered until the answer: lyric videos, and audio uploads with a still
+ * picture (YouTube's "Artist - Topic" uploads, "Official Audio", visualizers),
+ * whose picture is usually the cover with the names on it.
+ */
+export function showsTitle(video: YouTubeVideo): boolean {
+  const title = video.snippet?.title ?? '';
+  const channel = video.snippet?.channelTitle ?? '';
+  return (
+    /\s-\s*Topic$/i.test(channel) ||
+    /\blyrics?\b|\blyric video\b/i.test(title) ||
+    /\b(official )?audio\b|\bvisuali[sz]er\b/i.test(title)
+  );
+}
