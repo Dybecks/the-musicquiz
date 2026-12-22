@@ -62,6 +62,13 @@ export class SongNotFoundError extends Error {
   }
 }
 
+/** The logged-in account has no Premium, so Spotify won't play in the browser: the hidden player can. */
+export class PremiumNeededError extends Error {
+  constructor() {
+    super(msg().errors.premiumNeeded);
+  }
+}
+
 export async function uriFor(song: Song): Promise<string> {
   const uri = await findTrackUri(song);
   if (!uri) throw new SongNotFoundError();
@@ -133,7 +140,7 @@ export async function createPremiumPlayback(): Promise<Playback> {
     });
     player.addListener('initialization_error', ({ message }) => reject(new Error(message)));
     player.addListener('authentication_error', ({ message }) => reject(new Error(message)));
-    player.addListener('account_error', () => reject(new Error(msg().errors.premiumNeeded)));
+    player.addListener('account_error', () => reject(new PremiumNeededError()));
     void player.connect();
   });
   // The SDK drops its device when the connection is lost (a sleeping computer,

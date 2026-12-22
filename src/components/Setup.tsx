@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { GAME_MODES, SONG_STARTS, usesStars, type GameMode, type Song, type SongStart } from '../game/engine';
-import { onSpotifyWait, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
+import { onSpotifyWait, premiumStatus, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
 import { BUILT_IN_CLIENT_ID, getClientIdOverride, hasScopes, redirectUri, setClientId } from '../spotify/auth';
 import type { PlaybackKind } from '../spotify/playback';
 import { DECKS, chooseSongs, deckSongs, genreSongs, normalizeDecks, parseSavedDecks, playableSongs, toggleDeck, type DeckId } from '../data/decks';
@@ -204,7 +204,7 @@ export function Setup(props: Props) {
   const useLogin = account === 'login';
   const loggedIn = useLogin && !!profile;
   const canReadPlaylists = loggedIn && hasScopes(PLAYLIST_SCOPES);
-  const isPremium = profile?.product === 'premium';
+  const premium = premiumStatus(profile);
   // The music plays the way step 1 decided: in the browser with a (Premium)
   // login, otherwise through the hidden Spotify player.
   // While Spotify's request limit is used up, play through the hidden player,
@@ -212,7 +212,7 @@ export function Setup(props: Props) {
   const blockedUntil = spotifyBlockedUntil();
   const canAsk = loggedIn && !blockedUntil;
   const fromYouTube = account === 'youtube';
-  const mode: PlaybackKind = fromYouTube ? 'youtube' : canAsk && isPremium ? 'premium' : 'embed';
+  const mode: PlaybackKind = fromYouTube ? 'youtube' : canAsk && premium !== 'no' ? 'premium' : 'embed';
   const owner = hostContributor(personal);
   // Without a login, a list built by genre belongs to this browser; a YouTube list belongs to YouTube play.
   const ownerId = fromYouTube ? YOUTUBE_ID : loggedIn ? profile!.id : GUEST_ID;
@@ -1021,7 +1021,7 @@ export function Setup(props: Props) {
           {mode === 'youtube'
             ? ts.playsYouTube
             : mode === 'premium'
-            ? ts.playsPremium
+            ? premium === 'yes' ? ts.playsPremium : ts.playsMaybePremium
             : loggedIn && blockedUntil
               ? ts.playsBlocked(new Date(blockedUntil).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }))
               : loggedIn

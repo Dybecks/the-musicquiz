@@ -83,3 +83,14 @@ describe('accounts missing from the developer dashboard', () => {
     expect(isNotRegistered(404, 'User not registered')).toBe(false);
   });
 });
+
+describe('premiumStatus', () => {
+  it("doesn't take a missing product for an account without Premium", async () => {
+    const { premiumStatus } = await import('./api');
+    const me = { id: 'x', display_name: 'X' };
+    expect(premiumStatus(me)).toBe('unknown');
+    expect(premiumStatus({ ...me, product: 'premium' })).toBe('yes');
+    expect(premiumStatus({ ...me, product: 'free' })).toBe('no');
+    expect(premiumStatus(null)).toBe('no');
+  });
+});
