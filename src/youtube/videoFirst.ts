@@ -4,7 +4,7 @@
  * nothing is skipped. See "The TV screen" in README.md.
  */
 import type { Song } from '../game/engine';
-import { SongNotFoundError, type Playback, type PlaybackKind } from '../spotify/playback';
+import { SongNotFoundError, type Playback, type PlaybackKind, type StartAt } from '../spotify/playback';
 
 export function videoFirst(video: Playback, usual: Playback): Playback {
   let active = usual;
@@ -24,11 +24,11 @@ export function videoFirst(video: Playback, usual: Playback): Playback {
     get video() {
       return active === video;
     },
-    async prepare(song: Song) {
+    async prepare(song: Song, startAt?: StartAt) {
       await active.pause().catch(() => {});
       if (song.youtubeId) {
         try {
-          await video.prepare(song);
+          await video.prepare(song, startAt);
           active = video;
           return;
         } catch (e) {
@@ -37,7 +37,7 @@ export function videoFirst(video: Playback, usual: Playback): Playback {
         }
       }
       active = usual;
-      await usual.prepare(song);
+      await usual.prepare(song, startAt);
     },
     play: () => active.play(),
     pause: () => active.pause(),

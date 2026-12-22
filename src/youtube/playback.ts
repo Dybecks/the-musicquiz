@@ -6,7 +6,7 @@
  * YouTube start after a tap on its own player).
  */
 import { msg } from '../i18n';
-import { loadScript, SongNotFoundError, type Playback, type Progress } from '../spotify/playback';
+import { loadScript, SongNotFoundError, type Playback, type Progress, type StartAt } from '../spotify/playback';
 
 interface YTPlayer {
   cueVideoById(id: string): void;
@@ -16,6 +16,8 @@ interface YTPlayer {
   getCurrentTime(): number;
   getDuration(): number;
   setVolume(volume: number): void;
+  mute(): void;
+  unMute(): void;
   destroy(): void;
 }
 
@@ -47,6 +49,11 @@ const ENDED = 0;
 const PLAYING = 1;
 const BUFFERING = 3;
 const CUED = 5;
+/** Silent while getting to where a song starts: never longer than this. */
+const LANDING_MAX_MS = 4000;
+/** This close to the spot counts as there. */
+const LANDING_SLACK_MS = 1500;
+
 /** Error codes for a video that is gone, private, or not allowed in other sites' players. */
 const UNAVAILABLE = new Set([100, 101, 150]);
 
@@ -84,9 +91,32 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
   let videoId: string | null = null;
   let ticker: ReturnType<typeof setInterval> | undefined;
 
+  /** Where the loaded video starts (see StartAt), until it has started. */
+  let startAt: StartAt | undefined;
+  /** Started, but where it starts isn't known until YouTube says how long it is. */
+  let pickWhenPlaying: StartAt | undefined;
+  /**
+   * Muted on the way to where the song starts, so the beginning isn't heard:
+   * the spot, in ms, and the timer that turns the sound back on regardless.
+   */
+  let landing: { at: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  const land = () => {
+    if (!landing) return;
+    clearTimeout(landing.timer);
+    landing = null;
+    player.unMute();
+  };
+  const goTo = (at: number) => {
+    if (landing) landing.at = at;
+    player.seekTo(at / 1000, true);
+  };
+
   const report = () => {
     const pos = player.getCurrentTime?.() ?? 0;
     const dur = player.getDuration?.() ?? 0;
+    if (landing && pos * 1000 >= landing.at - LANDING_SLACK_MS) land();
+    // Not the beginning while it is on its way to the spot.
+    if (landing) return;
     progress({ positionMs: Math.round(pos * 1000), durationMs: dur > 0 ? Math.round(dur * 1000) : 0 });
   };
 
@@ -106,6 +136,13 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
           if (data === CUED) {
             cued?.(null);
             cued = null;
+          }
+          if (data === PLAYING && pickWhenPlaying) {
+            const dur = player.getDuration?.() ?? 0;
+            const at = dur > 0 ? pickWhenPlaying(Math.round(dur * 1000)) : 0;
+            pickWhenPlaying = undefined;
+            if (at > 0) goTo(at);
+            else land();
           }
           const playing = data === PLAYING || data === BUFFERING;
           listener(playing);
@@ -132,8 +169,11 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
   return {
     kind: 'youtube',
     video,
-    async prepare(song) {
+    async prepare(song, at) {
       player.pauseVideo();
+      land();
+      pickWhenPlaying = undefined;
+      startAt = at;
       if (!song.youtubeId) throw new SongNotFoundError(msg().errors.videoMissing);
       if (song.youtubeId === videoId) return;
       videoId = song.youtubeId;
@@ -151,16 +191,34 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
       progress({ positionMs: 0, durationMs: 0 });
     },
     async play() {
+      const pick = startAt;
+      startAt = undefined;
+      if (pick) {
+        // Silent until it is at the spot: YouTube may play a moment of the beginning first.
+        player.mute();
+        landing = { at: Number.POSITIVE_INFINITY, timer: setTimeout(land, LANDING_MAX_MS) };
+        const dur = player.getDuration?.() ?? 0;
+        if (dur > 0) {
+          const at = pick(Math.round(dur * 1000));
+          if (at > 0) goTo(at);
+          else land();
+        } else pickWhenPlaying = pick;
+      }
       player.playVideo();
     },
     async pause() {
       player.pauseVideo();
     },
     async seek(ms) {
+      land();
+      pickWhenPlaying = undefined;
       player.seekTo(ms / 1000, true);
       report();
     },
     async stop() {
+      land();
+      pickWhenPlaying = undefined;
+      startAt = undefined;
       player.pauseVideo();
       listener(false);
     },
@@ -178,6 +236,7 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
     },
     destroy() {
       clearInterval(ticker);
+      if (landing) clearTimeout(landing.timer);
       // YouTube's destroy() removes its own frame (which took the place of `mount`).
       player.destroy();
       mount.remove();

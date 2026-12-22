@@ -53,9 +53,12 @@ describe('videoFirst', () => {
     const video = fake('youtube', new SongNotFoundError('gone'));
     const usual = fake('embed');
     const p = videoFirst(video, usual);
-    await p.prepare(withVideo);
+    const startAt = (durationMs: number) => durationMs / 2;
+    await p.prepare(withVideo, startAt);
     expect(p.video).toBe(false);
-    expect(usual.prepare).toHaveBeenCalledWith(withVideo);
+    // Starts at the same spot, whichever player plays it.
+    expect(video.prepare).toHaveBeenCalledWith(withVideo, startAt);
+    expect(usual.prepare).toHaveBeenCalledWith(withVideo, startAt);
   });
 
   it('passes on other errors', async () => {
