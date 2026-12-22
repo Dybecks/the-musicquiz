@@ -153,6 +153,19 @@ by themselves. **Music video: Right away / At the answer** decides when the vide
 covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
 answer. The code: `tv` in `Game.tsx`.
 
+**A TV with the phone as the remote.** The game can also run on a phone while the TV only shows it: open the
+site in the TV's browser (or on a laptop plugged into the TV), choose **Use this screen as the TV** and type the
+game code; `?tv=CODE` opens it directly. The TV then shows what the TV screen above shows and plays the music
+videos with their sound. The phone keeps its normal game screen, so the host can play too, and its player bar
+(play, pause, jump, skip) controls the TV. Songs without a video are skipped as above; when none with a video are
+left, or the TV leaves, the music plays on the phone again. If the TV's browser won't start sound by itself, both
+screens ask for a press on OK.
+
+The TV joins the room like a phone (`screen` in `protocol.ts`), but it has no team and no votes. Only it gets the
+video's id. The host's player sends it orders and the TV reports back (`src/youtube/screenPlayback.ts`); the
+screen is `src/components/TvScreen.tsx`. The TV's browser needs WebRTC: Samsung lists it for TVs from 2020, whose
+browser is Chromium 69, so the build targets that (`vite.config.ts`). Avoid newer CSS without a fallback on the TV screen.
+
 **🎬 Music videos** at the bottom of the normal game screen shows the videos there too (kept in that browser):
 a song with a video plays as the video, with its own sound, and any other song plays as usual, so nothing is
 skipped (`src/youtube/videoFirst.ts`). On both screens, so the video doesn't give the song away before the

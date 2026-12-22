@@ -8,6 +8,7 @@ import type { PlaybackKind } from './spotify/playback';
 import { Setup, type SetupValues } from './components/Setup';
 import { Game } from './components/Game';
 import { Remote, savedRemote } from './components/Remote';
+import { savedTv, TvScreen } from './components/TvScreen';
 import { isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
 import { useHostRoom } from './multiplayer/useHostRoom';
 import { SharePanel } from './components/SharePanel';
@@ -50,12 +51,12 @@ function finishLogin() {
   return startup;
 }
 
-/** A `?join=CODE` link opens the join screen; the parameter is then removed from the address. */
-function codeFromLink(): string | null {
+/** A `?join=CODE` link opens the join screen, and `?tv` (or `?tv=CODE`) the TV; the parameter is then removed from the address. */
+function codeFromLink(param: 'join' | 'tv'): string | null {
   const params = new URLSearchParams(window.location.search);
-  const raw = params.get('join');
+  const raw = params.get(param);
   if (raw === null) return null;
-  params.delete('join');
+  params.delete(param);
   const query = params.toString();
   window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
   const code = normalizeCode(raw);
@@ -65,9 +66,12 @@ function codeFromLink(): string | null {
 export function App() {
   const t = useT();
   // Joining someone else's game: from a link, or carrying on after a reload.
-  const [remote, setRemote] = useState<{ code?: string } | null>(() => {
-    const code = codeFromLink();
+  const [remote, setRemote] = useState<{ code?: string; tv?: boolean } | null>(() => {
+    const tvCode = codeFromLink('tv');
+    if (tvCode !== null) return { code: tvCode || undefined, tv: true };
+    const code = codeFromLink('join');
     if (code !== null) return { code: code || undefined };
+    if (savedTv()) return { tv: true };
     return savedRemote() ? {} : null;
   });
   const [game, setGame] = useState<GameState | null>(() => loadJson<GameState>(GAME_KEY));
@@ -153,7 +157,9 @@ export function App() {
           ))}
         <LanguagePicker />
       </header>
-      {remote ? (
+      {remote?.tv ? (
+        <TvScreen initialCode={remote.code} onLeave={() => setRemote(null)} />
+      ) : remote ? (
         <Remote initialCode={remote.code} onLeave={() => setRemote(null)} profile={profile} />
       ) : game ? (
         <Game
@@ -186,6 +192,7 @@ export function App() {
           }}
           onStart={start}
           onJoin={() => setRemote({})}
+          onTv={() => setRemote({ tv: true })}
           players={teamNames}
           onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}
           invite={<SharePanel host={host} lobby />}

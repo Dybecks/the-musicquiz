@@ -51,6 +51,8 @@ interface Props {
   onStart: (values: SetupValues) => void;
   /** Join a game someone else is hosting, with its code. */
   onJoin: () => void;
+  /** This screen is the TV: it shows a game that runs on a phone. */
+  onTv: () => void;
   /** The players or teams, which phones can rename before the start. */
   players: string[];
   /** The players or teams as they are typed, so phones can pick a team before the start. */
@@ -487,8 +489,9 @@ export function Setup(props: Props) {
         </section>
         <h2 className="screen-title">{ts.hostOrJoin}</h2>
         <div className="choices">
-          <Choice icon="📺" title={ts.hostTitle} detail={ts.hostDetail} onSelect={() => go('account')} />
+          <Choice icon="🎤" title={ts.hostTitle} detail={ts.hostDetail} onSelect={() => go('account')} />
           <Choice icon="📱" title={ts.joinTitle} detail={ts.joinDetail} onSelect={props.onJoin} />
+          <Choice icon="📺" title={ts.tvTitle} detail={ts.tvDetail} onSelect={props.onTv} />
         </div>
       </main>
     );

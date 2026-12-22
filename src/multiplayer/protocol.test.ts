@@ -34,6 +34,10 @@ import {
   votesBySlot,
   cleanAudio,
   listeners,
+  connectedPhones,
+  tvOf,
+  cleanOrder,
+  cleanReport,
   spotifyIdOf,
   type Room,
 } from './protocol';
@@ -444,5 +448,29 @@ describe('playing the music on a phone too', () => {
     expect(spotifyIdOf('spotify:track:5kI61e8YOAxhQO7UBKQ0CW')).toBe('5kI61e8YOAxhQO7UBKQ0CW');
     expect(spotifyIdOf('spotify:album:5kI61e8YOAxhQO7UBKQ0CW')).toBeNull();
     expect(spotifyIdOf(null)).toBeNull();
+  });
+});
+
+describe('a TV that joined with the code', () => {
+  let room: Room = { code: 'ABCD', members: [] };
+  room = applyMessage(room, null, 'tv1', { type: 'hello', memberId: 'tv1', name: 'TV', screen: true });
+  room = applyMessage(room, null, 'a', { type: 'hello', memberId: 'a', name: 'Alex' });
+
+  it('is no player: no team, no votes, not counted among the phones', () => {
+    const after = applyMessage(room, game(), 'tv1', { type: 'team', teamId: 'p1' });
+    expect(after.members[0]).toMatchObject({ screen: true, teamId: null });
+    expect(connectedPhones(room.members).map((m) => m.id)).toEqual(['a']);
+    expect(nextVotes(room.members, 'x').needed).toBe(1);
+  });
+  it('is the first one that is connected', () => {
+    expect(tvOf(room.members)?.id).toBe('tv1');
+    expect(tvOf(setConnected(room, 'tv1', false).members)).toBeNull();
+  });
+  it('only follows well-formed orders', () => {
+    const order = { load: 1, act: 2, youtubeId: 'dQw4w9WgXcQ', playing: true, positionMs: 0 };
+    expect(cleanOrder(order)).toEqual(order);
+    expect(cleanOrder({ ...order, youtubeId: 'x"><script>' })).toBeNull();
+    expect(cleanOrder(null)).toBeNull();
+    expect(cleanReport({ load: 1, status: 'odd' })).toBeNull();
   });
 });

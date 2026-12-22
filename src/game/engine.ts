@@ -62,6 +62,8 @@ export const GAME_MODES: GameMode[] = ['classic', 'bonus', 'steal', 'powerups', 
 
 /** Modes with a multiple-choice question while the song plays. */
 export const asksQuestion = (mode: GameMode) => mode === 'bonus' || mode === 'decades';
+/** Modes where the teams name the song, or hear only a clip: its music video waits for the answer. */
+export const asksForSong = (game: { mode?: GameMode }) => ['buzz', 'bonus', 'intro'].includes(modeOf(game));
 /** Where in each song playback starts: at the beginning, around the middle, or at a random spot. */
 export type SongStart = 'beginning' | 'middle' | 'random';
 export const SONG_STARTS: SongStart[] = ['beginning', 'middle', 'random'];

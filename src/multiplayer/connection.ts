@@ -1,5 +1,5 @@
 import type { DataConnection, Peer, PeerOptions } from 'peerjs';
-import { cleanAudio, peerIdFor, type Audio, type ClientMessage, type HostMessage, type RoomView } from './protocol';
+import { cleanAudio, cleanOrder, peerIdFor, type Audio, type ClientMessage, type HostMessage, type RoomView, type ScreenOrder } from './protocol';
 import { msg } from '../i18n';
 
 /**
@@ -234,6 +234,8 @@ export interface ClientHandlers {
   onSongsAdded?: (added: number, skipped: number) => void;
   /** The song to play on this phone, for members who listen here. */
   onAudio?: (audio: Audio | null) => void;
+  /** The music video to play, when this is the TV. */
+  onScreen?: (order: ScreenOrder) => void;
 }
 
 export interface ClientLink {
@@ -245,9 +247,9 @@ export interface ClientLink {
  * Joins the room `code`. Once joined, a lost connection is retried until
  * `close` is called, so a host reload or a phone going to sleep is survived.
  * A short drop is retried quietly: "reconnecting" is reported only once the
- * phone has been away for GRACE_MS.
+ * phone has been away for GRACE_MS. `screen`: joins as a TV, not a player.
  */
-export function joinRoom(code: string, memberId: string, name: string, handlers: ClientHandlers): ClientLink {
+export function joinRoom(code: string, memberId: string, name: string, handlers: ClientHandlers, { screen = false } = {}): ClientLink {
   let peer: Peer | null = null;
   let conn: DataConnection | null = null;
   let closed = false;
@@ -322,13 +324,17 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     c.on('open', () => {
       joined = true;
       connected();
-      c.send({ type: 'hello', memberId, name } satisfies ClientMessage);
+      c.send({ type: 'hello', memberId, name, ...(screen ? { screen } : {}) } satisfies ClientMessage);
     });
     c.on('data', (data) => {
       const msg = data as HostMessage;
       if (msg?.type === 'state') handlers.onView(msg.view);
       else if (msg?.type === 'songs-added') handlers.onSongsAdded?.(msg.added, msg.skipped ?? 0);
       else if (msg?.type === 'audio') handlers.onAudio?.(cleanAudio(msg.audio));
+      else if (msg?.type === 'screen') {
+        const order = cleanOrder(msg.order);
+        if (order) handlers.onScreen?.(order);
+      }
       else if (msg?.type === 'closed') {
         closed = true;
         clearTimeout(graceTimer);

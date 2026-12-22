@@ -5,6 +5,7 @@ import { isLoggedIn } from '../spotify/auth';
 import { spotifyBlockedUntil } from '../spotify/api';
 import { songsFromLinks } from '../spotify/listening';
 import { cleanTrackIds } from '../spotify/songLinks';
+import type { ScreenLink } from '../youtube/screenPlayback';
 import { openHost, type HostLink, type HostStatus } from './connection';
 import {
   HOST_ID,
@@ -36,6 +37,8 @@ import {
   teamRename,
   teamsOf,
   listeners,
+  cleanReport,
+  tvOf,
   type Audio,
   type ClientMessage,
   type Command,
@@ -108,6 +111,8 @@ export interface HostRoom {
   setNextRule: (rule: NextRule) => void;
   /** The song playing here and where it is, for the phones that play the music themselves. */
   setAudio: (audio: Audio | null) => void;
+  /** The way to the TV that joined, for the player that plays the videos there. */
+  screen: ScreenLink;
 }
 
 /**
@@ -136,6 +141,7 @@ export function useHostRoom(
   const linkQueue = useRef<Promise<unknown>>(Promise.resolve());
   const teams = useMemo(() => teamsOf(game, lobby), [game, lobby]);
   const commandHandler = useRef<((cmd: Command, memberId: string) => void) | null>(null);
+  const screenHandlers = useRef<Parameters<ScreenLink['listen']>[0] | null>(null);
   const latest = useRef({ game, teams, room, onRenameTeam });
   latest.current = { game, teams, room, onRenameTeam };
   const code = room?.code ?? null;
@@ -176,6 +182,13 @@ export function useHostRoom(
       onMessage: (memberId, msg) => {
         if (memberId === HOST_ID) return; // A phone can't pretend to be the host.
         if (isKicked(latest.current.room, memberId)) return link.current?.dismiss(memberId, KICKED_REASON);
+        if (msg.type === 'screen-report') {
+          const report = cleanReport(msg.report);
+          if (report && tvOf(latest.current.room?.members ?? [])?.id === memberId) screenHandlers.current?.onReport(report);
+          return;
+        }
+        // The TV is back after a drop or a reload, before anyone noticed it was gone.
+        if (msg.type === 'hello' && tvOf(latest.current.room?.members ?? [])?.id === memberId) screenHandlers.current?.onBack();
         if (msg.type === 'songs') return receiveSongs(memberId, msg.songs);
         if (msg.type === 'song-links') {
           const ids = cleanTrackIds(msg.ids);
@@ -354,7 +367,7 @@ export function useHostRoom(
   }, []);
 
   const setLive = useCallback(
-    (next: Live) => setLiveState((cur) => (cur.playing === next.playing && cur.hostPick === next.hostPick ? cur : next)),
+    (next: Live) => setLiveState((cur) => (cur.playing === next.playing && cur.hostPick === next.hostPick && !!cur.videoAtAnswer === !!next.videoAtAnswer ? cur : next)),
     [],
   );
 
@@ -391,5 +404,21 @@ export function useHostRoom(
     };
   }, []);
 
-  return { room, status, decision, teams, share, stop, act, setLive, takePending, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
+  const screen = useMemo<ScreenLink>(
+    () => ({
+      send: (order) => {
+        const tv = tvOf(latest.current.room?.members ?? []);
+        if (tv) link.current?.sendTo(tv.id, { type: 'screen', order });
+      },
+      listen: (handlers) => {
+        screenHandlers.current = handlers;
+        return () => {
+          if (screenHandlers.current === handlers) screenHandlers.current = null;
+        };
+      },
+    }),
+    [],
+  );
+
+  return { room, status, decision, teams, share, stop, act, setLive, takePending, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio, screen };
 }

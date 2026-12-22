@@ -208,7 +208,7 @@ function HearChoice({ value, onChoose }: { value: boolean | null; onChoose: (her
   );
 }
 
-function statusText(status: ClientStatus): string | null {
+export function statusText(status: ClientStatus): string | null {
   switch (status.kind) {
     case 'connecting':
       return msg().remote.connecting;
@@ -591,7 +591,7 @@ function Joined({
  * Why the game ended, in this phone's language. Hosts send a code (see
  * connection.ts); older hosts sent the English text, which is matched too.
  */
-function closedReason(reason: string): string {
+export function closedReason(reason: string): string {
   const t = msg().remote;
   if (reason === 'ended' || reason === 'The host ended the game.') return t.hostEnded;
   if (reason === 'stopped' || reason === 'The host stopped sharing the game.') return t.hostStopped;

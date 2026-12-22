@@ -9,5 +9,7 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/',
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
+  // TVs' browsers are old and never updated: a 2020 Samsung has Chromium 69 (see "The TV screen" in README.md).
+  build: { target: ['chrome69', 'safari14'] },
   test: { include: ['src/**/*.test.ts'] },
 });

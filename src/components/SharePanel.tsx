@@ -51,7 +51,8 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
       // Cancelled, or no clipboard: the code is on screen anyway.
     }
   };
-  const others = room.members.filter((m) => m.id !== HOST_ID);
+  const others = room.members.filter((m) => m.id !== HOST_ID && !m.screen);
+  const tvs = room.members.filter((m) => m.screen && m.connected);
   const unassigned = others.filter((m) => !m.teamId || !teams.some((t) => t.id === m.teamId));
   const pending = room.pending?.length ?? 0;
   const pickedMember = others.find((m) => m.id === picked) ?? null;
@@ -75,6 +76,20 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
             ? status.message
             : s.opening}
       </p>
+      {tvs.length === 0 ? (
+        <p className="hint">
+          <Rich text={s.howToTv(`${window.location.host}${import.meta.env.BASE_URL}`.replace(/\/$/, ''))} />
+        </p>
+      ) : (
+        tvs.map((m) => (
+          <p key={m.id}>
+            📺 {s.tvConnected}{' '}
+            <button className="link" onClick={() => host.kick(m.id)}>
+              {s.disconnectTv}
+            </button>
+          </p>
+        ))
+      )}
 
       <div className="host-me">
         {me?.emoji && (

@@ -526,15 +526,23 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: max(12%, 40px); background: linear-gradient(#000 70%, transparent); }
 .tv-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
 .tv-options .hint { flex: 1 1 260px; margin: 0; }
+.tv-stage { position: relative; }
+/* A TV that joined with the code, and the phone that is its remote. */
+.tv-tap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; width: auto !important; white-space: nowrap; }
+.tv-wait { padding: 8vh 24px; font-size: 1.3rem; }
+.tv-remote h2 { margin: 0; }
 .tv-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
 .tv-team { border: 2px solid transparent; border-radius: 12px; padding: 8px; min-width: 0; }
 .tv-team.active { border-color: var(--accent); background: rgb(255 255 255 / 0.03); }
 .tv-team.out { opacity: 0.55; }
 .tv-team h2 { margin: 0 0 8px; font-size: 1.1rem; }
-.app:has(.game.tv) { max-width: none; }
+/* `on-tv` is set on the page by useTvPage: older TVs' browsers don't know :has(). */
+.on-tv .app { max-width: none; padding: 20px 32px; }
+/* …nor aspect-ratio. */
+@supports not (aspect-ratio: 16 / 9) { .tv-screen { height: 0; padding-top: 56.25%; } }
 
 @media (min-width: 900px) {
-  html:has(.game.tv) { font-size: clamp(16px, 0.55vw + 8px, 22px); }
+  html.on-tv { font-size: clamp(16px, 0.55vw + 8px, 22px); }
   .game.tv { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: 18px; align-items: start;
     grid-template-areas: "score score" "stage boards" "turn boards" "rest rest"; }
   .game.tv > * { grid-column: 1 / -1; }

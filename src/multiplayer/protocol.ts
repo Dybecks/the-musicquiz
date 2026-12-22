@@ -60,7 +60,16 @@ export interface Member {
   next?: string;
   /** Plays the music on their own device too, in step with the host (for example on a video call). */
   listen?: boolean;
+  /** A TV that shows the game and plays the music videos, not a player: no team and no votes. */
+  screen?: boolean;
 }
+
+/** The TV that plays the music videos: the first one here. Others only show the game. */
+export const tvOf = (members: readonly Member[]): Member | null => members.find((m) => m.screen && m.connected) ?? null;
+
+/** The connected phones that play along: not the host's own device, nor a TV. */
+export const connectedPhones = (members: readonly Member[]): Member[] =>
+  members.filter((m) => m.connected && m.id !== HOST_ID && !m.screen);
 
 /** The emoji people get as their picture. */
 export const AVATARS = [
@@ -159,6 +168,8 @@ export interface Live {
   playing: boolean;
   /** The spot the host has tapped while not voting as a team member. */
   hostPick: number | null;
+  /** A TV keeps the music video covered until the answer. */
+  videoAtAnswer?: boolean;
 }
 
 export const NO_LIVE: Live = { playing: false, hostPick: null };
@@ -179,7 +190,10 @@ export interface RoomView {
 
 /** Phone → host. */
 export type ClientMessage =
-  | { type: 'hello'; memberId: string; name: string }
+  /** `screen`: this is a TV that shows the game, not a player. */
+  | { type: 'hello'; memberId: string; name: string; screen?: boolean }
+  /** What the TV's player is doing. */
+  | { type: 'screen-report'; report: ScreenReport }
   | { type: 'team'; teamId: string | null }
   | { type: 'vote'; slot: number | null }
   | { type: 'lock'; locked: boolean }
@@ -225,7 +239,37 @@ export type HostMessage =
   | { type: 'songs-added'; added: number; skipped?: number }
   | { type: 'closed'; reason: string }
   /** The song to play and where it is, sent only to members who listen on their own device. Null: nothing to play. */
-  | { type: 'audio'; audio: Audio | null };
+  | { type: 'audio'; audio: Audio | null }
+  /** The music video to play, sent only to the TV. */
+  | { type: 'screen'; order: ScreenOrder };
+
+/** What the host wants the TV to play. Complete in itself, so the last one can be sent again. */
+export interface ScreenOrder {
+  /** Numbers the loaded song: a new number is a new song. */
+  load: number;
+  /** Numbers the orders: play, pause and jumps are done once each. */
+  act: number;
+  youtubeId: string;
+  /** The video shows the song's name, so it stays covered until the answer. */
+  showsTitle?: boolean;
+  playing: boolean;
+  /** Jump here (only in the order that asks for the jump). */
+  seekMs?: number;
+  /** Where the TV was last, to carry on from if its page was reloaded. */
+  positionMs: number;
+}
+
+/** What the TV's player is doing with the song `load`. */
+export interface ScreenReport {
+  load: number;
+  /** 'missing': the video is gone or not allowed to play here. */
+  status: 'loading' | 'ready' | 'missing' | 'error';
+  playing: boolean;
+  positionMs: number;
+  durationMs: number;
+  /** The TV's browser wants a tap before it plays sound. */
+  blocked?: boolean;
+}
 
 /**
  * What a phone that plays the music itself needs: the song (its Spotify track
@@ -250,6 +294,42 @@ export function cleanAudio(input: unknown): Audio | null {
   if (!sid && !yid) return null;
   const pos = typeof positionMs === 'number' && Number.isFinite(positionMs) ? Math.max(0, positionMs) : 0;
   return { ...(yid ? { youtubeId: yid } : { spotifyId: sid }), playing: playing === true, positionMs: pos };
+}
+
+const msOr0 = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
+
+/** Only a well-formed order is followed by the TV; null otherwise. */
+export function cleanOrder(input: unknown): ScreenOrder | null {
+  if (!input || typeof input !== 'object') return null;
+  const o = input as Record<string, unknown>;
+  if (typeof o.load !== 'number' || typeof o.act !== 'number') return null;
+  if (typeof o.youtubeId !== 'string' || !YOUTUBE_ID.test(o.youtubeId)) return null;
+  return {
+    load: o.load,
+    act: o.act,
+    youtubeId: o.youtubeId,
+    ...(o.showsTitle === true ? { showsTitle: true } : {}),
+    playing: o.playing === true,
+    ...(typeof o.seekMs === 'number' ? { seekMs: msOr0(o.seekMs) } : {}),
+    positionMs: msOr0(o.positionMs),
+  };
+}
+
+const SCREEN_STATUSES: ScreenReport['status'][] = ['loading', 'ready', 'missing', 'error'];
+
+/** Only a well-formed report from the TV counts; null otherwise. */
+export function cleanReport(input: unknown): ScreenReport | null {
+  if (!input || typeof input !== 'object') return null;
+  const r = input as Record<string, unknown>;
+  if (typeof r.load !== 'number' || !SCREEN_STATUSES.includes(r.status as ScreenReport['status'])) return null;
+  return {
+    load: r.load,
+    status: r.status as ScreenReport['status'],
+    playing: r.playing === true,
+    positionMs: msOr0(r.positionMs),
+    durationMs: msOr0(r.durationMs),
+    ...(r.blocked === true ? { blocked: true } : {}),
+  };
 }
 
 /** The Spotify track id in a `spotify:track:…` uri, or null. */
@@ -460,7 +540,7 @@ export function voteNext(room: Room, memberId: string, turn: string, want = true
 
 /** How many connected players (not the host's device) want the next song, and how many it takes. */
 export function nextVotes(members: readonly Member[], turn: string): { yes: number; needed: number } {
-  const players = members.filter((m) => m.connected && m.id !== HOST_ID);
+  const players = connectedPhones(members);
   const yes = players.filter((m) => m.next === turn).length;
   return { yes, needed: Math.floor(players.length / 2) + 1 };
 }
@@ -517,14 +597,19 @@ export function applyMessage(
   const i = members.findIndex((m) => m.id === memberId);
   if (msg.type === 'hello') {
     const name = cleanName(msg.name);
-    if (i === -1) {
+    if (msg.screen === true) {
+      const tv: Member = { id: memberId, name, teamId: null, connected: true, vote: null, locked: false, emoji: '📺', screen: true };
+      if (i === -1) members.push(tv);
+      else members[i] = tv;
+    } else if (i === -1) {
       members.push({ id: memberId, name, teamId: null, connected: true, vote: null, locked: false, emoji: pickAvatar(members) });
     } else {
       members[i] = { ...members[i], name, connected: true, emoji: members[i].emoji ?? pickAvatar(members) };
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge') return room;
+  // A TV isn't a player: it can't pick a team or vote.
+  if (i === -1 || members[i].screen || msg.type === 'screen-report' || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
