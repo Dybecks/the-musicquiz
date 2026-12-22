@@ -2,7 +2,7 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **5703 of 7384**. classic 160, movies 52, musicals 52, tv 53, games 57, swedish 50, party 56, summer 53, love 53.
+Songs with a Spotify id: **5707 of 7387**. classic 160, movies 52, musicals 52, tv 53, games 57, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
 
 ## Not looked up yet
 
@@ -394,7 +394,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Do You Wanna Touch Me – Gary Glitter
 - Hideaway – Lena-Maria
 - You Can Do Magic – Limmie & Family Cookin'
-- Sommaren som aldrig säger nej – Malta
 - One and One is One – Medicine Head
 - Welcome Home – Peters and Lee
 - Loop Di Love – Shag
@@ -1753,13 +1752,11 @@ Taken out of the catalogue. Add one back with the right title and artist (and "i
 - Om du var min – Sven-Ingvars: 1966, schlager: no recording with this title by this artist.
 - Il doit faire beau là-bas – Noëlle Cordier: 1967, schlager: no recording with this title by this artist.
 - En valsfan – Östen Warnerbring: 1967, schlager: no recording with this title by this artist.
-- Som en dröm – Östen Warnerbring: 1967, schlager: no recording with this title by this artist.
 - Ren vals – Rolf Berg: 1967, schlager: no recording with this title by this artist.
 - Vid en sjö i Värmland – Sven-Ingvars: 1967, schlager: no recording with this title by this artist.
 - Knock, Knock (Who's There?) – Mary Hopkin: 1970, schlager: no recording with this title by this artist.
 - Diese Welt – Katja Ebstein: 1971, schlager: no recording with this title by this artist.
 - Sån e' du sån e' jag – Östen Warnerbring: 1972, schlager: no recording with this title by this artist.
-- Sommaren som aldrig säger nej – Malta (catalogue): 1973, schlager: no recording with this title by this artist.
 - En enda jord – Lena Ericsson: 1974, schlager: no recording with this title by this artist.
 - Sången lär ha vingar – Gimmicks: 1975, schlager: no recording with this title by this artist.
 - Un, deux, trois – Catherine Ferry: 1976, schlager: no recording with this title by this artist.
@@ -1790,7 +1787,6 @@ Taken out of the catalogue. Add one back with the right title and artist (and "i
 - L'Amour de ma vie – Sherisse Laurence: 1986, schlager: no recording with this title by this artist.
 - Ett andetag ifrån – Tommy Körberg: 1986, schlager: no recording with this title by this artist.
 - Leva livet – Lotta Engberg: 1987, schlager: no recording with this title by this artist.
-- Ne partez pas sans moi – Céline Dion: 1988, schlager: no recording with this title by this artist.
 - Ka' du se hva' jeg sa' – Hot Eyes: 1988, schlager: no recording with this title by this artist.
 - Venus Butterfly – Pernilla Wahlgren: 1988, schlager: no recording with this title by this artist.
 - Why Do I Always Get It Wrong – Live Report: 1989, schlager: no recording with this title by this artist.
@@ -1837,7 +1833,6 @@ Taken out of the catalogue. Add one back with the right title and artist (and "i
 - Jag är fri (Manne Leam Frijje) – Jon Henrik Fjällgren: 2015, schlager: no recording with this title by this artist.
 - A Million Voices – Polina Gagarina: 2015, schlager: no recording with this title by this artist.
 - Hollow – Robin Bengtsson: 2017, schlager: no recording with this title by this artist.
-- Stefania – Kalush Orchestra: 2022, schlager: no recording with this title by this artist.
 
 ## Deck songs that may have the wrong recording
 
@@ -1930,7 +1925,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Back to Life (However Do You Want Me) – Soul II Soul (catalogue): the catalogue says 1989; the recording used is from 1995 (Club Classics Vol. One).
 - Friends in Low Places – Garth Brooks (catalogue): the catalogue says 1990; the recording used is from 2014 (All Time Legends of Country Music).
 - Show Me Love – Robin S. (party): the catalogue says 1990; the recording used is from 1993 (Show Me Love).
-- Fångad av en stormvind – Carola (swedish): the catalogue says 1991; the recording used is from 2011 (Carola Gospel Concert).
 - Nothing Else Matters – Metallica (catalogue): the catalogue says 1991; the recording used is from 2021 (Metallica (Remastered Deluxe Box Set)).
 - California Love – 2Pac (summer): the catalogue says 1995; the recording used is from 1998 (Greatest Hits).
 - Mr. Boombastic – Shaggy (summer): the catalogue says 1995; the recording used is from 2019 (Oldies Ragga Dancehall, Vol. 2).
@@ -1968,14 +1962,14 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - My Funny Valentine – Chet Baker (catalogue): the catalogue says 1954; the recording used is from 1956 (Chet Baker Sings).
 - Augustin – Brita Borg (catalogue): the catalogue says 1959; the recording used is from 2013 (The EP-Collection 1957-1963).
 - Är du kär i mej ännu Klas-Göran? – Lill-Babs (catalogue): the catalogue says 1959; the recording used is from 1991 (Gamla fina låtar 3).
-- En gång i Stockholm – Monica Zetterlund (catalogue): the catalogue says 1963; the recording used is from 2001 (Monicas Bästa).
+- En gång i Stockholm – Monica Zetterlund (melodifestivalen): the catalogue says 1963; the recording used is from 2001 (Monicas Bästa).
 - Säg inte nej, säg kanske – Sven-Ingvars (catalogue): the catalogue says 1963; the recording used is from 1965 (Säg inte nej, säg kanske).
 - Fröken Fräken – Sven-Ingvars (catalogue): the catalogue says 1964; the recording used is from 1990 (På Begäran).
-- Jennie, Jennie – Lasse Berghagen (catalogue): the catalogue says 1975; the recording used is from 1989 (20 av Lars Berghagens bästa).
-- Fångad i en dröm – Björn Skifs (catalogue): the catalogue says 1981; the recording used is from 2010 (Da Capo).
+- Jennie, Jennie – Lasse Berghagen (melodifestivalen): the catalogue says 1975; the recording used is from 1989 (20 av Lars Berghagens bästa).
+- Fångad i en dröm – Björn Skifs (melodifestivalen): the catalogue says 1981; the recording used is from 2010 (Da Capo).
 - Guld och gröna skogar – Hasse Andersson (catalogue): the catalogue says 1982; the recording used is from 2015 (Guld och gröna skogar).
-- En dag – Tommy Nilsson (catalogue): the catalogue says 1989; the recording used is from 2001 (En Samling 1981 - 2001).
-- Som en vind – Edin-Ådahl (catalogue): the catalogue says 1990; the recording used is from 2016 (Schlager - 50 Favoriter).
+- En dag – Tommy Nilsson (melodifestivalen): the catalogue says 1989; the recording used is from 2001 (En Samling 1981 - 2001).
+- Som en vind – Edin-Ådahl (melodifestivalen): the catalogue says 1990; the recording used is from 2016 (Schlager - 50 Favoriter).
 - Bara du – Lasse Stefanz (catalogue): the catalogue says 1993; the recording used is from 1984 (Elaine).
 - Gråt inga tårar – Thorleifs (catalogue): the catalogue says 1996; the recording used is from 2018 (Upp till dans 7).
 - De sista ljuva åren – Lasse Stefanz (catalogue): the catalogue says 2000; the recording used is from 2003 (Det här är bara början).
@@ -1983,43 +1977,41 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Kom och ta mig – Brandsta City Släckers (catalogue): the catalogue says 2006; the recording used is from 2003 (15 minuter).
 - Shuffla – Samir & Viktor (catalogue): the catalogue says 2016; the recording used is from 2018 (Shuffla).
 - Bada nakna – Samir & Viktor (catalogue): the catalogue says 2018; the recording used is from 2023 (SKÅL).
-- Refrain – Lys Assia (catalogue): the catalogue says 1956; the recording used is from 2005 (Lady in Blue).
-- Dors mon amour – André Claveau (catalogue): the catalogue says 1958; the recording used is from 2009 (Tous Les Tubes).
+- Refrain – Lys Assia (eurovision): the catalogue says 1956; the recording used is from 2005 (Lady in Blue).
+- Dors mon amour – André Claveau (eurovision): the catalogue says 1958; the recording used is from 2009 (Tous Les Tubes).
 - Nel blu, dipinto di blu – Domenico Modugno (catalogue): the catalogue says 1958; the recording used is from 2008 (Nel Blu Dipinto Di Blu).
 - Nya fågelsången – Britt Damberg (catalogue): the catalogue says 1959; the recording used is from 2014 (1957-1963).
 - Sing Little Birdie – Pearl Carr and Teddy Johnson (catalogue): the catalogue says 1959; the recording used is from 1999 (The Magic Of).
-- Een beetje – Teddy Scholten (catalogue): the catalogue says 1959; the recording used is from 2010 (Nostalgie, Deel 2).
+- Een beetje – Teddy Scholten (eurovision): the catalogue says 1959; the recording used is from 2010 (Nostalgie, Deel 2).
 - Looking High, High, High – Bryan Johnson (catalogue): the catalogue says 1960; the recording used is from 2012 (100 Children's Classics).
-- Tom Pillibi – Jacqueline Boyer (catalogue): the catalogue says 1960; the recording used is from 2010 (Tom Pillibi).
-- Alla andra får varann – Östen Warnerbring (catalogue): the catalogue says 1960; the recording used is from 2005 (Svenska Schlagers).
+- Tom Pillibi – Jacqueline Boyer (eurovision): the catalogue says 1960; the recording used is from 2010 (Tom Pillibi).
+- Alla andra får varann – Östen Warnerbring (melodifestivalen): the catalogue says 1960; the recording used is from 2005 (Svenska Schlagers).
 - Nous aurons demain – Franca di Rienzo (catalogue): the catalogue says 1961; the recording used is from 2013 (Sparkling Memories Vol 5).
-- Nous les amoureux – Jean-Claude Pascal (catalogue): the catalogue says 1961; the recording used is from 1997 (nous les amoureux).
-- April april – Siw Malmkvist (catalogue): the catalogue says 1961; the recording used is from 1999 (Tunna skivor och andra guldkorn).
+- Nous les amoureux – Jean-Claude Pascal (eurovision): the catalogue says 1961; the recording used is from 1997 (nous les amoureux).
+- April april – Siw Malmkvist (melodifestivalen): the catalogue says 1961; the recording used is from 1999 (Tunna skivor och andra guldkorn).
 - Are You Sure? – The Allisons (catalogue): the catalogue says 1961; the recording used is from 2022 (Are You Sure).
 - Petit bonhomme – Camillo Felgen (catalogue): the catalogue says 1962; the recording used is from 2013 (Sparkling Memories Vol 4).
 - Anneli – Carli Tornehave (catalogue): the catalogue says 1962, Spotify's earliest release is 2002 (Under Ekars Djupa Gronska).
 - Uno per tutte – Emilio Pericoli (catalogue): the catalogue says 1963; the recording used is from 2002 (Solino).
 - Storstadsmelodi – Gerd Söderberg (catalogue): the catalogue says 1963; the recording used is from 2007 (Festivalfavoriter 1).
-- Non ho l'età – Gigliola Cinquetti (catalogue): the catalogue says 1964; the recording used is from 2018 (Non ho l'età).
 - I Love the Little Things – Matt Monro (catalogue): the catalogue says 1964; the recording used is from 2023 (I Love the Little Things).
 - Où sont-elles passées ? – Romuald (catalogue): the catalogue says 1964; the recording used is from 2021 (Où sont-elles passées).
-- Poupée de cire, poupée de son – France Gall (catalogue): the catalogue says 1965; the recording used is from 2018 (Poupée de cire poupée de son).
 - N'avoue jamais – Guy Mardel (catalogue): the catalogue says 1965; the recording used is from 2009 (Best Of Vol.1, Les Succès De Guy Mardel).
-- Annorstädes vals – Ingvar Wixell (catalogue): the catalogue says 1965; the recording used is from 2005 (Svenska Schlagers).
+- Annorstädes vals – Ingvar Wixell (melodifestivalen): the catalogue says 1965; the recording used is from 2005 (Svenska Schlagers).
 - I Belong – Kathy Kirby (catalogue): the catalogue says 1965; the recording used is from 1960 (London In White Gloves).
 - Intet er nytt under solen – Åse Kleveland (catalogue): the catalogue says 1966; the recording used is from 2020 (På frihjul).
 - Vinterrosor – Gunnar Wiklund (catalogue): the catalogue says 1966; the recording used is from 1968 (Vi ska gå hand i hand).
-- Merci, Chérie – Udo Jürgens (catalogue): the catalogue says 1966; the recording used is from 2007 (Lieder voller Poesie - ausgewählt und kommentiert von Bastian Sick).
+- Merci, Chérie – Udo Jürgens (eurovision): the catalogue says 1966; the recording used is from 2007 (Lieder voller Poesie - ausgewählt und kommentiert von Bastian Sick).
 - If I Could Choose – Sean Dunphy (catalogue): the catalogue says 1967; the recording used is from 1998 (The Irish Showband Collection).
 - Alla har glömt – Towa Carson (catalogue): the catalogue says 1967; the recording used is from 2010 (Big-5 : Towa Carson).
 - Congratulations – Cliff Richard (catalogue): the catalogue says 1968; the recording used is from 1989 (40 Golden Greats).
-- La La La – Massiel (catalogue): the catalogue says 1968; the recording used is from 2018 (Orígenes).
+- La La La – Massiel (eurovision): the catalogue says 1968; the recording used is from 2018 (Orígenes).
 - Du vet var jag finns – Towa Carson (catalogue): the catalogue says 1968; the recording used is from 2006 (Towas bästa).
-- De troubadour – Lenny Kuhr (catalogue): the catalogue says 1969; the recording used is from 2022 (Eurovision Song Contest 2022).
-- Vivo cantando – Salomé (catalogue): the catalogue says 1969; the recording used is from 2003 (Todo Lo Mejor).
-- All Kinds of Everything – Dana (catalogue): the catalogue says 1970; the recording used is from 2015 (The Collection).
+- De troubadour – Lenny Kuhr (eurovision): the catalogue says 1969; the recording used is from 2022 (Eurovision Song Contest 2022).
+- Vivo cantando – Salomé (eurovision): the catalogue says 1969; the recording used is from 2003 (Todo Lo Mejor).
+- All Kinds of Everything – Dana (eurovision): the catalogue says 1970; the recording used is from 2015 (The Collection).
 - Wunder gibt es immer wieder – Katja Ebstein (catalogue): the catalogue says 1970; the recording used is from 2005 (Witkiewicz).
-- Härliga sommardag – Family Four (catalogue): the catalogue says 1972; the recording used is from 1999 (Guldkorn).
+- Härliga sommardag – Family Four (melodifestivalen): the catalogue says 1972; the recording used is from 1999 (Guldkorn).
 - Säg det med en sång – Lena Andersson (catalogue): the catalogue says 1972; the recording used is from 2003 (Lena Andersson/Musik vi minns).
 - Beg, Steal or Borrow – The New Seekers (catalogue): the catalogue says 1972; the recording used is from 1978 (The New Seekers).
 - I våran värld – Ann-Kristin Hedmark (catalogue): the catalogue says 1973; the recording used is from 2007 (Festivalfavoriter 2).
@@ -2027,22 +2019,21 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Eres tú – Mocedades (catalogue): the catalogue says 1973; the recording used is from 1998 (Coleccion Original: Mocedades).
 - I See a Star – Mouth and MacNeal (catalogue): the catalogue says 1974; the recording used is from 2014 (How Do You Do?).
 - Era – Wess and Dori Ghezzi (catalogue): the catalogue says 1975; the recording used is from 2023 (Returning Home).
-- Save Your Kisses for Me – Brotherhood of Man (catalogue): the catalogue says 1976; the recording used is from 1990 (Save Your Kisses for Me).
+- Save Your Kisses for Me – Brotherhood of Man (eurovision): the catalogue says 1976; the recording used is from 1990 (Save Your Kisses for Me).
 - Johan B. Lund – Svante Thuresson (catalogue): the catalogue says 1977; the recording used is from 2002 (Svensktoppar).
 - Je suis l'enfant soleil – Anne-Marie David (catalogue): the catalogue says 1979; the recording used is from 2005 (Live á Charleroi).
-- Hallelujah – Milk and Honey (catalogue): the catalogue says 1979; the recording used is from 2013 (Not Turning Back).
 - Växeln hallå – Janne Lucas Persson (catalogue): the catalogue says 1980, Spotify's earliest release is 1997 (Hi-Five: Svenska Schlagerhits 2).
-- What's Another Year – Johnny Logan (catalogue): the catalogue says 1980; the recording used is from 2001 (Reach For Me).
+- What's Another Year – Johnny Logan (eurovision): the catalogue says 1980; the recording used is from 2001 (Reach For Me).
 - Theater – Katja Ebstein (catalogue): the catalogue says 1980; the recording used is from 1994 (Wunder gibt es immer wieder).
 - Hit men inte längre – Liza Öhman (catalogue): the catalogue says 1980; the recording used is from 2007 (Festivalfavoriter 2).
 - Johnny Blue – Lena Valaitis (catalogue): the catalogue says 1981; the recording used is from 1994 (Meine größten Erfolge).
-- Si la vie est cadeau – Corinne Hermès (catalogue): the catalogue says 1983; the recording used is from 2015 (Best Of).
+- Si la vie est cadeau – Corinne Hermès (eurovision): the catalogue says 1983; the recording used is from 2015 (Best Of).
 - Se – Karin Glenmark (catalogue): the catalogue says 1983; the recording used is from 2007 (Festivalfavoriter 2).
 - Lady, Lady – Bravo (catalogue): the catalogue says 1984; the recording used is from 2015 (Bravo (Remastered 2015)).
 - Sankta Cecilia – Göran Folkestad & Lotta Pedersen (catalogue): the catalogue says 1984; the recording used is from 2002 (Vem e' de' du vill ha).
 - Rendez-vous – John Ballard (catalogue): the catalogue says 1984; the recording used is from 2007 (Festivalfavoriter 3).
 - Für alle – Wind (catalogue): the catalogue says 1985; the recording used is from 1996 (Mach' mich an).
-- Hold Me Now – Johnny Logan (catalogue): the catalogue says 1987; the recording used is from 2001 (Reach For Me).
+- Hold Me Now – Johnny Logan (eurovision): the catalogue says 1987; the recording used is from 2001 (Reach For Me).
 - Gente di mare – Umberto Tozzi and Raf (catalogue): the catalogue says 1987; the recording used is from 2006 (Try To Remember).
 - Laß die Sonne in dein Herz – Wind (catalogue): the catalogue says 1987; the recording used is from 1996 (Mach' mich an).
 - 100% – Lotta Engberg & Triple & Touch (catalogue): the catalogue says 1988; the recording used is from 1994 (100%).
@@ -2050,7 +2041,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Vi maler byen rød – Birthe Kjær (catalogue): the catalogue says 1989; the recording used is from 1996 (Montmartre).
 - Somewhere in Europe – Liam Reilly (catalogue): the catalogue says 1990; the recording used is from 2003 (The Greatest Hits of Bagatelle).
 - Varje natt – Lisbet Jagedal (catalogue): the catalogue says 1990; the recording used is from 1995 (Lisbet Jagedal och Pools orkester).
-- Insieme: 1992 – Toto Cutugno (catalogue): the catalogue says 1990; the recording used is from 2010 (Ritratto di Toto Cutugno, Vol. 3).
+- Insieme: 1992 – Toto Cutugno (eurovision): the catalogue says 1990; the recording used is from 2010 (Ritratto di Toto Cutugno, Vol. 3).
 - One Step Out of Time – Michael Ball (catalogue): the catalogue says 1992; the recording used is from 2023 (Eurosong Party 2023).
 - We Are All the Winners – Nick Borgen (catalogue): the catalogue says 1993; the recording used is from 2006 (We Are All The Winners).
 - Wir geben 'ne Party – Mekado (catalogue): the catalogue says 1994; the recording used is from 1999 (SAT 1 TEXT Schlager Grand Prix).
@@ -2058,10 +2049,9 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Juliette & Jonathan – Lotta Engberg (catalogue): the catalogue says 1996; the recording used is from 2007 (Festivalfavoriter 3).
 - Mysterious Woman – Marc Roberts (catalogue): the catalogue says 1997; the recording used is from 2007 (Marc Roberts).
 - Nur die Liebe läßt uns leben – Mary Roos (catalogue): the catalogue says 1972; the recording used is from 1974 (Einfach Das Beste - Mary Roos).
-- Fly on the Wings of Love – Olsen Brothers (catalogue): the catalogue says 2000; the recording used is from 2016 (Fly on the Wings of Love).
 - 7th Wonder – Ira Losco (catalogue): the catalogue says 2002; the recording used is from 2005 (7th Wonder).
 - Runaway – Sahlene (catalogue): the catalogue says 2002; the recording used is from 2004 (It's Been a While).
-- Everyway That I Can – Sertab Erener (catalogue): the catalogue says 2003; the recording used is from 2007 (The Best of Sertab Erener).
+- Everyway That I Can – Sertab Erener (eurovision): the catalogue says 2003; the recording used is from 2007 (The Best of Sertab Erener).
 - Ne ver', ne boisia – t.A.T.u. (catalogue): the catalogue says 2003; the recording used is from 2006 (t.A.T.u. - The Best).
 - Sanomi – Urban Trad (catalogue): the catalogue says 2003; the recording used is from 2010 (The Best Of).
 - Talking to You – Jakob Sveistrup (catalogue): the catalogue says 2005; the recording used is from 2025 (Eurovision Hits & Classics).
@@ -2131,7 +2121,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - The Girl I Knew Somewhere – The Monkees (catalogue): the catalogue says 1967; the recording used is from 2001 (found via ListenBrainz).
 - Lyckliga gatan – Anna-Lena Löfgren (catalogue): the catalogue says 1968; the recording used is from 1999 (found via ListenBrainz).
 - Spicks and Specks – Bee Gees (catalogue): the catalogue says 1968; the recording used is from 2012 (found via ListenBrainz).
-- Det börjar verka kärlek, banne mig – Claes-Göran Hederström (catalogue): the catalogue says 1968; the recording used is from 2011 (found via ListenBrainz).
 - Happy Birthday Sweet Sixteen – Flamingokvintetten (catalogue): the catalogue says 1968; the recording used is from 1989 (found via ListenBrainz).
 - Young Girl – Gary Puckett & The Union Gap (catalogue): the catalogue says 1968; the recording used is from 1992 (found via ListenBrainz).
 - Harper Valley PTA – Jeannie C. Riley (catalogue): the catalogue says 1968; the recording used is from 1978 (found via ListenBrainz).
@@ -3298,7 +3287,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 
 ## Songs per genre ("By genre")
 
-Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6833; changed by hand: 29.
+Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6836; changed by hand: 29.
 
 | Genre | 50s | 60s | 70s | 80s | 90s | 00s | 10s | 20s | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -3312,7 +3301,7 @@ Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6833; changed by hand
 | country | 59 | 71 | 61 | 21 | 22 | 21 | 20 | 33 | 309 |
 | metal | 0 | 0 | 14 | 46 | 28 | 34 | 7 | 0 | 129 |
 | indie | 0 | 1 | 4 | 20 | 25 | 48 | 31 | 14 | 143 |
-| schlager | 14 | 46 | 36 | 46 | 44 | 55 | 53 | 36 | 330 |
+| schlager | 14 | 47 | 38 | 47 | 44 | 55 | 53 | 37 | 335 |
 | swedishpop | 0 | 8 | 22 | 35 | 34 | 61 | 45 | 22 | 227 |
 | jazz | 61 | 47 | 13 | 10 | 3 | 11 | 2 | 2 | 175 |
 | reggae | 0 | 13 | 42 | 33 | 18 | 12 | 9 | 1 | 128 |

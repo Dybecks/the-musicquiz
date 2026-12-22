@@ -178,6 +178,8 @@ export const en = {
   decks: {
     classic: { title: 'Classic hits', detail: 'Well-known songs from the 1950s to today.' },
     swedish: { title: 'Swedish favourites', detail: 'From ABBA and Gyllene Tider to Avicii and Loreen.' },
+    melodifestivalen: { title: 'Melodifestivalen winners', detail: 'Sweden’s Eurovision selection, every winner from 1959 to today.' },
+    eurovision: { title: 'Eurovision winners', detail: 'From Lys Assia in 1956 to ABBA, Loreen and Dara.' },
     party: { title: 'Party anthems', detail: 'Disco, dance and floor-fillers from the 1970s to today.' },
     summer: { title: 'Summer hits', detail: 'Sunshine songs, from bossa nova to reggaeton.' },
     love: { title: 'Love songs', detail: 'Ballads and love songs from Elvis to Bruno Mars.' },
