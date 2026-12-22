@@ -236,7 +236,7 @@ shuffled together, and a song that appears in two decks is only used once.
 
 | Deck | Songs | Range |
 | --- | --- | --- |
-| Play everything | 5,707 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
+| Play everything | 5,771 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
 | Swedish favourites | 50 | Swedish artists, from Jan Johansson (1964) to Loreen (2023) |
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
@@ -247,16 +247,17 @@ shuffled together, and a song that appears in two decks is only used once.
 | Movie songs | 52 | The Wizard of Oz (1939) to Barbie (2023) |
 | Musicals | 52 | Oklahoma! (1943) to Beetlejuice (2019) |
 | TV themes | 53 | Peter Gunn (1958) to Wednesday (2022) |
-| Video game music | 57 | Super Mario Bros. (1985) to Baldur's Gate 3 (2023) |
+| Video game music | 122 | Super Mario Bros. (1985) to Clair Obscur: Expedition 33 (2025) |
 
-All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,707 songs, all
+All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,771 songs, all
 playable without a login. Adding songs, genres and music videos: [docs/song-catalogue.md](docs/song-catalogue.md).
 The theme decks (Swedish, Melodifestivalen, Eurovision, party, summer, love) may share songs with each other and
 with Classic hits; a song in two ticked decks is still only played once.
 The four soundtrack decks only hold songs written
 for the film, show, game or musical, so the year on the card is the year that work first
 came out: the film's release, the show's premiere, the game's first release, or the
-musical's first major production (or concept album, as for Evita). Cards say where the
+musical's first major production (or concept album, as for Evita). Music added to a game later,
+like Pigstep in Minecraft, has the year it was added. Cards say where the
 song is from. Some video game music, Nintendo's in particular, isn't on Spotify;
 songs Spotify doesn't have under their title and artist were taken out of the decks.
 
@@ -299,7 +300,7 @@ A list you make yourself is simply shuffled.
 
 When a song is revealed, a short fun fact appears under the card.
 
-317 songs, mostly in Classic hits and the soundtrack decks, have facts written for them in
+343 songs, mostly in Classic hits and the soundtrack decks, have facts written for them in
 `src/data/facts.ts`. They need no network, so they appear right away. To add one, append
 `[title, artist, fact]` to one of its lists; `facts.test.ts` checks that the title and artist
 match a song. Leave a song out rather than add a fact you aren't sure of. Every written fact
@@ -328,7 +329,7 @@ The revealed song comes with a picture:
   English Wikipedia, usually its poster, cover art or logo. The article must be titled like
   the work, be described as a film, show, game or stage work, and not be about another year,
   so "Barbie" shows the 2023 film rather than the doll, and the 1982 Knight Rider isn't
-  shown the 2008 remake. About 150 of the 158 works in the decks get one; the rest (shows
+  shown the 2008 remake. Most works in the decks get one; the rest (shows
   like Friends whose infobox image is a wide logo that Wikipedia doesn't offer as the page
   image) fall back to the album cover, which for soundtracks is usually the soundtrack's
   cover art anyway.
