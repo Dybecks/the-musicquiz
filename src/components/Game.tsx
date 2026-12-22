@@ -4,6 +4,7 @@ import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
   createPremiumPlayback,
+  BrowserCantPlayError,
   PremiumNeededError,
   createSilentPlayback,
   type Playback,
@@ -198,6 +199,16 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   /** The loaded song's Spotify track or YouTube video, for phones that play the music themselves. */
   const [source, setSource] = useState<{ spotifyId?: string; youtubeId?: string } | null>(null);
 
+  /** Spotify's browser player doesn't work here, so the hidden player took over: said until the game is left. */
+  const [clipsNote, setClipsNote] = useState<string | null>(null);
+  /** Carries on with the hidden player when Spotify's own can't play here. Says whether it did. */
+  const switchPlayer = (e: unknown) => {
+    if (!(e instanceof PremiumNeededError || e instanceof BrowserCantPlayError)) return false;
+    if (e instanceof BrowserCantPlayError) setClipsNote(e.message);
+    onModeChange('embed');
+    return true;
+  };
+
   /** The song can't be played. Where only videos play, a song without a working one is skipped. */
   const cannotPlay = (e: unknown) => {
     const missing = e instanceof SongNotFoundError;
@@ -246,9 +257,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       })
       .catch((e) => {
         if (cancelled) return;
-        // No Premium after all (Spotify only says so here): carry on with the hidden player.
-        if (e instanceof PremiumNeededError) return onModeChange('embed');
-        setPlaybackError(message(e));
+        // No Premium after all (Spotify only says so here), or a browser Spotify can't play in.
+        if (!switchPlayer(e)) setPlaybackError(message(e));
       });
     return () => {
       cancelled = true;
@@ -276,7 +286,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       .then(() => {
         if (cancelled) return;
         setSongStatus('ready');
-        void autoStart(playback);
+        void autoStart(playback, song.id);
         // Already looked up by prepare, so this costs no request.
         if (playback.kind === 'youtube') setSource(song.youtubeId ? { youtubeId: song.youtubeId } : null);
         else if (playback.kind !== 'none')
@@ -363,19 +373,22 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   /**
    * Start each new song by itself once it is loaded. Not right after the page
    * was (re)loaded: browsers only allow sound once someone has tapped the page.
-   * A refused start just leaves the Play button.
+   * A refused start leaves the Play button, and says why.
    */
-  const autoStart = async (p: Playback) => {
+  const autoStart = async (p: Playback, id: string) => {
     if (p.kind === 'none') return;
     const tapped = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
     if (!tapped) return;
     setStarting(true);
     try {
       await p.play();
-    } catch {
-      /* the Play button is still there */
+    } catch (e) {
+      // The Play button is still there. Say why it didn't start, unless the song was skipped meanwhile.
+      const now = latestState.current;
+      if (now.phase === 'guessing' && now.current?.id === id && !switchPlayer(e)) setSongError(message(e));
     } finally {
-      setStarting(false);
+      // A skipped song's start ends late: the next song has its own.
+      if (latestState.current.current?.id === id) setStarting(false);
     }
   };
 
@@ -397,7 +410,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       setSongError(null);
     } catch (e) {
       if (priming) unprimeNowPlaying();
-      setSongError(message(e));
+      if (!switchPlayer(e)) setSongError(message(e));
     } finally {
       setStarting(false);
     }
@@ -742,7 +755,17 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                       )}
                     </div>
                   )}
-                  {songError && <p className="warn">{songError}</p>}
+                  {clipsNote && mode === 'embed' && <p className="warn">{clipsNote}</p>}
+                  {songError && (
+                    <div className="warn">
+                      <p>{songError}</p>
+                      {mode === 'premium' && !playbackError && !songMissing && !video && (
+                        <button className="link" onClick={() => onModeChange('embed')}>
+                          {tg.useHiddenPlayer}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
                   {buzzMode &&
                     (state.buzzer && state.current ? (
