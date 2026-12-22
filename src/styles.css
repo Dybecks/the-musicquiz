@@ -529,6 +529,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center;
   background: radial-gradient(circle at 50% 40%, #2c2346, #0e0b18 70%); }
 .tv-cover .vinyl { width: clamp(120px, 18vw, 260px); font-size: clamp(2.4rem, 5vw, 4.4rem); }
+.tv-cover-note { margin: 0; max-width: 85%; padding: 0 8px; }
 .tv-art { max-height: 75%; max-width: 75%; border-radius: 12px; box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); justify-self: center; }
 .tv-art.album { aspect-ratio: 1; object-fit: cover; }
 .tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: max(12%, 40px); background: linear-gradient(#000 70%, transparent); }
@@ -648,18 +649,18 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .players-step > .share { grid-column: 2; }
   .setup.flow > button.big { width: 100%; max-width: 460px; margin: 4px auto 0; justify-self: center; }
 
-  /* Music videos on the normal screen: the video beside the turn, the timeline as a row below.
-     Name that song keeps its own layout, with the video on top. */
+  /* Music videos on the normal screen: the video beside the turn, the choice of when it shows under the
+     turn, and the timeline as a row below. Name that song keeps its own layout, with the video on top. */
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) { display: grid; grid-template-columns: min(40%, 52vh) minmax(0, 1fr); column-gap: 14px; align-items: start;
-    grid-template-areas: "score score" "stage turn" "boards boards"; }
+    grid-template-areas: "score score" "stage turn" "stage opts" "boards boards"; grid-template-rows: auto auto 1fr auto; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > * { grid-column: 1 / -1; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .scoreboard { grid-area: score; }
-  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .tv-stage { grid-area: stage; max-width: none; margin: 0; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .tv-stage { display: contents; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-screen { grid-area: stage; margin-bottom: 14px; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-options { grid-area: opts; align-self: end; margin: 0 0 14px; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .board { display: contents; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-main { grid-area: turn; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-timeline { grid-area: boards; }
-  /* The explanation would push the timeline down: the choice alone. */
-  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-options .hint { display: none; }
   /* Smaller cards, so the timeline still fits under the video. */
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .timeline:not(.missed-list) { --max: clamp(120px, 17vh, 240px); }
 }

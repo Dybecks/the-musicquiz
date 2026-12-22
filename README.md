@@ -149,21 +149,23 @@ the choice is kept in that browser.
 
 The TV screen plays only music videos, with their own sound: Spotify isn't used at all. Songs without a
 video (`"youtube"` in `songs.json`, see "Music videos" below), or whose video won't play here, are skipped
-by themselves. **Music video: Right away / At the answer** decides when the video shows; until then a vinyl
-covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
+by themselves. **Show the video: All the time / After a countdown / Only at the answer** decides when the
+video shows (all the time by default); until then a vinyl covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
 answer. The code: `tv` in `Game.tsx`.
 
 **🎬 Music videos** at the bottom of the normal game screen shows the videos there too (kept in that browser):
 a song with a video plays as the video, with its own sound, and any other song plays as usual, so nothing is
 skipped (`src/youtube/videoFirst.ts`). On both screens, so the video doesn't give the song away before the
-answer (`src/youtube/videoCover.ts`):
+answer with **After a countdown** (`src/youtube/videoCover.ts`; the record counts down to the video, and
+the cover says why it is covered):
 
 - the vinyl covers it while it isn't playing (YouTube then shows the title and other videos), in its first
   12 seconds (many videos show the artist and the song's name in a corner then) and its last 20 (credits and
   YouTube's end screen);
 - videos that show the title or the cover the whole time (lyric videos, still pictures: `"youtubeShowsTitle"`
   in `songs.json`) stay covered until the answer;
-- the video is zoomed in a little so YouTube's bars fall outside the screen, and the top stays covered.
+- **All the time** covers none of that. On every setting the video is zoomed in a little so YouTube's bars
+  fall outside the screen, and its top strip (where YouTube shows the title) stays covered until the answer.
 
 ### Adding your own songs from a phone (optional)
 
