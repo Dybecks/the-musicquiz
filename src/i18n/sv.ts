@@ -392,6 +392,19 @@ export const sv: Messages = {
     buzzOnlyMine: 'Bara mitt lag',
   },
 
+  tv: {
+    enter: '📺 TV-läge',
+    leave: 'Lämna TV-läget',
+    hint: 'Koppla den här skärmen till TV:n (HDMI, AirPlay eller Chromecast). Bara låtar med musikvideo spelas, med ljud, och alla svarar på mobilen.',
+    videoWhen: 'Musikvideo:',
+    videoNow: 'Direkt',
+    videoAtAnswer: 'Vid svaret',
+    videoForced: 'I det här spelläget visas videon först vid svaret, eftersom den avslöjar låten.',
+    answerOnPhones: 'Svara på mobilen.',
+    joinWithCode: (code: string) => `Gå med på mobilen med koden **${code}** för att svara.`,
+    noVideos: 'Ingen av låtarna som är kvar har en musikvideo. Lämna TV-läget för att spela dem med ljud.',
+    noVideo: 'Den här låten har ingen musikvideo.',
+  },
   timeline: {
     placeHere: 'Placera här',
     before: (year) => `Före ${year}`,
@@ -405,6 +418,7 @@ export const sv: Messages = {
   share: {
     inviteTitle: 'Bjud in spelare till deras mobiler',
     playTogether: 'Spela tillsammans på mobilerna',
+    playersAndTeams: (phones) => (phones ? `Spelare och lag · ${phones} ${phones === 1 ? 'mobil ansluten' : 'mobiler anslutna'}` : 'Spelare och lag'),
     intro:
       'Dela en kod så att alla kan följa spelet på sin egen mobil eller dator, gå med i ett lag och rösta på platsen innan laget låser tillsammans. De kan också lägga till låtar från sitt eget Spotify om de vill. Musiken spelas fortfarande här.',
     shareCode: 'Dela en spelkod',

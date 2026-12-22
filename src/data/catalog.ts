@@ -43,6 +43,8 @@ function toSong(row: CatalogRow & { id: string }): Song {
     year: row.year,
     spotifyId: row.id,
     ...(row.from ? { from: row.from } : {}),
+    // Its music video, for the TV screen (see src/youtube/tvPlayback.ts).
+    ...(row.youtube ? { youtubeId: row.youtube } : {}),
   };
 }
 
