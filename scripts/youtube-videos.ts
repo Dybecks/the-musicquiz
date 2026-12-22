@@ -97,6 +97,8 @@ const keep = (song: CatalogRow, video: YouTubeVideo) => {
   else showing.delete(song.id);
 };
 const progress = readJson<Progress>(PROGRESS_FILE, { wikidata: {}, searched: {}, none: {} });
+/** Each video belongs to one song: a collaboration doesn't get the original's video, or a repeated song the same one twice. */
+const taken = (videoId: string) => Object.values(videos).includes(videoId);
 const label = (s: CatalogRow) => `${s.title} – ${s.artist}`;
 
 function save(): void {
@@ -182,7 +184,7 @@ async function search(song: CatalogRow): Promise<YouTubeVideo | null> {
   if (ids.length === 0) return null;
   const found = await details(ids);
   // Keep YouTube's order (best match first) for ties.
-  return bestVideo(ids.map((id) => found.get(id)).filter((v): v is YouTubeVideo => !!v), song, REGION);
+  return bestVideo(ids.map((id) => found.get(id)).filter((v): v is YouTubeVideo => !!v && !taken(v.id)), song, REGION);
 }
 
 // ---- Wikidata ----
@@ -242,7 +244,7 @@ async function fromWikidata(todo: CatalogRow[]): Promise<void> {
     const all = [...new Set([...listed.values()].flat())];
     const checked = all.length ? await details(all) : new Map<string, YouTubeVideo>();
     for (const song of chunk) {
-      const candidates = (listed.get(song.id) ?? []).map((id) => checked.get(id)).filter((v): v is YouTubeVideo => !!v);
+      const candidates = (listed.get(song.id) ?? []).map((id) => checked.get(id)).filter((v): v is YouTubeVideo => !!v && !taken(v.id));
       const best = bestVideo(candidates, song, REGION);
       if (best) {
         keep(song, best);
