@@ -5,7 +5,8 @@
  * in this browser only.
  */
 import { shuffle, type Rng, type Song } from '../game/engine';
-import { RateLimitError, spotifyGet, SpotifyError } from './api';
+import { RateLimitError, spotifyGet } from './api';
+import { LoginRenewalError } from './auth';
 import { msg } from '../i18n';
 import { SEARCH_GENRE_DEFS } from '../data/searchGenres';
 import {
@@ -306,7 +307,7 @@ async function playlistBatch(plan: RefillPlan, want: number, yearChecks: number,
     try {
       tracks = uniqueTracks(await playlistPage(p.id, offset));
     } catch (e) {
-      if (e instanceof RateLimitError) {
+      if (e instanceof RateLimitError || e instanceof LoginRenewalError) {
         // Play what has been read so far; the rest can wait.
         if (next.pool!.length) break;
         throw e;
@@ -489,21 +490,13 @@ export async function fetchPlaylists(offset = 0): Promise<{ playlists: PlaylistS
   return { playlists, total: page.total };
 }
 
-const TRACK_FIELDS = 'items(track(id,name,is_local,type,artists(id,name),album(name,album_type,release_date)))';
-
 async function playlistPage(id: string, offset: number): Promise<SpotifyTrack[]> {
-  const query = `limit=${TRACK_PAGE}&offset=${offset}&fields=${encodeURIComponent(TRACK_FIELDS)}`;
-  type Page = { items: { track?: (SpotifyTrack & { type?: string }) | null; item?: (SpotifyTrack & { type?: string }) | null }[] };
-  let page: Page;
-  try {
-    page = await spotifyGet<Page>(`/playlists/${encodeURIComponent(id)}/tracks?${query}`);
-  } catch (e) {
-    // Newer apps read playlist contents from /items instead.
-    if (!(e instanceof SpotifyError) || (e.status !== 403 && e.status !== 404 && e.status !== 410)) throw e;
-    page = await spotifyGet<Page>(`/playlists/${encodeURIComponent(id)}/items?limit=${TRACK_PAGE}&offset=${offset}`);
-  }
+  type Track = SpotifyTrack & { type?: string };
+  const page = await spotifyGet<{ items: { item?: Track | null; track?: Track | null }[] }>(
+    `/playlists/${encodeURIComponent(id)}/items?limit=${TRACK_PAGE}&offset=${offset}`,
+  );
   return page.items
-    .map((it) => it.track ?? it.item)
-    .filter((t): t is SpotifyTrack & { type?: string } => !!t && (t.type ?? 'track') === 'track');
+    .map((it) => it.item ?? it.track)
+    .filter((t): t is Track => !!t && (t.type ?? 'track') === 'track');
 }
 

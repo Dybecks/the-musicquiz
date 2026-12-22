@@ -197,9 +197,19 @@ export function logout(): void {
   localStorage.removeItem(KEYS.token);
 }
 
+/** Spotify couldn't renew the login right now (no connection, or trouble at Spotify). The login is kept. */
+export class LoginRenewalError extends Error {
+  constructor() {
+    super(msg().errors.loginNotRenewed);
+  }
+}
+
 let refreshing: Promise<string | null> | null = null;
 
-/** Returns a valid access token, refreshing it if needed, or null if logged out. */
+/**
+ * Returns a valid access token, refreshing it if needed, or null if logged out.
+ * Throws LoginRenewalError when the refresh failed but may work later.
+ */
 export async function getAccessToken(): Promise<string | null> {
   const token = readToken();
   if (!token) return null;
@@ -223,8 +233,13 @@ export async function getAccessToken(): Promise<string | null> {
         refresh_token: token.refreshToken,
         client_id: getClientId(),
       }),
+    }).catch(() => {
+      throw new LoginRenewalError();
     });
     if (!res.ok) {
+      // Only invalid_grant means the login is over: it was removed, or is more than six months old.
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (body?.error !== 'invalid_grant') throw new LoginRenewalError();
       logout();
       return null;
     }

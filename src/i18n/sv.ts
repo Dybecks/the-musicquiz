@@ -616,6 +616,7 @@ export const sv: Messages = {
     notRegistered:
       '**Spotify släpper inte in det här kontot än.** Spelets Spotify-app är i utvecklingsläge, och då godkänner Spotify bara konton som appens ägare har lagt till med e-post i Spotifys utvecklarpanel. Be ägaren lägga till e-postadressen för ditt Spotify-konto och logga sedan in igen.',
     loginIncomplete: 'Spotify-inloggningen kunde inte slutföras. Försök igen.',
+    loginNotRenewed: 'Spotify kunde inte förnya inloggningen just nu. Försök igen om en stund.',
     loginFailed: (status) => `Spotify-inloggningen misslyckades (${status}).`,
     readingPlaylists: 'Läser dina spellistor',
     readingSongs: 'Slår upp låtarna',
