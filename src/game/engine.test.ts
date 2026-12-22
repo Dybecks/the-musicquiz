@@ -213,9 +213,12 @@ describe('addSongs', () => {
     const g = { ...createGame({ playerNames: ['A'], targetCards: 5, songs: [1990, 1991, 1992, 1993, 1994, 1995].map((y) => song(y)) }), deck: [] };
     const nineties = [1996, 1997, 1998, 1999].map((y) => song(y));
     const eighties = [1981, 1982, 1983, 1984].map((y) => song(y));
+    // The same "random" numbers every time, so the count below doesn't depend on luck.
+    let seed = 1;
+    const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     let mixedFirstHalf = 0;
     for (let i = 0; i < 50; i++) {
-      const deck = addSongs(addSongs(g, nineties, undefined), eighties, undefined).deck;
+      const deck = addSongs(addSongs(g, nineties, undefined, rng), eighties, undefined, rng).deck;
       if (deck.slice(0, 4).some((s) => s.year < 1990)) mixedFirstHalf++;
     }
     expect(mixedFirstHalf).toBeGreaterThan(40);
