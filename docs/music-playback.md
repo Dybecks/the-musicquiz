@@ -120,3 +120,6 @@ To use a different Spotify app instead:
    building a deck from your own music, which needs the same login.
 
 The login uses the Authorization Code + PKCE flow, so there is no backend and no client secret.
+A login lasts six months from when it was made; after that Spotify asks the person to log in
+again. If Spotify can't renew a login for another reason (no connection, trouble at Spotify),
+the login is kept and tried again at the next request.

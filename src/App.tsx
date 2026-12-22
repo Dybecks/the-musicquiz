@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { createGame, type GameState } from './game/engine';
 import { getProfile, RateLimitError, type SpotifyProfile } from './spotify/api';
-import { handleRedirect, isLoggedIn, login, logout, takeAfterLogin } from './spotify/auth';
+import { handleRedirect, isLoggedIn, login, LoginRenewalError, logout, takeAfterLogin } from './spotify/auth';
 import { loadPersonalDeck } from './spotify/listening';
 import type { PersonalDeck } from './spotify/personalDeck';
 import type { PlaybackKind } from './spotify/playback';
@@ -141,11 +141,12 @@ export function App() {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
       setProfile(p);
     } catch (e) {
-      // While Spotify's request limit is used up, the login still holds:
-      // keep the profile from last time instead of logging the host out.
-      const saved = e instanceof RateLimitError ? loadJson<SpotifyProfile>(PROFILE_KEY) : null;
+      // While Spotify's request limit is used up, or it can't renew the login
+      // right now, the login still holds: keep the profile from last time
+      // instead of logging the host out.
+      const saved = e instanceof RateLimitError || e instanceof LoginRenewalError ? loadJson<SpotifyProfile>(PROFILE_KEY) : null;
       setProfile(saved);
-      if (!saved) setAuthMessage(e instanceof Error ? e.message : String(e));
+      if (!saved || e instanceof LoginRenewalError) setAuthMessage(e instanceof Error ? e.message : String(e));
     }
   }, []);
 

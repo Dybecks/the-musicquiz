@@ -53,9 +53,9 @@ export const en = {
     loginTitle: 'Log in with Spotify',
     loginDetail:
       'Use your own playlists or pick genres, and every ready-made list. With Premium the full songs play right here in the browser.',
-    guestTitle: 'Play without login',
+    guestTitle: 'Play without an account',
     guestDetail:
-      'Ready-made lists or genres and years, through a hidden Spotify player. Full songs if this browser is signed in to Spotify, otherwise 30-second previews.',
+      'Pick ready-made lists or genres and years. You hear 30 seconds of each song. Want full songs? Sign in at open.spotify.com in this browser first.',
     youtubeTitle: 'Play from YouTube',
     youtubeDetail: 'Ready-made lists, genres and years, or a YouTube playlist. No login and no Spotify: full songs through a hidden YouTube player.',
     loggedInAs: (name: string) => `Logged in as **${name}**.`,
@@ -64,7 +64,7 @@ export const en = {
     nextMusic: 'Next: choose the music',
 
     playingWithLogin: 'Playing with a Spotify login. Change',
-    playingWithoutLogin: 'Playing without login. Change',
+    playingWithoutLogin: 'Playing without an account. Change',
     playingWithYouTube: 'Playing from YouTube. Change',
 
     ytTitle: 'Your YouTube playlist',
@@ -111,7 +111,7 @@ export const en = {
     pickLists: 'Pick your lists',
     pickListsHint: 'Pick one or more. Songs from several lists are shuffled together.',
     deckCount: (playable: number, all: number) => (playable === all ? `${all}` : `${playable} of ${all}`),
-    withoutLoginHint: 'Without a login, only songs with a known Spotify link can play.',
+    withoutLoginHint: 'Without a Spotify account, only songs with a known Spotify link can play.',
     youtubeListsHint: 'From YouTube, the songs whose video the game knows can play. No login or API key needed.',
     continueWith: (n: number) => `Continue with ${n} songs`,
 
@@ -171,11 +171,12 @@ export const en = {
     addPlayerButton: '+ Add player or team',
     cardsToWin: 'Cards needed to win',
     playsPremium: 'The music plays right here in the browser through your Spotify Premium.',
+    playsMaybePremium: 'With Spotify Premium, full songs play right here in the browser. Without it, the music plays through a hidden Spotify player.',
     playsBlocked: (time: string) =>
       `Spotify's request limit for this game is used up until ${time}, so the music plays through a hidden Spotify player meanwhile.`,
     playsNotPremium: "Your account isn't Premium, so the music plays through a hidden Spotify player.",
     playsGuest:
-      'The music plays through a hidden Spotify player: full songs if this browser is signed in to Spotify, otherwise 30-second previews.',
+      'You hear 30 seconds of each song. Want full songs? Sign in at open.spotify.com in this browser, then reload the game.',
     playsYouTube: 'The music plays through a hidden YouTube player. If Play doesn’t start a song, open the player with the arrow in the player bar.',
     startGame: 'Start game',
   },
@@ -192,7 +193,7 @@ export const en = {
     movies: { title: 'Movie songs', detail: 'From The Wizard of Oz to Barbie.' },
     musicals: { title: 'Musicals', detail: 'From Oklahoma! to Hamilton.' },
     tv: { title: 'TV themes', detail: 'From Peter Gunn to Wednesday.' },
-    games: { title: 'Video game music', detail: 'From Super Mario Bros. to Baldur’s Gate 3.' },
+    games: { title: 'Video game music', detail: 'From Pac-Man to Clair Obscur: Expedition 33.' },
   },
 
   /** Genres to search Spotify by (src/spotify/listening.ts). */
@@ -628,6 +629,7 @@ export const en = {
     notRegistered:
       "**Spotify won't let this account in yet.** The game's Spotify app is in development mode, so Spotify only accepts accounts that the app's owner has added by email in the Spotify developer dashboard. Ask the owner to add the email of your Spotify account, then log in again.",
     loginIncomplete: 'Spotify login could not be completed. Please try again.',
+    loginNotRenewed: "Spotify couldn't renew your login right now. Try again in a moment.",
     loginFailed: (status: number) => `Spotify login failed (${status}).`,
     readingPlaylists: 'Reading your playlists',
     readingSongs: 'Looking up the songs',

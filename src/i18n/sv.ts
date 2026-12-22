@@ -51,9 +51,9 @@ export const sv: Messages = {
     loginTitle: 'Logga in med Spotify',
     loginDetail:
       'Använd dina egna spellistor eller välj genrer, plus alla färdiga listor. Med Premium spelas hela låtarna direkt här i webbläsaren.',
-    guestTitle: 'Spela utan inloggning',
+    guestTitle: 'Spela utan konto',
     guestDetail:
-      'Färdiga listor eller genrer och år, via en dold Spotify-spelare. Hela låtar om webbläsaren är inloggad på Spotify, annars 30 sekunders smakprov.',
+      'Välj bland färdiga listor eller genrer och år. Du hör 30 sekunder av varje låt. Vill du ha hela låtar? Logga in på open.spotify.com i samma webbläsare först.',
     youtubeTitle: 'Spela från YouTube',
     youtubeDetail: 'Färdiga listor, genrer och år, eller en spellista på YouTube. Varken inloggning eller Spotify behövs: hela låtar genom en dold YouTube-spelare.',
     loggedInAs: (name) => `Inloggad som **${name}**.`,
@@ -62,7 +62,7 @@ export const sv: Messages = {
     nextMusic: 'Nästa: välj musik',
 
     playingWithLogin: 'Spelar med Spotify-inloggning. Ändra',
-    playingWithoutLogin: 'Spelar utan inloggning. Ändra',
+    playingWithoutLogin: 'Spelar utan konto. Ändra',
     playingWithYouTube: 'Spelar från YouTube. Ändra',
 
     ytTitle: 'Din spellista på YouTube',
@@ -109,7 +109,7 @@ export const sv: Messages = {
     pickLists: 'Välj listor',
     pickListsHint: 'Välj en eller flera. Låtar från flera listor blandas ihop.',
     deckCount: (playable, all) => (playable === all ? `${all}` : `${playable} av ${all}`),
-    withoutLoginHint: 'Utan inloggning kan bara låtar med en känd Spotify-länk spelas.',
+    withoutLoginHint: 'Utan Spotify-konto kan bara låtar med en känd Spotify-länk spelas.',
     youtubeListsHint: 'Från YouTube går det att spela de låtar som spelet har en video till. Ingen inloggning eller API-nyckel behövs.',
     continueWith: (n) => `Fortsätt med ${n} låtar`,
 
@@ -169,11 +169,12 @@ export const sv: Messages = {
     addPlayerButton: '+ Lägg till spelare eller lag',
     cardsToWin: 'Kort som krävs för att vinna',
     playsPremium: 'Musiken spelas direkt här i webbläsaren genom ditt Spotify Premium.',
+    playsMaybePremium: 'Med Spotify Premium spelas hela låtarna direkt här i webbläsaren. Utan Premium spelas musiken genom en dold Spotify-spelare.',
     playsBlocked: (time) =>
       `Spelets anropsgräns hos Spotify är slut till ${time}, så under tiden spelas musiken genom en dold Spotify-spelare.`,
     playsNotPremium: 'Ditt konto har inte Premium, så musiken spelas genom en dold Spotify-spelare.',
     playsGuest:
-      'Musiken spelas genom en dold Spotify-spelare: hela låtar om webbläsaren är inloggad på Spotify, annars 30 sekunders smakprov.',
+      'Du hör 30 sekunder av varje låt. Vill du ha hela låtar? Logga in på open.spotify.com i samma webbläsare och ladda om spelet.',
     playsYouTube: 'Musiken spelas genom en dold YouTube-spelare. Om en låt inte startar med Spela kan du öppna spelaren med pilen i spelarlisten.',
     startGame: 'Starta spelet',
   },
@@ -190,7 +191,7 @@ export const sv: Messages = {
     movies: { title: 'Filmlåtar', detail: 'Från Trollkarlen från Oz till Barbie.' },
     musicals: { title: 'Musikaler', detail: 'Från Oklahoma! till Hamilton.' },
     tv: { title: 'TV-teman', detail: 'Från Peter Gunn till Wednesday.' },
-    games: { title: 'TV-spelsmusik', detail: 'Från Super Mario Bros. till Baldur’s Gate 3.' },
+    games: { title: 'TV-spelsmusik', detail: 'Från Pac-Man till Clair Obscur: Expedition 33.' },
   },
 
   searchGenres: {
@@ -620,6 +621,7 @@ export const sv: Messages = {
     notRegistered:
       '**Spotify släpper inte in det här kontot än.** Spelets Spotify-app är i utvecklingsläge, och då godkänner Spotify bara konton som appens ägare har lagt till med e-post i Spotifys utvecklarpanel. Be ägaren lägga till e-postadressen för ditt Spotify-konto och logga sedan in igen.',
     loginIncomplete: 'Spotify-inloggningen kunde inte slutföras. Försök igen.',
+    loginNotRenewed: 'Spotify kunde inte förnya inloggningen just nu. Försök igen om en stund.',
     loginFailed: (status) => `Spotify-inloggningen misslyckades (${status}).`,
     readingPlaylists: 'Läser dina spellistor',
     readingSongs: 'Slår upp låtarna',
