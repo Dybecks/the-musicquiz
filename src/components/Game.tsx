@@ -638,8 +638,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     <main className={tv ? 'game tv' : videoMode ? 'game videos' : 'game'}>
       <Scoreboard state={state} />
 
+      {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
       {videoMode && (
-        <section className={`tv-stage ${state.phase === 'finished' ? 'hidden' : ''}`}>
+        <section className={`tv-stage ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''}`}>
           <div className="tv-screen">
             {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
             <div ref={videoHost} className={`tv-video ${video ? '' : 'off'}`} />
