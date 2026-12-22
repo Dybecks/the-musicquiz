@@ -10,10 +10,12 @@ export function videoFirst(video: Playback, usual: Playback): Playback {
   let active = usual;
   let state: (playing: boolean) => void = () => {};
   let progress: Parameters<Playback['onProgress']>[0] = () => {};
+  let unavailable: (error: SongNotFoundError) => void = () => {};
   // Each player reports only while it is the one playing.
   for (const p of [video, usual]) {
     p.onStateChange((playing) => p === active && state(playing));
     p.onProgress((pr) => p === active && progress(pr));
+    p.onUnavailable?.((e) => p === active && unavailable(e));
   }
   return {
     get kind(): PlaybackKind {
@@ -46,6 +48,9 @@ export function videoFirst(video: Playback, usual: Playback): Playback {
     },
     onProgress(cb) {
       progress = cb;
+    },
+    onUnavailable(cb) {
+      unavailable = cb;
     },
     // Only when the player playing now can be turned down (Spotify's embed can't).
     get setVolume() {

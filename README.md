@@ -270,11 +270,12 @@ Setup asks one thing per screen, in three steps:
    playlists), and you come back to step 2. With a Premium login the music plays right here in the
    browser, otherwise through the hidden Spotify player. Spotify no longer tells the game whether an
    account has Premium, so the game tries the browser player first and switches if Spotify refuses.
-2. **Music:** **Ready-made lists** or **Make your own**. (With YouTube: paste a playlist link and check
-   the years.)
+2. **Music:** **Ready-made lists** or **Make your own**. With YouTube
+   the lists hold the songs with a saved video, so no login or API key is needed.
    - **Ready-made lists:** tick one or more of the decks above. No Spotify requests.
    - **Make your own:** **By genre**, **From my playlists** (needs the login), **Paste song links**, or
-     **Use my last list** to play the list built last time again.
+     **Use my last list** to play the list built last time again. With YouTube: **By genre**,
+     **From a YouTube playlist** (paste its link and check the years; needs an API key) or the last list.
 3. **Players & play:** the game mode, players or teams, cards needed to win, the code for phones, and
    **Start game**.
 

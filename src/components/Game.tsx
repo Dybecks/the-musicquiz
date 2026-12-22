@@ -198,6 +198,18 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   /** The loaded song's Spotify track or YouTube video, for phones that play the music themselves. */
   const [source, setSource] = useState<{ spotifyId?: string; youtubeId?: string } | null>(null);
 
+  /** The song can't be played. Where only videos play, a song without a working one is skipped. */
+  const cannotPlay = (e: unknown) => {
+    const missing = e instanceof SongNotFoundError;
+    if (missing && (tvRef.current || mode === 'youtube') && latestState.current.deck.some((s) => s.youtubeId)) {
+      onChange(skipSong(latestState.current));
+      return;
+    }
+    setSongStatus('error');
+    setSongError(message(e));
+    setSongMissing(missing);
+  };
+
   // Create the player for the chosen mode.
   useEffect(() => {
     let cancelled = false;
@@ -229,6 +241,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         created = p;
         p.onStateChange(setPlaying);
         p.onProgress((pr) => setProgress({ ...pr, at: performance.now() }));
+        p.onUnavailable?.((e) => latestState.current.phase === 'guessing' && cannotPlay(e));
         setPlayback(p);
       })
       .catch((e) => {
@@ -275,15 +288,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             .catch(() => {});
       })
       .catch((e) => {
-        if (cancelled) return;
-        // The TV screen only plays music videos: a song without one (or whose video can't be played) is skipped.
-        if (tvRef.current && e instanceof SongNotFoundError && latestState.current.deck.some((s) => s.youtubeId)) {
-          onChange(skipSong(latestState.current));
-          return;
-        }
-        setSongStatus('error');
-        setSongError(message(e));
-        setSongMissing(e instanceof SongNotFoundError);
+        if (!cancelled) cannotPlay(e);
       });
     return () => {
       cancelled = true;
