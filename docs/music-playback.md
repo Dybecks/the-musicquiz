@@ -4,7 +4,7 @@ Step 1 of setup decides how the music plays:
 
 | Step 1 choice | What you get |
 | --- | --- |
-| Log in with Spotify (Premium) | Full songs via the [Web Playback SDK](https://developer.spotify.com/documentation/web-playback-sdk). The browser tab becomes a Spotify device. If it can't start, the game offers the hidden player instead. |
+| Log in with Spotify (Premium) | Full songs via the [Web Playback SDK](https://developer.spotify.com/documentation/web-playback-sdk). The browser tab becomes a Spotify device. It needs the browser's copy protection (Widevine): in a browser without it, such as Zen, or when no song gets going, the game switches to the hidden player by itself and says why. |
 | Log in with Spotify (Free) | The hidden player below, for any song. |
 | Play without login | A covered-up [Spotify Embed](https://developer.spotify.com/documentation/embeds) player. Uses the songs that have a known Spotify id. Full songs if the browser is signed in to Spotify, otherwise 30-second previews. |
 | Play from YouTube | A covered-up [YouTube player](https://developers.google.com/youtube/iframe_api_reference) playing full songs. No Spotify and no login needed. Ready-made lists and **By genre** use the songs with a saved video (`"youtube"` in `songs.json`, see [Finding music videos](song-catalogue.md#finding-music-videos)), so they ask YouTube's API nothing and need no key. A video that was removed or is blocked here is skipped by itself. A YouTube playlist needs a key, see "YouTube playlists" below. |
@@ -35,6 +35,9 @@ sends its sound: its own speaker, headphones, Bluetooth or AirPlay. To play on a
 speaker (a Sonos, say), connect that device to it. The game has no speaker picker of its
 own: Spotify won't let outside apps control many speakers (a grouped Sonos answers
 "Restricted device"), so it was removed.
+
+The page keeps one Spotify player for as long as it is open, also between games: a second
+player on the same page says it is ready, but Spotify answers "Device not found" to it.
 
 With the login, a song moved to another device in the Spotify app keeps playing there:
 after the first song, play, pause and the next songs go to wherever Spotify plays, with no

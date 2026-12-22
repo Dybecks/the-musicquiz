@@ -630,6 +630,9 @@ export const sv: Messages = {
     couldNotLoad: (src) => `Kunde inte ladda ${src}`,
     songNotFound: 'Den här låten hittades inte på Spotify. Hoppa över den för att dra en ny.',
     playerTimeout: 'Spotify-spelaren startade inte i tid.',
+    browserCantPlay: 'Spotify kan inte spela i den här webbläsaren, så du hör korta klipp av låtarna. Öppna spelet i Chrome, Edge eller Firefox för att höra hela.',
+    songDidNotStart: 'Spotify startade inte låten. Tryck på Spela för att försöka igen, eller ladda om sidan: spelet fortsätter där det var.',
+    soundBlocked: 'Webbläsaren stoppade ljudet. Tryck på Spela för att starta låten.',
     premiumNeeded: 'Spotify Premium krävs för uppspelning i webbläsaren.',
     connectCantControl:
       'Spotify låter inte spelet styra högtalaren som musiken spelas på nu (ofta en Sonos). Pausa och spela i Spotify-appen i stället, eller välj ”The Music Quiz” i appens enhetslista för att spela i webbläsaren igen.',
