@@ -14,7 +14,9 @@ export interface DeckInfo {
 }
 
 /** The decks, in order. Titles and details are in the current language (src/i18n). */
-export const DECKS: DeckInfo[] = (['classic', 'swedish', 'party', 'summer', 'love', 'movies', 'musicals', 'tv', 'games'] as const).map((id) => ({
+export const DECKS: DeckInfo[] = (
+  ['classic', 'swedish', 'melodifestivalen', 'eurovision', 'party', 'summer', 'love', 'movies', 'musicals', 'tv', 'games'] as const
+).map((id) => ({
   id,
   get title() {
     return msg().decks[id].title;
@@ -28,6 +30,8 @@ export const DECKS: DeckInfo[] = (['classic', 'swedish', 'party', 'summer', 'lov
 export const BUILT_IN: Record<BuiltInDeckId, Song[]> = {
   classic: deckFromCatalog('classic'),
   swedish: deckFromCatalog('swedish'),
+  melodifestivalen: deckFromCatalog('melodifestivalen'),
+  eurovision: deckFromCatalog('eurovision'),
   party: deckFromCatalog('party'),
   summer: deckFromCatalog('summer'),
   love: deckFromCatalog('love'),

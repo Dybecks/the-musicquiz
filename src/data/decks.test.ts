@@ -4,7 +4,7 @@ import { mergeSongs, songKey } from '../spotify/personalDeck';
 
 const { classic: DEFAULT_SONGS, movies: MOVIE_SONGS, tv: TV_SONGS, musicals, games } = BUILT_IN;
 const soundtracks = { movies: MOVIE_SONGS, tv: TV_SONGS, musicals, games };
-const themes = { swedish: BUILT_IN.swedish, party: BUILT_IN.party, summer: BUILT_IN.summer, love: BUILT_IN.love };
+const themes = { swedish: BUILT_IN.swedish, melodifestivalen: BUILT_IN.melodifestivalen, eurovision: BUILT_IN.eurovision, party: BUILT_IN.party, summer: BUILT_IN.summer, love: BUILT_IN.love };
 
 describe('theme decks', () => {
   for (const [name, songs] of Object.entries(themes)) {
@@ -21,6 +21,22 @@ describe('theme decks', () => {
       });
     });
   }
+});
+
+describe('contest winner decks', () => {
+  const count = (songs: { year: number }[], year: number) => songs.filter((s) => s.year === year).length;
+
+  it('has one Melodifestivalen winner for every year it was held', () => {
+    for (let year = 1959; year <= 2026; year++) {
+      expect(count(BUILT_IN.melodifestivalen, year), String(year)).toBe([1964, 1970, 1976].includes(year) ? 0 : 1);
+    }
+  });
+
+  it('has every Eurovision winner: four in 1969, none in 2020, and 2001 is not on Spotify', () => {
+    for (let year = 1956; year <= 2026; year++) {
+      expect(count(BUILT_IN.eurovision, year), String(year)).toBe(year === 1969 ? 4 : [2001, 2020].includes(year) ? 0 : 1);
+    }
+  });
 });
 
 describe('soundtrack decks', () => {

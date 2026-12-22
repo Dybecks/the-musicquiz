@@ -176,6 +176,8 @@ export const sv: Messages = {
   decks: {
     classic: { title: 'Klassiska hits', detail: 'Kända låtar från 1950-talet till i dag.' },
     swedish: { title: 'Svenska favoriter', detail: 'Från ABBA och Gyllene Tider till Avicii och Loreen.' },
+    melodifestivalen: { title: 'Vinnare i Melodifestivalen', detail: 'Alla vinnarlåtar från 1959 till i dag.' },
+    eurovision: { title: 'Vinnare i Eurovision', detail: 'Från Lys Assia 1956 till ABBA, Loreen och Dara.' },
     party: { title: 'Festhits', detail: 'Disco, dans och dansgolvsfyllare från 70-talet till i dag.' },
     summer: { title: 'Sommarhits', detail: 'Solskenslåtar, från bossa nova till reggaeton.' },
     love: { title: 'Kärlekslåtar', detail: 'Ballader och kärlekssånger från Elvis till Bruno Mars.' },

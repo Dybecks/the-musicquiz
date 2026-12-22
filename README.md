@@ -204,6 +204,8 @@ shuffled together, and a song that appears in two decks is only used once.
 | --- | --- | --- |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
 | Swedish favourites | 50 | Swedish artists, from Jan Johansson (1964) to Loreen (2023) |
+| Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
+| Eurovision winners | 72 | Lys Assia (1956) to Dara (2026); only 2001's "Everybody" is missing, since Spotify doesn't have the original |
 | Party anthems | 56 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
 | Summer hits | 53 | Sunny songs, from Pérez Prado (1949) to Shaboozey (2024) |
 | Love songs | 53 | Ballads and love songs, Ella & Louis (1950) to Lady Gaga & Bruno Mars (2024) |
@@ -213,7 +215,7 @@ shuffled together, and a song that appears in two decks is only used once.
 | Video game music | 58 | Super Mario Bros. (1985) to Baldur's Gate 3 (2023) |
 
 All decks are lists of songs from the song catalogue (see **The song catalogue** below).
-The four theme decks (Swedish, party, summer, love) may share songs with each other and
+The theme decks (Swedish, Melodifestivalen, Eurovision, party, summer, love) may share songs with each other and
 with Classic hits; a song in two ticked decks is still only played once.
 The four soundtrack decks only hold songs written
 for the film, show, game or musical, so the year on the card is the year that work first

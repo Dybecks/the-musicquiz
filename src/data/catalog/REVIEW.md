@@ -2,831 +2,1692 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **1223 of 2042**. classic 160, movies 52, musicals 52, tv 53, games 57, swedish 50, party 56, summer 53, love 53.
+Songs with a Spotify id: **5707 of 7387**. classic 160, movies 52, musicals 52, tv 53, games 57, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
 
 ## Not looked up yet
 
 These stay out of the game until `npm run spotify-data` finds them.
 
-- I Got a Woman – Ray Charles
-- Earth Angel – The Penguins
-- April in Paris – Count Basie
+- Can Anyone Explain? – Ames Brothers
+- Rag Mop – Ames Brothers
+- Sentimental Me – Ames Brothers
+- I Can Dream, Can't I – Andrews Sisters & Gordon Jenkins
+- I Wanna Be Loved – Andrews Sisters & Gordon Jenkins
+- Third Man Theme – Anton Karas
+- Bewitched – Bill Snyder
+- Dear Hearts and Gentle People – Bing Crosby with Judd Conlon and Perry Botkin
+- If I Knew You Were Coming I'd have Baked a Cake – Eileen Barton with Morty Craft
+- The Cry of the Wild Goose – Frankie Laine with Carl T. Fischer
+- Play a Simple Melody – Gary & Bing Crosby with Matty Matlock
+- Sam's Song – Gary & Bing Crosby with Matty Matlock
+- Goodnight Irene – Gordon Jenkins & The Weavers
+- Tzena, Tzena, Tzena – Gordon Jenkins & The Weavers
+- Bonaparte's Retreat – Kay Starr with Lou Busch
+- The Thing – Phil Harris with Walter Scharf
+- It Isn't Fair – Sammy Kaye & Don Cornell
+- Music, Music, Music – Teresa Brewer
+- There's No Tomorrow – Tony Martin with Henri René
+- Undecided – Ames Brothers with The Les Brown Orchestra
+- Sweet Violets – Dinah Shore with Henri René
+- (It's No) Sin – Eddy Howard
+- Jezebel – Frankie Laine with The Norman Luboff Choir and Mitch Miller
+- How High the Moon – Les Paul and Mary Ford
+- Mockin' Bird Hill – Les Paul and Mary Ford
+- The World Is Waiting for the Sunrise – Les Paul and Mary Ford
+- Be My Love – Mario Lanza with Ray Sinatra and Jeff Alexander
+- Too Young – Nat King Cole with Les Baxter
+- If – Perry Como with Mitchell Ayres
+- Because of You – Tony Bennett with Percy Faith
+- Cold, Cold Heart – Tony Bennett with Percy Faith
+- I Get Ideas – Tony Martin with Henri René
+- Isle of Innisfree – Bing Crosby
+- I'll Walk Alone – Don Cornell with Norman Leyden
+- I'm Yours – Don Cornell with Norman Leyden
+- A Guy Is a Guy – Doris Day with Paul Weston
+- Anytime – Eddie Fisher with Hugo Winterhalter
+- I'm Yours – Eddie Fisher with Hugo Winterhalter
+- Tell Me Why – Eddie Fisher with Hugo Winterhalter
+- Wish You Were Here – Eddie Fisher with Hugo Winterhalter
+- The Blacksmith Blues – Ella Mae Morse with Nelson Riddle
+- Kiss of Fire – Georgia Gibbs with Glenn Osser
+- You Belong to Me – Jo Stafford with Paul Weston
+- Jambalaya (On the Bayou) – Jo Stafford with Paul Weston and The Norman Luboff Choir
+- Walkin' My Baby Back Home – Johnnie Ray with Buddy Cole
+- It's in the Book – Johnny Standley with Horace Heidt
+- Meet Mister Callaghan – Les Paul
+- Slow Poke – Pee Wee King with Redd Stewart
+- Delicado – Percy Faith with Stan Freeman
+- Half as Much – Rosemary Clooney with Percy Faith
+- Tell Me Why – The Four Aces featuring Al Alberts
+- Auf Wiederseh'n, Sweetheart – Vera Lynn with Her Majesty's Forces and Roland Shaw
+- You, You, You – Ames Brothers with Hugo Winterhalter
+- In a Golden Coach (There's a Heart of Gold) – Billy Cotton & His Band
+- C'est si bon – Eartha Kitt with Henri René
+- I'm Walking Behind You – Eddie Fisher with Hugo Winterhalter
+- With These Hands – Eddie Fisher with Hugo Winterhalter
+- I'm Walking Behind You – Eddie Fisher with Sally Sweetland
+- Limelight (Terry's Theme) – Frank Chacksfield
+- I Believe – Frankie Laine with Paul Weston
+- Tell Me a Story – Jimmy Boyd & Frankie Laine
+- Why Don't You Believe Me? – Joni James with Lew Douglas
+- Your Cheatin' Heart – Joni James with Lew Douglas
+- Have You Heard? – Joni James with the Jack Halloran Choir and Lew Douglas
+- Vaya con Dios – Les Paul and Mary Ford
+- Swedish Rhapsody – Mantovani
+- The Song from the Moulin Rouge – Mantovani
+- Hold Me, Thrill Me, Kiss Me – Muriel Smith
+- Pretend – Nat King Cole with Nelson Riddle
+- The Song from Moulin Rouge – Percy Faith featuring Felicia Sanders
+- No Other Love – Perry Como with Henri René
+- Terry's Theme from Limelight – Ron Goodwin
+- Anna – Silvana Mangano
+- St. George and the Dragonet – Stan Freberg
+- Till I Waltz Again with You – Teresa Brewer with Jack Pleis
+- Tell Me You're Mine – The Gaylords
+- Broken Wings – The Stargazers
+- Rags to Riches – Tony Bennett with Percy Faith
+- No One But You – Billy Eckstine
+- Cara Mia – David Whitfield with Mantovani & His Orchestra
+- The Finger of Suspicion – Dickie Valentine with The Stargazers
+- Secret Love – Doris Day with Ray Heindorf
+- I Need You Now – Eddie Fisher with Hugo Winterhalter
+- Oh! My Pa-Pa – Eddie Fisher with Hugo Winterhalter
+- Make Love to Me – Jo Stafford with Paul Weston
+- Little Things Mean a Lot – Kitty Kallen with Jack Pleis
+- Wanted – Perry Como with Hugo Winterhalter
+- Skokiaan – Ralph Marterie
+- Hey There – Rosemary Clooney with Buddy Cole
+- This Ole House – Rosemary Clooney with Buddy Cole
+- Sh-Boom – The Crew-Cuts with David Carroll
+- Three Coins in the Fountain – The Four Aces featuring Al Alberts and Jack Pleis
+- The Happy Wanderer – The Obernkirchen Children's Choir
+- I See the Moon – The Stargazers
+- My Son, My Son – Vera Lynn
+- Honey-Babe – Art Mooney
+- The Ballad of Davy Crockett – Bill Hayes
 - Every Day I Have the Blues – Count Basie
-- Folsom Prison Blues – Johnny Cash
-- Cry Me a River – Julie London
-- Cherry Pink and Apple Blossom White – Pérez Prado
+- Blue Star – Cyril Stapleton Orchestra with Julie Dawn
+- Cool Water – Frankie Laine with The Mellomen
+- The Wallflower (Dance with Me, Henry) – Georgia Gibbs
+- Hard to Get – Gisele MacKenzie
+- That's All I Want from You – Jaye P. Morgan
+- The Crazy Otto Medley – Johnny Maddox
+- Cherry Pink (and Apple Blossom White) – Pérez 'Prez' Prado & His Orchestra
+- Ko Ko Mo (I Love You So) – Perry Como
+- It's a Sin to Tell a Lie – Somethin' Smith and the Redheads
+- Hernando's Hideaway – The Johnston Brothers
+- Let's Have a Ding Dong – Winifred Atwell
+- The Flying Saucer – Buchanan & Goodman
+- Ivory Tower – Cathy Carr
+- Moonglow and Theme from Picnic – George Cates
+- Zambezi – Lou Busch
 - Just a Gigolo / I Ain't Got Nobody – Louis Prima
 - Sing Sing Sing – Louis Prima
-- Hallelujah I Love Her So – Ray Charles
-- Lucille – Little Richard
-- Walkin' After Midnight – Patsy Cline
-- Autumn Leaves – Cannonball Adderley
-- Come Fly with Me – Frank Sinatra
-- Quizás, quizás, quizás – Nat King Cole
-- Fever – Peggy Lee
-- Patricia – Pérez Prado
-- He'll Have to Go – Jim Reeves
-- El Paso – Marty Robbins
-- Blue Rondo à la Turk – The Dave Brubeck Quartet
-- There Goes My Baby – The Drifters
-- Shout – The Isley Brothers
-- Giant Steps – John Coltrane
-- Moon River – Henry Mancini
-- My Favorite Things – John Coltrane
-- I Fall to Pieces – Patsy Cline
-- Hit the Road Jack – Ray Charles
-- Cupid – Sam Cooke
-- Green Onions – Booker T. & the M.G.'s
-- El Watusi – Ray Barretto
-- Bring It On Home to Me – Sam Cooke
-- Cry to Me – Solomon Burke
-- Desafinado – Stan Getz & Charlie Byrd
-- You've Really Got a Hold on Me – The Miracles
-- Act Naturally – Buck Owens
+- St. Therese of the Roses – Malcolm Vaughan
+- Moonglow and Theme from Picnic – Morris Stoloff
+- Lisbon Antigua – Nelson Riddle
+- Tonight You Belong to Me – Patience and Prudence
+- A Sweet Old Fashioned Girl – Teresa Brewer
+- It's Almost Tomorrow – The Dream Weavers
+- All Star Hit Parade (EP) – Various artists
+- My Special Angel – Malcolm Vaughan
+- Round and Round – Perry Como
+- The Banana Boat Song – The Tarriers
+- Topsy I – Cozy Cole
+- Topsy II – Cozy Cole
+- Tom Hark – Elias & His Zig-Zag Jive Flutes
+- Witch Doctor – Ross Bagdasarian
+- Swingin' Shepherd Blues – Ted Heath & His Music
+- When – The Kalin Twins
+- Lollipop – The Mudlarks
+- Tea for Two Cha Cha – The Tommy Dorsey Orchestra starring Warren Covington
+- Tea for Two Cha Cha – Tommy Dorsey Orchestra & Warren Covington
+- The Happy Organ – Dave Cortez
+- Kookie, Kookie (Lend Me Your Comb) – Edd Byrnes & Connie Stevens
+- A Fool Such as I – Elvis Presley
+- I Need Your Love Tonight – Elvis Presley
+- Red River Rock – Johnny and the Hurricanes
+- Roulette – Russ Conway
+- Side Saddle – Russ Conway
+- Guitar Boogie Shuffle – The Virtues
+- Rocking Goose – Johnny and the Hurricanes
+- Pretty Blue Eyes – Steve Lawrence
+- The Mountain's High – Dick and Dee Dee
+- Well I Ask You – Eden Kane
+- Wooden Heart – Joe Dowell
+- Apache – Jørgen Ingmann
+- Don't Bet Money Honey – Linda Scott
+- Stranger on the Shore – Mr. Acker Bilk
+- Nut Rocker – B. Bumble and the Stingers
+- Do You Want to Dance – Cliff Richard
+- I'm Looking out the Window – Cliff Richard
+- Happy José (Ching Ching) – Jack Ross
+- She Cried – Jay and the Americans
+- Twistin' Patricia – Jerry Williams
+- Peppermint Twist – Joey Dee and the Starliters
+- Gimme a Little Kiss – Michael Landon
+- Come Outside – Mike Sarne featuring Wendy Richard
+- Theme from Dr. Kildare (Three Stars Will Shine Tonight) – Richard Chamberlain
+- Murder She Says – Ron Goodwin
+- Roses Are Red (My Love) – Ronnie Carroll
+- Lesson One – Russ Conway
+- Luffarevisa – Sven-Ingvars
+- Bachelor Boy – Cliff Richard and the Shadows
+- Lucky Lips – Cliff Richard and the Shadows
+- Sandy – Dion DiMucci
+- I'm Telling You Now – Freddie and the Dreamers
+- If You Gotta Make a Fool of Somebody – Freddie and the Dreamers
+- You Were Made for Me – Freddie and the Dreamers
+- How Do You Do It? – Gerry and the Pacemakers
+- I Like It – Gerry and the Pacemakers
+- You'll Never Walk Alone – Gerry and the Pacemakers
 - Dansevise – Grethe Ingmann
-- The Pink Panther Theme – Henry Mancini
-- Lush Life – John Coltrane & Johnny Hartman
+- Mockingbird – Inez and Charlie Foxx
+- Little Band of Gold – James Gilreath
+- Surf City – Jan and Dean
+- Scarlett O'Hara – Jet Harris & Tony Meehan
+- Sugar Shack – Jimmy Gilmer and the Fireballs
 - Take It Easy My Brother Charlie – Jorge Ben
-- Oye cómo va – Tito Puente
-- Walk On By – Dionne Warwick
+- Fingertips – Part 2 – Little Stevie Wonder
+- Bobby's Girl – Marcie Blane
+- Heat Wave – Martha and the Vandellas
+- I Want to Stay Here – Steve and Eydie
+- Diggity Doggety – Streaplers
+- From Me to You – The Beatles
+- Easier Said Than Done – The Essex
+- Candy Girl – The Four Seasons
+- Walk Like a Man – The Four Seasons
+- Wild Weekend – The Rebels
+- Detroit City – Trini Lopez
 - Sabor a mí – Eydie Gormé & Trío Los Panchos
-- The Way You Look Tonight – Frank Sinatra
-- The Sidewinder – Lee Morgan
-- Hello, Dolly! – Louis Armstrong
+- I'm the One – Gerry and the Pacemakers
+- Last Kiss – J. Frank Wilson and the Cavaliers
+- Dead Man's Curve – Jan and Dean
+- Come a Little Bit Closer – Jay and the Americans
 - Dancing in the Street – Martha and the Vandellas
-- My Boy Lollipop – Millie Small
 - Corcovado (Quiet Nights of Quiet Stars) – Stan Getz
-- Rescue Me – Fontella Bass
-- Papa's Got a Brand New Bag – James Brown
-- L-O-V-E – Nat King Cole
-- I Put a Spell on You – Nina Simone
-- Sinnerman – Nina Simone
-- Strange Fruit – Nina Simone
+- Call Up the Groups – The Barron Knights
+- Can't Buy Me Love – The Beatles
+- Juliet – The Four Pennies
+- Dawn (Go Away) – The Four Seasons
+- Rag Doll – The Four Seasons
+- Love Me with All Your Heart (Cuando Calienta El Sol) – The Ray Charles Singers
+- Let Me Show You Who I Am – The Shanes
+- Walk Tall – Val Doonican
+- Where Are You Now – Jackie Trent
+- Cara Mia – Jay and the Americans
+- Shotgun – Junior Walker & the All Stars
+- The River – Ken Dodd
+- Wooly Bully – Sam the Sham and the Pharaohs
+- Long Live Love – Sandie Shaw
 - Tracks of My Tears – Smokey Robinson & The Miracles
+- Rock And Roll Music – The Beatles
+- Bald Headed Woman – The Hep Stars
+- Cadillac – The Hep Stars
+- Farmer John – The Hep Stars
+- The Jolly Green Giant – The Kingsmen
 - Ooo Baby Baby – The Miracles
-- Sunny – Bobby Hebb
-- Reach Out I'll Be There – Four Tops
-- Bang Bang – Joe Cuba Sextet
+- Get Off of My Cloud – The Rolling Stones
+- My Ship Is Comin' In – The Walker Brothers
+- Here Comes the Night – Them
+- You Were on My Mind – We Five
+- 96 Tears – ? and the Mysterians
+- The Ballad of the Green Berets – Barry Sadler
+- Out of Time – Chris Farlowe
+- Puff, the Magic Dragon – Fabulous Four
+- You Don't Love Me – Gary Walker
+- Get Away – Georgie Fame and the Blue Flames
+- Poor Side of Town – Johnny Rivers
 - Teddybjörnen Fredriksson – Lars Berghagen
-- You Ain't Woman Enough – Loretta Lynn
-- Hold On, I'm Comin' – Sam & Dave
-- Guantanamera – The Sandpipers
-- Ain't Too Proud to Beg – The Temptations
-- Footprints – Wayne Shorter
-- (You Make Me Feel Like) A Natural Woman – Aretha Franklin
-- Chain of Fools – Aretha Franklin
-- I Say a Little Prayer – Aretha Franklin
+- L. O. D. (Love On Delivery) – Lenne and the Lee Kings
+- Stop The Music – Lenne and the Lee Kings
+- Semi-Detached, Suburban Mr. James – Manfred Mann
+- The End Of The World – Mike Wallace and the Caretakers
+- Love Was On Your Mind – Ola and the Janglers
+- Poetry in Motion – Ola and the Janglers
+- Too Soon to Know – Roy Orbison
+- Li'l Red Riding Hood – Sam the Sham and the Pharaohs
+- Dum Dum (Marble Breaks And Iron Bends) – The Deejays
+- Consolation – The Hep Stars
+- Don't – The Hep Stars
+- Sunny Girl – The Hep Stars
+- Wedding – The Hep Stars
+- Very Last Day – The Hollies
+- A Groovy Kind of Love – The Mindbenders
+- 19th Nervous Breakdown – The Rolling Stones
+- Good Lovin' – The Young Rascals
+- What Would I Be – Val Doonican
+- Matthew and Son – Cat Stevens
 - Shanty Town (007) – Desmond Dekker
-- Ain't No Way – Aretha Franklin
-- Son of a Preacher Man – Dusty Springfield
-- Harper Valley PTA – Jeannie C. Riley
-- Hold Me Tight – Johnny Nash
-- Light My Fire – José Feliciano
-- Mama Tried – Merle Haggard
-- Red Red Wine – Neil Diamond
-- For Once in My Life – Stevie Wonder
-- Do the Reggay – Toots & the Maytals
-- Wonderful World, Beautiful People – Jimmy Cliff
+- Somethin' Stupid – Frank & Nancy Sinatra
+- Maria, min vän – Larry Finnegan
+- Let the Heartaches Begin – Long John Baldry
+- Jimmy Mack – Martha and the Vandellas
+- Somethin' Stupid – Nancy Sinatra & Frank Sinatra
+- Alex Is the Man – Ola & the Janglers
+- Thinkin' Ain't For Me – Paul Jones
+- Expressway to Your Heart – Soul Survivors
+- Magical Mystery Tour (EP) – The Beatles
+- Massachusetts – The Bee Gees
+- Everybody Knows – The Dave Clark Five
+- Baby Talk – The Deejays
+- Malaika – The Hep Stars
+- Mot okänt land – The Hep Stars
+- The Lion Sleeps Tonight – The Hounds
+- Alternate Title – The Monkees
+- Flowers in the Rain – The Move
+- Night of Fear – The Move
+- Little Bit O' Soul – The Music Explosion
+- Sherry – The Red Squares
+- Somebody's Taken Maria Away – Tom & Mick & Maniacs
+- I'm Coming Home – Tom Jones
+- If The Whole World Stopped Loving – Val Doonican
+- Arrivederci Frans – Ann-Louise Hanson
+- The Horse – Cliff Nobles
+- Blue Eyes – Don Partridge
+- Cinderella Rockefella – Esther & Abi Ofarim
+- The Ballad of Bonnie and Clyde – Georgie Fame
+- The Good, the Bad and the Ugly – Hugo Montenegro
+- Romeo och Julia – Inger-Lise Andersen
+- Judy in Disguise (With Glasses) – John Fred & His Playboy Band
+- If I Only Had Time – John Rowles
+- Angel of the Morning – Merrilee Rush
+- Things – Nancy Sinatra and Dean Martin
+- Let's Dance – Ola & The Janglers
+- Dance to the Music – Sly and the Family Stone
+- She Wears My Ring – Solomon King
+- Fire Brigade – The Move
+- Love Child – The Supremes
+- Baby, I Love You – Andy Kim
+- Rosen – Arne Quick
+- Surround Yourself with Sorrow – Cilla Black
+- I-Feel-Like-I'm-Fixin'-to-Die – Country Joe and the Fish
+- Please Don't Go – Donald Peers
+- Je t'aime... moi non plus – Jane Birkin & Serge Gainsbourg
+- Make Me an Island – Joe Dolan
 - A Boy Named Sue – Johnny Cash
-- Cupid – Johnny Nash
-- Ruby, Don't Take Your Love to Town – Kenny Rogers
-- Kick Out the Jams – MC5
-- Okie from Muskogee – Merle Haggard
-- Evil Ways – Santana
-- Sweet Sensation – The Melodians
-- I Wanna Be Your Dog – The Stooges
-- Return of Django – The Upsetters
-- Monkey Man – Toots & the Maytals
-- Black Sabbath – Black Sabbath
-- War Pigs – Black Sabbath
-- Move On Up – Curtis Mayfield
-- You Can Get It If You Really Want – Desmond Dekker
-- Ain't No Sunshine – Ken Boothe
-- Immigrant Song – Led Zeppelin
-- Rose Garden – Lynn Anderson
-- Help Me Make It Through the Night – Sammi Smith
-- Black Magic Woman – Santana
-- Samba Pa Ti – Santana
+- Bunta ihop dom – Lars Ekborg
+- Goodbye – Mary Hopkin
+- Du skänker mening åt mitt liv – Ola Håkansson
+- Give Peace a Chance – Plastic Ono Band
+- Two Little Boys – Rolf Harris
+- Hot Fun in the Summertime – Sly and the Family Stone
+- Aquarius/Let the Sunshine In – The 5th Dimension
+- Get Back – The Beatles with Billy Preston
+- Ob-La-Di, Ob-La-Da – The Marmalade
+- Baby, Baby Don't Cry – The Miracles
+- Blackberry Way – The Move
+- I'll Never Fall in Love Again – Tom Jones
+- In the Year 2525 – Zager and Evans
+- All I Have to Do Is Dream – Bobbie Gentry and Glen Campbell
+- Montego Bay – Bobby Bloom
+- Julie, Do Ya Love Me – Bobby Sherman
+- Grandad – Clive Dunn
+- Back Home – England World Cup Squad 1970
+- O-o-h Child – Five Stairsteps
+- Maxwell's Silver Hammer – George Howe
+- Instant Karma! – John Lennon
+- Wand'rin' Star – Lee Marvin
+- En man i byrån – Lill Lindfors
+- Woodstock – Matthews Southern Comfort
+- When I'm Dead and Gone – McGuinness Flint
+- Monia – Peter Holm
+- Today I Killed a Man I Didn't Know – Roger James Cooke
 - Tears of a Clown – Smokey Robinson & The Miracles
-- Signed, Sealed, Delivered I'm Yours – Stevie Wonder
-- ABC – The Jackson 5
-- Sweet Jane – The Velvet Underground
-- Tired of Being Alone – Al Green
-- Children of the Grave – Black Sabbath
-- Sun Is Shining – Bob Marley & The Wailers
+- Walkin' Back to Happiness – Suzie
+- Ride a White Swan – T. Rex
+- Cottonfields – The Beach Boys
+- (They Long to Be) Close to You – The Carpenters
+- Voodoo Chile – The Jimi Hendrix Experience
+- Which Way You Goin' Billy? – The Poppy Family
+- The Resurrection Shuffle – Ashton, Gardner and Dyke
+- Ernie (The Fastest Milkman in the West) – Benny Hill
+- Chick-A-Boom (Don't Ya Jes' Love It) – Daddy Dewdrop
 - Double Barrel – Dave and Ansell Collins
-- Coat of Many Colors – Dolly Parton
-- Sitting in Limbo – Jimmy Cliff
-- Use Me – Bill Withers
-- Me and Mrs. Jones – Billy Paul
-- Highway Star – Deep Purple
-- Money in My Pocket – Dennis Brown
+- Go Away Little Girl – Donny Osmond
+- Sweet and Innocent – Donny Osmond
+- Isn't It A Pity – George Harrison
+- Shake A Hand – José Feliciano
+- Anna och Mej – Lalla Hansson
+- Uncle Albert/Admiral Halsey – Paul & Linda McCartney
+- Eat at Home – Paul and Linda McCartney
+- Co-Co – Sweet
+- For All We Know – The Carpenters
+- Rainy Days and Mondays – The Carpenters
+- Superstar – The Carpenters
+- I've Found Someone of My Own – The Free Movement
+- Johnny Reggae – The Piglets
+- Indian Reservation (The Lament of the Cherokee Reservation Indian) – The Raiders
+- Let It Rock – The Rolling Stones
+- Funny Funny – The Sweet
+- Candida – Tony Orlando and Dawn
+- Knock Three Times – Tony Orlando and Dawn
+- What Are You Doing Sunday – Tony Orlando and Dawn
+- A Teenager in Love – Donny Osmond
+- Rock and Roll (Parts 1 & 2) – Gary Glitter
+- We Are Going Down Jordan – Heritage
+- Long Haired Lover from Liverpool – Little Jimmy Osmond
+- I've Found My Freedom – Mac and Katie Kissoon
+- Starting All Over Again – Mel and Tim
+- Hey, You Love – Mouth and MacNeal
+- Mother of Mine – Neil Reid
+- Without You – Nilsson
+- In a Broken Dream – Python Lee Jackson
 - Mr. Bojangles – Sammy Davis Jr.
+- Solid Gold Easy Action – T. Rex
 - Ge mig en kaka till kaffet – Ted Gärdestad
-- Sol, vind och vatten – Ted Gärdestad
+- Seaside Shuffle – Terry Dactyl and the Dinosaurs
+- Breaking Up Is Hard to Do – The Partridge Family
+- Amazing Grace – The Pipes & Drums & the Military Band of the Royal Scots Dragoon Guards
+- Poppa Joe – The Sweet
 - Jag ger dig min morgon – Tomas Ledin
-- Hooked on a Feeling – Blue Swede
-- Concrete Jungle – Bob Marley & The Wailers
-- I Shot the Sheriff – Bob Marley & The Wailers
-- Kinky Reggae – Bob Marley & The Wailers
-- Stir It Up – Bob Marley & The Wailers
-- Behind Closed Doors – Charlie Rich
-- Ain't No Woman (Like the One I've Got) – Four Tops
-- Love's Theme – Love Unlimited Orchestra
-- Sommaren som aldrig säger nej – Malta
-- Let's Get It On – Marvin Gaye
-- Personality Crisis – New York Dolls
-- Funky Kingston – Toots & the Maytals
-- Pick Up the Pieces – Average White Band
-- Lively Up Yourself – Bob Marley & The Wailers
-- Quimbara – Celia Cruz
-- I Will Always Love You – Dolly Parton
-- Never Can Say Goodbye – Gloria Gaynor
-- Annie's Song – John Denver
-- Tell Me Something Good – Rufus & Chaka Khan
-- Marcus Garvey – Burning Spear
-- Love to Love You Baby – Donna Summer
-- Rhinestone Cowboy – Glen Campbell
-- Thank God I'm a Country Boy – John Denver
+- Daddy Don't You Walk So Fast – Wayne Newton
+- What About Me – Anne Murray
+- Hooked on a Feeling – Björn Skifs and Blåblus
+- Silly Milly – Björn Skifs and Blåblus
+- Ring Ring – Björn, Benny, Agnetha & Anni-Frid
+- Clap Your Hands And Stamp Your Feet – Bonnie St. Claire
+- Drive-In Saturday – David Bowie
+- The Jean Genie – David Bowie
+- Daydreamer – David Cassidy
+- Some Kind of a Summer – David Cassidy
+- Do You Wanna Touch Me – Gary Glitter
+- Hideaway – Lena-Maria
+- You Can Do Magic – Limmie & Family Cookin'
+- One and One is One – Medicine Head
+- Welcome Home – Peters and Lee
+- Loop Di Love – Shag
+- Eye Level – Simon Park Orchestra
+- Sandy – Svenne and Lotta
+- Pillow Talk – Sylvia Robinson
+- Yesterday Once More – The Carpenters
+- That Lady – The Isley Brothers
+- Over and Over – The James Boys
+- The Ballroom Blitz – The Sweet
+- Say, Has Anybody Seen My Sweet Gypsy Rose – Tony Orlando and Dawn
+- Tie a Yellow Ribbon Round the Ole Oak Tree – Tony Orlando and Dawn
+- Angel Fingers (A Teen Ballad) – Wizzard
+- My Whole World Is Falling Down – Birgitta Wollgård
+- Working in the Coal Mine – Björn Skifs and Blåblus
+- Billy Don't Be a Hero – Bo Donaldson and The Heywoods
+- I'm Leavin' It (All) Up to You – Donny & Marie Osmond
+- Sayonara – Harpo
+- Spiders and Snakes – Jim Stafford
+- TSOP (The Sound of Philadelphia) – MFSB & The Three Degrees
+- Don't Stay Away Too Long – Peters and Lee
+- You're Sixteen – Ringo Starr
+- Feel Like Makin' Love – Roberta Flack
+- Born with a Smile on My Face – Stephanie De Sykes with Rain
+- Top of the World – The Carpenters
+- Remember You're a Womble – The Wombles
+- Wombling Merry Christmas – The Wombles
+- (Hey Won't You Play) Another Somebody Done Somebody Wrong Song – B.J. Thomas
+- Could It Be Magic – Barry Manilow
+- D.I.V.O.R.C.E. – Billy Connolly
+- Michelangelo – Björn Skifs
+- Fame – David Bowie
+- Best of My Love – Eagles
+- One of These Nights – Eagles
 - That's the Way (I Like It) – KC and the Sunshine Band
-- Rock and Roll All Nite – Kiss
 - Jag vill ha en egen måne – Lasse Berghagen
-- Lovin' You – Minnie Riperton
-- Fly, Robin, Fly – Silver Convention
-- The Hustle – Van McCoy
-- Blue Eyes Crying in the Rain – Willie Nelson
-- Fernando – ABBA
-- More, More, More – Andrea True Connection
+- The Trail of the Lonesome Pine – Laurel and Hardy with The Avalon Boys featuring Chill Wills
+- Sugar Candy Kisses – Mac and Katie Kissoon
+- Girls – Moments & Whatnauts
+- Jackie Blue – Ozark Mountain Daredevils
+- Love Me Love My Dog – Peter Shelley
+- The Ballroom Blitz – Sweet
+- If – Telly Savalas
+- Please Mr. Postman – The Carpenters
+- Goodbye My Love – The Glitter Band
+- Fight the Power – The Isley Brothers
+- He Don't Love You (Like I Love You) – Tony Orlando and Dawn
+- Whispering Grass – Windsor Davies & Don Estelle
+- I Write the Songs – Barry Manilow
 - Rastaman Vibration – Bob Marley & The Wailers
-- Love Hangover – Diana Ross
-- Breezin' – George Benson
-- Boogie Nights – Heatwave
+- Golden Years – David Bowie
+- The Roussos Phenomenon (EP) – Demis Roussos
+- When Forever Has Gone – Demis Roussos
+- Take It to the Limit – Eagles
+- No Charge – J. J. Barrie
+- (Shake, Shake, Shake) Shake Your Booty – KC and the Sunshine Band
 - Shake Your Booty – KC and the Sunshine Band
-- Legalize It – Peter Tosh
+- You Just Might See Me Cry – Our Kid
 - Hey Ho Let's Go – Ramones
+- The Killing of Georgie (Part I and II) – Rod Stewart
 - Anarchy in the U.K. – Sex Pistols
-- I Wish – Stevie Wonder
-- Heaven Must Be Missing an Angel – Tavares
-- New Rose – The Damned
-- Kiss and Say Goodbye – The Manhattans
-- Turn the Beat Around – Vicki Sue Robinson
-- Uptown Top Ranking – Althea & Donna
-- Yes Sir, I Can Boogie – Baccara
-- Natural Mystic – Bob Marley & The Wailers
-- Turn Your Lights Down Low – Bob Marley & The Wailers
-- Waiting in Vain – Bob Marley & The Wailers
-- Ma Baker – Boney M.
-- Orgasm Addict – Buzzcocks
+- Vi åk bättre da för da – Swedish Alpine Ski Team
+- The Combine Harvester – The Wurzels
+- Ain't That Just the Way – Barbi Benton
+- I Don't Want to Put a Hold On You – Berni Flint
 - Love and Kisses – Cerrone
-- Supernature – Cerrone
-- Everybody Dance – Chic
-- Feels So Good – Chuck Mangione
-- Two Sevens Clash – Culture
-- Fantasy – Earth, Wind & Fire
-- I Need a Man – Grace Jones
-- Love Is in the Air – John Paul Young
-- Lucille – Kenny Rogers
-- Native New Yorker – Odyssey
-- Ca plane pour moi – Plastic Bertrand
-- Rockaway Beach – Ramones
-- Sheena Is a Punk Rocker – Ramones
-- Holidays in the Sun – Sex Pistols
-- Pretty Vacant – Sex Pistols
-- Psycho Killer – Talking Heads
-- Complete Control – The Clash
-- White Riot – The Clash
-- Neat Neat Neat – The Damned
-- In the City – The Jam
-- Oh Bondage Up Yours! – X-Ray Spex
-- Boogie Oogie Oogie – A Taste of Honey
-- Take a Chance on Me – ABBA
-- I Love the Nightlife (Disco 'Round) – Alicia Bridges
+- Rich Girl – Hall & Oates
+- Shenandoah – Jan Lindblad
+- I'm Your Boogie Man – KC and the Sunshine Band
+- I Like Dreamin' – Kenny Nolan
+- Black Is Black – La Belle Epoque
+- Do You Wanna Make Love – Peter McCann
+- Girls' School – Wings
+- Matchstalk Men and Matchstalk Cats and Dogs – Brian and Michael
 - Ever Fallen in Love – Buzzcocks
-- What Do I Get? – Buzzcocks
-- I'm Every Woman – Chaka Khan
-- Got to Be Real – Cheryl Lynn
-- Three Times a Lady – Commodores
-- Instant Replay – Dan Hartman
-- Last Dance – Donna Summer
+- I Remember Elvis Presley – Danny Mirror
+- Come Back My Love – Darts
+- It's Raining – Darts
+- Oh What a Circus – David Essex
 - MacArthur Park – Donna Summer
+- The Smurf Song – Father Abraham & The Smurfs
+- Annie's Song – James Galway
+- Summer Nights – John Travolta & Olivia Newton-John
+- Too Much, Too Little, Too Late – Johnny Mathis & Deniece Williams
 - Pervers politiker – KSMB
-- Hong Kong Garden – Siouxsie and the Banshees
-- Alternative Ulster – Stiff Little Fingers
-- Suspect Device – Stiff Little Fingers
-- Dance (Disco Heat) – Sylvester
-- You Make Me Feel (Mighty Real) – Sylvester
-- Blame It on the Boogie – The Jacksons
-- Shake Your Body (Down to the Ground) – The Jacksons
+- LA Run – Magnum Bonum
+- Hot Child in the City – Nick Gilder
+- Emotion – Samantha Sang
+- A Taste of Aggro – The Barron Knights
 - Down in the Tube Station at Midnight – The Jam
-- Miss You – The Rolling Stones
-- Macho Man – Village People
-- Mammas Don't Let Your Babies Grow Up to Be Cowboys – Waylon Jennings & Willie Nelson
-- Chiquitita – ABBA
+- Y.M.C.A. – The Village People
 - Gimme Gimme Gimme – ABBA
-- Knock on Wood – Amii Stewart
-- Ring My Bell – Anita Ward
-- Nervous Breakdown – Black Flag
-- Africa Unite – Bob Marley & The Wailers
-- Zimbabwe – Bob Marley & The Wailers
+- Bang Bang – BA Robertson
 - Le Chic – Chic
-- Relight My Fire – Dan Hartman
-- California Über Alles – Dead Kennedys
-- Bad Girls – Donna Summer
-- Dim All the Lights – Donna Summer
-- On the Radio – Donna Summer
+- Makin' It – David Naughton
+- Heaven Knows – Donna Summer and Brooklyn Dreams
 - Boogie Wonderland – Earth, Wind & Fire
 - Die Young – Ebba Grön
 - Sex Pistols – Ebba Grön
-- One Way Ticket – Eruption
-- Coward of the County – Kenny Rogers
-- Ladies' Night – Kool & The Gang
-- Night Boat to Cairo – Madness
-- One Step Beyond – Madness
-- Ain't No Stoppin' Us Now – McFadden & Whitehead
-- Rock with You – Michael Jackson
-- Overkill – Motörhead
-- D.I.S.C.O. – Ottawan
-- Born to Be Alive – Patrick Hernandez
-- Spacer – Sheila & B. Devotion
-- He's the Greatest Dancer – Sister Sledge
-- Lost in Music – Sister Sledge
-- Morning Dance – Spyro Gyra
-- The Devil Went Down to Georgia – The Charlie Daniels Band
-- Clampdown – The Clash
-- I Fought the Law – The Clash
-- Pressure Drop – The Clash
-- Rudie Can't Fail – The Clash
+- Day Trip to Bangor (Didn't We Have a Lovely Time) – Fiddler's Dram
+- Bobby Brown – Frank Zappa
+- Reasons to Be Cheerful, Part 3 – Ian Dury & The Blockheads
+- One Day at a Time – Lena Martell
+- Pop Muzik – M
+- Another Brick in the Wall (Part 2) – Pink Floyd
+- Stumblin' In – Suzi Quatro & Chris Norman
+- If I Said You Have a Beautiful Body Would You Hold It Against Me – The Bellamy Brothers
 - Train in Vain – The Clash
-- Boys Don't Cry – The Cure
-- Smash It Up – The Damned
-- Walking on the Moon – The Police
 - A Message to You, Rudy – The Specials
-- Gangsters – The Specials
-- In the Navy – Village People
-- Super Trouper – ABBA
+- Antmusic – Adam and the Ants
+- No More Tears (Enough Is Enough) – Barbra Streisand & Donna Summer
+- One More Reggae for the Road – Bill Lovelady
+- With You I'm Born Again – Billy Preston and Syreeta
 - Gimme Gimme Gimme – Black Flag
-- Redemption Song – Bob Marley & The Wailers
-- Mona Tumbas slim club – Ebba Grön
+- I Could Be So Good for You – Dennis Waterman
+- Beyond the Reef – Elvis Presley
 - New York, New York – Frank Sinatra
-- He Stopped Loving Her Today – George Jones
-- (Kom så ska vi) leva livet – Gyllene Tider
-- Flickorna på TV2 – Gyllene Tider
-- Iron Maiden – Iron Maiden
-- Atmosphere – Joy Division
-- Living After Midnight – Judas Priest
-- The Breaks – Kurtis Blow
-- Last Caress – Misfits
+- Himmel no. 7 / Flickorna på TV2 – Gyllene Tider
+- Happy Xmas (War Is Over) – John Lennon, Yoko Ono & Plastic Ono Band with the Harlem Community Choir
+- Take That Look Off Your Face – Marti Webb
 - Hands Up (Give Me Your Heart) – Ottawan
-- Mr. Crowley – Ozzy Osbourne
-- Once in a Lifetime – Talking Heads
-- Mirror in the Bathroom – The Beat
-- Can You Feel It – The Jacksons
-- Going Underground – The Jam
-- Too Much Too Young – The Specials
+- Another Brick In The Wall Part II – Pink Floyd
+- 9 to 5 – Sheena Easton
+- Yes, I'm Ready – Teri DeSario & KC
+- Working My Way Back to You/Forgive Me, Girl – The Detroit Spinners
+- Dreams of Children – The Jam
+- Theme from MASH (Suicide Is Painless) – The Mash
+- Brass in Pocket – The Pretenders
+- Too Much Too Young (EP) – The Specials
 - Ung och stolt – Tomas Ledin
-- TV Party – Black Flag
-- Too Drunk to Fuck – Dead Kennedys
-- Let's Groove – Earth, Wind & Fire
+- Ant Rap – Adam and the Ants
+- Kings of the Wild Frontier – Adam and the Ants
+- Prince Charming – Adam and the Ants
+- Stand and Deliver – Adam and the Ants
+- Köppäbävisan – Bengt Pegefelt
+- Daddy's Home – Cliff Richard
+- It's My Party – Dave Stewart with Barbara Gaskin
 - Staten och kapitalet – Ebba Grön
-- Ganja Smuggling – Eek-A-Mouse
-- Vill ha dig – Freestyle
-- När vi två blir en – Gyllene Tider
+- Vill ha dej – Freestyle
 - Mitt hjärta klappar för dig – Jerry Williams
-- Get Down On It – Kool & The Gang
+- Shaddap You Face – Joe Dolce Music Theatre
+- Theme from The Greatest American Hero (Believe It or Not) – Joey Scarbury
+- (Just Like) Starting Over – John Lennon
+- Woman – John Lennon
 - Before I Let You Go – Maze
-- Don't You Want Me – The Human League
-- Ghost Town – The Specials
-- Planet Rock – Afrika Bambaataa & the Soulsonic Force
-- Mountain Music – Alabama
-- Fantasi – Freestyle
-- Amarillo by Morning – George Strait
-- Cool Down the Pace – Gregory Isaacs
-- Night Nurse – Gregory Isaacs
-- Det hjärta som brinner – Gyllene Tider
-- Our House – Madness
+- A Woman Needs Love (Just Like You Do) – Raydio
+- Hooked on Classics – Royal Philharmonic Orchestra
+- Morning Train (Nine to Five) – Sheena Easton
+- Stars on 45 Medley – Stars on 45
+- Stars on 45 – Starsound
+- Stars on 45 Vol. 2 – Starsound
+- The Boy from New York City – The Manhattan Transfer
+- The Birdie Song (Birdie Dance) – The Tweets
+- Capstick Comes Home – Tony Capstick & the Carlton Main Frickley Colliery Band
+- The Sheffield Grinder – Tony Capstick & the Carlton Main Frickley Colliery Band
+- One Step Further – Bardo
+- Little Drummer Boy – David Bowie & Bing Crosby
+- Peace on Earth – David Bowie & Bing Crosby
+- England, We'll Fly The Flag – England World Cup Squad 1982
+- This Time (We'll Get It Right) – England World Cup Squad 1982
+- Love Plus One – Haircut One Hundred
+- Hurts So Good – John Cougar
+- Jack & Diane – John Cougar
+- Die Fogel-Song – Kvack Kvack
 - Skulls – Misfits
-- Bam Bam – Sister Nancy
-- Rock the Casbah – The Clash
-- Always on My Mind – Willie Nelson
-- Balls to the Wall – Accept
-- Photograph – Def Leppard
-- Rainbow in the Dark – Dio
+- A Little Peace – Nicole
+- I Won't Let You Down – Ph.D.
+- Papa's Got a Brand New Pigbag – Pigbag
+- Save Your Love – Renée and Renato
+- The Shakin' Stevens EP – Shakin' Stevens
+- Torch – Soft Cell
+- Da Da Da – Trio
+- You and I – Eddie Rabbitt and Crystal Gayle
+- Who's That Girl? – Eurythmics
+- I.O.U. – Freeez
 - White Lines (Don't Don't Do It) – Grandmaster Melle Mel
-- Rockit – Herbie Hancock
-- The Trooper – Iron Maiden
-- Reggae Night – Jimmy Cliff
-- Sunshine Reggae – Laid Back
-- Joey Killer – Magnus Uggla
-- Bark at the Moon – Ozzy Osbourne
-- Cum On Feel the Noize – Quiet Riot
-- Ain't Nobody – Rufus & Chaka Khan
-- Mommy's Little Monster – Social Distortion
-- Institutionalized – Suicidal Tendencies
-- This Charming Man – The Smiths
-- Murderer – Barrington Levy
-- Here I Come – Dennis Brown
-- Round and Round – Ratt
+- Boxerbeat – JoBoxers
+- Up Where We Belong – Joe Cocker and Jennifer Warnes
+- We've Got Tonight – Kenny Rogers and Sheena Easton
+- Candy Girl – New Edition
+- Cry Just a Little Bit – Shakin' Stevens
+- Can't Get Used to Losing You – The Beat
+- Back on the Chain Gang – The Pretenders
+- Long Hot Summer – The Style Council
+- The Paris Match – The Style Council
+- Mickey – Toni Basil
+- The Story of the Blues – Wah!
+- Street Dance – Break Machine
+- The Never Ending Story – Limahl
 - Rock Box – Run-DMC
-- We're Not Gonna Take It – Twisted Sister
-- Madhouse – Anthrax
-- Highwayman – The Highwaymen
-- Bastards of Young – The Replacements
-- Under Mi Sleng Teng – Wayne Smith
-- Saving All My Love for You – Whitney Houston
-- Caught Up in the Rapture – Anita Baker
-- Sweet Love – Anita Baker
-- (You Gotta) Fight for Your Right (To Party!) – Beastie Boys
-- No Sleep till Brooklyn – Beastie Boys
+- Do They Know It's Christmas? – Band Aid
+- There Must Be an Angel (Playing with My Heart) – Eurythmics
+- The Heat Is On – Glenn Frey
+- Running Up That Hill – Kate Bush
+- Pie Jesu – Sarah Brightman & Paul Miles-Kingston
+- You'll Never Walk Alone – The Crowd
+- Sea of Love – The Honeydrippers
+- I Got You Babe – UB40 with Chrissie Hynde
+- We Are the World – USA For Africa
+- The Way You Are – Agnetha Fältskog & Ola Håkansson
+- I Wanna Wake Up with You – Boris Gardiner
+- That's What Friends Are For – Dionne and Friends (Dionne Warwick, Gladys Knight, Elton John and Stevie Wonder)
+- Stuck with You – Huey Lewis and the News
 - Don't Wanna Know If You Are Lonely – Hüsker Dü
-- Wasted Years – Iron Maiden
-- Jag och min far – Magnus Uggla
 - Långa bollar på Bengt – Magnus Uggla
-- Peace Sells – Megadeth
-- Battery – Metallica
-- Tutu – Miles Davis
+- Showing Out (Get Fresh at the Weekend) – Mel and Kim
 - It's Tricky – Run-DMC
-- Raining Blood – Slayer
+- The Chicken Song – Spitting Image
 - Jack Your Body – Steve 'Silk' Hurley
+- Starting Together – Su Pollard
+- Burning Heart – Survivor
+- Don't Leave Me This Way – The Communards
 - Bigmouth Strikes Again – The Smiths
-- Rat in Mi Kitchen – UB40
-- Pour Some Sugar on Me – Def Leppard
-- Paid in Full – Eric B. & Rakim
-- Carrie – Europe
-- Djobi Djoba – Gipsy Kings
-- Rhythm Is Gonna Get You – Gloria Estefan & Miami Sound Machine
-- Bad Boys – Inner Circle
-- Varning på stan – Magnus Uggla
+- The Greatest Love of All – Whitney Houston
+- Full Metal Jacket (I Wanna Be Your Drill Instructor) – Abigail Mead & Nigel Goulding
+- I Knew You Were Waiting (For Me) – Aretha Franklin and George Michael
+- At This Moment – Billy Vera and the Beaters
+- Lean on Me – Club Nouveau
+- Rockin' Around the Christmas Tree – Comic Relief presents Mel & Kim (performed by Mel Smith & Kim Wilde)
+- Let It Be – Ferry Aid
+- I Want Your Sex – George Michael
+- Somewhere Out There – Linda Ronstadt and James Ingram
+- Head to Toe – Lisa Lisa and Cult Jam
+- Lost in Emotion – Lisa Lisa and Cult Jam
+- Pump Up the Volume – M|A|R|R|S
 - Pump Up the Volume – MARRS
-- Forever and Ever, Amen – Randy Travis
+- Respectable – Mel and Kim
+- Live It Up – Mental As Anything
+- I Just Can't Stop Loving You – Michael Jackson with Siedah Garrett
+- Heartache – Pepsi & Shirlie
+- What Have I Done to Deserve This? – Pet Shop Boys with Dusty Springfield
+- The Next Time I Fall – Peter Cetera and Amy Grant
 - Push It – Salt-N-Pepa
-- Como la Flor – Selena
-- Here I Go Again – Whitesnake
+- Wipe Out – The Fat Boys & The Beach Boys
+- A Boy from Nowhere – Tom Jones
+- We Call It Acieed – D Mob featuring Gary Haisman
+- Crackers International (EP) – Erasure
 - Rock Me – Europe
-- Eighteen Wheels and a Dozen Roses – Kathy Mattea
-- La Incondicional – Luis Miguel
+- House Arrest – Krush
+- Anfield Rap – Liverpool F.C.
 - Allt jag behöver – Mauro Scocco
-- Sarah – Mauro Scocco
 - One – Metallica
-- Straight Outta Compton – N.W.A
-- Gigantic – Pixies
-- Dressed for Success – Roxette
+- Blue Monday 1988 – New Order
+- She's Like the Wind – Patrick Swayze featuring Wendy Fraser
 - Theme from S-Express – S'Express
-- South of Heaven – Slayer
-- Teen Age Riot – Sonic Youth
-- There She Goes – The La's
-- Wild Thing – Tone Lōc
-- Ride on Time – Black Box
-- Me Myself and I – De La Soul
-- Volare – Gipsy Kings
-- Get On Your Feet – Gloria Estefan
-- Rhythm Nation – Janet Jackson
+- Tramp – Salt-n-Pepa
+- Den jeg elsker – Sanne Salomonsen
+- Sign Your Name – Terence Trent D'arby
+- Wishing Well – Terence Trent D'Arby
+- A Hazy Shade of Winter – The Bangles
+- The Twist (Yo Twist) – The Fat Boys with Chubby Checker
+- Allt som jag känner – Tone Norum & Tommy Nilsson
+- She's Leaving Home – Wet Wet Wet/Billy Bragg & Cara Tivey
+- With a Little Help from My Friends – Wet Wet Wet/Billy Bragg & Cara Tivey
+- Help! – Bananarama & Lananeeneenoonoo
+- I Just Don't Have the Heart – Cliff Richard
+- The Best of Me – Cliff Richard
+- When You Come Back to Me – Jason Donovan
+- The Eve of the War (Ben Liebrand Remix) – Jeff Wayne
 - Lambada – Kaoma
-- Dr. Feelgood – Mötley Crüe
-- Kickstart My Heart – Mötley Crüe
-- Pet Sematary – Ramones
-- 18 and Life – Skid Row
-- Youth Gone Wild – Skid Row
-- Lullaby – The Cure
-- Fools Gold – The Stone Roses
-- I Wanna Be Adored – The Stone Roses
-- She Bangs the Drums – The Stone Roses
-- Kingston Town – UB40
-- Bust a Move – Young MC
-- Can I Kick It? – A Tribe Called Quest
-- Poison – Bell Biv DeVoe
+- French Kiss – Lil Louis
+- On the Inside – Lynne Hamilton
+- Something's Gotten Hold of My Heart – Marc Almond featuring Gene Pitney
+- Love Changes Everything – Michael Ball
+- The Living Years – Mike and the Mechanics
+- Street Tuff – Rebel MC & Double Trouble
+- Ferry Cross the Mersey – The Christians, Holly Johnson, Paul McCartney, Gerry Marsden & Stock Aitken Waterman
+- Dub Be Good to Me – Beats International featuring Lindy Layton
 - Is It Love – Beres Hammond
+- Itsy Bitsy Teeny Weeny Yellow Polka Dot Bikini – Bombalurina
 - Gonna Make You Sweat (Everybody Dance Now) – C+C Music Factory
-- Groove Is in the Heart – Deee-Lite
+- I Wanna Be Rich – Calloway
+- Hear the Drummer (Get Wicked) – Chad Jackson
+- Saviour's Day – Cliff Richard
+- Four Bacharach & David Songs (EP) – Deacon Blue
+- No Coke – Dr. Alban
+- World in Motion – Englandneworder
 - The Dance – Garth Brooks
-- Step On – Happy Mondays
+- Fog on the Tyne (Revisited) – Gazza & Lindisfarne
+- She Ain't Worth It – Glenn Medeiros featuring Bobby Brown
+- Holy Smoke – Iron Maiden
 - Burbujas de amor – Juan Luis Guerra
-- Painkiller – Judas Priest
 - Dansa med vindarna – Kayo
-- Better the Devil You Know – Kylie Minogue
-- Mama Said Knock You Out – LL Cool J
-- Holy Wars... The Punishment Due – Megadeth
-- Cemetery Gates – Pantera
-- Cowboys from Hell – Pantera
-- Loaded – Primal Scream
-- Wind of Change – Scorpions
-- Stand by Me – Seal
-- Seasons in the Abyss – Slayer
-- Ball and Chain – Social Distortion
-- Story of My Life – Social Distortion
-- Cherry Pie – Warrant
+- Don't Know Much – Linda Ronstadt featuring Aaron Neville
+- Sending All My Love – Linear
+- The Anniversary Waltz: Part One – Status Quo
+- Get Up! (Before the Night Is Over) – Technotronic featuring Ya Kid K
+- Dirty Cash (Money Talks) – The Adventures of Stevie V
+- Jimmy Dean – Troll
+- The Brits 1990 – Various artists
+- Wiggle It – 2 in a Room
 - Get Ready for This – 2 Unlimited
-- Jazz (We've Got) – A Tribe Called Quest
-- Motownphilly – Boyz II Men
-- Finally – CeCe Peniston
-- Contigo en la distancia – Luis Miguel
-- Only Shallow – My Bloody Valentine
-- O.P.P. – Naughty by Nature
-- Mama, I'm Coming Home – Ozzy Osbourne
-- Bro Hymn – Pennywise
-- Fading Like a Flower (Every Time You Leave) – Roxette
-- Spending My Time – Roxette
-- Happy Nation – Ace of Base
-- Wheel of Fortune – Ace of Base
-- Iron Lion Zion – Bob Marley & The Wailers
-- Boot Scootin' Boogie – Brooks & Dunn
-- It Was a Good Day – Ice Cube
-- Jump – Kris Kross
+- Activ 8 (Come with Me) – Altern-8
+- Here We Go – C+C Music Factory
+- Sadeness Part I – Enigma
+- The Stonk – Hale and Pace & The Stonkers
+- Now That We Found Love – Heavy D & the Boyz
+- I Like the Way (The Kissing Game) – Hi-Five
+- Any Dream Will Do – Jason Donovan
+- Crazy for You (Remix) – Madonna
+- Good Vibrations – Marky Mark and the Funky Bunch
+- Always Look on the Bright Side of Life – Monty Python
+- Do Anything – Natural Selection
+- (I Wanna Give You) Devotion – Nomad featuring MC Mikee Freedom
+- Insanity – Oceanic
+- P.A.S.S.I.O.N. – Rythm Syndicate
+- 3 a.m. Eternal – The KLF
+- Last Train to Trancentral – The KLF
+- Charly – The Prodigy
+- Senza una donna – Zucchero feat. Paul Young
+- I'm Gonna Get You – Bizarre Inc featuring Angie Brown
+- Abba-esque – Erasure
+- Abba-esque (EP) – Erasure
+- Don't Let the Sun Go Down on Me – George Michael and Elton John
+- Come and Talk to Me – Jodeci
+- Game Boy – KWS
+- Please Don't Go – KWS
 - Om – Lisa Nilsson
-- Varje gång jag ser dig – Lisa Nilsson
-- Symphony of Destruction – Megadeth
-- Remember the Time – Michael Jackson
-- They Reminisce Over You (T.R.O.Y.) – Pete Rock & CL Smooth
-- Killing in the Name – Rage Against the Machine
-- How Do You Do! – Roxette
-- Baby Got Back – Sir Mix-a-Lot
-- Weak – SWV
-- Rump Shaker – Wreckx-n-Effect
-- Don't Turn Around – Ace of Base
-- Chattahoochee – Alan Jackson
+- The Best Things in Life Are Free – Luther Vandross & Janet Jackson featuring BBD & Ralph Tresvant
+- I'll Be There – Mariah Carey
+- Heartbeat – Nick Berry
+- Sometimes Love Just Ain't Enough – Patty Smyth and Don Henley
+- Run to You – Rage
+- Raving I'm Raving – Shut Up and Dance
+- Sesame's Treet – Smart E's
+- Move This – Technotronic featuring Ya Kid K
+- Justified and Ancient – The KLF
+- Everybody in the Place – The Prodigy
+- Ebeneezer Goode – The Shamen
+- Temple of Love (1992) – The Sisters of Mercy
 - Pa' Mayté – Arturo Sandoval
-- American Jesus – Bad Religion
-- Rebel Girl – Bikini Kill
-- Tease Me – Chaka Demus & Pliers
-- I Can See Clearly Now – Jimmy Cliff
+- In the Still of the Nite – Boyz II Men
+- Twist and Shout – Chaka Demus & Pliers featuring Jack Radics & Taxi Gang
+- I'll Never Get Over You (Getting Over Me) – Exposé
+- I'm Easy – Faith No More
+- Five Live (EP) – George Michael & Queen with Lisa Stansfield
+- Lately – Jodeci
 - Mitt eget Nangijala – Magnus Uggla
-- Oh Carolina – Shaggy
-- Whoomp! (There It Is) – Tag Team
-- (I Can't Help) Falling in Love with You – UB40
-- Baby I Love Your Way – Big Mountain
-- Girls & Boys – Blur
-- I'll Make Love to You – Boyz II Men
+- Mr Blobby – Mr Blobby
+- In Command – Rob'n'Raz
+- Exterminate! – Snap! featuring Niki Haris
+- Ain't No Love (Ain't No Use) – Sub Sub featuring Melanie Williams
+- Right Here (Human Nature) – SWV
+- Relight My Fire – Take That featuring Lulu
+- Can't Help Falling in Love – UB40
+- The Love I Lost – West End featuring Sybil
+- Because the Night – 10,000 Maniacs
 - Love Is All I Bring – Dawn Penn
-- You Don't Love Me (No, No, No) – Dawn Penn
-- Longview – Green Day
-- When I Come Around – Green Day
-- Blind – Korn
+- This Is The Way – E-type
+- När vi gräver guld i USA – GES
+- Wild Night – John Mellencamp with Meshell Ndegeocello
+- If You Go – Jon Secada
+- Crazy for You – Let Loose
 - Stockholm – Lisa Ekdahl
-- Vem vet – Lisa Ekdahl
-- Independence Day – Martina McBride
-- N.Y. State of Mind – Nas
-- Leave It Alone – NOFX
-- Linoleum – NOFX
-- Cut Your Hair – Pavement
-- Range Life – Pavement
-- Cotton Eye Joe – Rednex
-- Sleeping in My Car – Roxette
-- Bidi Bidi Bom Bom – Selena
+- We Have All the Time in the World – Louis Armstrong
+- Endless Love – Luther Vandross & Mariah Carey
+- I'll Remember – Madonna
+- Come on You Reds – Manchester United Football Squad
+- Power Rangers – Mighty Morphin Power Rangers (Aaron Waters)
+- Baby Come Back – Pato Banton featuring Ali & Robin Campbell
+- Compliments on Your Kiss – Red Dragon with Brian and Tony Gold
+- Whatta Man – Salt-n-Pepa featuring En Vogue
 - Gin and Juice – Snoop Doggy Dogg
-- Come Out and Play – The Offspring
-- Creep – TLC
-- Under ytan – Uno Svenningsson
-- Regulate – Warren G & Nate Dogg
-- C.R.E.A.M. – Wu-Tang Clan
-- Beautiful Life – Ace of Base
-- Lady – D'Angelo
-- Insomnia – Faithless
-- Check Yes or No – George Strait
-- Fantasy – Mariah Carey
-- Shook Ones, Pt. II – Mobb Deep
-- Disco 2000 – Pulp
-- High and Dry – Radiohead
-- Time Bomb – Rancid
-- María – Ricky Martin
-- Children – Robert Miles
-- Boombastic – Shaggy
-- Any Man of Mine – Shania Twain
-- Alright – Supergrass
-- Carnival – The Cardigans
+- Inside – Stiltskin
+- Stay Together – Suede
+- (Meet) The Flintstones – The B.C. 52s
+- 7 Seconds – Youssou N'Dour featuring Neneh Cherry
+- Have You Ever Really Loved a Woman? – Bryan Adams
+- Love Can Build a Bridge – Cher, Chrissie Hynde & Neneh Cherry with Eric Clapton
+- When Love & Hate Collide – Def Leppard
+- Fiskarna i haven – Idde Schultz
+- Se på mej – Jan Johansen
+- Someone to Love – Jon B. featuring Babyface
+- Stayin' Alive – N-Trance featuring Ricardo da Force
+- Total Eclipse of the Heart – Nicki French
+- Guaglione – Perez 'Prez' Prado & His Orchestra
+- I Believe – Robson & Jerome
+- Up on the Roof – Robson & Jerome
+- White Cliffs of Dover – Robson & Jerome
+- In the Summertime – Shaggy
+- Living Next Door to Alice (Who the Fk is Alice?) – Smokie featuring Roy Chubby Brown
+- Back for Good – Take That
+- One More Chance/Stay with Me – The Notorious B.I.G.
+- I Luv U Baby – The Original
+- Don't Stop (Wiggle Wiggle) – The Outhere Brothers
+- Hold Me, Thrill Me, Kiss Me, Kill Me – U2
+- Colors of the Wind – Vanessa Williams
 - Exhale (Shoop Shoop) – Whitney Houston
-- Punk Rock Song – Bad Religion
-- Strawberry Wine – Deana Carter
-- Don't Let Go (Love) – En Vogue
-- No Woman, No Cry – Fugees
-- Ready or Not – Fugees
-- Pony – Ginuwine
+- Only You – 112 featuring The Notorious B.I.G.
+- How Do U Want It – 2Pac featuring K-Ci and JoJo / 2Pac featuring Dr. Dre and Roger Troutman
+- Why – 3T featuring Michael Jackson
+- Three Lions – Baddiel, Skinner & The Lightning Seeds
+- Knockin' on Heaven's Door – Dunblane
+- Throw These Guns Away – Dunblane
+- Free Like a Flying Demon – E-type
+- If You Ever – East 17 featuring Gabrielle
+- Lemon Tree – Fool's Garden
+- Killing Me Softly – Fugees
+- Name – Goo Goo Dolls
+- e.p. – Gyllene Tider
 - Gå och fiska – Gyllene Tider
-- 747 – Kent
-- Return of the Mack – Mark Morrison
-- Coco Jamboo – Mr. President
-- I Believe I Can Fly – R. Kelly
-- Bulls on Parade – Rage Against the Machine
-- Tonight, Tonight – The Smashing Pumpkins
-- Un-Break My Heart – Toni Braxton
-- You're Makin' Me High – Toni Braxton
-- Brimful of Asha – Cornershop
-- Around the World – Daft Punk
-- On & On – Erykah Badu
-- How Do I Live – LeAnn Rimes
-- Too Close – Next
+- Loungin – LL Cool J
+- Hey Lover – LL Cool J featuring Boyz II Men
+- One Sweet Day – Mariah Carey and Boyz II Men
+- Like This and Like That – Monica
+- I Feel You – Peter Andre
+- Mysterious Girl – Peter Andre featuring Bubbler Ranx
+- I Can't Sleep Baby (If I) – R. Kelly
+- Down Low (Nobody Has to Know) – R. Kelly featuring Ronald Isley
+- Freedom – Robbie Williams
+- Saturday Night at the Movies – Robson & Jerome
+- What Becomes of the Brokenhearted – Robson & Jerome
+- You'll Never Walk Alone – Robson & Jerome
+- Let It Flow – Toni Braxton
+- What's Love Got to Do with It – Warren G featuring Adina Howard
+- Hard to Say I'm Sorry – Az Yet featuring Peter Cetera
+- Baby Can I Hold You – Boyzone
+- Burnin' – Cue
+- I Wanna Be the Only One – Eternal featuring BeBe Winans
+- Love Won't Wait – Gary Barlow
+- Nobody – Keith Sweat featuring Athena Cage
 - I'll Be Missing You – Puff Daddy & Faith Evans
-- Karma Police – Radiohead
-- No Surprises – Radiohead
-- Engel – Rammstein
-- Do You Know (What It Takes) – Robyn
-- Hypnotize – The Notorious B.I.G.
+- Can't Nobody Hold Me Down – Puff Daddy featuring Mase
+- Stay – Sash! featuring La Trec
+- Ecuador – Sash! featuring Rodriguez
+- Teletubbies say 'Eh-oh!' – Teletubbies
 - Mo Money Mo Problems – The Notorious B.I.G.
+- It's Your Love – Tim McGraw with Faith Hill
+- Vänner – Together
 - Professional Widow (It's Got to Be Big) – Tori Amos
-- Gettin' Jiggy wit It – Will Smith
-- Are You That Somebody? – Aaliyah
-- 9PM (Till I Come) – ATB
-- Who Am I – Beenie Man
-- This Kiss – Faith Hill
-- Hard Knock Life (Ghetto Anthem) – Jay-Z
-- Freak on a Leash – Korn
+- Perfect Day – Various artists
+- I Believe in You and Me – Whitney Houston
+- 3 Lions '98 – Baddiel, Skinner & The Lightning Seeds
+- Bamboogie – Bamboo
+- Because We Want To – Billie
+- Girlfriend – Billie
+- All That I Need – Boyzone
+- C'est la Vie – BWitched
+- Rollercoaster – BWitched
+- To You I Belong – BWitched
+- Chocolate Salty Balls – Chef
+- No, No, No – Destiny's Child
+- Calcutta (Taxi Taxi Taxi) – Dr. Bombay
+- When the Lights Go Out – Five
+- Together Again – Janet
 - Doo Wop (That Thing) – Lauryn Hill
 - Ex-Factor – Lauryn Hill
-- In the Aeroplane Over the Sea – Neutral Milk Hotel
+- Deja Vu (Uptown Baby) – Lord Tariq and Peter Gunz
+- Sex and Candy – Marcy Playground
+- What You Want – Mase featuring Total
+- Make 'Em Say Uhh! – Master P featuring Fiend, Silkk the Shocker, Mia X and Mystikal
+- I Want You Back – Mel B featuring Missy Elliott
+- Let's Ride – Montell Jordan featuring Master P and Silkk the Shocker
+- Horny '98 – Mousse T. vs. Hot 'N' Juicy
+- I Want You Back – NSYNC
 - Ghetto Supastar (That Is What You Are) – Pras
+- Body Bumpin' (Yippie-Yi-Yo) – Public Announcement
+- Been Around the World – Puff Daddy featuring The Notorious B.I.G. and Mase
 - La Copa de la Vida – Ricky Martin
 - The Cup of Life – Ricky Martin
-- Ojos Así – Shakira
+- It's Like That – Run DMC vs. Jason Nevins
+- It's Like That – Run–D.M.C. vs. Jason Nevins
+- Gym and Tonic – Spacedust
 - Music Sounds Better with You – Stardust
-- Erase/Rewind – The Cardigans
-- My Favourite Game – The Cardigans
-- Wide Open Spaces – The Chicks
-- Pretty Fly (For a White Guy) – The Offspring
-- Why Don't You Get a Job? – The Offspring
-- What's My Age Again? – blink-182
-- Cassius 1999 – Cassius
+- Feel It – The Tamperer featuring Maya
+- Nice & Slow – Usher
+- Gone till November – Wyclef Jean
+- The Hardest Thing – 98 Degrees
+- You Don't Know Me – Armand van Helden featuring Duane Harden
+- Re-Rewind (The Crowd Say Bo Selecta) – Artful Dodger featuring Craig David
+- Everybody's Free (To Wear Sunscreen) – Baz Luhrmann
+- What's It Gonna Be?! – Busta Rhymes featuring Janet
+- Blame It on the Weatherman – BWitched
 - Genie in a Bottle (Genio Atrapado) – Christina Aguilera
-- Bills, Bills, Bills – Destiny's Child
-- Paper Bag – Fiona Apple
-- Amazed – Lonestar
+- Lately – Divine
+- What It's Like – Everlast
+- Slide – Goo Goo Dolls
+- Can I Get A... – Jay-Z featuring Amil and Ja Rule
+- Heartbreaker – Mariah Carey featuring Jay-Z
+- Millennium 2 – Markoolio
 - Han går omkring – Patrik Isaksson
-- Turn Around – Phats & Small
+- I'm Your Angel – R. Kelly and Celine Dion
+- Bring It All Back – S Club 7
+- Two in a Million – S Club 7
 - Corazón Espinado – Santana
-- Wait and Bleed – Slipknot
-- Kernkraft 400 – Zombie Nation
-- Try Again – Aaliyah
-- Glorious – Andreas Johnson
-- Girls Dem Sugar – Beenie Man
-- Adam's Song – blink-182
-- Ven Conmigo (Solamente Tú) – Christina Aguilera
-- Untitled (How Does It Feel) – D'Angelo
+- Sweet Like Chocolate – Shanks & Bigfoot
+- I Have a Dream – Westlife
+- If I Let You Go – Westlife
+- Heartbreak Hotel – Whitney Houston featuring Faith Evans and Kelly Price
+- Wild Wild West – Will Smith featuring Dru Hill and Kool Moe Dee
+- Bring It All to Me – Blaque
+- Can We Fix It? – Bob the Builder
+- Don't Give Up – Chicane featuring Bryan Adams
+- Come On Over Baby (All I Want Is You) – Christina Aguilera
+- Independent Women – Destiny's Child
 - Stan – Eminem
-- The Real Slim Shady – Eminem
-- Känn ingen sorg för mig Göteborg – Håkan Hellström
-- Musik non stop – Kent
+- De tio budorden – Feven
+- Toca's Miracle – Fragma
+- Doesn't Really Matter – Janet
+- Against All Odds – Mariah Carey featuring Westlife
+- Mera mål! – Markoolio featuring Arne Hegerfors
+- Never Be the Same Again – Melanie C featuring Lisa "Left Eye" Lopes
+- Hot Boyz – Missy Elliott featuring Nas, Eve and Q-Tip
 - Ride wit Me – Nelly
-- Wishmaster – Nightwish
-- Last Resort – Papa Roach
+- There You Go – Pink
 - She Bangs – Ricky Martin
+- Never Had a Dream Come True – S Club 7
+- Maria Maria – Santana featuring The Product G&B
 - Groovejet (If This Ain't Love) – Spiller
-- Goodbye Earl – The Chicks
-- Survivor – Destiny's Child
-- Bodies – Drowning Pool
-- Escape – Enrique Iglesias
-- Hero – Enrique Iglesias
-- The Middle – Jimmy Eat World
-- Halo – Martin O'Donnell, Michael Salvatori
-- Get Ur Freak On – Missy Elliott
-- Ich will – Rammstein
-- Sonne – Rammstein
+- Hiphopper – Thomas Rusiak featuring Teddybears STHLM
+- What Makes a Man – Westlife
+- Mambo No. 5 – Bob the Builder
+- Hey Baby (Uhh, Ahh) – DJ Ötzi
+- Do You Really Like It? – DJ Pied Piper and the Masters of Ceremonies
+- Life – E-type
+- Let Me Blow Ya Mind – Eve featuring Gwen Stefani
+- Need To Know (Eenie Meenie Miny Moe) – Excellence
+- Let's Dance – Five
+- Pure and Simple – Hear'Say
+- Rapture – iiO
+- Put It on Me – Ja Rule featuring Lil' Mo and Vita
+- Where the Party At – Jagged Edge with Nelly
+- All for You – Janet
+- Someone to Call My Lover – Janet
+- I'm Real (Murder Remix) – Jennifer Lopez featuring Ja Rule
+- Stutter – Joe featuring Mystikal
+- Rollin' – Limp Bizkit
+- Rocka på – Markoolio vs. The Boppers
+- South Side – Moby featuring Gwen Stefani
+- Touch Me – Rui da Silva featuring Cassandra
+- Don't Stop Movin' – S Club 7
+- Have You Ever – S Club 7
 - Angel – Shaggy
-- Suerte (Whenever, Wherever) – Shakira
-- Murder on the Dancefloor – Sophie Ellis-Bextor
-- In Too Deep – Sum 41
-- Toxicity – System of a Down
-- New Slang – The Shins
-- Someday – The Strokes
-- Fell in Love with a Girl – The White Stripes
-- U Remind Me – Usher
+- Romeo – Shebang
+- Take Me Home – Sophie Ellis-Bextor
+- Pop Ya Collar – Usher
+- Queen of My Heart – Westlife
+- Me Julie – Ali G & Shaggy
+- The Tide Is High (Get the Feeling) – Atomic Kitten
 - Obsesión – Aventura
-- Complicated – Avril Lavigne
-- Sk8er Boi – Avril Lavigne
-- X Gon' Give It to Ya – DMX
-- Lifestyles of the Rich & Famous – Good Charlotte
-- The Anthem – Good Charlotte
-- Kom igen Lena! – Håkan Hellström
+- Crossroads – Blazin' Squad
+- Sorry Seems to be the Hardest Word – Blue featuring Elton John
+- Oh Boy – Cam'ron featuring Juelz Santana
+- Dirrty – Christina Aguilera featuring Redman
+- Heaven – DJ Sammy featuring Yanou and Do
+- A Little Less Conversation – Elvis Presley vs. JXL
+- A Little Less Conversation – Elvis vs. JXL
+- Gangsta Lovin' – Eve featuring Alicia Keys
+- What's Luv? – Fat Joe featuring Ashanti
+- Unchained Melody – Gareth Gates
+- Luften bor i mina steg – Håkan Hellström
 - Snart tystnar musiken – Hollywood Ultra
-- Hurt – Johnny Cash
-- A Dios le pido – Juanes
+- Always on Time – Ja Rule featuring Ashanti
+- Ain't It Funny (Murder Remix) – Jennifer Lopez featuring Ja Rule
+- I'm Gonna Be Alright – Jennifer Lopez featuring Nas
 - Elektrisk – Kent
-- Work It – Missy Elliott
+- The Ketchup Song – Las Ketchup
+- The Ketchup Song (Aserejé) – Las Ketchup
+- Just a Friend 2002 – Mario
 - Dilemma – Nelly
-- Hot in Herre – Nelly
-- Gimme the Light – Sean Paul
-- Still Waiting – Sum 41
-- Aerials – System of a Down
+- Hey Baby – No Doubt featuring Bounty Killer
+- Girlfriend – NSYNC featuring Nelly
+- After You're Gone – One True Voice
+- I Need a Girl (Part Two) – P. Diddy featuring Ginuwine, Loon and Mario Winans
+- I Need a Girl (Part One) – P. Diddy featuring Usher and Loon
+- Don't Let Me Get Me – Pink
+- Get the Party Started – Pink
+- Just Like a Pill – Pink
+- You – S Club 7
+- Addictive – Truth Hurts featuring Rakim
+- Oops (Oh My) – Tweet featuring Missy Elliott
+- Unbreakable – Westlife
+- Anything is Possible – Will Young
+- Suspicious Minds – Will Young & Gareth Gates
+- The Long and Winding Road – Will Young & Gareth Gates
+- Lazy – X-Press 2 featuring David Byrne
+- 21 Questions – 50 Cent featuring Nate Dogg
+- Without You – Anders Johansson
+- Bump, Bump, Bump – B2K and P. Diddy
 - Dude – Beenie Man
-- I Miss You – blink-182
+- Baby Boy – Beyoncé featuring Sean Paul
 - Whiskey Lullaby – Brad Paisley & Alison Krauss
-- Pon de River, Pon de Bank – Elephant Man
-- Sway – Michael Bublé
-- Like Glue – Sean Paul
-- Such Great Heights – The Postal Service
-- Reptilia – The Strokes
-- Maps – Yeah Yeah Yeahs
-- Ocean Avenue – Yellowcard
-- Wake Up – Arcade Fire
-- Dip It Low – Christina Milian
-- Lo Que Pasó, Pasó – Daddy Yankee
-- Holiday – Green Day
-- 99 Problems – Jay-Z
-- Golden – Jill Scott
-- Ordinary People – John Legend
-- Let Me Love You – Mario
-- Blood and Thunder – Mastodon
-- Float On – Modest Mouse
-- Helena – My Chemical Romance
-- I'm Not Okay (I Promise) – My Chemical Romance
-- Nemo – Nightwish
+- Rise & Fall – Craig David featuring Sting
+- Alive – Da Buzz
+- Never Gonna Leave Your Side – Daniel Bedingfield
+- Landslide – Dixie Chicks
+- The Boys of Summer – DJ Sammy featuring Loona
+- Can't Let You Go – Fabolous featuring Lil' Mo and Mike Shorey
+- Into You – Fabolous featuring Tamia or Ashanti
+- Be Faithful – Fatman Scoop featuring The Crooklyn Clan
+- Anyone of Us – Gareth Gates
+- Spirit in the Sky – Gareth Gates with The Kumars
+- Mesmerize – Ja Rule featuring Ashanti
+- '03 Bonnie & Clyde – Jay-Z featuring Beyoncé
+- All I Have – Jennifer Lopez featuring LL Cool J
+- Picture – Kid Rock featuring Sheryl Crow or Allison Moorer
+- Get Low – Lil Jon & The East Side Boyz featuring Ying Yang Twins
+- Magic Stick – Lil' Kim featuring 50 Cent
+- Air Force Ones – Nelly featuring Murphy Lee, Ali, and Kyjuan
+- Shake Ya Tailfeather – Nelly, P. Diddy and Murphy Lee
+- Om du stannar hos mig – Nina & Kim
+- Don't Mess with My Man – Nivea featuring Jagged Edge
+- Changes – Ozzy & Kelly Osbourne
+- Frontin' – Pharrell featuring Jay-Z
+- Sweet Dreams My LA Ex – Rachel Stevens
+- Make Luv – Room 5 featuring Oliver Cheatham
+- The Game of Love – Santana featuring Michelle Branch
+- Every Way That I Can – Sertab
+- I'm Your Man – Shane Richie
+- I Can't Break Down – Sinéad Quinn
+- Where Is the Love? – The Black Eyed Peas
+- Drift Away – Uncle Kracker featuring Dobie Gray
+- Diary – Alicia Keys featuring Tony! Toni! Toné!
+- Boro Boro – Arash
+- Thunderbirds – Busted
+- Hotel – Cassidy featuring R. Kelly
+- One Call Away – Chingy featuring J-Weav
+- Goodies – Ciara featuring Petey Pablo
+- Cha Cha Slide – DJ Casper
+- I Believe My Heart – Duncan James & Keedie
+- Fk It (I Don't Want You Back) – Eamon
+- I Won't Cry – Elin Lanto
+- Ding Dong Song – Günther & The Sunshine Girls
+- Touch Me – Günther feat. Samantha Fox
+- Tuffa tider (för en drömmare) / En sten vid en sjö i en skog – Gyllene Tider
+- You Can Do It – Ice Cube featuring Mack 10 & Ms. Toi
+- Wonderful – Ja Rule featuring R. Kelly & Ashanti
+- Slow Motion – Juvenile featuring Soulja Slim
+- Turn Me On – Kevin Lyttle featuring Spragga Benz
+- Sunshine – Lil' Flip featuring Lea
+- Take Me to the Clouds Above – LMC vs. U2
+- 5 Colours in Her Hair – McFly
+- All This Time – Michelle
+- My Place – Nelly featuring Jaheim
+- Hej hej Monika – Nic & the Family
+- Move Ya Body – Nina Sky featuring Jabba
+- The Way You Move – OutKast featuring Sleepy Brown
+- Father and Son – Ronan Keating featuring Yusuf Islam
+- With a Little Help from My Friends – Sam & Mark
 - Lola's Theme – Shapeshifters
-- Before I Forget – Slipknot
 - Drop It Like It's Hot – Snoop Dogg
-- Lean Back – Terror Squad
-- Supply and Demand – The Hives
-- Somebody Told Me – The Killers
-- The Rat – The Walkmen
-- Live Like You Were Dying – Tim McGraw
-- Burn – Usher
+- Shut Up – The Black Eyed Peas
 - Hjärta – Weeping Willows
+- Ghetto Gospel – 2Pac featuring Elton John
 - Candy Shop – 50 Cent
-- 1 Thing – Amerie
-- Bat Country – Avenged Sevenfold
-- Lua – Bright Eyes
-- Jesus, Take the Wheel – Carrie Underwood
-- Rompe – Daddy Yankee
-- Dale Don Dale – Don Omar
-- Dance, Dance – Fall Out Boy
-- Wake Me Up When September Ends – Green Day
-- We Belong Together – Mariah Carey
-- So Sick – Ne-Yo
-- Be Mine! – Robyn
+- What's in It for Me – Amy Diamond
+- Like You – Bow Wow featuring Ciara
+- Let Me Hold You – Bow Wow featuring Omarion
+- Oh – Ciara featuring Ludacris
+- 1, 2 Step – Ciara featuring Missy Elliott
+- Soldier – Destiny's Child featuring T.I. and Lil Wayne
+- Listen to Your Heart – DHT featuring Edmee
+- Obsession (No Es Amor) – Frankie J featuring Baby Bash
+- Rich Girl – Gwen Stefani featuring Eve
+- The hjärta & smärta EP – Kent
+- Stort liv – Lars Winnerbäck & Hovet
+- Lovers & Friends – Lil Jon & the East Side Boyz featuring Usher and Ludacris
+- You've Got a Friend – McFly
+- Lose Control – Missy Elliott featuring Ciara and Fatman Scoop
+- Over and Over – Nelly featuring Tim McGraw
+- JCB Song – Nizlopi
+- Schnappi, das kleine Krokodil – Schnappi
 - Ride It – Sean Paul
-- We Be Burnin' – Sean Paul
 - La Tortura – Shakira
-- B.Y.O.B. – System of a Down
-- You Know I'm No Good – Amy Winehouse
-- The Funeral – Band of Horses
-- Through the Fire and Flames – DragonForce
-- Put Your Hands Up for Detroit – Fedde Le Grand
+- Signs – Snoop Dogg featuring Charlie Wilson & Justin Timberlake
+- Against All Odds – Steve Brookstein
+- Don't Phunk with My Heart – The Black Eyed Peas
+- My Humps – The Black Eyed Peas
+- Hate It or Love It – The Game featuring 50 Cent
+- How We Do – The Game featuring 50 Cent
+- When You Tell Me That You Love Me – Westlife featuring Diana Ross
+- Lovegun / Nightfever – Andreas Lundstedt
+- Check on It – Beyoncé featuring Slim Thug
+- Yeah Yeah – Bodyrox featuring Luciana
+- Ms. New Booty – Bubba Sparxxx featuring Ying Yang Twins
+- Ridin' – Chamillionaire featuring Krayzie Bone
+- It's Chico Time – Chico
+- Run It! – Chris Brown featuring Juelz Santana
+- Last Goodbye – Da Buzz
+- Lean wit It, Rock wit It – Dem Franchize Boyz featuring Peanut and Charlay
+- Put Your Hands Up 4 Detroit – Fedde Le Grand
 - SexyBack – Justin Timberlake
-- Teenagers – My Chemical Romance
-- Lazy Eye – Silversun Pickups
-- Our Song – Taylor Swift
-- Chelsea Dagger – The Fratellis
-- Naive – The Kooks
-- Måndagsbarn – Veronica Maggio
-- No One – Alicia Keys
-- 505 – Arctic Monkeys
-- Fluorescent Adolescent – Arctic Monkeys
-- Skinny Love – Bon Iver
-- Thnks fr th Mmrs – Fall Out Boy
+- Snap Yo Fingers – Lil Jon featuring E-40 and Sean Paul
+- Oh Father – Linda Sundblad
+- Control Myself – LL Cool J featuring Jennifer Lopez
+- Money Maker – Ludacris featuring Pharrell
+- Lev livet! – Magnus Carlsson
+- Everything Changes – Markus Fagervall
+- Thunder in My Heart Again – Meck featuring Leo Sayer
+- Grillz – Nelly featuring Paul Wall and Ali & Gipp
+- Stickwitu – Pussycat Dolls
+- Buttons – Pussycat Dolls featuring Snoop Dogg
+- (When You Gonna) Give It Up to Me – Sean Paul featuring Keyshia Cole
+- Nasty Girl – The Notorious B.I.G. featuring Diddy, Nelly, Jagged Edge & Avery Storm
+- Beep – The Pussycat Dolls featuring will.i.am
+- It's Goin' Down – Yung Joc featuring Nitti
+- Ayo Technology – 50 Cent featuring Justin Timberlake & Timbaland
+- I'm Gay – 6 AM featuring Cissi Ramsby
+- Smack That – Akon featuring Eminem
+- I Wanna Love You – Akon featuring Snoop Dogg
+- Play It for the Girls – Danny Saucedo
+- Tokyo – Danny Saucedo
+- All for Love – E.M.D.
+- Proper Education – Eric Prydz vs. Floyd
+- I Can't Say I'm Sorry – Erik Segerstedt
+- Big Girls Don't Cry – Fergie
+- Glamorous – Fergie featuring Ludacris
+- Fergalicious – Fergie featuring will.i.am
 - Low – Flo Rida
-- Ruby – Kaiser Chiefs
-- Stronger – Kanye West
-- Paper Planes – M.I.A.
+- Dunka mig gul & blå – Frida Murenius
+- The Sweet Escape – Gwen Stefani featuring Akon
+- Cupid's Chokehold – Gym Class Heroes featuring Patrick Stump
+- Let Me Think About It – Ida Corr vs. Fedde Le Grand
+- What Goes Around... Comes Around – Justin Timberlake
+- My Love – Justin Timberlake featuring T.I.
+- Västerbron & Vampires EP – Laakso
+- When You Believe – Leon Jackson
+- You – Lloyd featuring Lil Wayne
+- Runaway Love – Ludacris featuring Mary J. Blige
 - Alcastar – Magnus Uggla
-- Electric Feel – MGMT
-- Time to Pretend – MGMT
-- Everything – Michael Bublé
-- Gunpowder & Lead – Miranda Lambert
+- Your Love Alone Is Not Enough – Manic Street Preachers
+- This Moment – Marie Picasso
+- Stop Me – Mark Ronson featuring Daniel Merriweather
+- 100 år från nu (blundar) – Martin Stenmarck
+- Baby's Coming Back – McFly
+- Natalie – Ola Svensson
+- S.O.S. – Ola Svensson
+- En händig man – Per Gessle
+- U + Ur Hand – Pink
+- Walk This Way – Sugababes vs. Girls Aloud
+- Bartender – T-Pain featuring Akon
+- Buy U a Drank (Shawty Snappin') – T-Pain featuring Yung Joc
+- Heartbroken – T2 featuring Jodie Aysha
 - Teardrops on My Guitar – Taylor Swift
-- Tick Tick Boom – The Hives
-- Mercy – Duffy
-- Mykonos – Fleet Foxes
-- White Winter Hymnal – Fleet Foxes
-- Dog Days Are Over – Florence + The Machine
-- Love Lockdown – Kanye West
-- A Milli – Lil Wayne
+- The Way I Are – Timbaland featuring Keri Hilson
+- Give It to Me – Timbaland featuring Nelly Furtado and Justin Timberlake
+- Apologize – Timbaland featuring OneRepublic
+- Apologize – Timbaland presents OneRepublic
+- Don't You Know – United DJ's vs. Pandora
+- Kiss Kiss – Chris Brown featuring T-Pain
+- Radio – Danny Saucedo
+- Dance wiv Me – Dizzee Rascal featuring Calvin Harris & Chrome
+- Jennie Let Me Love You – E.M.D.
+- American Boy – Estelle featuring Kanye West
+- Fotbollsfest – Frans feat. Elias
+- The Winner's Song – Geraldine McQueen
+- What's It Gonna Be – H "Two" O featuring Platnum
+- Broken Strings – James Morrison featuring Nelly Furtado
+- No Air – Jordin Sparks and Chris Brown
+- Dangerous – Kardinal Offishall featuring Akon
+- Nu när du gått – Lena + Orup
 - Lollipop – Lil Wayne
-- Swedish Pagans – Sabaton
-- Psychosocial – Slipknot
-- You Belong with Me – Taylor Swift
-- A-Punk – Vampire Weekend
-- Chicken Fried – Zac Brown Band
-- Ready for the Weekend – Calvin Harris
+- Got Money – Lil Wayne featuring T-Pain
+- 4 Minutes – Madonna featuring Justin Timberlake and Timbaland
+- Sverige, det bästa på vår jord – Markoolio
+- A Million Candles Burning – Martin Stenmarck
+- Silly Really – Per Gessle
+- So What – Pink
+- Bust It Baby (Part 2) – Plies featuring Ne-Yo
+- Sexy Can I – Ray J featuring Yung Berg
+- Football is Our Religion – Rednex
+- Black and Gold – Sam Sparro
+- Live Your Life – T.I. featuring Rihanna
+- Hero – The X Factor Finalists 2008
+- Love in This Club – Usher featuring Young Jeezy
+- Bad Boys – Alexandra Burke featuring Flo Rida
+- I'm Not Alone – Calvin Harris
+- Oopsy Daisy – Chipmunk
+- Rap das Armas – Cidinho e Doca
+- Viva la Vida – Darin
 - Memories – David Guetta
-- Home – Edward Sharpe & The Magnetic Zeros
-- Two Weeks – Grizzly Bear
-- Haven't Met You Yet – Michael Bublé
-- Ignorance – Paramore
-- 1901 – Phoenix
-- Lisztomania – Phoenix
+- Sexy Chick – David Guetta featuring Akon
+- When Love Takes Over – David Guetta featuring Kelly Rowland
+- Right Round – Flo Rida
+- Blame It – Jamie Foxx featuring T-Pain
+- Down – Jay Sean featuring Lil Wayne
+- Run This Town – Jay-Z featuring Rihanna and Kanye West
+- Beat Again – JLS
+- Emma-Lee – Johan Palm
+- 2000 – Kent
+- Knock You Down – Keri Hilson featuring Kanye West and Ne-Yo
+- Let It Rock – Kevin Rudolf featuring Lil Wayne
+- 3 Floors Down – Kim Fransson
+- Just Dance – Lady Gaga featuring Colby O'Donis
+- Supernova – Mr Hudson featuring Kanye West
+- Tingaliin – P-Bros feat. DJ Trexx & Olga Pratilova
+- The Official BBC Children in Need Medley – Peter Kay's Animated All Star Band
+- Sober – Pink
+- Handful of Keys – Robert Wells
+- Kiss Me thru the Phone – Soulja Boy Tell 'Em featuring Sammie
+- Dead and Gone – T.I. featuring Justin Timberlake
+- Boom Boom Pow – The Black Eyed Peas
+- I Gotta Feeling – The Black Eyed Peas
+- You Are Not Alone – The X Factor Finalists 2009
+- Never Leave You – Tinchy Stryder featuring Amelle
+- Number 1 – Tinchy Stryder featuring N-Dubz
+- (Barry) Islands in the Stream – Vanessa Jenkins & Bryn West featuring Tom Jones & Robin Gibb
+- When You Tell the World You're Mine – Agnes & Björn
+- Start Without You – Alexandra Burke featuring Laza Morgan
+- Nothin' on You – B.o.B featuring Bruno Mars
+- Airplanes – B.o.B featuring Hayley Williams
+- Promise This – Cheryl Cole
 - Mi Niña Bonita – Chino & Nacho
+- Gettin' Over You – David Guetta & Chris Willis featuring Fergie & LMFAO
+- Sexy Bitch – David Guetta featuring Akon
 - Love the Way You Lie – Eminem
-- Ritual – Ghost
-- Hold You – Gyptian
-- Dirt Road Anthem – Jason Aldean
-- The House That Built Me – Miranda Lambert
-- Från och med du – Oskar Linnros
+- I Like It – Enrique Iglesias featuring Pitbull
+- Like a G6 – Far East Movement featuring The Cataracs and Dev
+- Club Can't Handle Me – Flo Rida featuring David Guetta
+- You Got the Dirtee Love – Florence and the Machine & Dizzee Rascal
+- Don't Stop Believin' – Glee cast
+- Everybody Hurts – Helping Haiti
+- California Gurls – Katy Perry featuring Snoop Dogg
+- Need You Now – Lady Antebellum
+- Telephone – Lady Gaga featuring Beyoncé
+- Unstoppable (The Return of Natalie) – Ola Svensson
 - Body Talk – Robyn
-- Hang with Me – Robyn
+- Good Times – Roll Deep
 - Loca – Shakira
-- Bloodbuzz Ohio – The National
-- Love on Top – Beyoncé
-- Holocene – Bon Iver
-- Tongue Tied – Grouplove
+- Shout – Shout For England featuring Dizzee Rascal & James Corden
+- Riverside (Let's Go!) – Sidney Samson featuring Wizard Sleeve
+- Break Your Heart – Taio Cruz featuring Ludacris
+- Imma Be – The Black Eyed Peas
+- Heroes – The X Factor Finalists 2010
+- Carry Out – Timbaland featuring Justin Timberlake
+- Written in the Stars – Tinie Tempah featuring Eric Turner
+- Billionaire – Travie McCoy featuring Bruno Mars
+- Say Aah – Trey Songz featuring Fabolous
+- DJ Got Us Fallin' in Love – Usher featuring Pitbull
+- OMG – Usher featuring will.i.am
+- BedRock – Young Money featuring Lloyd
+- Lighters – Bad Meets Evil featuring Bruno Mars
+- Feel So Close – Calvin Harris
+- Bounce – Calvin Harris featuring Kelis
+- Fuck You (Forget You) – CeeLo Green
+- Champion – Chipmunk featuring Chris Brown
+- Look at Me Now – Chris Brown featuring Lil Wayne and Busta Rhymes
+- No Regrets – Dappy
+- Coming Home – Diddy – Dirty Money featuring Skylar Grey
+- Louder – DJ Fresh featuring Sian Evans
+- Tonight (I'm Lovin' You) – Enrique Iglesias featuring Ludacris and DJ Frank E
+- Om sanningen ska fram – Eric Amarillo
+- Changed the Way You Kiss Me – Example
+- Stereo Hearts – Gym Class Heroes featuring Adam Levine
 - Niggas in Paris – Jay-Z & Kanye West
-- Country Girl (Shake It for Me) – Luke Bryan
-- Super Bass – Nicki Minaj
+- On the Floor – Jennifer Lopez featuring Pitbull
+- Down on Me – Jeremih featuring 50 Cent
+- Price Tag – Jessie J featuring B.o.B
+- She Makes Me Wanna – JLS featuring Dev
+- E.T. – Katy Perry featuring Kanye West
+- Earthquake – Labrinth featuring Tinie Tempah
+- Party Rock Anthem – LMFAO featuring Lauren Bennett and GoonRock
+- How We Roll – Loick Essien featuring Tanya Lacey
+- Moves like Jagger – Maroon 5 featuring Christina Aguilera
+- Wherever You Are – Military Wives featuring Gareth Malone
+- Heart Skips a Beat – Olly Murs featuring Rizzle Kicks
+- Fuckin' Perfect – Pink
+- Raise Your Glass – Pink
+- Give Me Everything – Pitbull featuring Ne-Yo, Afrojack and Nayer
+- Hey Baby (Drop It to the Floor) – Pitbull featuring T-Pain
+- Read All About It – Professor Green featuring Emeli Sandé
 - We Found Love – Rihanna
-- Call Your Girlfriend – Robyn
-- Lonely Boy – The Black Keys
-- Myth – Beach House
+- What's My Name? – Rihanna featuring Drake
+- Loca People – Sak Noel
+- Just Can't Get Enough – The Black Eyed Peas
+- The Time (Dirty Bit) – The Black Eyed Peas
+- Wishing on a Star – The X Factor Finalists 2011 featuring JLS & One Direction
+- Unorthodox – Wretch 32 featuring Example
+- Don't Go – Wretch 32 featuring Josh Kumra
+- Äckligt – Ansiktet
 - Sweet Nothing – Calvin Harris
-- Limbo – Daddy Yankee
+- Turn Me On – David Guetta featuring Nicki Minaj
 - Latch – Disclosure
+- Hot Right Now – DJ Fresh featuring Rita Ora
+- The Motto – Drake featuring Lil Wayne
+- Take Care – Drake featuring Rihanna
+- Wild Ones – Flo Rida featuring Sia
+- Spectrum (Say My Name) – Florence and the Machine
+- We Are Young – Fun featuring Janelle Monáe
+- Sing – Gary Barlow & The Commonwealth Band featuring Military Wives
 - Bailando por el Mundo – Juan Magán
-- Swimming Pools (Drank) – Kendrick Lamar
-- Pontoon – Little Big Town
+- As Long as You Love Me – Justin Bieber featuring Big Sean
+- Mercy – Kanye West, Big Sean, Pusha T and 2 Chainz
+- Beneath Your Beautiful – Labrinth featuring Emeli Sandé
 - Can't Hold Us – Macklemore & Ryan Lewis
-- Dansa pausa – Panetoz
+- Payphone – Maroon 5 featuring Wiz Khalifa
+- Troublemaker – Olly Murs featuring Flo Rida
+- Blow Me (One Last Kiss) – Pink
 - Stay – Rihanna
-- Hail to the King – Avenged Sevenfold
-- Hey Brother – Avicii
-- Take Me to Church – Hozier
-- Retrograde – James Blake
-- Follow Your Arrow – Kacey Musgraves
-- Propuesta Indecente – Romeo Santos
+- R.I.P. – Rita Ora featuring Tinie Tempah
+- Feel the Love – Rudimental featuring John Newman
+- Young, Wild & Free – Snoop Dogg and Wiz Khalifa featuring Bruno Mars
+- He Ain't Heavy, He's My Brother – The Justice Collective
+- Hall of Fame – The Script featuring will.i.am
+- Heatwave – Wiley featuring Ms D
+- This Is Love – will.i.am featuring Eva Simons
+- The Way – Ariana Grande featuring Mac Miller
+- I Could Be the One – Avicii & Nicky Romero
+- Get Up (Rattle) – Bingo Players featuring Far East Movement
+- Under Control – Calvin Harris & Alesso featuring Hurts
+- White Noise – Disclosure featuring AlunaGeorge
+- Hold On, We're Going Home – Drake featuring Majid Jordan
+- Need U (100%) – Duke Dumont featuring AME
+- Holy Grail – Jay-Z featuring Justin Timberlake
+- Suit & Tie – Justin Timberlake featuring Jay-Z
+- Love Me – Lil Wayne featuring Drake and Future
+- La La La – Naughty Boy featuring Sam Smith
+- Just Give Me a Reason – Pink feat. Nate Ruess
+- Just Give Me a Reason – Pink featuring Nate Ruess
+- Timber – Pitbull feat. Ke$ha
+- Feel This Moment – Pitbull featuring Christina Aguilera
+- Blurred Lines – Robin Thicke featuring T.I. and Pharrell Williams
+- Waiting All Night – Rudimental featuring Ella Eyre
+- Look Right Through (MK Remix) – Storm Queen
+- What About Us – The Saturdays featuring Sean Paul
 - Dansar inte – Veronica Maggio
+- Scream & Shout – Will.i.am featuring Britney Spears
+- #thatPOWER – will.i.am featuring Justin Bieber
+- Clarity – Zedd featuring Foxes
+- Problem – Ariana Grande featuring Iggy Azalea
+- Break Free – Ariana Grande featuring Zedd
+- Drunk in Love – Beyoncé featuring Jay-Z
+- Blame – Calvin Harris featuring John Newman
+- Crazy Stupid Love – Cheryl Cole featuring Tinie Tempah
+- Loyal – Chris Brown featuring Lil Wayne and French Montana or Too Short or Tyga
 - Dem a Watch – Chronixx
-- Trap Queen – Fetty Wap
+- Lovers on the Sun – David Guetta featuring Sam Martin
+- Turn Down for What – DJ Snake and Lil Jon
+- I Got U – Duke Dumont featuring Jax Jones
+- Tsunami (Jump) – DVBBS & Borgeous featuring Tinie Tempah
+- The Monster – Eminem featuring Rihanna
+- Wake Me Up – Gareth Malone's All-Star Choir
 - Fancy – Iggy Azalea
+- Black Widow – Iggy Azalea featuring Rita Ora
+- Talk Dirty – Jason Derulo featuring 2 Chainz
+- Wiggle – Jason Derulo featuring Snoop Dogg
+- Bang Bang – Jessie J, Ariana Grande and Nicki Minaj
+- Dark Horse – Katy Perry featuring Juicy J
 - Prayer in C – Lilly Wood & The Prick
-- Love Never Felt So Good – Michael Jackson
-- Travesuras – Nicky Jam
-- Cheerleader – OMI
-- Lay Me Down – Sam Smith
+- Prayer in C (Robin Schulz Remix) – Lilly Wood & The Prick and Robin Schulz
+- Waves (Robin Schulz Remix) – Mr. Probz
+- Wrapped Up – Olly Murs featuring Travie McCoy
+- Timber – Pitbull featuring Kesha
+- My Love – Route 94 featuring Jess Glynne
+- Nobody to Love – Sigma
+- Changing – Sigma featuring Paloma Faith
 - Earned It – The Weeknd
 - Paris – Tove Lo
-- Waiting for Love – Avicii
-- Space Song – Beach House
+- Feelin' Myself – will.i.am featuring Miley Cyrus, French Montana, Wiz Khalifa, & DJ Mustard
+- Det draaar – Axel Wikner
+- Sun Is Shining – Axwell Λ Ingrosso
+- Johnny G (The Guidetti Song) – Badpojken
+- Marvin Gaye – Charlie Puth featuring Meghan Trainor
+- Hey Mama – David Guetta featuring Nicki Minaj, Bebe Rexha and Afrojack
+- Ain't Nobody (Loves Me Better) – Felix Jaehn featuring Jasmine Thompson
+- 679 – Fetty Wap featuring Remy Boyz
+- Worth It – Fifth Harmony featuring Kid Ink
+- G.D.F.R. – Flo Rida featuring Sage the Gemini and Lookas
 - La Gozadera – Gente de Zona
-- Ginza – J Balvin
+- You Don't Own Me – Grace featuring G-Eazy
 - Where Are Ü Now – Jack Ü
-- Alright – Kendrick Lamar
+- Turn the Music Louder (Rumble) – KDA featuring Tinie Tempah & Katy B
+- A Bridge over You – Lewisham and Greenwich NHS Choir
+- Somebody – Natalie La Rose featuring Jeremih
 - El Perdón – Nicky Jam & Enrique Iglesias
+- Post to Be – Omarion featuring Chris Brown and Jhené Aiko
+- Cheerleader (Felix Jaehn Remix) – OMI
+- Time of Our Lives – Pitbull and Ne-Yo
+- Locked Away – R. City featuring Adam Levine
 - La Mordidita – Ricky Martin
-- Let It Happen – Tame Impala
-- Die a Happy Man – Thomas Rhett
-- Stressed Out – Twenty One Pilots
-- Never Forget You – Zara Larsson & MNEK
+- FourFiveSeconds – Rihanna, Kanye West and Paul McCartney
+- Good for You – Selena Gomez featuring ASAP Rocky
+- Sweet Lovin' – Sigala featuring Bryn Christopher
+- Watch Me – Silentó
+- Bad Blood – Taylor Swift featuring Kendrick Lamar
+- Not Letting Go – Tinie Tempah featuring Jess Glynne
+- King – Years & Years
+- Shine – Years & Years
+- Side to Side – Ariana Grande featuring Nicki Minaj
+- This Is What You Came For – Calvin Harris featuring Rihanna
 - Andas en Mi Cabeza – Chino & Nacho
-- Reggaetón Lento (Bailemos) – CNCO
+- Tears – Clean Bandit featuring Louisa Johnson
+- Rockabye – Clean Bandit featuring Sean Paul and Anne-Marie
 - Corazón – Daddy Yankee
-- Shaky Shaky – Daddy Yankee
-- Panda – Desiigner
-- Ivy – Frank Ocean
+- Let Me Love You – DJ Snake featuring Justin Bieber
+- Jumpman – Drake and Future
+- Too Good – Drake featuring Rihanna
+- Broccoli – DRAM featuring Lil Yachty
+- Work from Home – Fifth Harmony featuring Ty Dolla Sign
+- Low Life – Future featuring The Weeknd
+- Me, Myself & I – G-Eazy and Bebe Rexha
+- I Hate U, I Love U – Gnash featuring Olivia O'Brien
+- Starving – Hailee Steinfeld & Grey featuring Zedd
 - Cherry Wine – Hozier
 - Safari – J Balvin
-- Location – Khalid
+- Fast Car – Jonas Blue featuring Dakota
+- Perfect Strangers – Jonas Blue featuring JP Cooper
+- This Girl – Kungs vs. Cookin' on 3 Burners
 - Cold Water – Major Lazer
 - Bad and Boujee – Migos
-- Hasta el Amanecer – Nicky Jam
+- The Ocean – Mike Perry featuring Shy Martin
+- Sexual – Neiked featuring Dyo
+- Just Like Fire – P!nk
 - Vente Pa' Ca – Ricky Martin
-- The Last Stand – Sabaton
+- Work – Rihanna featuring Drake
 - No Lie – Sean Paul
 - Chantaje – Shakira
-- Cool Girl – Tove Lo
-- 17 år – Veronica Maggio
-- Meant to Be – Bebe Rexha & Florida Georgia Line
+- The Greatest – Sia featuring Kendrick Lamar
+- All My Friends – Snakehips featuring Tinashe & Chance the Rapper
+- Don't Let Me Down – The Chainsmokers featuring Daya
+- Roses – The Chainsmokers featuring Rozes
+- Starboy – The Weeknd featuring Daft Punk
+- Girls Like – Tinie Tempah featuring Zara Larsson
+- I Don't Wanna Live Forever – Zayn and Taylor Swift
+- Bridge over Troubled Water – Artists for Grenfell
+- Lonely Together – Avicii featuring Rita Ora
+- Without You – Avicii featuring Sandro Cavazza
 - Mayores – Becky G
-- Cola – CamelPhat & Elderbrook
-- Bodak Yellow – Cardi B
+- Feels – Calvin Harris featuring Pharrell Williams, Katy Perry & Big Sean
+- Liar Liar GE2017 – Captain SKA
 - The Gambler – Chris Stapleton
-- Mask Off – Future
-- Échame la Culpa – Luis Fonsi & Demi Lovato
-- Felices los 4 – Maluma
+- I Miss You – Clean Bandit featuring Julia Michaels
+- Reggaetón Lento – CNCO & Little Mix
+- I'm the One – DJ Khaled featuring Justin Bieber, Quavo, Chance the Rapper and Lil Wayne
+- Wild Thoughts – DJ Khaled featuring Rihanna and Bryson Tiller
+- Perfect Duet – Ed Sheeran and Beyoncé
+- River – Eminem featuring Ed Sheeran
+- Unforgettable – French Montana featuring Swae Lee
+- Pari – Hov1 featuring Jireel
+- You Don't Know Me – Jax Jones featuring Raye
+- All I Need – Joakim Lundell featuring Arrhult
+- Mama – Jonas Blue featuring William Singe
+- It Ain't Me – Kygo and Selena Gomez
+- iSpy – Kyle featuring Lil Yachty
+- Strip That Down – Liam Payne featuring Quavo
+- 1-800-273-8255 – Logic featuring Alessia Cara and Khalid
+- Despacito (Remix) – Luis Fonsi and Daddy Yankee featuring Justin Bieber
+- Don't Wanna Know – Maroon 5 featuring Kendrick Lamar
+- Silence – Marshmello featuring Khalid
+- What About Us – Pink
 - Rockstar – Post Malone
-- Body Like a Back Road – Sam Hunt
-- Mo Bamba – Sheck Wes
-- Lovely – Billie Eilish & Khalid
+- Congratulations – Post Malone featuring Quavo
+- Black Beatles – Rae Sremmurd featuring Gucci Mane
+- Dimelo – Rak-Su featuring Wyclef Jean & Naughty Boy
+- Something Just Like This – The Chainsmokers and Coldplay
+- I Feel It Coming – The Weeknd featuring Daft Punk
+- Dusk Till Dawn – Zayn featuring Sia
+- Stay – Zedd and Alessia Cara
+- Fefe – 6ix9ine featuring Nicki Minaj and Murda Beatz
+- Look Alive – BlocBoy JB featuring Drake
+- Finesse – Bruno Mars featuring Cardi B
 - One Kiss – Calvin Harris & Dua Lipa
+- Promises – Calvin Harris & Sam Smith
+- Havana – Camila Cabello featuring Young Thug
+- I Like It – Cardi B, Bad Bunny and J Balvin
 - Te Boté – Casper Mágico
-- Dura – Daddy Yankee
-- In My Feelings – Drake
-- Lucid Dreams – Juice WRLD
-- Rainbow – Kacey Musgraves
-- Beautiful Crazy – Luke Combs
-- Whiskey Glasses – Morgan Wallen
+- Solo – Clean Bandit featuring Demi Lovato
+- Funky Friday – Dave featuring Fredo
+- No Brainer – DJ Khaled featuring Justin Bieber, Chance the Rapper & Quavo
+- Don't Matter to Me – Drake featuring Michael Jackson
+- In My Mind – Dynoro and Gigi D'Agostino
+- No Limit – G-Eazy featuring ASAP Rocky and Cardi B
+- Still – Hov1
+- Rise – Jonas Blue featuring Jack & Jack
+- I Love It – Kanye West and Lil Pump
+- Love Lies – Khalid and Normani
+- Yes Indeed – Lil Baby and Drake
+- Freaky Friday – Lil Dicky featuring Chris Brown
+- Falling Down – Lil Peep and XXXTentacion
+- Woman Like Me – Little Mix featuring Nicki Minaj
+- Body – Loud Luxury featuring Brando
+- Nothing Breaks Like a Heart – Mark Ronson featuring Miley Cyrus
+- Girls Like You – Maroon 5 featuring Cardi B
+- Friends – Marshmello and Anne-Marie
+- MotorSport – Migos, Nicki Minaj and Cardi B
 - X (Equis) – Nicky Jam & J Balvin
-- Calma – Pedro Capó
-- Sunflower (Spider-Man: Into the Spider-Verse) – Post Malone & Swae Lee
+- Mer för varandra – Norlie & KKV and Estrad
+- Ric Flair Drip – Offset and Metro Boomin
+- Psycho – Post Malone featuring Ty Dolla Sign
 - Sobredosis – Romeo Santos
 - Malamente – Rosalía
-- Clandestino – Shakira & Maluma
-- Ruin My Life – Zara Larsson
+- These Days – Rudimental featuring Jess Glynne, Macklemore & Dan Caplen
+- Pray for Me – The Weeknd and Kendrick Lamar
+- Taste – Tyga featuring Offset
+- The Middle – Zedd, Maren Morris and Grey
 - China – Anuel AA
+- Boyfriend – Ariana Grande & Social House
+- Don't Call Me Angel – Ariana Grande, Miley Cyrus & Lana Del Rey
+- SOS – Avicii featuring Aloe Blacc
+- Eastside – Benny Blanco, Halsey and Khalid
+- Giant – Calvin Harris & Rag'n'Bone Man
+- Please Me – Cardi B and Bruno Mars
+- No Guidance – Chris Brown featuring Drake
 - Con Calma – Daddy Yankee
+- Money in the Grave – Drake featuring Rick Ross
+- Pippi – Dree Low
+- I Don't Care – Ed Sheeran and Justin Bieber
+- South of the Border – Ed Sheeran featuring Camila Cabello & Cardi B
+- Cross Me – Ed Sheeran featuring Chance the Rapper & PnB Rock
+- Beautiful People – Ed Sheeran featuring Khalid
+- Take Me Back to London – Ed Sheeran featuring Stormzy
+- River – Ellie Goulding
+- Vindar på Mars – Hov1
+- Hornstullsstrand – Hov1 and Veronica Maggio
 - Tusa – Karol G
-- Svag – Victor Leksell
-- Physical – Dua Lipa
+- Talk – Khalid
+- Zeze – Kodak Black featuring Travis Scott and Offset
+- I Love Sausage Rolls – LadBaby
+- Drip Too Hard – Lil Baby and Gunna
+- Happier – Marshmello and Bastille
+- Piece of Your Heart – Meduza featuring Goodboys
+- Going Bad – Meek Mill featuring Drake
+- Sunflower – Post Malone and Swae Lee
+- Goodbyes – Post Malone featuring Young Thug
+- Dancing with a Stranger – Sam Smith and Normani
+- Señorita – Shawn Mendes and Camila Cabello
+- Own It – Stormzy featuring Ed Sheeran & Burna Boy
+- Me! – Taylor Swift featuring Brendon Urie
+- XO – Yasin and Dree Low
+- Mood – 24kGoldn featuring Iann Dior
+- Rain – Aitch & AJ Tracey featuring Tay Keith
+- My Oh My – Camila Cabello featuring DaBaby
+- Go Crazy – Chris Brown and Young Thug
+- Rockstar – DaBaby featuring Roddy Ricch
+- 10,000 Hours – Dan + Shay and Justin Bieber
+- Godzilla – Eminem featuring Juice Wrld
+- Life Is Good – Future featuring Drake
+- I Hope – Gabby Barrett featuring Charlie Puth
+- Ain't It Different – Headie One, AJ Tracey & Stormzy
+- Mitten av september – Hov1
+- Lemonade – Internet Money & Gunna featuring Don Toliver & Nav
+- Whats Poppin – Jack Harlow featuring DaBaby, Tory Lanez and Lil Wayne
+- Savage Love (Laxed – Siren Beat) – Jawsh 685 and Jason Derulo
+- This Christmas – Jess Glynne
 - Head & Heart – Joel Corry
-- Bichota – Karol G
-- Hawái – Maluma
-- Midnight Sky – Miley Cyrus
+- Intentions – Justin Bieber featuring Quavo
+- Really Love – KSI featuring Craig David & Digital Farm Animals
+- Don't Stop Me Eatin' – LadBaby
+- Rain on Me – Lady Gaga & Ariana Grande
+- Times Like These – Live Lounge Allstars
+- You'll Never Walk Alone – Michael Ball, Captain Tom Moore & the NHS Voices of Care Choir
+- Ge upp igen – Miriam Bryant and Yasin
+- Ballin' – Mustard and Roddy Ricch
+- Lighter – Nathan Dawe featuring KSI
+- Du måste finnas – Newkid
+- Death Bed (Coffee for Your Head) – Powfu featuring Beabadoobee
+- High Fashion – Roddy Ricch featuring Mustard
+- Rover – S1mba featuring DTG
+- Roses (Imanbek remix) – Saint Jhn
 - Essence – Wizkid
-- Wasted on You – Morgan Wallen
-- Seventeen Going Under – Sam Fender
+- 34+35 – Ariana Grande featuring Doja Cat and Megan Thee Stallion
+- Love Nwantiti (Ah Ah Ah) – CKay featuring Joeboy & Kuami Eugene
+- Clash – Dave featuring Stormzy
+- Kiss Me More – Doja Cat featuring SZA
+- Girls Want Girls – Drake featuring Lil Baby
+- Fair Trade – Drake featuring Travis Scott
+- Dansa – Einár and Adaam
+- Money Talks – Fredo featuring Dave
+- Flickorna i Båstad – Hov1
+- Tokken – Hov1 featuring Dree Low
+- Gamora – Hov1 featuring Einár
+- Holy – Justin Bieber featuring Chance the Rapper
+- Peaches – Justin Bieber featuring Daniel Caesar and Giveon
+- Patience – KSI featuring Yungblud & Polo G
+- Sausage Rolls for Everyone – LadBaby featuring Ed Sheeran & Elton John
+- Calling My Phone – Lil Tjay and 6lack
+- My Ex's Best Friend – Machine Gun Kelly featuring Blackbear
+- Beautiful Mistakes – Maroon 5 featuring Megan Thee Stallion
+- Tystnar i luren – Miriam Bryant and Victor Leksell
+- Wellerman – Nathan Evans, 220 Kid & Billen Ted
+- Back in Blood – Pooh Shiesty featuring Lil Durk
+- For the Night – Pop Smoke featuring Lil Baby and DaBaby
+- Friday – Riton & Nightcrawlers featuring Mufasa & Hypeman
+- Best Friend – Saweetie featuring Doja Cat
+- Baby – Aitch featuring Ashanti
+- Dum – Ant Wan
 - Me Porto Bonito – Bad Bunny
-- Rich Flex – Drake & 21 Savage
+- Missförstått – Bell
+- Make Me Feel Good – Belters Only featuring Jazzy
+- Ut med allt – Björn Holmgren
+- Jimmy Cooks – Drake featuring 21 Savage
+- 2step – Ed Sheeran featuring 1.Cuz
+- Cold Heart (Pnau Remix) – Elton John and Dua Lipa
+- Wait for U – Future featuring Drake and Tems
 - Cry for Me – Ghost
-- Provenza – Karol G
-- You Proof – Morgan Wallen
-- Bad Habit – Steve Lacy
-- Snooze – SZA
+- 30 personer – Hov1 and Elias Hurtig
+- Mano – Jireel
+- Not Over Yet – KSI featuring Tom Grennan
+- Food Aid – LadBaby
+- Fakka ur – Loam and Adaam
+- Where Are You Now – Lost Frequencies featuring Calum Scott
+- Sunroof – Nicky Youre and Dazy
+- One Right Now – Post Malone and the Weeknd
+- I Like You (A Happier Song) – Post Malone featuring Doja Cat
+- Escapism – Raye featuring 070 Shake
+- Miss You – Robin Schulz & Oliver Tree
+- Snow on the Beach – Taylor Swift featuring Lana Del Rey
+- Din låt – Victor Leksell and Einár
+- Go – Ant Wan
 - Bzrp Music Sessions #53 – Bizarrap & Shakira
-- Ella Baila Sola – Eslabon Armado & Peso Pluma
-- Need a Favor – Jelly Roll
+- Farväl – Bolaget
+- Miracle – Calvin Harris & Ellie Goulding
+- Prada – Cassö, Raye and D-Block Europe
+- Dans från dig – Einár, Sara Kurt and Le Winter
+- Adore U – Fred Again
+- Grät – Hov1
+- Lilla B – Hov1
+- Saudade – Hov1 and Håkan Hellström
+- Who Told You – J Hus featuring Drake
+- Seven – Jung Kook featuring Latto
+- Thank God – Kane Brown and Katelyn Brown
+- All My Life – Lil Durk featuring J. Cole
+- Superhero (Heroes & Villains) – Metro Boomin, Future and Chris Brown
+- Creepin' – Metro Boomin, the Weeknd and 21 Savage
+- Barbie World – Nicki Minaj & Ice Spice with Aqua
 - Rich Men North of Richmond – Oliver Anthony
+- Boy's a Liar Pt. 2 – PinkPantheress and Ice Spice
+- Rid mig som en dalahäst – Rasmus Gozzi and Fröken Snusk
+- You're Christmas to Me – Sam Ryder
+- Unholy – Sam Smith and Kim Petras
+- Now That We Don't Talk (Taylor's Version) – Taylor Swift
+- Karma – Taylor Swift featuring Ice Spice
+- Soldat – VC Barre, Pablo Paz and Takenoelz
+- Det kommer aldrig va över för mig – Veronica Maggio
+- Carnival – ¥$ (Kanye West and Ty Dolla Sign) featuring Rich the Kid and Playboi Carti
+- Låt mig va – Bolaget and Victor Leksell
+- Sista gång – C.Gambino
+- Band4Band – Central Cee & Lil Baby
+- Guess – Charli XCX featuring Billie Eilish
+- Like That – Future, Metro Boomin and Kendrick Lamar
+- Wanna Be – GloRilla and Megan Thee Stallion
+- Vem fan e du? – Hooja and Miriam Bryant
+- Wild Ones – Jessie Murph and Jelly Roll
 - Cowboys Cry Too – Kelsea Ballerini & Noah Kahan
+- Miles on It – Marshmello and Kane Brown
+- Lost and Found – Molly Sandén and Victor Leksell
+- Cowgirls – Morgan Wallen featuring Ernest
+- Lean and Sprite – Owen and Asme
+- Is It Over Now? – Taylor Swift
+- Fortnight – Taylor Swift featuring Post Malone
+- It Can't Be Christmas – Tom Grennan
+- Cecilia Lind – Yasin
+- I Remember Everything – Zach Bryan featuring Kacey Musgraves
+- All the Way – BigXthaPlug featuring Bailey Zimmerman
+- Blessings – Calvin Harris featuring Clementine Douglas
+- Raindance – Dave featuring Tems
+- Which One – Drake & Central Cee
+- Golden – Huntrix
+- Luther – Kendrick Lamar and SZA
+- TV Off – Kendrick Lamar featuring Lefty Gunplay
+- On and On and On – Klara Hammarström
+- XMAS – Kylie Minogue
+- Something in the Heavens – Lewis Capaldi
+- Dior – MK featuring Chrystal
+- What I Want – Morgan Wallen featuring Tate McRae
+- Soda Pop – Saja Boys
+- Your Idol – Saja Boys
+- Bullerbyn är död – Simon Superti
+- 30 for 30 – SZA and Kendrick Lamar
+- Timeless – The Weeknd and Playboi Carti
+- Tusen spänn – Tjuvjakt and Fanny Avonne
+- Nicole Kidman – Adéla
+- Fever Dream – Alex Warren
+- Talk to You – Anotr featuring 54 Ultra
+- Hate That I Made You Love Me – Ariana Grande
+- Stop the Wedding! – Ashe
+- Iloveitiloveitiloveit – Bella Kay
+- Det ligger nåt i luften – Bolaget
+- E85 – Don Toliver
+- Loving Life Again – Ella Langley
+- I Can't Love You Anymore – Ella Langley and Morgan Wallen
+- Om du frågar Nooshi – Fröken Snusk, Rasmus Gozzi and Louise Andersson Bodin
+- Movin' to the Sun – Hugel, Imael Angel & Ultra Naté
+- Djurens vaggvisa – Humlan Djojj and Josefine Götestam
+- Babydoll – Jamie Miller
+- Flower in a Hurricane – Justice featuring Tame Impala, SZA & King Gizzard & the Lizard Wizard
+- Beauty and a Beat – Justin Bieber featuring Nicki Minaj
+- Mayday – Keisha
+- Drop Dead – Olivia Rodrigo
+- Stupid Song – Olivia Rodrigo
+- The Cure – Olivia Rodrigo
+- Expectations – Olivia Rodrigo featuring Chappell Roan
+- Dai Dai – Shakira and Burna Boy
+- Die on This Hill – Sienna Spiro
+- Great Expectation – Sienna Spiro
+- Homewrecker – Sombr
+- My Body Isn't Ready – Sombr
+- Boston – Stella Lefty
+- Housewife – Tate McRae
+- Cleveland! – Taylor Swift
+- I Knew It, I Knew You – Taylor Swift
+- Patient Zero – Taylor Swift
+- När vi gräver guld i USA – Tjuvjakt, Simon Strömstedt and Julia Glenmark
+- Tänk om – Victor Leksell and Molly Sandén
 
 ## Not found on Spotify
 
@@ -891,13 +1752,11 @@ Taken out of the catalogue. Add one back with the right title and artist (and "i
 - Om du var min – Sven-Ingvars: 1966, schlager: no recording with this title by this artist.
 - Il doit faire beau là-bas – Noëlle Cordier: 1967, schlager: no recording with this title by this artist.
 - En valsfan – Östen Warnerbring: 1967, schlager: no recording with this title by this artist.
-- Som en dröm – Östen Warnerbring: 1967, schlager: no recording with this title by this artist.
 - Ren vals – Rolf Berg: 1967, schlager: no recording with this title by this artist.
 - Vid en sjö i Värmland – Sven-Ingvars: 1967, schlager: no recording with this title by this artist.
 - Knock, Knock (Who's There?) – Mary Hopkin: 1970, schlager: no recording with this title by this artist.
 - Diese Welt – Katja Ebstein: 1971, schlager: no recording with this title by this artist.
 - Sån e' du sån e' jag – Östen Warnerbring: 1972, schlager: no recording with this title by this artist.
-- Sommaren som aldrig säger nej – Malta (catalogue): 1973, schlager: no recording with this title by this artist.
 - En enda jord – Lena Ericsson: 1974, schlager: no recording with this title by this artist.
 - Sången lär ha vingar – Gimmicks: 1975, schlager: no recording with this title by this artist.
 - Un, deux, trois – Catherine Ferry: 1976, schlager: no recording with this title by this artist.
@@ -928,7 +1787,6 @@ Taken out of the catalogue. Add one back with the right title and artist (and "i
 - L'Amour de ma vie – Sherisse Laurence: 1986, schlager: no recording with this title by this artist.
 - Ett andetag ifrån – Tommy Körberg: 1986, schlager: no recording with this title by this artist.
 - Leva livet – Lotta Engberg: 1987, schlager: no recording with this title by this artist.
-- Ne partez pas sans moi – Céline Dion: 1988, schlager: no recording with this title by this artist.
 - Ka' du se hva' jeg sa' – Hot Eyes: 1988, schlager: no recording with this title by this artist.
 - Venus Butterfly – Pernilla Wahlgren: 1988, schlager: no recording with this title by this artist.
 - Why Do I Always Get It Wrong – Live Report: 1989, schlager: no recording with this title by this artist.
@@ -975,7 +1833,6 @@ Taken out of the catalogue. Add one back with the right title and artist (and "i
 - Jag är fri (Manne Leam Frijje) – Jon Henrik Fjällgren: 2015, schlager: no recording with this title by this artist.
 - A Million Voices – Polina Gagarina: 2015, schlager: no recording with this title by this artist.
 - Hollow – Robin Bengtsson: 2017, schlager: no recording with this title by this artist.
-- Stefania – Kalush Orchestra: 2022, schlager: no recording with this title by this artist.
 
 ## Deck songs that may have the wrong recording
 
@@ -1068,7 +1925,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Back to Life (However Do You Want Me) – Soul II Soul (catalogue): the catalogue says 1989; the recording used is from 1995 (Club Classics Vol. One).
 - Friends in Low Places – Garth Brooks (catalogue): the catalogue says 1990; the recording used is from 2014 (All Time Legends of Country Music).
 - Show Me Love – Robin S. (party): the catalogue says 1990; the recording used is from 1993 (Show Me Love).
-- Fångad av en stormvind – Carola (swedish): the catalogue says 1991; the recording used is from 2011 (Carola Gospel Concert).
 - Nothing Else Matters – Metallica (catalogue): the catalogue says 1991; the recording used is from 2021 (Metallica (Remastered Deluxe Box Set)).
 - California Love – 2Pac (summer): the catalogue says 1995; the recording used is from 1998 (Greatest Hits).
 - Mr. Boombastic – Shaggy (summer): the catalogue says 1995; the recording used is from 2019 (Oldies Ragga Dancehall, Vol. 2).
@@ -1106,14 +1962,14 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - My Funny Valentine – Chet Baker (catalogue): the catalogue says 1954; the recording used is from 1956 (Chet Baker Sings).
 - Augustin – Brita Borg (catalogue): the catalogue says 1959; the recording used is from 2013 (The EP-Collection 1957-1963).
 - Är du kär i mej ännu Klas-Göran? – Lill-Babs (catalogue): the catalogue says 1959; the recording used is from 1991 (Gamla fina låtar 3).
-- En gång i Stockholm – Monica Zetterlund (catalogue): the catalogue says 1963; the recording used is from 2001 (Monicas Bästa).
+- En gång i Stockholm – Monica Zetterlund (melodifestivalen): the catalogue says 1963; the recording used is from 2001 (Monicas Bästa).
 - Säg inte nej, säg kanske – Sven-Ingvars (catalogue): the catalogue says 1963; the recording used is from 1965 (Säg inte nej, säg kanske).
 - Fröken Fräken – Sven-Ingvars (catalogue): the catalogue says 1964; the recording used is from 1990 (På Begäran).
-- Jennie, Jennie – Lasse Berghagen (catalogue): the catalogue says 1975; the recording used is from 1989 (20 av Lars Berghagens bästa).
-- Fångad i en dröm – Björn Skifs (catalogue): the catalogue says 1981; the recording used is from 2010 (Da Capo).
+- Jennie, Jennie – Lasse Berghagen (melodifestivalen): the catalogue says 1975; the recording used is from 1989 (20 av Lars Berghagens bästa).
+- Fångad i en dröm – Björn Skifs (melodifestivalen): the catalogue says 1981; the recording used is from 2010 (Da Capo).
 - Guld och gröna skogar – Hasse Andersson (catalogue): the catalogue says 1982; the recording used is from 2015 (Guld och gröna skogar).
-- En dag – Tommy Nilsson (catalogue): the catalogue says 1989; the recording used is from 2001 (En Samling 1981 - 2001).
-- Som en vind – Edin-Ådahl (catalogue): the catalogue says 1990; the recording used is from 2016 (Schlager - 50 Favoriter).
+- En dag – Tommy Nilsson (melodifestivalen): the catalogue says 1989; the recording used is from 2001 (En Samling 1981 - 2001).
+- Som en vind – Edin-Ådahl (melodifestivalen): the catalogue says 1990; the recording used is from 2016 (Schlager - 50 Favoriter).
 - Bara du – Lasse Stefanz (catalogue): the catalogue says 1993; the recording used is from 1984 (Elaine).
 - Gråt inga tårar – Thorleifs (catalogue): the catalogue says 1996; the recording used is from 2018 (Upp till dans 7).
 - De sista ljuva åren – Lasse Stefanz (catalogue): the catalogue says 2000; the recording used is from 2003 (Det här är bara början).
@@ -1121,43 +1977,41 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Kom och ta mig – Brandsta City Släckers (catalogue): the catalogue says 2006; the recording used is from 2003 (15 minuter).
 - Shuffla – Samir & Viktor (catalogue): the catalogue says 2016; the recording used is from 2018 (Shuffla).
 - Bada nakna – Samir & Viktor (catalogue): the catalogue says 2018; the recording used is from 2023 (SKÅL).
-- Refrain – Lys Assia (catalogue): the catalogue says 1956; the recording used is from 2005 (Lady in Blue).
-- Dors mon amour – André Claveau (catalogue): the catalogue says 1958; the recording used is from 2009 (Tous Les Tubes).
+- Refrain – Lys Assia (eurovision): the catalogue says 1956; the recording used is from 2005 (Lady in Blue).
+- Dors mon amour – André Claveau (eurovision): the catalogue says 1958; the recording used is from 2009 (Tous Les Tubes).
 - Nel blu, dipinto di blu – Domenico Modugno (catalogue): the catalogue says 1958; the recording used is from 2008 (Nel Blu Dipinto Di Blu).
 - Nya fågelsången – Britt Damberg (catalogue): the catalogue says 1959; the recording used is from 2014 (1957-1963).
 - Sing Little Birdie – Pearl Carr and Teddy Johnson (catalogue): the catalogue says 1959; the recording used is from 1999 (The Magic Of).
-- Een beetje – Teddy Scholten (catalogue): the catalogue says 1959; the recording used is from 2010 (Nostalgie, Deel 2).
+- Een beetje – Teddy Scholten (eurovision): the catalogue says 1959; the recording used is from 2010 (Nostalgie, Deel 2).
 - Looking High, High, High – Bryan Johnson (catalogue): the catalogue says 1960; the recording used is from 2012 (100 Children's Classics).
-- Tom Pillibi – Jacqueline Boyer (catalogue): the catalogue says 1960; the recording used is from 2010 (Tom Pillibi).
-- Alla andra får varann – Östen Warnerbring (catalogue): the catalogue says 1960; the recording used is from 2005 (Svenska Schlagers).
+- Tom Pillibi – Jacqueline Boyer (eurovision): the catalogue says 1960; the recording used is from 2010 (Tom Pillibi).
+- Alla andra får varann – Östen Warnerbring (melodifestivalen): the catalogue says 1960; the recording used is from 2005 (Svenska Schlagers).
 - Nous aurons demain – Franca di Rienzo (catalogue): the catalogue says 1961; the recording used is from 2013 (Sparkling Memories Vol 5).
-- Nous les amoureux – Jean-Claude Pascal (catalogue): the catalogue says 1961; the recording used is from 1997 (nous les amoureux).
-- April april – Siw Malmkvist (catalogue): the catalogue says 1961; the recording used is from 1999 (Tunna skivor och andra guldkorn).
+- Nous les amoureux – Jean-Claude Pascal (eurovision): the catalogue says 1961; the recording used is from 1997 (nous les amoureux).
+- April april – Siw Malmkvist (melodifestivalen): the catalogue says 1961; the recording used is from 1999 (Tunna skivor och andra guldkorn).
 - Are You Sure? – The Allisons (catalogue): the catalogue says 1961; the recording used is from 2022 (Are You Sure).
 - Petit bonhomme – Camillo Felgen (catalogue): the catalogue says 1962; the recording used is from 2013 (Sparkling Memories Vol 4).
 - Anneli – Carli Tornehave (catalogue): the catalogue says 1962, Spotify's earliest release is 2002 (Under Ekars Djupa Gronska).
 - Uno per tutte – Emilio Pericoli (catalogue): the catalogue says 1963; the recording used is from 2002 (Solino).
 - Storstadsmelodi – Gerd Söderberg (catalogue): the catalogue says 1963; the recording used is from 2007 (Festivalfavoriter 1).
-- Non ho l'età – Gigliola Cinquetti (catalogue): the catalogue says 1964; the recording used is from 2018 (Non ho l'età).
 - I Love the Little Things – Matt Monro (catalogue): the catalogue says 1964; the recording used is from 2023 (I Love the Little Things).
 - Où sont-elles passées ? – Romuald (catalogue): the catalogue says 1964; the recording used is from 2021 (Où sont-elles passées).
-- Poupée de cire, poupée de son – France Gall (catalogue): the catalogue says 1965; the recording used is from 2018 (Poupée de cire poupée de son).
 - N'avoue jamais – Guy Mardel (catalogue): the catalogue says 1965; the recording used is from 2009 (Best Of Vol.1, Les Succès De Guy Mardel).
-- Annorstädes vals – Ingvar Wixell (catalogue): the catalogue says 1965; the recording used is from 2005 (Svenska Schlagers).
+- Annorstädes vals – Ingvar Wixell (melodifestivalen): the catalogue says 1965; the recording used is from 2005 (Svenska Schlagers).
 - I Belong – Kathy Kirby (catalogue): the catalogue says 1965; the recording used is from 1960 (London In White Gloves).
 - Intet er nytt under solen – Åse Kleveland (catalogue): the catalogue says 1966; the recording used is from 2020 (På frihjul).
 - Vinterrosor – Gunnar Wiklund (catalogue): the catalogue says 1966; the recording used is from 1968 (Vi ska gå hand i hand).
-- Merci, Chérie – Udo Jürgens (catalogue): the catalogue says 1966; the recording used is from 2007 (Lieder voller Poesie - ausgewählt und kommentiert von Bastian Sick).
+- Merci, Chérie – Udo Jürgens (eurovision): the catalogue says 1966; the recording used is from 2007 (Lieder voller Poesie - ausgewählt und kommentiert von Bastian Sick).
 - If I Could Choose – Sean Dunphy (catalogue): the catalogue says 1967; the recording used is from 1998 (The Irish Showband Collection).
 - Alla har glömt – Towa Carson (catalogue): the catalogue says 1967; the recording used is from 2010 (Big-5 : Towa Carson).
 - Congratulations – Cliff Richard (catalogue): the catalogue says 1968; the recording used is from 1989 (40 Golden Greats).
-- La La La – Massiel (catalogue): the catalogue says 1968; the recording used is from 2018 (Orígenes).
+- La La La – Massiel (eurovision): the catalogue says 1968; the recording used is from 2018 (Orígenes).
 - Du vet var jag finns – Towa Carson (catalogue): the catalogue says 1968; the recording used is from 2006 (Towas bästa).
-- De troubadour – Lenny Kuhr (catalogue): the catalogue says 1969; the recording used is from 2022 (Eurovision Song Contest 2022).
-- Vivo cantando – Salomé (catalogue): the catalogue says 1969; the recording used is from 2003 (Todo Lo Mejor).
-- All Kinds of Everything – Dana (catalogue): the catalogue says 1970; the recording used is from 2015 (The Collection).
+- De troubadour – Lenny Kuhr (eurovision): the catalogue says 1969; the recording used is from 2022 (Eurovision Song Contest 2022).
+- Vivo cantando – Salomé (eurovision): the catalogue says 1969; the recording used is from 2003 (Todo Lo Mejor).
+- All Kinds of Everything – Dana (eurovision): the catalogue says 1970; the recording used is from 2015 (The Collection).
 - Wunder gibt es immer wieder – Katja Ebstein (catalogue): the catalogue says 1970; the recording used is from 2005 (Witkiewicz).
-- Härliga sommardag – Family Four (catalogue): the catalogue says 1972; the recording used is from 1999 (Guldkorn).
+- Härliga sommardag – Family Four (melodifestivalen): the catalogue says 1972; the recording used is from 1999 (Guldkorn).
 - Säg det med en sång – Lena Andersson (catalogue): the catalogue says 1972; the recording used is from 2003 (Lena Andersson/Musik vi minns).
 - Beg, Steal or Borrow – The New Seekers (catalogue): the catalogue says 1972; the recording used is from 1978 (The New Seekers).
 - I våran värld – Ann-Kristin Hedmark (catalogue): the catalogue says 1973; the recording used is from 2007 (Festivalfavoriter 2).
@@ -1165,22 +2019,21 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Eres tú – Mocedades (catalogue): the catalogue says 1973; the recording used is from 1998 (Coleccion Original: Mocedades).
 - I See a Star – Mouth and MacNeal (catalogue): the catalogue says 1974; the recording used is from 2014 (How Do You Do?).
 - Era – Wess and Dori Ghezzi (catalogue): the catalogue says 1975; the recording used is from 2023 (Returning Home).
-- Save Your Kisses for Me – Brotherhood of Man (catalogue): the catalogue says 1976; the recording used is from 1990 (Save Your Kisses for Me).
+- Save Your Kisses for Me – Brotherhood of Man (eurovision): the catalogue says 1976; the recording used is from 1990 (Save Your Kisses for Me).
 - Johan B. Lund – Svante Thuresson (catalogue): the catalogue says 1977; the recording used is from 2002 (Svensktoppar).
 - Je suis l'enfant soleil – Anne-Marie David (catalogue): the catalogue says 1979; the recording used is from 2005 (Live á Charleroi).
-- Hallelujah – Milk and Honey (catalogue): the catalogue says 1979; the recording used is from 2013 (Not Turning Back).
 - Växeln hallå – Janne Lucas Persson (catalogue): the catalogue says 1980, Spotify's earliest release is 1997 (Hi-Five: Svenska Schlagerhits 2).
-- What's Another Year – Johnny Logan (catalogue): the catalogue says 1980; the recording used is from 2001 (Reach For Me).
+- What's Another Year – Johnny Logan (eurovision): the catalogue says 1980; the recording used is from 2001 (Reach For Me).
 - Theater – Katja Ebstein (catalogue): the catalogue says 1980; the recording used is from 1994 (Wunder gibt es immer wieder).
 - Hit men inte längre – Liza Öhman (catalogue): the catalogue says 1980; the recording used is from 2007 (Festivalfavoriter 2).
 - Johnny Blue – Lena Valaitis (catalogue): the catalogue says 1981; the recording used is from 1994 (Meine größten Erfolge).
-- Si la vie est cadeau – Corinne Hermès (catalogue): the catalogue says 1983; the recording used is from 2015 (Best Of).
+- Si la vie est cadeau – Corinne Hermès (eurovision): the catalogue says 1983; the recording used is from 2015 (Best Of).
 - Se – Karin Glenmark (catalogue): the catalogue says 1983; the recording used is from 2007 (Festivalfavoriter 2).
 - Lady, Lady – Bravo (catalogue): the catalogue says 1984; the recording used is from 2015 (Bravo (Remastered 2015)).
 - Sankta Cecilia – Göran Folkestad & Lotta Pedersen (catalogue): the catalogue says 1984; the recording used is from 2002 (Vem e' de' du vill ha).
 - Rendez-vous – John Ballard (catalogue): the catalogue says 1984; the recording used is from 2007 (Festivalfavoriter 3).
 - Für alle – Wind (catalogue): the catalogue says 1985; the recording used is from 1996 (Mach' mich an).
-- Hold Me Now – Johnny Logan (catalogue): the catalogue says 1987; the recording used is from 2001 (Reach For Me).
+- Hold Me Now – Johnny Logan (eurovision): the catalogue says 1987; the recording used is from 2001 (Reach For Me).
 - Gente di mare – Umberto Tozzi and Raf (catalogue): the catalogue says 1987; the recording used is from 2006 (Try To Remember).
 - Laß die Sonne in dein Herz – Wind (catalogue): the catalogue says 1987; the recording used is from 1996 (Mach' mich an).
 - 100% – Lotta Engberg & Triple & Touch (catalogue): the catalogue says 1988; the recording used is from 1994 (100%).
@@ -1188,7 +2041,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Vi maler byen rød – Birthe Kjær (catalogue): the catalogue says 1989; the recording used is from 1996 (Montmartre).
 - Somewhere in Europe – Liam Reilly (catalogue): the catalogue says 1990; the recording used is from 2003 (The Greatest Hits of Bagatelle).
 - Varje natt – Lisbet Jagedal (catalogue): the catalogue says 1990; the recording used is from 1995 (Lisbet Jagedal och Pools orkester).
-- Insieme: 1992 – Toto Cutugno (catalogue): the catalogue says 1990; the recording used is from 2010 (Ritratto di Toto Cutugno, Vol. 3).
+- Insieme: 1992 – Toto Cutugno (eurovision): the catalogue says 1990; the recording used is from 2010 (Ritratto di Toto Cutugno, Vol. 3).
 - One Step Out of Time – Michael Ball (catalogue): the catalogue says 1992; the recording used is from 2023 (Eurosong Party 2023).
 - We Are All the Winners – Nick Borgen (catalogue): the catalogue says 1993; the recording used is from 2006 (We Are All The Winners).
 - Wir geben 'ne Party – Mekado (catalogue): the catalogue says 1994; the recording used is from 1999 (SAT 1 TEXT Schlager Grand Prix).
@@ -1196,34 +2049,1261 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Juliette & Jonathan – Lotta Engberg (catalogue): the catalogue says 1996; the recording used is from 2007 (Festivalfavoriter 3).
 - Mysterious Woman – Marc Roberts (catalogue): the catalogue says 1997; the recording used is from 2007 (Marc Roberts).
 - Nur die Liebe läßt uns leben – Mary Roos (catalogue): the catalogue says 1972; the recording used is from 1974 (Einfach Das Beste - Mary Roos).
-- Fly on the Wings of Love – Olsen Brothers (catalogue): the catalogue says 2000; the recording used is from 2016 (Fly on the Wings of Love).
 - 7th Wonder – Ira Losco (catalogue): the catalogue says 2002; the recording used is from 2005 (7th Wonder).
 - Runaway – Sahlene (catalogue): the catalogue says 2002; the recording used is from 2004 (It's Been a While).
-- Everyway That I Can – Sertab Erener (catalogue): the catalogue says 2003; the recording used is from 2007 (The Best of Sertab Erener).
+- Everyway That I Can – Sertab Erener (eurovision): the catalogue says 2003; the recording used is from 2007 (The Best of Sertab Erener).
 - Ne ver', ne boisia – t.A.T.u. (catalogue): the catalogue says 2003; the recording used is from 2006 (t.A.T.u. - The Best).
 - Sanomi – Urban Trad (catalogue): the catalogue says 2003; the recording used is from 2010 (The Best Of).
 - Talking to You – Jakob Sveistrup (catalogue): the catalogue says 2005; the recording used is from 2025 (Eurovision Hits & Classics).
 - You Are the Only One – Sergey Lazarev (catalogue): the catalogue says 2016; the recording used is from 2018 (THE ONE).
+- I Got a Woman – Ray Charles (catalogue): the catalogue says 1954; the recording used is from 2011 (found via ListenBrainz).
+- Folsom Prison Blues – Johnny Cash (catalogue): the catalogue says 1955; the recording used is from 1960 (found via ListenBrainz).
+- Cherry Pink and Apple Blossom White – Pérez Prado (catalogue): the catalogue says 1955; the recording used is from 2006 (found via ListenBrainz).
+- Lucille – Little Richard (catalogue): the catalogue says 1957; the recording used is from 1969 (found via ListenBrainz).
+- Come Fly with Me – Frank Sinatra (catalogue): the catalogue says 1958; the recording used is from 2002 (found via ListenBrainz).
+- Quizás, quizás, quizás – Nat King Cole (catalogue): the catalogue says 1958; the recording used is from 2011 (found via ListenBrainz).
+- He'll Have to Go – Jim Reeves (catalogue): the catalogue says 1959; the recording used is from 1995 (found via ListenBrainz).
+- There Goes My Baby – The Drifters (catalogue): the catalogue says 1959; the recording used is from 1998 (found via ListenBrainz).
+- Shout – The Isley Brothers (catalogue): the catalogue says 1959; the recording used is from 2012 (found via ListenBrainz).
+- Giant Steps – John Coltrane (catalogue): the catalogue says 1960; the recording used is from 1995 (found via ListenBrainz).
+- Multiplication – Bobby Darin (catalogue): the catalogue says 1961; the recording used is from 2004 (found via ListenBrainz).
+- I'm Gonna Knock on Your Door – Eddie Hodges (catalogue): the catalogue says 1961; the recording used is from 2010 (found via ListenBrainz).
+- I Fall to Pieces – Patsy Cline (catalogue): the catalogue says 1961; the recording used is from 2015 (found via ListenBrainz).
+- Hit the Road Jack – Ray Charles (catalogue): the catalogue says 1961; the recording used is from 2012 (found via ListenBrainz).
+- Who Put the Bomp – The Viscounts (catalogue): the catalogue says 1961; the recording used is from 2020 (found via ListenBrainz).
+- Ginny Come Lately – Brian Hyland (catalogue): the catalogue says 1962; the recording used is from 1993 (found via ListenBrainz).
+- Chattanooga Choo Choo – Floyd Cramer (catalogue): the catalogue says 1962; the recording used is from 1995 (found via ListenBrainz).
+- Be-Bop-a-Lula – Gene Vincent (catalogue): the catalogue says 1962; the recording used is from 1998 (found via ListenBrainz).
+- Midnight in Moscow – Kenny Ball and his Jazzmen (catalogue): the catalogue says 1962; the recording used is from 2010 (found via ListenBrainz).
+- Dear One – Larry Finnegan (catalogue): the catalogue says 1962; the recording used is from 2012 (found via ListenBrainz).
+- Walk On By – Leroy Van Dyke (catalogue): the catalogue says 1962; the recording used is from 2013 (found via ListenBrainz).
+- Speedy Gonzales – Pat Boone (catalogue): the catalogue says 1962; the recording used is from 1964 (found via ListenBrainz).
+- Cry to Me – Solomon Burke (catalogue): the catalogue says 1962; the recording used is from 1964 (found via ListenBrainz).
+- Surfin' Safari – The Beach Boys (catalogue): the catalogue says 1962; the recording used is from 1974 (found via ListenBrainz).
+- Cottonfields – Ace Cannon (catalogue): the catalogue says 1963; the recording used is from 2016 (found via ListenBrainz).
+- Detroit City – Bobby Bare (catalogue): the catalogue says 1963; the recording used is from 1999 (found via ListenBrainz).
+- Act Naturally – Buck Owens (catalogue): the catalogue says 1963; the recording used is from 1990 (found via ListenBrainz).
+- I Saw Linda Yesterday – Dickey Lee (catalogue): the catalogue says 1963; the recording used is from 2015 (found via ListenBrainz).
+- (You're the) Devil in Disguise – Elvis Presley (catalogue): the catalogue says 1963; the recording used is from 1968 (found via ListenBrainz).
+- Joshua Fit the Battle of Jericho – Elvis Presley (catalogue): the catalogue says 1963; the recording used is from 2025 (found via ListenBrainz).
+- Return to Sender – Elvis Presley (catalogue): the catalogue says 1963; the recording used is from 2002 (found via ListenBrainz).
+- Blame It on the Bossa Nova – Eydie Gormé (catalogue): the catalogue says 1963; the recording used is from 2002 (found via ListenBrainz).
+- L'amour s'en va – Françoise Hardy (catalogue): the catalogue says 1963; the recording used is from 2001 (found via ListenBrainz).
+- The Pink Panther Theme – Henry Mancini (catalogue): the catalogue says 1963; the recording used is from 1975 (found via ListenBrainz).
+- Lush Life – John Coltrane & Johnny Hartman (catalogue): the catalogue says 1963; the recording used is from 1975 (found via ListenBrainz).
+- Cupboard Love – John Leyton (catalogue): the catalogue says 1963; the recording used is from 1994 (found via ListenBrainz).
+- Stand Up – Michael Cox (catalogue): the catalogue says 1963; the recording used is from 2010 (found via ListenBrainz).
+- Hey Paula – Paul & Paula (catalogue): the catalogue says 1963; the recording used is from 1990 (found via ListenBrainz).
+- Tennessee Waltz – Alma Cogan (catalogue): the catalogue says 1964; the recording used is from 2006 (found via ListenBrainz).
+- Bonnie B – Jerry Lee Lewis (catalogue): the catalogue says 1964; the recording used is from 2020 (found via ListenBrainz).
+- The Sidewinder – Lee Morgan (catalogue): the catalogue says 1964; the recording used is from 1988 (found via ListenBrainz).
+- My Boy Lollipop – Millie Small (catalogue): the catalogue says 1964; the recording used is from 1967 (found via ListenBrainz).
+- Oh, Pretty Woman – Roy Orbison (catalogue): the catalogue says 1964; the recording used is from 2006 (found via ListenBrainz).
+- Suspicion – Terry Stafford (catalogue): the catalogue says 1964; the recording used is from 1994 (found via ListenBrainz).
+- Ain't She Sweet – The Beatles (catalogue): the catalogue says 1964; the recording used is from 1984 (found via ListenBrainz).
+- Have I the Right? – The Honeycombs (catalogue): the catalogue says 1964; the recording used is from 1993 (found via ListenBrainz).
+- The Birds and the Bees – Alma Cogan (catalogue): the catalogue says 1965; the recording used is from 1997 (found via ListenBrainz).
+- Yesterday Man – Chris Andrews (catalogue): the catalogue says 1965; the recording used is from 2019 (found via ListenBrainz).
+- Rescue Me – Fontella Bass (catalogue): the catalogue says 1965; the recording used is from 1999 (found via ListenBrainz).
+- Papa's Got a Brand New Bag – James Brown (catalogue): the catalogue says 1965; the recording used is from 1991 (found via ListenBrainz).
+- That's The Way – The Honeycombs (catalogue): the catalogue says 1965; the recording used is from 1993 (found via ListenBrainz).
+- The Last Time – The Rolling Stones (catalogue): the catalogue says 1965; the recording used is from 2023 (found via ListenBrainz).
+- Reach Out I'll Be There – Four Tops (catalogue): the catalogue says 1966; the recording used is from 1984 (found via ListenBrainz).
+- Hold On, I'm Comin' – Sam & Dave (catalogue): the catalogue says 1966; the recording used is from 1969 (found via ListenBrainz).
+- Bus Stop – The Hollies (catalogue): the catalogue says 1966; the recording used is from 1978 (found via ListenBrainz).
+- Footprints – Wayne Shorter (catalogue): the catalogue says 1966; the recording used is from 1988 (found via ListenBrainz).
+- Massachusetts – Bee Gees (catalogue): the catalogue says 1967; the recording used is from 1990 (found via ListenBrainz).
+- Excerpt from A Teenage Opera – Keith West (catalogue): the catalogue says 1967; the recording used is from 2021 (found via ListenBrainz).
+- San Francisco (Be Sure to Wear Flowers in Your Hair) – Scott McKenzie (catalogue): the catalogue says 1967; the recording used is from 2001 (found via ListenBrainz).
+- Miss Mac Baren – Tages (catalogue): the catalogue says 1967; the recording used is from 1994 (found via ListenBrainz).
+- On a Carousel – The Hollies (catalogue): the catalogue says 1967; the recording used is from 1978 (found via ListenBrainz).
+- A Little Bit Me, a Little Bit You – The Monkees (catalogue): the catalogue says 1967; the recording used is from 2001 (found via ListenBrainz).
+- The Girl I Knew Somewhere – The Monkees (catalogue): the catalogue says 1967; the recording used is from 2001 (found via ListenBrainz).
+- Lyckliga gatan – Anna-Lena Löfgren (catalogue): the catalogue says 1968; the recording used is from 1999 (found via ListenBrainz).
+- Spicks and Specks – Bee Gees (catalogue): the catalogue says 1968; the recording used is from 2012 (found via ListenBrainz).
+- Happy Birthday Sweet Sixteen – Flamingokvintetten (catalogue): the catalogue says 1968; the recording used is from 1989 (found via ListenBrainz).
+- Young Girl – Gary Puckett & The Union Gap (catalogue): the catalogue says 1968; the recording used is from 1992 (found via ListenBrainz).
+- Harper Valley PTA – Jeannie C. Riley (catalogue): the catalogue says 1968; the recording used is from 1978 (found via ListenBrainz).
+- Hold Me Tight – Johnny Nash (catalogue): the catalogue says 1968; the recording used is from 1991 (found via ListenBrainz).
+- Light My Fire – José Feliciano (catalogue): the catalogue says 1968; the recording used is from 1999 (found via ListenBrainz).
+- Little Arrows – Leapy Lee (catalogue): the catalogue says 1968; the recording used is from 1999 (found via ListenBrainz).
+- Those Were the Days – Mary Hopkin (catalogue): the catalogue says 1968; the recording used is from 2009 (found via ListenBrainz).
+- Mama Tried – Merle Haggard (catalogue): the catalogue says 1968; the recording used is from 1995 (found via ListenBrainz).
+- Do the Reggay – Toots & the Maytals (catalogue): the catalogue says 1968; the recording used is from 1996 (found via ListenBrainz).
+- One Way Ticket – Eleanor Bodel (catalogue): the catalogue says 1969; the recording used is from 2013 (found via ListenBrainz).
+- Keep On – Jerry Williams (catalogue): the catalogue says 1969; the recording used is from 1999 (found via ListenBrainz).
+- Wonderful World, Beautiful People – Jimmy Cliff (catalogue): the catalogue says 1969; the recording used is from 1995 (found via ListenBrainz).
+- Cupid – Johnny Nash (catalogue): the catalogue says 1969; the recording used is from 1991 (found via ListenBrainz).
+- Ruby, Don't Take Your Love to Town – Kenny Rogers (catalogue): the catalogue says 1969; the recording used is from 1977 (found via ListenBrainz).
+- Gunga gunga – Lasse Berghagen (catalogue): the catalogue says 1969; the recording used is from 2002 (found via ListenBrainz).
+- Okie from Muskogee – Merle Haggard (catalogue): the catalogue says 1969; the recording used is from 1994 (found via ListenBrainz).
+- Where Do You Go To (My Lovely)? – Peter Sarstedt (catalogue): the catalogue says 1969; the recording used is from 2007 (found via ListenBrainz).
+- Simple Song of Freedom – Tim Hardin (catalogue): the catalogue says 1969; the recording used is from 1996 (found via ListenBrainz).
+- Man ska leva för varandra – Trio me' Bumba (catalogue): the catalogue says 1969; the recording used is from 2017 (found via ListenBrainz).
+- Mitt sommarlov – Anita Hegerland (catalogue): the catalogue says 1970; the recording used is from 2016 (found via ListenBrainz).
+- Black Sabbath – Black Sabbath (catalogue): the catalogue says 1970; the recording used is from 2016 (found via ListenBrainz).
+- Pretty Belinda – Chris Andrews (catalogue): the catalogue says 1970; the recording used is from 2019 (found via ListenBrainz).
+- Move On Up – Curtis Mayfield (catalogue): the catalogue says 1970; the recording used is from 1992 (found via ListenBrainz).
+- Ain't No Sunshine – Ken Boothe (catalogue): the catalogue says 1970; the recording used is from 1987 (found via ListenBrainz).
+- Immigrant Song – Led Zeppelin (catalogue): the catalogue says 1970; the recording used is from 2023 (found via ListenBrainz).
+- Cracklin' Rosie – Neil Diamond (catalogue): the catalogue says 1970; the recording used is from 2014 (found via ListenBrainz).
+- Black Magic Woman – Santana (catalogue): the catalogue says 1970; the recording used is from 2007 (found via ListenBrainz).
+- Children of the Grave – Black Sabbath (catalogue): the catalogue says 1971; the recording used is from 2016 (found via ListenBrainz).
+- Sun Is Shining – Bob Marley & The Wailers (catalogue): the catalogue says 1971; the recording used is from 1978 (found via ListenBrainz).
+- Butterfly – Danyel Gérard (catalogue): the catalogue says 1971; the recording used is from 1975 (found via ListenBrainz).
+- Candida – Dawn (catalogue): the catalogue says 1971; the recording used is from 2013 (found via ListenBrainz).
+- Chirpy Chirpy Cheep Cheep – Middle of the Road (catalogue): the catalogue says 1971; the recording used is from 1989 (found via ListenBrainz).
+- Mamy Blue – Pop-Tops (catalogue): the catalogue says 1971; the recording used is from 2015 (found via ListenBrainz).
+- Use Me – Bill Withers (catalogue): the catalogue says 1972; the recording used is from 1994 (found via ListenBrainz).
+- Beautiful Sunday – Daniel Boone (catalogue): the catalogue says 1972; the recording used is from 2013 (found via ListenBrainz).
+- Money in My Pocket – Dennis Brown (catalogue): the catalogue says 1972; the recording used is from 1979 (found via ListenBrainz).
+- Popcorn – Hot Butter (catalogue): the catalogue says 1972; the recording used is from 2005 (found via ListenBrainz).
+- Mouldy Old Dough – Lieutenant Pigeon (catalogue): the catalogue says 1972; the recording used is from 2023 (found via ListenBrainz).
+- Hello-a – Mouth & MacNeal (catalogue): the catalogue says 1972; the recording used is from 2014 (found via ListenBrainz).
+- Sister Jane – New World (catalogue): the catalogue says 1972; the recording used is from 2020 (found via ListenBrainz).
+- En sång om frihet – Sven-Bertil Taube (catalogue): the catalogue says 1972; the recording used is from 1974 (found via ListenBrainz).
+- Help (Get Me Some Help) – Tony Ronald (catalogue): the catalogue says 1972; the recording used is from 1996 (found via ListenBrainz).
+- Stir It Up – Bob Marley & The Wailers (catalogue): the catalogue says 1973; the recording used is from 1984 (found via ListenBrainz).
+- Goodbye Yellow Brick Road – Elton John (catalogue): the catalogue says 1973; the recording used is from 1990 (found via ListenBrainz).
+- Cotton Jenny – Jerry Williams (catalogue): the catalogue says 1973; the recording used is from 1999 (found via ListenBrainz).
+- Mexico – Les Humphries Singers (catalogue): the catalogue says 1973; the recording used is from 1982 (found via ListenBrainz).
+- Love's Theme – Love Unlimited Orchestra (catalogue): the catalogue says 1973; the recording used is from 2009 (found via ListenBrainz).
+- Quimbara – Celia Cruz (catalogue): the catalogue says 1974; the recording used is from 2008 (found via ListenBrainz).
+- Kansas City – Les Humphries Singers (catalogue): the catalogue says 1974; the recording used is from 1982 (found via ListenBrainz).
+- Union Silver – Middle of the Road (catalogue): the catalogue says 1974; the recording used is from 2005 (found via ListenBrainz).
+- Tell Me Something Good – Rufus & Chaka Khan (catalogue): the catalogue says 1974; the recording used is from 1982 (found via ListenBrainz).
+- Paloma Blanca – George Baker Selection (catalogue): the catalogue says 1975; the recording used is from 2003 (found via ListenBrainz).
+- Lovin' You – Minnie Riperton (catalogue): the catalogue says 1975; the recording used is from 1993 (found via ListenBrainz).
+- I'm on Fire – 5000 Volts (catalogue): the catalogue says 1976; the recording used is from 2010 (found via ListenBrainz).
+- Boogie Nights – Heatwave (catalogue): the catalogue says 1976; the recording used is from 1990 (found via ListenBrainz).
+- Legalize It – Peter Tosh (catalogue): the catalogue says 1976; the recording used is from 1996 (found via ListenBrainz).
+- Baretta's Theme – Sammy Davis, Jr. (catalogue): the catalogue says 1976; the recording used is from 2021 (found via ListenBrainz).
+- Heaven Must Be Missing an Angel – Tavares (catalogue): the catalogue says 1976; the recording used is from 1994 (found via ListenBrainz).
+- Uptown Top Ranking – Althea & Donna (catalogue): the catalogue says 1977; the recording used is from 2012 (found via ListenBrainz).
+- Orgasm Addict – Buzzcocks (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
+- Everybody Dance – Chic (catalogue): the catalogue says 1977; the recording used is from 2016 (found via ListenBrainz).
+- Love Is in the Air – John Paul Young (catalogue): the catalogue says 1977; the recording used is from 2006 (found via ListenBrainz).
+- Ca plane pour moi – Plastic Bertrand (catalogue): the catalogue says 1977; the recording used is from 1998 (found via ListenBrainz).
+- Rockaway Beach – Ramones (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
+- Sheena Is a Punk Rocker – Ramones (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
+- Complete Control – The Clash (catalogue): the catalogue says 1977; the recording used is from 2000 (found via ListenBrainz).
+- White Riot – The Clash (catalogue): the catalogue says 1977; the recording used is from 2003 (found via ListenBrainz).
+- Oh Bondage Up Yours! – X-Ray Spex (catalogue): the catalogue says 1977; the recording used is from 2009 (found via ListenBrainz).
+- I Love the Nightlife (Disco 'Round) – Alicia Bridges (catalogue): the catalogue says 1978; the recording used is from 2001 (found via ListenBrainz).
+- Skateboard – Magnum Bonum (catalogue): the catalogue says 1978; the recording used is from 2008 (found via ListenBrainz).
+- Miss You – The Rolling Stones (catalogue): the catalogue says 1978; the recording used is from 2019 (found via ListenBrainz).
+- Knock on Wood – Amii Stewart (catalogue): the catalogue says 1979; the recording used is from 2022 (found via ListenBrainz).
+- Mary's Boy Child – Boney M. (catalogue): the catalogue says 1979; the recording used is from 1998 (found via ListenBrainz).
+- Relight My Fire – Dan Hartman (catalogue): the catalogue says 1979; the recording used is from 2003 (found via ListenBrainz).
+- One Way Ticket – Eruption (catalogue): the catalogue says 1979; the recording used is from 2010 (found via ListenBrainz).
+- Born to Be Alive – Patrick Hernandez (catalogue): the catalogue says 1979; the recording used is from 2016 (found via ListenBrainz).
+- He's the Greatest Dancer – Sister Sledge (catalogue): the catalogue says 1979; the recording used is from 1999 (found via ListenBrainz).
+- Lost in Music – Sister Sledge (catalogue): the catalogue says 1979; the recording used is from 2020 (found via ListenBrainz).
+- I Fought the Law – The Clash (catalogue): the catalogue says 1979; the recording used is from 2000 (found via ListenBrainz).
+- Pressure Drop – The Clash (catalogue): the catalogue says 1979; the recording used is from 2013 (found via ListenBrainz).
+- Smash It Up – The Damned (catalogue): the catalogue says 1979; the recording used is from 1987 (found via ListenBrainz).
+- Gangsters – The Specials (catalogue): the catalogue says 1979; the recording used is from 1992 (found via ListenBrainz).
+- In the Navy – Village People (catalogue): the catalogue says 1979; the recording used is from 1994 (found via ListenBrainz).
+- Mona Tumbas slim club – Ebba Grön (catalogue): the catalogue says 1980; the recording used is from 1987 (found via ListenBrainz).
+- Iron Maiden – Iron Maiden (catalogue): the catalogue says 1980; the recording used is from 1998 (found via ListenBrainz).
+- Atmosphere – Joy Division (catalogue): the catalogue says 1980; the recording used is from 2008 (found via ListenBrainz).
+- Last Caress – Misfits (catalogue): the catalogue says 1980; the recording used is from 1997 (found via ListenBrainz).
+- Mr. Crowley – Ozzy Osbourne (catalogue): the catalogue says 1980; the recording used is from 2014 (found via ListenBrainz).
+- Mirror in the Bathroom – The Beat (catalogue): the catalogue says 1980; the recording used is from 2023 (found via ListenBrainz).
+- Too Much Too Young – The Specials (catalogue): the catalogue says 1980; the recording used is from 1996 (found via ListenBrainz).
+- Hubba hubba zoot-zoot – Caramba (catalogue): the catalogue says 1981; the recording used is from 2011 (found via ListenBrainz).
+- Vill ha dig – Freestyle (catalogue): the catalogue says 1981; the recording used is from 1998 (found via ListenBrainz).
+- In The Air Tonight – Phil Collins (catalogue): the catalogue says 1981; the recording used is from 2002 (found via ListenBrainz).
+- Ghost Town – The Specials (catalogue): the catalogue says 1981; the recording used is from 2000 (found via ListenBrainz).
+- Två av oss – X-Models (catalogue): the catalogue says 1981; the recording used is from 2017 (found via ListenBrainz).
+- Cat People (Putting Out Fire) – David Bowie (catalogue): the catalogue says 1982; the recording used is from 2006 (found via ListenBrainz).
+- Fantasi – Freestyle (catalogue): the catalogue says 1982; the recording used is from 1990 (found via ListenBrainz).
+- I Love Rock 'n' Roll – Joan Jett & The Blackhearts (catalogue): the catalogue says 1982; the recording used is from 2010 (found via ListenBrainz).
+- Cambodia – Kim Wilde (catalogue): the catalogue says 1982; the recording used is from 2006 (found via ListenBrainz).
+- Rock the Casbah – The Clash (catalogue): the catalogue says 1982; the recording used is from 2003 (found via ListenBrainz).
+- Do You Really Want to Hurt Me – Culture Club (catalogue): the catalogue says 1983; the recording used is from 1989 (found via ListenBrainz).
+- Words – F.R. David (catalogue): the catalogue says 1983; the recording used is from 2012 (found via ListenBrainz).
+- The Trooper – Iron Maiden (catalogue): the catalogue says 1983; the recording used is from 1998 (found via ListenBrainz).
+- Sunshine Reggae – Laid Back (catalogue): the catalogue says 1983; the recording used is from 2007 (found via ListenBrainz).
+- Joey Killer – Magnus Uggla (catalogue): the catalogue says 1983; the recording used is from 1986 (found via ListenBrainz).
+- Ain't Nobody – Rufus & Chaka Khan (catalogue): the catalogue says 1983; the recording used is from 2017 (found via ListenBrainz).
+- This Charming Man – The Smiths (catalogue): the catalogue says 1983; the recording used is from 1992 (found via ListenBrainz).
+- Murderer – Barrington Levy (catalogue): the catalogue says 1984; the recording used is from 1993 (found via ListenBrainz).
+- Here I Come – Dennis Brown (catalogue): the catalogue says 1984; the recording used is from 1996 (found via ListenBrainz).
+- Say, Say, Say – Paul McCartney & Michael Jackson (catalogue): the catalogue says 1984; the recording used is from 1987 (found via ListenBrainz).
+- My Oh My – Slade (catalogue): the catalogue says 1984; the recording used is from 2007 (found via ListenBrainz).
+- I Want To Know What Love Is – Foreigner (catalogue): the catalogue says 1985; the recording used is from 2011 (found via ListenBrainz).
+- 19 – Paul Hardcastle (catalogue): the catalogue says 1985; the recording used is from 1996 (found via ListenBrainz).
+- Highwayman – The Highwaymen (catalogue): the catalogue says 1985; the recording used is from 2002 (found via ListenBrainz).
+- Bastards of Young – The Replacements (catalogue): the catalogue says 1985; the recording used is from 1987 (found via ListenBrainz).
+- Under Mi Sleng Teng – Wayne Smith (catalogue): the catalogue says 1985; the recording used is from 2006 (found via ListenBrainz).
+- (You Gotta) Fight for Your Right (To Party!) – Beastie Boys (catalogue): the catalogue says 1986; the recording used is from 1989 (found via ListenBrainz).
+- Jag och min far – Magnus Uggla (catalogue): the catalogue says 1986; the recording used is from 2013 (found via ListenBrainz).
+- Peace Sells – Megadeth (catalogue): the catalogue says 1986; the recording used is from 2005 (found via ListenBrainz).
+- Bad Boys – Inner Circle (catalogue): the catalogue says 1987; the recording used is from 2010 (found via ListenBrainz).
+- Varning på stan – Magnus Uggla (catalogue): the catalogue says 1987; the recording used is from 1997 (found via ListenBrainz).
+- Como la Flor – Selena (catalogue): the catalogue says 1987; the recording used is from 1992 (found via ListenBrainz).
+- Here I Go Again – Whitesnake (catalogue): the catalogue says 1987; the recording used is from 1994 (found via ListenBrainz).
+- Only One Woman – Alien (catalogue): the catalogue says 1988; the recording used is from 1993 (found via ListenBrainz).
+- Hand in Hand – Koreana (catalogue): the catalogue says 1988; the recording used is from 2024 (found via ListenBrainz).
+- Sarah – Mauro Scocco (catalogue): the catalogue says 1988; the recording used is from 2003 (found via ListenBrainz).
+- There She Goes – The La's (catalogue): the catalogue says 1988; the recording used is from 1990 (found via ListenBrainz).
+- Maybe We're About To Fall in Love – Tommy Nilsson (catalogue): the catalogue says 1988; the recording used is from 2001 (found via ListenBrainz).
+- Ride on Time – Black Box (catalogue): the catalogue says 1989; the recording used is from 2006 (found via ListenBrainz).
+- Volare – Gipsy Kings (catalogue): the catalogue says 1989; the recording used is from 2000 (found via ListenBrainz).
+- Did I Tell You – Jerry Williams (catalogue): the catalogue says 1989; the recording used is from 1999 (found via ListenBrainz).
+- Fools Gold – The Stone Roses (catalogue): the catalogue says 1989; the recording used is from 2009 (found via ListenBrainz).
+- Step On – Happy Mondays (catalogue): the catalogue says 1990; the recording used is from 1999 (found via ListenBrainz).
+- Om – Niklas Strömstedt (catalogue): the catalogue says 1990; the recording used is from 2008 (found via ListenBrainz).
+- Stand by Me – Seal (catalogue): the catalogue says 1990; the recording used is from 2008 (found via ListenBrainz).
+- Bro Hymn – Pennywise (catalogue): the catalogue says 1991; the recording used is from 1997 (found via ListenBrainz).
+- Iron Lion Zion – Bob Marley & The Wailers (catalogue): the catalogue says 1992; the recording used is from 2002 (found via ListenBrainz).
+- Jump – Kris Kross (catalogue): the catalogue says 1992; the recording used is from 1999 (found via ListenBrainz).
+- This Used to Be My Playground – Madonna (catalogue): the catalogue says 1992; the recording used is from 1995 (found via ListenBrainz).
+- To Be with You – Mr. Big (catalogue): the catalogue says 1992; the recording used is from 1996 (found via ListenBrainz).
+- Somebody Dance with Me – DJ Bobo (catalogue): the catalogue says 1993; the recording used is from 2002 (found via ListenBrainz).
+- Living on My Own – Freddie Mercury (catalogue): the catalogue says 1993; the recording used is from 2006 (found via ListenBrainz).
+- I Can See Clearly Now – Jimmy Cliff (catalogue): the catalogue says 1993; the recording used is from 1995 (found via ListenBrainz).
+- Two Princes – Spin Doctors (catalogue): the catalogue says 1993; the recording used is from 2004 (found via ListenBrainz).
+- Whoomp! (There It Is) – Tag Team (catalogue): the catalogue says 1993; the recording used is from 2002 (found via ListenBrainz).
+- Girls & Boys – Blur (catalogue): the catalogue says 1994; the recording used is from 2019 (found via ListenBrainz).
+- Return to Innocence – Enigma (catalogue): the catalogue says 1994; the recording used is from 2001 (found via ListenBrainz).
+- Creep – TLC (catalogue): the catalogue says 1994; the recording used is from 2010 (found via ListenBrainz).
+- Love Is All Around – Wet Wet Wet (catalogue): the catalogue says 1994; the recording used is from 2015 (found via ListenBrainz).
+- C.R.E.A.M. – Wu-Tang Clan (catalogue): the catalogue says 1994; the recording used is from 2002 (found via ListenBrainz).
+- Think Twice – Céline Dion (catalogue): the catalogue says 1995; the recording used is from 2008 (found via ListenBrainz).
+- Vill du bli min fru – Drängarna (catalogue): the catalogue says 1995; the recording used is from 2008 (found via ListenBrainz).
+- Insomnia – Faithless (catalogue): the catalogue says 1995; the recording used is from 2008 (found via ListenBrainz).
+- Tears Don't Lie – Mark 'Oh (catalogue): the catalogue says 1995; the recording used is from 2011 (found via ListenBrainz).
+- '74–'75 – The Connells (catalogue): the catalogue says 1995; the recording used is from 2016 (found via ListenBrainz).
+- No Woman, No Cry – Fugees (catalogue): the catalogue says 1996; the recording used is from 2006 (found via ListenBrainz).
+- Ready or Not – Fugees (catalogue): the catalogue says 1996; the recording used is from 2003 (found via ListenBrainz).
+- Tonight, Tonight – The Smashing Pumpkins (catalogue): the catalogue says 1996; the recording used is from 2001 (found via ListenBrainz).
+- How Do I Live – LeAnn Rimes (catalogue): the catalogue says 1997; the recording used is from 2003 (found via ListenBrainz).
+- Bailando – Paradisio (catalogue): the catalogue says 1997; the recording used is from 2013 (found via ListenBrainz).
+- Do You Know (What It Takes) – Robyn (catalogue): the catalogue says 1997; the recording used is from 1995 (found via ListenBrainz).
+- Hypnotize – The Notorious B.I.G. (catalogue): the catalogue says 1997; the recording used is from 2021 (found via ListenBrainz).
+- 9PM (Till I Come) – ATB (catalogue): the catalogue says 1998; the recording used is from 2005 (found via ListenBrainz).
+- Hard Knock Life (Ghetto Anthem) – Jay-Z (catalogue): the catalogue says 1998; the recording used is from 2010 (found via ListenBrainz).
+- Mamma Mia – A-Teens (catalogue): the catalogue says 1999; the recording used is from 2004 (found via ListenBrainz).
+- Turn Around – Phats & Small (catalogue): the catalogue says 1999; the recording used is from 2019 (found via ListenBrainz).
+- Kernkraft 400 – Zombie Nation (catalogue): the catalogue says 1999; the recording used is from 2006 (found via ListenBrainz).
+- Halo – Martin O'Donnell, Michael Salvatori (catalogue): the catalogue says 2001; the recording used is from 2010 (found via ListenBrainz).
+- The Centre of the Heart – Roxette (catalogue): the catalogue says 2001; the recording used is from 2005 (found via ListenBrainz).
+- Gimme the Light – Sean Paul (catalogue): the catalogue says 2002; the recording used is from 2011 (found via ListenBrainz).
+- Tu es foutu – In-Grid (catalogue): the catalogue says 2003; the recording used is from 2011 (found via ListenBrainz).
+- Like Glue – Sean Paul (catalogue): the catalogue says 2003; the recording used is from 2018 (found via ListenBrainz).
+- Supply and Demand – The Hives (catalogue): the catalogue says 2004; the recording used is from 2000 (found via ListenBrainz).
+- Burn – Usher (catalogue): the catalogue says 2004; the recording used is from 2024 (found via ListenBrainz).
+- Right Here, Right Now (My Heart Belongs To You) – Agnes (catalogue): the catalogue says 2005; the recording used is from 2013 (found via ListenBrainz).
+- Dale Don Dale – Don Omar (catalogue): the catalogue says 2005; the recording used is from 2019 (found via ListenBrainz).
+- Put Your Hands Up for Detroit – Fedde Le Grand (catalogue): the catalogue says 2006; the recording used is from 2014 (found via ListenBrainz).
+- Heroes – Helena Paparizou (catalogue): the catalogue says 2006; the recording used is from 2011 (found via ListenBrainz).
+- Måndagsbarn – Veronica Maggio (catalogue): the catalogue says 2006; the recording used is from 2008 (found via ListenBrainz).
+- Do You Love Me? – Amanda Jenssen (catalogue): the catalogue says 2008; the recording used is from 2015 (found via ListenBrainz).
+- Swedish Pagans – Sabaton (catalogue): the catalogue says 2008; the recording used is from 2010 (found via ListenBrainz).
+- Hold You – Gyptian (catalogue): the catalogue says 2010; the recording used is from 2012 (found via ListenBrainz).
+- Black Fender – Hans Edler (catalogue): the catalogue says 2010; the recording used is from 2012 (found via ListenBrainz).
+- We No Speak Americano – Yolanda Be Cool & DCUP (catalogue): the catalogue says 2010; the recording used is from 2015 (found via ListenBrainz).
+- Ai Se Eu Te Pego! – Michel Teló (catalogue): the catalogue says 2012; the recording used is from 2019 (found via ListenBrainz).
+- Din soldat – Albin feat. Kristin Amparo (catalogue): the catalogue says 2014; the recording used is from 2020 (found via ListenBrainz).
+- 17 år – Veronica Maggio (catalogue): the catalogue says 2016; the recording used is from 2008 (found via ListenBrainz).
+- Meant to Be – Bebe Rexha & Florida Georgia Line (catalogue): the catalogue says 2017; the recording used is from 2022 (found via ListenBrainz).
+- End of Beginning – Djo (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
+- My Foolish Heart – Billy Eckstine (catalogue): the catalogue says 1950; the recording used is from 1994 (found via ListenBrainz).
+- Bewitched – Gordon Jenkins (catalogue): the catalogue says 1950; the recording used is from 2013 (found via ListenBrainz).
+- My Foolish Heart – Gordon Jenkins (catalogue): the catalogue says 1950; the recording used is from 2013 (found via ListenBrainz).
+- Third Man Theme – Guy Lombardo (catalogue): the catalogue says 1950; the recording used is from 1996 (found via ListenBrainz).
+- I'll Never Be Free – Kay Starr & Tennessee Ernie Ford (catalogue): the catalogue says 1950; the recording used is from 2010 (found via ListenBrainz).
+- All My Love – Patti Page (catalogue): the catalogue says 1950; the recording used is from 1991 (found via ListenBrainz).
+- Hoop-Dee-Doo – Perry Como & The Fontane Sisters with Mitchell Ayres (catalogue): the catalogue says 1950; the recording used is from 1993 (found via ListenBrainz).
+- Chattanoogie Shoe Shine Boy – Red Foley (catalogue): the catalogue says 1950; the recording used is from 2011 (found via ListenBrainz).
+- Harbor Lights – Sammy Kaye (catalogue): the catalogue says 1950; the recording used is from 2011 (found via ListenBrainz).
+- I Apologize – Billy Eckstine (catalogue): the catalogue says 1951; the recording used is from 1994 (found via ListenBrainz).
+- Aba Daba Honeymoon – Debbie Reynolds & Carleton Carpenter with Georgie Stoll (catalogue): the catalogue says 1951; the recording used is from 1958 (found via ListenBrainz).
+- Down Yonder – Del Wood (catalogue): the catalogue says 1951; the recording used is from 2009 (found via ListenBrainz).
+- Rose, Rose, I Love You – Frankie Laine and The Norman Luboff Choir with Paul Weston (catalogue): the catalogue says 1951; the recording used is from 1955 (found via ListenBrainz).
+- My Heart Cries for You – Guy Mitchell & Mitch Miller (catalogue): the catalogue says 1951; the recording used is from 1965 (found via ListenBrainz).
+- My Truly, Truly Fair – Guy Mitchell & Mitch Miller (catalogue): the catalogue says 1951; the recording used is from 1984 (found via ListenBrainz).
+- Because of You – Les Baxter (catalogue): the catalogue says 1951; the recording used is from 1960 (found via ListenBrainz).
+- The Loveliest Night of the Year – Mario Lanza (catalogue): the catalogue says 1951; the recording used is from 1976 (found via ListenBrainz).
+- You're Just in Love – Perry Como & The Fontane Sisters with Mitchell Ayres (catalogue): the catalogue says 1951; the recording used is from 2008 (found via ListenBrainz).
+- Come On-a My House – Rosemary Clooney (catalogue): the catalogue says 1951; the recording used is from 1999 (found via ListenBrainz).
+- (It's No) Sin – The Four Aces (catalogue): the catalogue says 1951; the recording used is from 2008 (found via ListenBrainz).
+- Sound Off – Vaughn Monroe (catalogue): the catalogue says 1951; the recording used is from 2006 (found via ListenBrainz).
+- Here in My Heart – Al Martino (catalogue): the catalogue says 1952; the recording used is from 2000 (found via ListenBrainz).
+- High Noon – Frankie Laine (catalogue): the catalogue says 1952; the recording used is from 1958 (found via ListenBrainz).
+- Feet Up (Pat Him on the Po-Po) – Guy Mitchell (catalogue): the catalogue says 1952; the recording used is from 1984 (found via ListenBrainz).
+- Cry – Johnnie Ray & The Four Lads (catalogue): the catalogue says 1952; the recording used is from 1960 (found via ListenBrainz).
+- Please, Mr. Sun – Johnnie Ray & The Four Lads (catalogue): the catalogue says 1952; the recording used is from 1991 (found via ListenBrainz).
+- The Little White Cloud That Cried – Johnnie Ray & The Four Lads (catalogue): the catalogue says 1952; the recording used is from 1989 (found via ListenBrainz).
+- Comes A-Long A-Love – Kay Starr (catalogue): the catalogue says 1952; the recording used is from 1964 (found via ListenBrainz).
+- Wheel of Fortune – Kay Starr (catalogue): the catalogue says 1952; the recording used is from 1964 (found via ListenBrainz).
+- Blue Tango – Leroy Anderson (catalogue): the catalogue says 1952; the recording used is from 1988 (found via ListenBrainz).
+- Because You're Mine – Mario Lanza (catalogue): the catalogue says 1952; the recording used is from 1976 (found via ListenBrainz).
+- I Went to Your Wedding – Patti Page (catalogue): the catalogue says 1952; the recording used is from 1960 (found via ListenBrainz).
+- Botch-a-Me (Ba-Ba-Baciami Piccina) – Rosemary Clooney (catalogue): the catalogue says 1952; the recording used is from 2004 (found via ListenBrainz).
+- Trying – The Hilltoppers (catalogue): the catalogue says 1952; the recording used is from 1955 (found via ListenBrainz).
+- The Glow-Worm – The Mills Brothers and Hal McIntyre (catalogue): the catalogue says 1952; the recording used is from 1992 (found via ListenBrainz).
+- Now – Al Martino (catalogue): the catalogue says 1953; the recording used is from 2005 (found via ListenBrainz).
+- Answer Me – David Whitfield (catalogue): the catalogue says 1953; the recording used is from 2005 (found via ListenBrainz).
+- Poppa Piccolino – Diana Decker (catalogue): the catalogue says 1953; the recording used is from 2002 (found via ListenBrainz).
+- Oh Mein Papa – Eddie Calvert (catalogue): the catalogue says 1953; the recording used is from 1975 (found via ListenBrainz).
+- Downhearted – Eddie Fisher (catalogue): the catalogue says 1953; the recording used is from 2000 (found via ListenBrainz).
+- Ebb Tide – Frank Chacksfield (catalogue): the catalogue says 1953; the recording used is from 2008 (found via ListenBrainz).
+- Terry's Theme from Limelight – Frank Chacksfield (catalogue): the catalogue says 1953; the recording used is from 2017 (found via ListenBrainz).
+- Answer Me – Frankie Laine (catalogue): the catalogue says 1953; the recording used is from 1958 (found via ListenBrainz).
+- Hey Joe! – Frankie Laine (catalogue): the catalogue says 1953; the recording used is from 1989 (found via ListenBrainz).
+- Where the Winds Blow – Frankie Laine (catalogue): the catalogue says 1953; the recording used is from 2004 (found via ListenBrainz).
+- Look at That Girl – Guy Mitchell (catalogue): the catalogue says 1953; the recording used is from 2012 (found via ListenBrainz).
+- Pretty Little Black Eyed Susie – Guy Mitchell (catalogue): the catalogue says 1953; the recording used is from 1984 (found via ListenBrainz).
+- She Wears Red Feathers – Guy Mitchell (catalogue): the catalogue says 1953; the recording used is from 1984 (found via ListenBrainz).
+- I Saw Mommy Kissing Santa Claus – Jimmy Boyd (catalogue): the catalogue says 1953; the recording used is from 1999 (found via ListenBrainz).
+- Eh, Cumpari! – Julius La Rosa (catalogue): the catalogue says 1953; the recording used is from 1956 (found via ListenBrainz).
+- Crying in the Chapel – June Valli (catalogue): the catalogue says 1953; the recording used is from 1988 (found via ListenBrainz).
+- April in Portugal – Les Baxter (catalogue): the catalogue says 1953; the recording used is from 1957 (found via ListenBrainz).
+- (How Much Is) That Doggie in the Window? – Lita Roza (catalogue): the catalogue says 1953; the recording used is from 2000 (found via ListenBrainz).
+- (How Much Is) That Doggie in the Window? – Patti Page (catalogue): the catalogue says 1953; the recording used is from 1960 (found via ListenBrainz).
+- Oh – Pee Wee Hunt (catalogue): the catalogue says 1953; the recording used is from 2011 (found via ListenBrainz).
+- Don't Let the Stars Get in Your Eyes – Perry Como (catalogue): the catalogue says 1953; the recording used is from 1975 (found via ListenBrainz).
+- Say You're Mine Again – Perry Como (catalogue): the catalogue says 1953; the recording used is from 1999 (found via ListenBrainz).
+- Dragnet – Ray Anthony (catalogue): the catalogue says 1953; the recording used is from 1956 (found via ListenBrainz).
+- Ruby – Richard Hayman (catalogue): the catalogue says 1953; the recording used is from 1981 (found via ListenBrainz).
+- P.S. I Love You – The Hilltoppers (catalogue): the catalogue says 1953; the recording used is from 1955 (found via ListenBrainz).
+- Let's Have a Party – Winifred Atwell (catalogue): the catalogue says 1953; the recording used is from 2000 (found via ListenBrainz).
+- Hernando's Hideaway – Archie Bleyer (catalogue): the catalogue says 1954; the recording used is from 2018 (found via ListenBrainz).
+- Friends and Neighbours – Billy Cotton & His Band (catalogue): the catalogue says 1954; the recording used is from 2013 (found via ListenBrainz).
+- Rags to Riches – David Whitfield (catalogue): the catalogue says 1954; the recording used is from 2005 (found via ListenBrainz).
+- Santo Natale (Merry Christmas) – David Whitfield (catalogue): the catalogue says 1954; the recording used is from 2005 (found via ListenBrainz).
+- That's Amore – Dean Martin (catalogue): the catalogue says 1954; the recording used is from 1989 (found via ListenBrainz).
+- Hold My Hand – Don Cornell (catalogue): the catalogue says 1954; the recording used is from 2007 (found via ListenBrainz).
+- If I Give My Heart to You – Doris Day (catalogue): the catalogue says 1954; the recording used is from 2023 (found via ListenBrainz).
+- Three Coins in the Fountain – Frank Sinatra (catalogue): the catalogue says 1954; the recording used is from 1964 (found via ListenBrainz).
+- Young at Heart – Frank Sinatra (catalogue): the catalogue says 1954; the recording used is from 1963 (found via ListenBrainz).
+- The Happy Wanderer – Frank Weir (catalogue): the catalogue says 1954; the recording used is from 2023 (found via ListenBrainz).
+- Blowing Wild (The Ballad of Black Gold) – Frankie Laine (catalogue): the catalogue says 1954; the recording used is from 2022 (found via ListenBrainz).
+- My Friend – Frankie Laine (catalogue): the catalogue says 1954; the recording used is from 2004 (found via ListenBrainz).
+- The Kid's Last Fight – Frankie Laine (catalogue): the catalogue says 1954; the recording used is from 1989 (found via ListenBrainz).
+- Cloud Lucky Seven – Guy Mitchell (catalogue): the catalogue says 1954; the recording used is from 1984 (found via ListenBrainz).
+- If I Give My Heart to You – Joan Regan (catalogue): the catalogue says 1954; the recording used is from 2022 (found via ListenBrainz).
+- Such a Night – Johnnie Ray (catalogue): the catalogue says 1954; the recording used is from 1960 (found via ListenBrainz).
+- If You Love Me (Really Love Me) – Kay Starr (catalogue): the catalogue says 1954; the recording used is from 1991 (found via ListenBrainz).
+- In the Chapel in the Moonlight – Kitty Kallen (catalogue): the catalogue says 1954; the recording used is from 2010 (found via ListenBrainz).
+- Smile – Nat King Cole (catalogue): the catalogue says 1954; the recording used is from 1961 (found via ListenBrainz).
+- Don't Laugh at Me ('cause I'm a Fool) – Norman Wisdom (catalogue): the catalogue says 1954; the recording used is from 2003 (found via ListenBrainz).
+- Changing Partners – Patti Page (catalogue): the catalogue says 1954; the recording used is from 1960 (found via ListenBrainz).
+- Cross Over the Bridge – Patti Page (catalogue): the catalogue says 1954; the recording used is from 1960 (found via ListenBrainz).
+- Idle Gossip – Perry Como (catalogue): the catalogue says 1954; the recording used is from 2009 (found via ListenBrainz).
+- Papa Loves Mambo – Perry Como (catalogue): the catalogue says 1954; the recording used is from 1975 (found via ListenBrainz).
+- Heartbeat – Ruby Murray (catalogue): the catalogue says 1954; the recording used is from 1997 (found via ListenBrainz).
+- Stranger in Paradise – The Four Aces (catalogue): the catalogue says 1954; the recording used is from 2001 (found via ListenBrainz).
+- (Oh Baby Mine) I Get So Lonely – The Four Knights (catalogue): the catalogue says 1954; the recording used is from 1957 (found via ListenBrainz).
+- The Little Shoemaker – The Gaylords (catalogue): the catalogue says 1954; the recording used is from 2009 (found via ListenBrainz).
+- Stranger in Paradise – Tony Bennett (catalogue): the catalogue says 1954; the recording used is from 1962 (found via ListenBrainz).
+- Here – Tony Martin (catalogue): the catalogue says 1954; the recording used is from 2001 (found via ListenBrainz).
+- Let's Have Another Party – Winifred Atwell (catalogue): the catalogue says 1954; the recording used is from 2000 (found via ListenBrainz).
+- Unchained Melody – Al Hibbler (catalogue): the catalogue says 1955; the recording used is from 2012 (found via ListenBrainz).
+- Dreamboat – Alma Cogan (catalogue): the catalogue says 1955; the recording used is from 1997 (found via ListenBrainz).
+- Melody of Love – Billy Vaughn (catalogue): the catalogue says 1955; the recording used is from 1957 (found via ListenBrainz).
+- Ev'rywhere – David Whitfield (catalogue): the catalogue says 1955; the recording used is from 2005 (found via ListenBrainz).
+- Cherry Pink (and Apple Blossom White) – Eddie Calvert (catalogue): the catalogue says 1955; the recording used is from 1975 (found via ListenBrainz).
+- The Ballad of Davy Crockett – Fess Parker (catalogue): the catalogue says 1955; the recording used is from 1989 (found via ListenBrainz).
+- Learnin' the Blues – Frank Sinatra (catalogue): the catalogue says 1955; the recording used is from 1995 (found via ListenBrainz).
+- Tweedle Dee – Georgia Gibbs (catalogue): the catalogue says 1955; the recording used is from 2006 (found via ListenBrainz).
+- Unchained Melody – Les Baxter (catalogue): the catalogue says 1955; the recording used is from 1957 (found via ListenBrainz).
+- Meet Me on the Corner – Max Bygraves (catalogue): the catalogue says 1955; the recording used is from 2000 (found via ListenBrainz).
+- The Yellow Rose of Texas – Mitch Miller (catalogue): the catalogue says 1955; the recording used is from 2012 (found via ListenBrainz).
+- A Blossom Fell – Nat King Cole (catalogue): the catalogue says 1955; the recording used is from 1961 (found via ListenBrainz).
+- Ain't That a Shame – Pat Boone (catalogue): the catalogue says 1955; the recording used is from 1964 (found via ListenBrainz).
+- Autumn Leaves – Roger Williams (catalogue): the catalogue says 1955; the recording used is from 1998 (found via ListenBrainz).
+- Mambo Italiano – Rosemary Clooney & The Mellomen (catalogue): the catalogue says 1955; the recording used is from 1989 (found via ListenBrainz).
+- Evermore – Ruby Murray (catalogue): the catalogue says 1955; the recording used is from 1997 (found via ListenBrainz).
+- Softly, Softly – Ruby Murray (catalogue): the catalogue says 1955; the recording used is from 1997 (found via ListenBrainz).
+- Rose Marie – Slim Whitman (catalogue): the catalogue says 1955; the recording used is from 2000 (found via ListenBrainz).
+- Give Me Your Word – Tennessee Ernie Ford (catalogue): the catalogue says 1955; the recording used is from 1998 (found via ListenBrainz).
+- The Ballad of Davy Crockett – Tennessee Ernie Ford (catalogue): the catalogue says 1955; the recording used is from 1991 (found via ListenBrainz).
+- The Naughty Lady of Shady Lane – The Ames Brothers (catalogue): the catalogue says 1955; the recording used is from 2006 (found via ListenBrainz).
+- Hearts of Stone – The Fontane Sisters (catalogue): the catalogue says 1955; the recording used is from 2020 (found via ListenBrainz).
+- Love Is a Many-Splendored Thing – The Four Aces (catalogue): the catalogue says 1955; the recording used is from 2006 (found via ListenBrainz).
+- Moments to Remember – The Four Lads (catalogue): the catalogue says 1955; the recording used is from 2008 (found via ListenBrainz).
+- Sincerely – The McGuire Sisters (catalogue): the catalogue says 1955; the recording used is from 2000 (found via ListenBrainz).
+- Lay Down Your Arms – Anne Shelton (catalogue): the catalogue says 1956; the recording used is from 1960 (found via ListenBrainz).
+- Honky Tonk – Bill Doggett (catalogue): the catalogue says 1956; the recording used is from 2013 (found via ListenBrainz).
+- My September Love – David Whitfield (catalogue): the catalogue says 1956; the recording used is from 2010 (found via ListenBrainz).
+- Band of Gold – Don Cherry (catalogue): the catalogue says 1956; the recording used is from 2013 (found via ListenBrainz).
+- Que Sera, Sera (Whatever Will Be, Will Be) – Doris Day (catalogue): the catalogue says 1956; the recording used is from 2008 (found via ListenBrainz).
+- Canadian Sunset – Eddie Heywood & Hugo Winterhalter (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- Don't Be Cruel – Elvis Presley (catalogue): the catalogue says 1956; the recording used is from 1958 (found via ListenBrainz).
+- Hound Dog – Elvis Presley (catalogue): the catalogue says 1956; the recording used is from 1958 (found via ListenBrainz).
+- I Want You, I Need You, I Love You – Elvis Presley (catalogue): the catalogue says 1956; the recording used is from 1958 (found via ListenBrainz).
+- I'm in Love Again – Fats Domino (catalogue): the catalogue says 1956; the recording used is from 1959 (found via ListenBrainz).
+- (Love Is) The Tender Trap – Frank Sinatra (catalogue): the catalogue says 1956; the recording used is from 1995 (found via ListenBrainz).
+- Love and Marriage – Frank Sinatra (catalogue): the catalogue says 1956; the recording used is from 1995 (found via ListenBrainz).
+- A Woman in Love – Frankie Laine (catalogue): the catalogue says 1956; the recording used is from 2011 (found via ListenBrainz).
+- Why Do Fools Fall in Love – Frankie Lymon and the Teenagers (catalogue): the catalogue says 1956; the recording used is from 2012 (found via ListenBrainz).
+- The Green Door – Frankie Vaughan (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- The Wayward Wind – Gogi Grant (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- Singing the Blues – Guy Mitchell (catalogue): the catalogue says 1956; the recording used is from 1984 (found via ListenBrainz).
+- Green Door – Jim Lowe (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- Just Walkin' in the Rain – Johnnie Ray (catalogue): the catalogue says 1956; the recording used is from 1989 (found via ListenBrainz).
+- (The) Rock and Roll Waltz – Kay Starr (catalogue): the catalogue says 1956; the recording used is from 2010 (found via ListenBrainz).
+- The Poor People of Paris – Les Baxter (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- I'll Be Home – Pat Boone (catalogue): the catalogue says 1956; the recording used is from 2008 (found via ListenBrainz).
+- Allegheny Moon – Patti Page (catalogue): the catalogue says 1956; the recording used is from 1960 (found via ListenBrainz).
+- Hot Diggity (Dog Ziggity Boom) – Perry Como (catalogue): the catalogue says 1956; the recording used is from 1975 (found via ListenBrainz).
+- More – Perry Como (catalogue): the catalogue says 1956; the recording used is from 1999 (found via ListenBrainz).
+- No Other Love – Ronnie Hilton (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- No, Not Much – The Four Lads (catalogue): the catalogue says 1956; the recording used is from 2008 (found via ListenBrainz).
+- Standing on the Corner – The Four Lads (catalogue): the catalogue says 1956; the recording used is from 2008 (found via ListenBrainz).
+- Ying Tong Song – The Goons (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- (You've Got) The Magic Touch – The Platters (catalogue): the catalogue says 1956; the recording used is from 1966 (found via ListenBrainz).
+- The Great Pretender – The Platters (catalogue): the catalogue says 1956; the recording used is from 1964 (found via ListenBrainz).
+- Walk Hand in Hand – Tony Martin (catalogue): the catalogue says 1956; the recording used is from 2006 (found via ListenBrainz).
+- The Poor People of Paris – Winifred Atwell (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
+- Party Doll – Buddy Knox (catalogue): the catalogue says 1957; the recording used is from 1992 (found via ListenBrainz).
+- Butterfly – Charlie Gracie (catalogue): the catalogue says 1957; the recording used is from 2008 (found via ListenBrainz).
+- School Days – Chuck Berry (catalogue): the catalogue says 1957; the recording used is from 1991 (found via ListenBrainz).
+- Party – Elvis Presley (catalogue): the catalogue says 1957; the recording used is from 2012 (found via ListenBrainz).
+- I'm Walkin' – Fats Domino (catalogue): the catalogue says 1957; the recording used is from 1959 (found via ListenBrainz).
+- Gone – Ferlin Husky (catalogue): the catalogue says 1957; the recording used is from 1966 (found via ListenBrainz).
+- All the Way – Frank Sinatra (catalogue): the catalogue says 1957; the recording used is from 1963 (found via ListenBrainz).
+- Chicago – Frank Sinatra (catalogue): the catalogue says 1957; the recording used is from 2015 (found via ListenBrainz).
+- The Garden of Eden – Frankie Vaughan (catalogue): the catalogue says 1957; the recording used is from 2008 (found via ListenBrainz).
+- Dark Moon – Gale Storm (catalogue): the catalogue says 1957; the recording used is from 2000 (found via ListenBrainz).
+- Knee Deep in the Blues – Guy Mitchell (catalogue): the catalogue says 1957; the recording used is from 1984 (found via ListenBrainz).
+- Rock-a-Billy – Guy Mitchell (catalogue): the catalogue says 1957; the recording used is from 1965 (found via ListenBrainz).
+- Day-O (The Banana Boat Song) – Harry Belafonte (catalogue): the catalogue says 1957; the recording used is from 2015 (found via ListenBrainz).
+- Island in the Sun – Harry Belafonte (catalogue): the catalogue says 1957; the recording used is from 2005 (found via ListenBrainz).
+- Whole Lotta Shakin' Goin On – Jerry Lee Lewis (catalogue): the catalogue says 1957; the recording used is from 2010 (found via ListenBrainz).
+- Be My Girl – Jim Dale (catalogue): the catalogue says 1957; the recording used is from 2010 (found via ListenBrainz).
+- So Rare – Jimmy Dorsey (catalogue): the catalogue says 1957; the recording used is from 2006 (found via ListenBrainz).
+- Chances Are – Johnny Mathis (catalogue): the catalogue says 1957; the recording used is from 1989 (found via ListenBrainz).
+- Ma! He's Making Eyes at Me – Johnny Otis & His Orchestra with Marie Adams (catalogue): the catalogue says 1957; the recording used is from 2011 (found via ListenBrainz).
+- Long Tall Sally – Little Richard (catalogue): the catalogue says 1957; the recording used is from 1969 (found via ListenBrainz).
+- A White Sport Coat (and a Pink Carnation) – Marty Robbins (catalogue): the catalogue says 1957; the recording used is from 1960 (found via ListenBrainz).
+- Send for Me – Nat King Cole (catalogue): the catalogue says 1957; the recording used is from 1961 (found via ListenBrainz).
+- I Love You Baby – Paul Anka (catalogue): the catalogue says 1957; the recording used is from 1988 (found via ListenBrainz).
+- A Teenager's Romance – Ricky Nelson (catalogue): the catalogue says 1957; the recording used is from 2000 (found via ListenBrainz).
+- We Will Make Love – Russ Hamilton (catalogue): the catalogue says 1957; the recording used is from 2015 (found via ListenBrainz).
+- Young Love – Sonny James (catalogue): the catalogue says 1957; the recording used is from 1959 (found via ListenBrainz).
+- Young Love – Tab Hunter (catalogue): the catalogue says 1957; the recording used is from 1961 (found via ListenBrainz).
+- Searchin' – The Coasters (catalogue): the catalogue says 1957; the recording used is from 1971 (found via ListenBrainz).
+- That'll Be the Day – The Crickets (catalogue): the catalogue says 1957; the recording used is from 1960 (found via ListenBrainz).
+- Come Go with Me – The Del-Vikings (catalogue): the catalogue says 1957; the recording used is from 1982 (found via ListenBrainz).
+- Little Darlin' – The Diamonds (catalogue): the catalogue says 1957; the recording used is from 1988 (found via ListenBrainz).
+- Bye Bye Love – The Everly Brothers (catalogue): the catalogue says 1957; the recording used is from 1964 (found via ListenBrainz).
+- Move It – Cliff Richard & The Drifters (catalogue): the catalogue says 1958; the recording used is from 2012 (found via ListenBrainz).
+- Carolina Moon – Connie Francis (catalogue): the catalogue says 1958; the recording used is from 2025 (found via ListenBrainz).
+- Stupid Cupid – Connie Francis (catalogue): the catalogue says 1958; the recording used is from 1963 (found via ListenBrainz).
+- Return to Me – Dean Martin (catalogue): the catalogue says 1958; the recording used is from 1996 (found via ListenBrainz).
+- Volare (Nel blu, dipinto di blu) – Dean Martin (catalogue): the catalogue says 1958; the recording used is from 1996 (found via ListenBrainz).
+- The Day the Rains Came – Jane Morgan (catalogue): the catalogue says 1958; the recording used is from 2013 (found via ListenBrainz).
+- Just a Dream – Jimmy Clanton (catalogue): the catalogue says 1958; the recording used is from 1962 (found via ListenBrainz).
+- He's Got the Whole World in His Hands – Laurie London (catalogue): the catalogue says 1958; the recording used is from 2010 (found via ListenBrainz).
+- Tears on My Pillow – Little Anthony and the Imperials (catalogue): the catalogue says 1958; the recording used is from 2008 (found via ListenBrainz).
+- Tom Dooley – Lonnie Donegan (catalogue): the catalogue says 1958; the recording used is from 1992 (found via ListenBrainz).
+- Hoots Mon – Lord Rockingham's XI (catalogue): the catalogue says 1958; the recording used is from 2010 (found via ListenBrainz).
+- Come prima – Marino Marini & His Quartet (catalogue): the catalogue says 1958; the recording used is from 1960 (found via ListenBrainz).
+- Whole Lotta Woman – Marvin Rainwater (catalogue): the catalogue says 1958; the recording used is from 2010 (found via ListenBrainz).
+- Stairway of Love – Michael Holliday (catalogue): the catalogue says 1958; the recording used is from 1994 (found via ListenBrainz).
+- The Story of My Life – Michael Holliday (catalogue): the catalogue says 1958; the recording used is from 1997 (found via ListenBrainz).
+- Do I Like It – Nat King Cole (catalogue): the catalogue says 1958; the recording used is from 2022 (found via ListenBrainz).
+- Looking Back – Nat King Cole (catalogue): the catalogue says 1958; the recording used is from 1961 (found via ListenBrainz).
+- Catch a Falling Star – Perry Como (catalogue): the catalogue says 1958; the recording used is from 1993 (found via ListenBrainz).
+- Magic Moments – Perry Como (catalogue): the catalogue says 1958; the recording used is from 1993 (found via ListenBrainz).
+- The Purple People Eater – Sheb Wooley (catalogue): the catalogue says 1958; the recording used is from 1997 (found via ListenBrainz).
+- Yakety Yak – The Coasters (catalogue): the catalogue says 1958; the recording used is from 1971 (found via ListenBrainz).
+- All I Have to Do Is Dream – The Everly Brothers (catalogue): the catalogue says 1958; the recording used is from 1964 (found via ListenBrainz).
+- Bird Dog – The Everly Brothers (catalogue): the catalogue says 1958; the recording used is from 1964 (found via ListenBrainz).
+- Claudette – The Everly Brothers (catalogue): the catalogue says 1958; the recording used is from 2000 (found via ListenBrainz).
+- Devoted to You – The Everly Brothers (catalogue): the catalogue says 1958; the recording used is from 1964 (found via ListenBrainz).
+- Big Man – The Four Preps (catalogue): the catalogue says 1958; the recording used is from 2007 (found via ListenBrainz).
+- Tom Dooley – The Kingston Trio (catalogue): the catalogue says 1958; the recording used is from 1988 (found via ListenBrainz).
+- Sugartime – The McGuire Sisters (catalogue): the catalogue says 1958; the recording used is from 2000 (found via ListenBrainz).
+- Book of Love – The Monotones (catalogue): the catalogue says 1958; the recording used is from 2006 (found via ListenBrainz).
+- Twilight Time – The Platters (catalogue): the catalogue says 1958; the recording used is from 1978 (found via ListenBrainz).
+- Short Shorts – The Royal Teens (catalogue): the catalogue says 1958; the recording used is from 2021 (found via ListenBrainz).
+- Nairobi – Tommy Steele & the Steelmen (catalogue): the catalogue says 1958; the recording used is from 1999 (found via ListenBrainz).
+- What Do You Want? – Adam Faith (catalogue): the catalogue says 1959; the recording used is from 1997 (found via ListenBrainz).
+- I've Waited So Long – Anthony Newley (catalogue): the catalogue says 1959; the recording used is from 2011 (found via ListenBrainz).
+- It's Just a Matter of Time – Brook Benton (catalogue): the catalogue says 1959; the recording used is from 2012 (found via ListenBrainz).
+- It Doesn't Matter Anymore – Buddy Holly (catalogue): the catalogue says 1959; the recording used is from 2011 (found via ListenBrainz).
+- My Heart Is an Open Book – Carl Dobkins Jr. (catalogue): the catalogue says 1959; the recording used is from 2011 (found via ListenBrainz).
+- Petite Fleur – Chris Barber's Jazz Band (catalogue): the catalogue says 1959; the recording used is from 2009 (found via ListenBrainz).
+- Travellin' Light – Cliff Richard & The Shadows (catalogue): the catalogue says 1959; the recording used is from 1989 (found via ListenBrainz).
+- My Happiness – Connie Francis (catalogue): the catalogue says 1959; the recording used is from 1963 (found via ListenBrainz).
+- Only Sixteen – Craig Douglas (catalogue): the catalogue says 1959; the recording used is from 2010 (found via ListenBrainz).
+- A Teenager in Love – Dion and the Belmonts (catalogue): the catalogue says 1959; the recording used is from 2003 (found via ListenBrainz).
+- Pink Shoe Laces – Dodie Stevens (catalogue): the catalogue says 1959; the recording used is from 1961 (found via ListenBrainz).
+- What Do You Want to Make Those Eyes at Me For? – Emile Ford & The Checkmates (catalogue): the catalogue says 1959; the recording used is from 2006 (found via ListenBrainz).
+- Venus – Frankie Avalon (catalogue): the catalogue says 1959; the recording used is from 2000 (found via ListenBrainz).
+- Here Comes Summer – Jerry Keller (catalogue): the catalogue says 1959; the recording used is from 2010 (found via ListenBrainz).
+- Baby Face – Little Richard (catalogue): the catalogue says 1959; the recording used is from 1985 (found via ListenBrainz).
+- Does Your Chewing Gum Lose Its Flavour (On the Bedpost Overnight?) – Lonnie Donegan (catalogue): the catalogue says 1959; the recording used is from 1992 (found via ListenBrainz).
+- The Battle of New Orleans – Lonnie Donegan (catalogue): the catalogue says 1959; the recording used is from 2013 (found via ListenBrainz).
+- Quiet Village – Martin Denny (catalogue): the catalogue says 1959; the recording used is from 2010 (found via ListenBrainz).
+- A Teenager in Love – Marty Wilde (catalogue): the catalogue says 1959; the recording used is from 2010 (found via ListenBrainz).
+- Donna – Marty Wilde (catalogue): the catalogue says 1959; the recording used is from 2010 (found via ListenBrainz).
+- Sea of Love – Marty Wilde (catalogue): the catalogue says 1959; the recording used is from 2010 (found via ListenBrainz).
+- Lonely Boy – Paul Anka (catalogue): the catalogue says 1959; the recording used is from 1988 (found via ListenBrainz).
+- Put Your Head on My Shoulder – Paul Anka (catalogue): the catalogue says 1959; the recording used is from 1966 (found via ListenBrainz).
+- Donna – Ritchie Valens (catalogue): the catalogue says 1959; the recording used is from 2004 (found via ListenBrainz).
+- Lavender Blue – Sammy Turner (catalogue): the catalogue says 1959; the recording used is from 2009 (found via ListenBrainz).
+- Kiss Me, Honey Honey, Kiss Me – Shirley Bassey (catalogue): the catalogue says 1959; the recording used is from 2020 (found via ListenBrainz).
+- The Three Bells – The Browns (catalogue): the catalogue says 1959; the recording used is from 2009 (found via ListenBrainz).
+- Charlie Brown – The Coasters (catalogue): the catalogue says 1959; the recording used is from 1971 (found via ListenBrainz).
+- (Till) I Kissed You – The Everly Brothers (catalogue): the catalogue says 1959; the recording used is from 2022 (found via ListenBrainz).
+- Come Softly to Me – The Fleetwoods (catalogue): the catalogue says 1959; the recording used is from 2013 (found via ListenBrainz).
+- Mr. Blue – The Fleetwoods (catalogue): the catalogue says 1959; the recording used is from 2011 (found via ListenBrainz).
+- Smoke Gets in Your Eyes – The Platters (catalogue): the catalogue says 1959; the recording used is from 1966 (found via ListenBrainz).
+- Poor Me – Adam Faith (catalogue): the catalogue says 1960; the recording used is from 1997 (found via ListenBrainz).
+- Someone Else's Baby – Adam Faith (catalogue): the catalogue says 1960; the recording used is from 1997 (found via ListenBrainz).
+- Do You Mind – Anthony Newley (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- Strawberry Fair – Anthony Newley (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- Why – Anthony Newley (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- Wild One – Bobby Rydell (catalogue): the catalogue says 1960; the recording used is from 1976 (found via ListenBrainz).
+- Sweet Nothin's – Brenda Lee (catalogue): the catalogue says 1960; the recording used is from 2000 (found via ListenBrainz).
+- A Voice in the Wilderness – Cliff Richard & The Shadows (catalogue): the catalogue says 1960; the recording used is from 1989 (found via ListenBrainz).
+- Fall in Love with You – Cliff Richard & The Shadows (catalogue): the catalogue says 1960; the recording used is from 1989 (found via ListenBrainz).
+- I Love You – Cliff Richard & The Shadows (catalogue): the catalogue says 1960; the recording used is from 2012 (found via ListenBrainz).
+- Nine Times Out of Ten – Cliff Richard & The Shadows (catalogue): the catalogue says 1960; the recording used is from 1989 (found via ListenBrainz).
+- Please Don't Tease – Cliff Richard & The Shadows (catalogue): the catalogue says 1960; the recording used is from 1989 (found via ListenBrainz).
+- Everybody's Somebody's Fool – Connie Francis (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- My Heart Has a Mind of Its Own – Connie Francis (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- Robot Man – Connie Francis (catalogue): the catalogue says 1960; the recording used is from 1987 (found via ListenBrainz).
+- Sixteen Reasons – Connie Stevens (catalogue): the catalogue says 1960; the recording used is from 2005 (found via ListenBrainz).
+- Where or When – Dion and the Belmonts (catalogue): the catalogue says 1960; the recording used is from 2003 (found via ListenBrainz).
+- Three Steps to Heaven – Eddie Cochran (catalogue): the catalogue says 1960; the recording used is from 1996 (found via ListenBrainz).
+- A Mess of Blues – Elvis Presley (catalogue): the catalogue says 1960; the recording used is from 1968 (found via ListenBrainz).
+- It's Now or Never – Elvis Presley (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- Stuck on You – Elvis Presley (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- On a Slow Boat to China – Emile Ford & The Checkmates (catalogue): the catalogue says 1960; the recording used is from 2006 (found via ListenBrainz).
+- Burning Bridges – Jack Scott (catalogue): the catalogue says 1960; the recording used is from 2009 (found via ListenBrainz).
+- What in the World's Come Over You – Jack Scott (catalogue): the catalogue says 1960; the recording used is from 1976 (found via ListenBrainz).
+- Night – Jackie Wilson (catalogue): the catalogue says 1960; the recording used is from 1962 (found via ListenBrainz).
+- Go, Jimmy, Go – Jimmy Clanton (catalogue): the catalogue says 1960; the recording used is from 1963 (found via ListenBrainz).
+- Poetry in Motion – Johnny Tillotson (catalogue): the catalogue says 1960; the recording used is from 1962 (found via ListenBrainz).
+- My Old Man's a Dustman – Lonnie Donegan (catalogue): the catalogue says 1960; the recording used is from 1989 (found via ListenBrainz).
+- Starry Eyed – Michael Holliday (catalogue): the catalogue says 1960; the recording used is from 1997 (found via ListenBrainz).
+- Little Donkey – Nina & Frederik (catalogue): the catalogue says 1960; the recording used is from 2011 (found via ListenBrainz).
+- Theme from A Summer Place – Percy Faith (catalogue): the catalogue says 1960; the recording used is from 2010 (found via ListenBrainz).
+- Delaware – Perry Como (catalogue): the catalogue says 1960; the recording used is from 1993 (found via ListenBrainz).
+- Tell Laura I Love Her – Ricky Valance (catalogue): the catalogue says 1960; the recording used is from 2010 (found via ListenBrainz).
+- As Long as He Needs Me – Shirley Bassey (catalogue): the catalogue says 1960; the recording used is from 1988 (found via ListenBrainz).
+- Save the Last Dance for Me – The Drifters (catalogue): the catalogue says 1960; the recording used is from 1962 (found via ListenBrainz).
+- Cathy's Clown – The Everly Brothers (catalogue): the catalogue says 1960; the recording used is from 1964 (found via ListenBrainz).
+- Walk, Don't Run – The Ventures (catalogue): the catalogue says 1960; the recording used is from 2000 (found via ListenBrainz).
+- Ain't Misbehavin' – Tommy Bruce & the Bruisers (catalogue): the catalogue says 1960; the recording used is from 2010 (found via ListenBrainz).
+- Halfway to Paradise – Billy Fury (catalogue): the catalogue says 1961; the recording used is from 2003 (found via ListenBrainz).
+- Jealousy – Billy Fury (catalogue): the catalogue says 1961; the recording used is from 2010 (found via ListenBrainz).
+- Lazy River – Bobby Darin (catalogue): the catalogue says 1961; the recording used is from 2004 (found via ListenBrainz).
+- The Boll Weevil Song – Brook Benton (catalogue): the catalogue says 1961; the recording used is from 2016 (found via ListenBrainz).
+- I Like It Like That – Chris Kenner (catalogue): the catalogue says 1961; the recording used is from 1987 (found via ListenBrainz).
+- When the Girl in Your Arms Is the Girl in Your Heart – Cliff Richard (catalogue): the catalogue says 1961; the recording used is from 2012 (found via ListenBrainz).
+- A Girl Like You – Cliff Richard & The Shadows (catalogue): the catalogue says 1961; the recording used is from 1989 (found via ListenBrainz).
+- Theme for a Dream – Cliff Richard & The Shadows (catalogue): the catalogue says 1961; the recording used is from 1989 (found via ListenBrainz).
+- Where the Boys Are – Connie Francis (catalogue): the catalogue says 1961; the recording used is from 1963 (found via ListenBrainz).
+- Pepe – Duane Eddy (catalogue): the catalogue says 1961; the recording used is from 2020 (found via ListenBrainz).
+- (Marie's the Name) His Latest Flame – Elvis Presley (catalogue): the catalogue says 1961; the recording used is from 2002 (found via ListenBrainz).
+- Are You Lonesome Tonight? – Elvis Presley (catalogue): the catalogue says 1961; the recording used is from 1963 (found via ListenBrainz).
+- Little Sister – Elvis Presley (catalogue): the catalogue says 1961; the recording used is from 1963 (found via ListenBrainz).
+- Surrender – Elvis Presley (catalogue): the catalogue says 1961; the recording used is from 2002 (found via ListenBrainz).
+- Mother-in-Law – Ernie K-Doe (catalogue): the catalogue says 1961; the recording used is from 2009 (found via ListenBrainz).
+- Wings of a Dove – Ferlin Husky (catalogue): the catalogue says 1961; the recording used is from 2000 (found via ListenBrainz).
+- Tower of Strength – Frankie Vaughan (catalogue): the catalogue says 1961; the recording used is from 2000 (found via ListenBrainz).
+- Don't Treat Me Like a Child – Helen Shapiro (catalogue): the catalogue says 1961; the recording used is from 1990 (found via ListenBrainz).
+- Walkin' Back to Happiness – Helen Shapiro (catalogue): the catalogue says 1961; the recording used is from 1990 (found via ListenBrainz).
+- You Don't Know – Helen Shapiro (catalogue): the catalogue says 1961; the recording used is from 1990 (found via ListenBrainz).
+- Johnny Remember Me – John Leyton (catalogue): the catalogue says 1961; the recording used is from 1994 (found via ListenBrainz).
+- Portrait of My Love – Matt Monro (catalogue): the catalogue says 1961; the recording used is from 1989 (found via ListenBrainz).
+- Calendar Girl – Neil Sedaka (catalogue): the catalogue says 1961; the recording used is from 1983 (found via ListenBrainz).
+- Happy Birthday Sweet Sixteen – Neil Sedaka (catalogue): the catalogue says 1961; the recording used is from 1983 (found via ListenBrainz).
+- Romeo – Petula Clark (catalogue): the catalogue says 1961; the recording used is from 1988 (found via ListenBrainz).
+- Sailor – Petula Clark (catalogue): the catalogue says 1961; the recording used is from 2015 (found via ListenBrainz).
+- Hello Mary Lou – Ricky Nelson (catalogue): the catalogue says 1961; the recording used is from 2000 (found via ListenBrainz).
+- Reach For The Stars – Shirley Bassey (catalogue): the catalogue says 1961; the recording used is from 1988 (found via ListenBrainz).
+- Portrait of My Love – Steve Lawrence (catalogue): the catalogue says 1961; the recording used is from 2009 (found via ListenBrainz).
+- Ebony Eyes – The Everly Brothers (catalogue): the catalogue says 1961; the recording used is from 1964 (found via ListenBrainz).
+- Temptation – The Everly Brothers (catalogue): the catalogue says 1961; the recording used is from 2007 (found via ListenBrainz).
+- Walk Right Back – The Everly Brothers (catalogue): the catalogue says 1961; the recording used is from 1964 (found via ListenBrainz).
+- Kon-Tiki – The Shadows (catalogue): the catalogue says 1961; the recording used is from 1963 (found via ListenBrainz).
+- The Frightened City – The Shadows (catalogue): the catalogue says 1961; the recording used is from 1963 (found via ListenBrainz).
+- Dedicated to the One I Love – The Shirelles (catalogue): the catalogue says 1961; the recording used is from 2005 (found via ListenBrainz).
+- You're Driving Me Crazy – The Temperance Seven (catalogue): the catalogue says 1961; the recording used is from 2004 (found via ListenBrainz).
+- Tuff – Ace Cannon (catalogue): the catalogue says 1962; the recording used is from 2005 (found via ListenBrainz).
+- Things – Bobby Darin (catalogue): the catalogue says 1962; the recording used is from 2004 (found via ListenBrainz).
+- Roses Are Red (My Love) – Bobby Vinton (catalogue): the catalogue says 1962; the recording used is from 1964 (found via ListenBrainz).
+- Speak to Me Pretty – Brenda Lee (catalogue): the catalogue says 1962; the recording used is from 2020 (found via ListenBrainz).
+- Sealed with a Kiss – Brian Hyland (catalogue): the catalogue says 1962; the recording used is from 1993 (found via ListenBrainz).
+- It Might as Well Rain Until September – Carole King (catalogue): the catalogue says 1962; the recording used is from 2017 (found via ListenBrainz).
+- The Next Time – Cliff Richard & The Shadows (catalogue): the catalogue says 1962; the recording used is from 1989 (found via ListenBrainz).
+- The Young Ones – Cliff Richard & The Shadows (catalogue): the catalogue says 1962; the recording used is from 1989 (found via ListenBrainz).
+- The Stripper – David Rose (catalogue): the catalogue says 1962; the recording used is from 2005 (found via ListenBrainz).
+- Forget Me Not – Eden Kane (catalogue): the catalogue says 1962; the recording used is from 2020 (found via ListenBrainz).
+- I Remember You – Frank Ifield (catalogue): the catalogue says 1962; the recording used is from 1976 (found via ListenBrainz).
+- Lovesick Blues – Frank Ifield (catalogue): the catalogue says 1962; the recording used is from 2001 (found via ListenBrainz).
+- Palisades Park – Freddy Cannon (catalogue): the catalogue says 1962; the recording used is from 1999 (found via ListenBrainz).
+- Tell Me What He Said – Helen Shapiro (catalogue): the catalogue says 1962; the recording used is from 1990 (found via ListenBrainz).
+- A Picture of You – Joe Brown & the Bruvvers (catalogue): the catalogue says 1962; the recording used is from 2012 (found via ListenBrainz).
+- The One Who Really Loves You – Mary Wells (catalogue): the catalogue says 1962; the recording used is from 1992 (found via ListenBrainz).
+- Breaking Up Is Hard to Do – Neil Sedaka (catalogue): the catalogue says 1962; the recording used is from 1983 (found via ListenBrainz).
+- Sun Arise – Rolf Harris (catalogue): the catalogue says 1962; the recording used is from 2003 (found via ListenBrainz).
+- Dream Baby (How Long Must I Dream) – Roy Orbison (catalogue): the catalogue says 1962; the recording used is from 2006 (found via ListenBrainz).
+- Norman – Sue Thompson (catalogue): the catalogue says 1962; the recording used is from 2000 (found via ListenBrainz).
+- Cotton Fields – The Highwaymen (catalogue): the catalogue says 1962; the recording used is from 1972 (found via ListenBrainz).
+- The Wah-Watusi – The Orlons (catalogue): the catalogue says 1962; the recording used is from 1964 (found via ListenBrainz).
+- Let Me In – The Sensations (catalogue): the catalogue says 1962; the recording used is from 2013 (found via ListenBrainz).
+- Soldier Boy – The Shirelles (catalogue): the catalogue says 1962; the recording used is from 2005 (found via ListenBrainz).
+- Like I've Never Been Gone – Billy Fury (catalogue): the catalogue says 1963; the recording used is from 2010 (found via ListenBrainz).
+- When Will You Say I Love You – Billy Fury (catalogue): the catalogue says 1963; the recording used is from 2010 (found via ListenBrainz).
+- Do You Want to Know a Secret? – Billy J. Kramer & The Dakotas (catalogue): the catalogue says 1963; the recording used is from 1997 (found via ListenBrainz).
+- Do You Love Me – Brian Poole & The Tremeloes (catalogue): the catalogue says 1963; the recording used is from 1990 (found via ListenBrainz).
+- It's All in the Game – Cliff Richard (catalogue): the catalogue says 1963; the recording used is from 1989 (found via ListenBrainz).
+- Don't Talk to Him – Cliff Richard & The Shadows (catalogue): the catalogue says 1963; the recording used is from 1989 (found via ListenBrainz).
+- Ruby Baby – Dion (catalogue): the catalogue says 1963; the recording used is from 1992 (found via ListenBrainz).
+- Confessin' (That I Love You) – Frank Ifield (catalogue): the catalogue says 1963; the recording used is from 2003 (found via ListenBrainz).
+- The Wayward Wind – Frank Ifield (catalogue): the catalogue says 1963; the recording used is from 2003 (found via ListenBrainz).
+- Diamonds – Jet Harris & Tony Meehan (catalogue): the catalogue says 1963; the recording used is from 2009 (found via ListenBrainz).
+- That's What Love Will Do – Joe Brown & the Bruvvers (catalogue): the catalogue says 1963; the recording used is from 2013 (found via ListenBrainz).
+- Sukiyaki – Kyu Sakamoto (catalogue): the catalogue says 1963; the recording used is from 2010 (found via ListenBrainz).
+- The Monkey Time – Major Lance (catalogue): the catalogue says 1963; the recording used is from 1995 (found via ListenBrainz).
+- From a Jack to a King – Ned Miller (catalogue): the catalogue says 1963; the recording used is from 2007 (found via ListenBrainz).
+- Denise – Randy & the Rainbows (catalogue): the catalogue says 1963; the recording used is from 2008 (found via ListenBrainz).
+- Mean Woman Blues – Roy Orbison (catalogue): the catalogue says 1963; the recording used is from 2006 (found via ListenBrainz).
+- The End of the World – Skeeter Davis (catalogue): the catalogue says 1963; the recording used is from 1969 (found via ListenBrainz).
+- My Boyfriend's Back – The Angels (catalogue): the catalogue says 1963; the recording used is from 1998 (found via ListenBrainz).
+- Then He Kissed Me – The Crystals (catalogue): the catalogue says 1963; the recording used is from 2011 (found via ListenBrainz).
+- Walk Right In – The Rooftop Singers (catalogue): the catalogue says 1963; the recording used is from 2001 (found via ListenBrainz).
+- Atlantis – The Shadows (catalogue): the catalogue says 1963; the recording used is from 1987 (found via ListenBrainz).
+- Foot Tapper – The Shadows (catalogue): the catalogue says 1963; the recording used is from 1989 (found via ListenBrainz).
+- People – Barbra Streisand (catalogue): the catalogue says 1964; the recording used is from 1968 (found via ListenBrainz).
+- Let It Be Me – Betty Everett & Jerry Butler (catalogue): the catalogue says 1964; the recording used is from 2010 (found via ListenBrainz).
+- Little Children – Billy J. Kramer & The Dakotas (catalogue): the catalogue says 1964; the recording used is from 1991 (found via ListenBrainz).
+- Someone, Someone – Brian Poole & The Tremeloes (catalogue): the catalogue says 1964; the recording used is from 1990 (found via ListenBrainz).
+- Anyone Who Had a Heart – Cilla Black (catalogue): the catalogue says 1964; the recording used is from 2010 (found via ListenBrainz).
+- You're My World – Cilla Black (catalogue): the catalogue says 1964; the recording used is from 2013 (found via ListenBrainz).
+- I Just Don't Know What to Do with Myself – Dusty Springfield (catalogue): the catalogue says 1964; the recording used is from 1988 (found via ListenBrainz).
+- We'll Sing in the Sunshine – Gale Garnett (catalogue): the catalogue says 1964; the recording used is from 1999 (found via ListenBrainz).
+- I'm Gonna Be Strong – Gene Pitney (catalogue): the catalogue says 1964; the recording used is from 1972 (found via ListenBrainz).
+- It Hurts to Be in Love – Gene Pitney (catalogue): the catalogue says 1964; the recording used is from 1972 (found via ListenBrainz).
+- Yeh, Yeh – Georgie Fame and the Blue Flames (catalogue): the catalogue says 1964; the recording used is from 1980 (found via ListenBrainz).
+- I'm into Something Good – Herman's Hermits (catalogue): the catalogue says 1964; the recording used is from 1984 (found via ListenBrainz).
+- I Won't Forget You – Jim Reeves (catalogue): the catalogue says 1964; the recording used is from 1995 (found via ListenBrainz).
+- The Wedding – Julie Rogers (catalogue): the catalogue says 1964; the recording used is from 2003 (found via ListenBrainz).
+- My Guy – Mary Wells (catalogue): the catalogue says 1964; the recording used is from 1992 (found via ListenBrainz).
+- Hold Me – P. J. Proby (catalogue): the catalogue says 1964; the recording used is from 2021 (found via ListenBrainz).
+- G.T.O. – Ronny & the Daytonas (catalogue): the catalogue says 1964; the recording used is from 2018 (found via ListenBrainz).
+- It's Over – Roy Orbison (catalogue): the catalogue says 1964; the recording used is from 2006 (found via ListenBrainz).
+- Diane – The Bachelors (catalogue): the catalogue says 1964; the recording used is from 1999 (found via ListenBrainz).
+- I Believe – The Bachelors (catalogue): the catalogue says 1964; the recording used is from 1999 (found via ListenBrainz).
+- Just One Look – The Hollies (catalogue): the catalogue says 1964; the recording used is from 1978 (found via ListenBrainz).
+- Bread and Butter – The Newbeats (catalogue): the catalogue says 1964; the recording used is from 2008 (found via ListenBrainz).
+- He's in Town – The Rockin' Berries (catalogue): the catalogue says 1964; the recording used is from 2022 (found via ListenBrainz).
+- It's All Over Now – The Rolling Stones (catalogue): the catalogue says 1964; the recording used is from 2023 (found via ListenBrainz).
+- Don't Let the Rain Come Down (Crooked Little Man) – The Serendipity Singers (catalogue): the catalogue says 1964; the recording used is from 1998 (found via ListenBrainz).
+- You're No Good – The Swinging Blue Jeans (catalogue): the catalogue says 1964; the recording used is from 1992 (found via ListenBrainz).
+- Almost There – Andy Williams (catalogue): the catalogue says 1965; the recording used is from 2008 (found via ListenBrainz).
+- You've Lost That Lovin' Feelin' – Cilla Black (catalogue): the catalogue says 1965; the recording used is from 2013 (found via ListenBrainz).
+- The Minute You're Gone – Cliff Richard (catalogue): the catalogue says 1965; the recording used is from 1989 (found via ListenBrainz).
+- Wind Me Up (Let Me Go) – Cliff Richard (catalogue): the catalogue says 1965; the recording used is from 1989 (found via ListenBrainz).
+- Crying in the Chapel – Elvis Presley (catalogue): the catalogue says 1965; the recording used is from 1967 (found via ListenBrainz).
+- This Diamond Ring – Gary Lewis & the Playboys (catalogue): the catalogue says 1965; the recording used is from 2001 (found via ListenBrainz).
+- Looking Through the Eyes of Love – Gene Pitney (catalogue): the catalogue says 1965; the recording used is from 2019 (found via ListenBrainz).
+- Can't You Hear My Heartbeat – Herman's Hermits (catalogue): the catalogue says 1965; the recording used is from 1984 (found via ListenBrainz).
+- Mrs. Brown, You've Got a Lovely Daughter – Herman's Hermits (catalogue): the catalogue says 1965; the recording used is from 1968 (found via ListenBrainz).
+- Silhouettes – Herman's Hermits (catalogue): the catalogue says 1965; the recording used is from 1984 (found via ListenBrainz).
+- The Birds and the Bees – Jewel Akens (catalogue): the catalogue says 1965; the recording used is from 1997 (found via ListenBrainz).
+- Tears – Ken Dodd (catalogue): the catalogue says 1965; the recording used is from 1991 (found via ListenBrainz).
+- 1-2-3 – Len Barry (catalogue): the catalogue says 1965; the recording used is from 2005 (found via ListenBrainz).
+- Hold Me, Thrill Me, Kiss Me – Mel Carter (catalogue): the catalogue says 1965; the recording used is from 1996 (found via ListenBrainz).
+- True Love Ways – Peter and Gordon (catalogue): the catalogue says 1965; the recording used is from 2001 (found via ListenBrainz).
+- I Know a Place – Petula Clark (catalogue): the catalogue says 1965; the recording used is from 2003 (found via ListenBrainz).
+- The 'In' Crowd – Ramsey Lewis Trio (catalogue): the catalogue says 1965; the recording used is from 1999 (found via ListenBrainz).
+- We Gotta Get Out of This Place – The Animals (catalogue): the catalogue says 1965; the recording used is from 2013 (found via ListenBrainz).
+- Help Me, Rhonda – The Beach Boys (catalogue): the catalogue says 1965; the recording used is from 1974 (found via ListenBrainz).
+- You've Got Your Troubles – The Fortunes (catalogue): the catalogue says 1965; the recording used is from 2007 (found via ListenBrainz).
+- Tossing and Turning – The Ivy League (catalogue): the catalogue says 1965; the recording used is from 2022 (found via ListenBrainz).
+- Go Now – The Moody Blues (catalogue): the catalogue says 1965; the recording used is from 2014 (found via ListenBrainz).
+- You've Lost That Lovin' Feelin' – The Righteous Brothers (catalogue): the catalogue says 1965; the recording used is from 1990 (found via ListenBrainz).
+- A World of Our Own – The Seekers (catalogue): the catalogue says 1965; the recording used is from 1989 (found via ListenBrainz).
+- I'll Never Find Another You – The Seekers (catalogue): the catalogue says 1965; the recording used is from 1989 (found via ListenBrainz).
+- The Carnival Is Over – The Seekers (catalogue): the catalogue says 1965; the recording used is from 1989 (found via ListenBrainz).
+- Back in My Arms Again – The Supremes (catalogue): the catalogue says 1965; the recording used is from 1997 (found via ListenBrainz).
+- Stop! In the Name of Love – The Supremes (catalogue): the catalogue says 1965; the recording used is from 1997 (found via ListenBrainz).
+- Concrete and Clay – Unit 4 + 2 (catalogue): the catalogue says 1965; the recording used is from 2013 (found via ListenBrainz).
+- Game of Love – Wayne Fontana & The Mindbenders (catalogue): the catalogue says 1965; the recording used is from 1984 (found via ListenBrainz).
+- I'm So Lonesome I Could Cry – B. J. Thomas & the Triumphs (catalogue): the catalogue says 1966; the recording used is from 1968 (found via ListenBrainz).
+- Save Me – Dave Dee, Dozy, Beaky, Mick & Tich (catalogue): the catalogue says 1966; the recording used is from 1995 (found via ListenBrainz).
+- Sunshine Superman – Donovan (catalogue): the catalogue says 1966; the recording used is from 2012 (found via ListenBrainz).
+- Nobody Needs Your Love – Gene Pitney (catalogue): the catalogue says 1966; the recording used is from 1984 (found via ListenBrainz).
+- Distant Drums – Jim Reeves (catalogue): the catalogue says 1966; the recording used is from 1982 (found via ListenBrainz).
+- What Becomes of the Brokenhearted – Jimmy Ruffin (catalogue): the catalogue says 1966; the recording used is from 1989 (found via ListenBrainz).
+- Working in the Coal Mine – Lee Dorsey (catalogue): the catalogue says 1966; the recording used is from 1997 (found via ListenBrainz).
+- Lightnin' Strikes – Lou Christie (catalogue): the catalogue says 1966; the recording used is from 2006 (found via ListenBrainz).
+- Pretty Flamingo – Manfred Mann (catalogue): the catalogue says 1966; the recording used is from 2020 (found via ListenBrainz).
+- My Love – Petula Clark (catalogue): the catalogue says 1966; the recording used is from 2003 (found via ListenBrainz).
+- Born a Woman – Sandy Posey (catalogue): the catalogue says 1966; the recording used is from 2009 (found via ListenBrainz).
+- The Sound of Silence – The Bachelors (catalogue): the catalogue says 1966; the recording used is from 1999 (found via ListenBrainz).
+- Barbara Ann – The Beach Boys (catalogue): the catalogue says 1966; the recording used is from 1975 (found via ListenBrainz).
+- Red Rubber Ball – The Cyrkle (catalogue): the catalogue says 1966; the recording used is from 1989 (found via ListenBrainz).
+- I Can't Let Go – The Hollies (catalogue): the catalogue says 1966; the recording used is from 1978 (found via ListenBrainz).
+- Stop Stop Stop – The Hollies (catalogue): the catalogue says 1966; the recording used is from 1978 (found via ListenBrainz).
+- Last Train to Clarksville – The Monkees (catalogue): the catalogue says 1966; the recording used is from 2001 (found via ListenBrainz).
+- Time Won't Let Me – The Outsiders (catalogue): the catalogue says 1966; the recording used is from 1991 (found via ListenBrainz).
+- Michelle – The Overlanders (catalogue): the catalogue says 1966; the recording used is from 2022 (found via ListenBrainz).
+- (You're My) Soul and Inspiration – The Righteous Brothers (catalogue): the catalogue says 1966; the recording used is from 1990 (found via ListenBrainz).
+- Morningtown Ride – The Seekers (catalogue): the catalogue says 1966; the recording used is from 1989 (found via ListenBrainz).
+- Keep On Running – The Spencer Davis Group (catalogue): the catalogue says 1966; the recording used is from 1989 (found via ListenBrainz).
+- Somebody Help Me – The Spencer Davis Group (catalogue): the catalogue says 1966; the recording used is from 1989 (found via ListenBrainz).
+- I'm a Boy – The Who (catalogue): the catalogue says 1966; the recording used is from 2000 (found via ListenBrainz).
+- Hanky Panky – Tommy James and the Shondells (catalogue): the catalogue says 1966; the recording used is from 2002 (found via ListenBrainz).
+- Death of a Clown – Dave Davies (catalogue): the catalogue says 1967; the recording used is from 2023 (found via ListenBrainz).
+- Release Me – Engelbert Humperdinck (catalogue): the catalogue says 1967; the recording used is from 2017 (found via ListenBrainz).
+- There Goes My Everything – Engelbert Humperdinck (catalogue): the catalogue says 1967; the recording used is from 2011 (found via ListenBrainz).
+- Come On Down to My Boat – Every Mother's Son (catalogue): the catalogue says 1967; the recording used is from 2006 (found via ListenBrainz).
+- This Is My Song – Harry Secombe (catalogue): the catalogue says 1967; the recording used is from 1972 (found via ListenBrainz).
+- Your Precious Love – Marvin Gaye & Tammi Terrell (catalogue): the catalogue says 1967; the recording used is from 1970 (found via ListenBrainz).
+- This Is My Song – Petula Clark (catalogue): the catalogue says 1967; the recording used is from 2003 (found via ListenBrainz).
+- A Whiter Shade of Pale – Procol Harum (catalogue): the catalogue says 1967; the recording used is from 2006 (found via ListenBrainz).
+- Never My Love – The Association (catalogue): the catalogue says 1967; the recording used is from 2008 (found via ListenBrainz).
+- Windy – The Association (catalogue): the catalogue says 1967; the recording used is from 2001 (found via ListenBrainz).
+- Baby, Now That I've Found You – The Foundations (catalogue): the catalogue says 1967; the recording used is from 2002 (found via ListenBrainz).
+- Autumn Almanac – The Kinks (catalogue): the catalogue says 1967; the recording used is from 2008 (found via ListenBrainz).
+- Georgy Girl – The Seekers (catalogue): the catalogue says 1967; the recording used is from 1989 (found via ListenBrainz).
+- The Happening – The Supremes (catalogue): the catalogue says 1967; the recording used is from 1997 (found via ListenBrainz).
+- Silence Is Golden – The Tremeloes (catalogue): the catalogue says 1967; the recording used is from 1997 (found via ListenBrainz).
+- Happy Jack – The Who (catalogue): the catalogue says 1967; the recording used is from 1971 (found via ListenBrainz).
+- Groovin' – The Young Rascals (catalogue): the catalogue says 1967; the recording used is from 2010 (found via ListenBrainz).
+- I Think We're Alone Now – Tommy James and the Shondells (catalogue): the catalogue says 1967; the recording used is from 1995 (found via ListenBrainz).
+- It Must Be Him – Vikki Carr (catalogue): the catalogue says 1967; the recording used is from 1989 (found via ListenBrainz).
+- Edelweiss – Vince Hill (catalogue): the catalogue says 1967; the recording used is from 1997 (found via ListenBrainz).
+- Bend Me, Shape Me – Amen Corner (catalogue): the catalogue says 1968; the recording used is from 2011 (found via ListenBrainz).
+- Tighten Up – Archie Bell & the Drells (catalogue): the catalogue says 1968; the recording used is from 1987 (found via ListenBrainz).
+- I Pretend – Des O'Connor (catalogue): the catalogue says 1968; the recording used is from 1990 (found via ListenBrainz).
+- Am I That Easy to Forget – Engelbert Humperdinck (catalogue): the catalogue says 1968; the recording used is from 2017 (found via ListenBrainz).
+- Cabaret – Louis Armstrong (catalogue): the catalogue says 1968; the recording used is from 1989 (found via ListenBrainz).
+- Ain't Got No, I Got Life – Nina Simone (catalogue): the catalogue says 1968; the recording used is from 2007 (found via ListenBrainz).
+- Do What You Gotta Do – Nina Simone (catalogue): the catalogue says 1968; the recording used is from 1998 (found via ListenBrainz).
+- Love is Blue – Paul Mauriat (catalogue): the catalogue says 1968; the recording used is from 1987 (found via ListenBrainz).
+- Stoned Soul Picnic – The 5th Dimension (catalogue): the catalogue says 1968; the recording used is from 2009 (found via ListenBrainz).
+- Fire – The Crazy World of Arthur Brown (catalogue): the catalogue says 1968; the recording used is from 2006 (found via ListenBrainz).
+- Baby, Come Back – The Equals (catalogue): the catalogue says 1968; the recording used is from 2010 (found via ListenBrainz).
+- This Old Heart of Mine (Is Weak for You) – The Isley Brothers (catalogue): the catalogue says 1968; the recording used is from 2004 (found via ListenBrainz).
+- A Beautiful Morning – The Rascals (catalogue): the catalogue says 1968; the recording used is from 2024 (found via ListenBrainz).
+- Jumpin' Jack Flash – The Rolling Stones (catalogue): the catalogue says 1968; the recording used is from 2023 (found via ListenBrainz).
+- Lily the Pink – The Scaffold (catalogue): the catalogue says 1968; the recording used is from 1998 (found via ListenBrainz).
+- Mony Mony – Tommy James and the Shondells (catalogue): the catalogue says 1968; the recording used is from 2002 (found via ListenBrainz).
+- Spinning Wheel – Blood, Sweat & Tears (catalogue): the catalogue says 1969; the recording used is from 2007 (found via ListenBrainz).
+- Melting Pot – Blue Mink (catalogue): the catalogue says 1969; the recording used is from 2000 (found via ListenBrainz).
+- Come Back and Shake Me – Clodagh Rodgers (catalogue): the catalogue says 1969; the recording used is from 1996 (found via ListenBrainz).
+- I'm Gonna Make You Love Me – Diana Ross & the Supremes & The Temptations (catalogue): the catalogue says 1969; the recording used is from 1997 (found via ListenBrainz).
+- Man of the World – Fleetwood Mac (catalogue): the catalogue says 1969; the recording used is from 2005 (found via ListenBrainz).
+- Oh Well – Fleetwood Mac (catalogue): the catalogue says 1969; the recording used is from 2013 (found via ListenBrainz).
+- Love Theme from Romeo and Juliet – Henry Mancini (catalogue): the catalogue says 1969; the recording used is from 1995 (found via ListenBrainz).
+- My Sentimental Friend – Herman's Hermits (catalogue): the catalogue says 1969; the recording used is from 1996 (found via ListenBrainz).
+- Only the Strong Survive – Jerry Butler (catalogue): the catalogue says 1969; the recording used is from 1992 (found via ListenBrainz).
+- Living in the Past – Jethro Tull (catalogue): the catalogue says 1969; the recording used is from 1986 (found via ListenBrainz).
+- I'm Gonna Make You Mine – Lou Christie (catalogue): the catalogue says 1969; the recording used is from 1987 (found via ListenBrainz).
+- Too Busy Thinking About My Baby – Marvin Gaye (catalogue): the catalogue says 1969; the recording used is from 1983 (found via ListenBrainz).
+- Jean – Oliver (catalogue): the catalogue says 1969; the recording used is from 2005 (found via ListenBrainz).
+- Wedding Bell Blues – The 5th Dimension (catalogue): the catalogue says 1969; the recording used is from 1999 (found via ListenBrainz).
+- Hair – The Cowsills (catalogue): the catalogue says 1969; the recording used is from 1988 (found via ListenBrainz).
+- Oh Happy Day – The Edwin Hawkins Singers (catalogue): the catalogue says 1969; the recording used is from 1972 (found via ListenBrainz).
+- Build Me Up Buttercup – The Foundations (catalogue): the catalogue says 1969; the recording used is from 2002 (found via ListenBrainz).
+- He Ain't Heavy, He's My Brother – The Hollies (catalogue): the catalogue says 1969; the recording used is from 1978 (found via ListenBrainz).
+- Sorry Suzanne – The Hollies (catalogue): the catalogue says 1969; the recording used is from 1978 (found via ListenBrainz).
+- Hurt So Bad – The Lettermen (catalogue): the catalogue says 1969; the recording used is from 1992 (found via ListenBrainz).
+- Honky Tonk Women – The Rolling Stones (catalogue): the catalogue says 1969; the recording used is from 2023 (found via ListenBrainz).
+- Get Together – The Youngbloods (catalogue): the catalogue says 1969; the recording used is from 1972 (found via ListenBrainz).
+- Easy to Be Hard – Three Dog Night (catalogue): the catalogue says 1969; the recording used is from 1982 (found via ListenBrainz).
+- One – Three Dog Night (catalogue): the catalogue says 1969; the recording used is from 1982 (found via ListenBrainz).
+- Something in the Air – Thunderclap Newman (catalogue): the catalogue says 1969; the recording used is from 2000 (found via ListenBrainz).
+- Crimson and Clover – Tommy James and the Shondells (catalogue): the catalogue says 1969; the recording used is from 2002 (found via ListenBrainz).
+- Crystal Blue Persuasion – Tommy James and the Shondells (catalogue): the catalogue says 1969; the recording used is from 2002 (found via ListenBrainz).
+- Dizzy – Tommy Roe (catalogue): the catalogue says 1969; the recording used is from 1981 (found via ListenBrainz).
+- Can't Help Falling in Love – Andy Williams (catalogue): the catalogue says 1970; the recording used is from 2007 (found via ListenBrainz).
+- Ride Captain Ride – Blues Image (catalogue): the catalogue says 1970; the recording used is from 2005 (found via ListenBrainz).
+- Black Night – Deep Purple (catalogue): the catalogue says 1970; the recording used is from 1990 (found via ListenBrainz).
+- Indian Reservation – Don Fardon (catalogue): the catalogue says 1970; the recording used is from 2020 (found via ListenBrainz).
+- The Wonder of You – Elvis Presley (catalogue): the catalogue says 1970; the recording used is from 1995 (found via ListenBrainz).
+- Band of Gold – Freda Payne (catalogue): the catalogue says 1970; the recording used is from 2006 (found via ListenBrainz).
+- Neanderthal Man – Hotlegs (catalogue): the catalogue says 1970; the recording used is from 2021 (found via ListenBrainz).
+- Something's Burning – Kenny Rogers & The First Edition (catalogue): the catalogue says 1970; the recording used is from 1977 (found via ListenBrainz).
+- Lay Down (Candles in the Rain) – Melanie (catalogue): the catalogue says 1970; the recording used is from 2024 (found via ListenBrainz).
+- Groovin' with Mr. Bloe – Mr. Bloe (catalogue): the catalogue says 1970; the recording used is from 2020 (found via ListenBrainz).
+- Spirit in the Sky – Norman Greenbaum (catalogue): the catalogue says 1970; the recording used is from 2013 (found via ListenBrainz).
+- Thank You (Falettinme Be Mice Elf Agin) – Sly & the Family Stone (catalogue): the catalogue says 1970; the recording used is from 2010 (found via ListenBrainz).
+- American Woman – The Guess Who (catalogue): the catalogue says 1970; the recording used is from 1977 (found via ListenBrainz).
+- Love on a Two-Way Street – The Moments (catalogue): the catalogue says 1970; the recording used is from 2011 (found via ListenBrainz).
+- Ball of Confusion (That's What the World Is Today) – The Temptations (catalogue): the catalogue says 1970; the recording used is from 2008 (found via ListenBrainz).
+- Mama Told Me (Not to Come) – Three Dog Night (catalogue): the catalogue says 1970; the recording used is from 1982 (found via ListenBrainz).
+- The Banner Man – Blue Mink (catalogue): the catalogue says 1971; the recording used is from 2000 (found via ListenBrainz).
+- Something Tells Me (Something's Gonna Happen Tonight) – Cilla Black (catalogue): the catalogue says 1971; the recording used is from 2013 (found via ListenBrainz).
+- Treat Her Like a Lady – Cornelius Brothers & Sister Rose (catalogue): the catalogue says 1971; the recording used is from 1996 (found via ListenBrainz).
+- Signs – Five Man Electrical Band (catalogue): the catalogue says 1971; the recording used is from 1995 (found via ListenBrainz).
+- A Simple Game – Four Tops (catalogue): the catalogue says 1971; the recording used is from 1997 (found via ListenBrainz).
+- Want Ads – Honey Cone (catalogue): the catalogue says 1971; the recording used is from 2019 (found via ListenBrainz).
+- Don't Let It Die – Hurricane Smith (catalogue): the catalogue says 1971; the recording used is from 2010 (found via ListenBrainz).
+- You've Got a Friend – James Taylor (catalogue): the catalogue says 1971; the recording used is from 1976 (found via ListenBrainz).
+- Baby Jump – Mungo Jerry (catalogue): the catalogue says 1971; the recording used is from 1995 (found via ListenBrainz).
+- Another Day – Paul McCartney (catalogue): the catalogue says 1971; the recording used is from 1987 (found via ListenBrainz).
+- Indian Reservation (The Lament of the Cherokee Reservation Indian) – Paul Revere & the Raiders (catalogue): the catalogue says 1971; the recording used is from 2013 (found via ListenBrainz).
+- Indiana Wants Me – R. Dean Taylor (catalogue): the catalogue says 1971; the recording used is from 1997 (found via ListenBrainz).
+- Bridget the Midget (The Queen of the Blues) – Ray Stevens (catalogue): the catalogue says 1971; the recording used is from 1974 (found via ListenBrainz).
+- Coz I Luv You – Slade (catalogue): the catalogue says 1971; the recording used is from 1973 (found via ListenBrainz).
+- Heaven Must Have Sent You – The Elgins (catalogue): the catalogue says 1971; the recording used is from 1997 (found via ListenBrainz).
+- Temptation Eyes – The Grass Roots (catalogue): the catalogue says 1971; the recording used is from 2001 (found via ListenBrainz).
+- Never Can Say Goodbye – The Jackson 5 (catalogue): the catalogue says 1971; the recording used is from 1979 (found via ListenBrainz).
+- One Bad Apple – The Osmonds (catalogue): the catalogue says 1971; the recording used is from 1996 (found via ListenBrainz).
+- Bitch – The Rolling Stones (catalogue): the catalogue says 1971; the recording used is from 2005 (found via ListenBrainz).
+- Hey Girl Don't Bother Me – The Tams (catalogue): the catalogue says 1971; the recording used is from 1995 (found via ListenBrainz).
+- Just My Imagination (Running Away with Me) – The Temptations (catalogue): the catalogue says 1971; the recording used is from 1995 (found via ListenBrainz).
+- Till – Tom Jones (catalogue): the catalogue says 1971; the recording used is from 1997 (found via ListenBrainz).
+- Donna – 10cc (catalogue): the catalogue says 1972; the recording used is from 2006 (found via ListenBrainz).
+- Day After Day – Badfinger (catalogue): the catalogue says 1972; the recording used is from 2007 (found via ListenBrainz).
+- My Ding-a-Ling – Chuck Berry (catalogue): the catalogue says 1972; the recording used is from 2017 (found via ListenBrainz).
+- Too Late to Turn Back Now – Cornelius Brothers & Sister Rose (catalogue): the catalogue says 1972; the recording used is from 1996 (found via ListenBrainz).
+- Cherish – David Cassidy (catalogue): the catalogue says 1972; the recording used is from 2000 (found via ListenBrainz).
+- Could It Be Forever – David Cassidy (catalogue): the catalogue says 1972; the recording used is from 2000 (found via ListenBrainz).
+- How Can I Be Sure – David Cassidy (catalogue): the catalogue says 1972; the recording used is from 2002 (found via ListenBrainz).
+- Why – Donny Osmond (catalogue): the catalogue says 1972; the recording used is from 1996 (found via ListenBrainz).
+- It's Four in the Morning – Faron Young (catalogue): the catalogue says 1972; the recording used is from 2000 (found via ListenBrainz).
+- Silver Machine – Hawkwind (catalogue): the catalogue says 1972; the recording used is from 1982 (found via ListenBrainz).
+- I Gotcha – Joe Tex (catalogue): the catalogue says 1972; the recording used is from 2000 (found via ListenBrainz).
+- Lady Eleanor – Lindisfarne (catalogue): the catalogue says 1972; the recording used is from 1989 (found via ListenBrainz).
+- Brandy (You're a Fine Girl) – Looking Glass (catalogue): the catalogue says 1972; the recording used is from 2019 (found via ListenBrainz).
+- (If Loving You Is Wrong) I Don't Want to Be Right – Luther Ingram (catalogue): the catalogue says 1972; the recording used is from 1967 (found via ListenBrainz).
+- Ben – Michael Jackson (catalogue): the catalogue says 1972; the recording used is from 2008 (found via ListenBrainz).
+- How Do You Do – Mouth & MacNeal (catalogue): the catalogue says 1972; the recording used is from 2014 (found via ListenBrainz).
+- You're a Lady – Peter Skellern (catalogue): the catalogue says 1972; the recording used is from 2001 (found via ListenBrainz).
+- Back Off Boogaloo – Ringo Starr (catalogue): the catalogue says 1972; the recording used is from 2007 (found via ListenBrainz).
+- The Lion Sleeps Tonight – Robert John (catalogue): the catalogue says 1972; the recording used is from 2001 (found via ListenBrainz).
+- (Last Night) I Didn't Get to Sleep at All – The 5th Dimension (catalogue): the catalogue says 1972; the recording used is from 1999 (found via ListenBrainz).
+- Have You Seen Her – The Chi-Lites (catalogue): the catalogue says 1972; the recording used is from 1998 (found via ListenBrainz).
+- Oh Girl – The Chi-Lites (catalogue): the catalogue says 1972; the recording used is from 1994 (found via ListenBrainz).
+- At the Club – The Drifters (catalogue): the catalogue says 1972; the recording used is from 2019 (found via ListenBrainz).
+- Saturday Night at the Movies – The Drifters (catalogue): the catalogue says 1972; the recording used is from 2007 (found via ListenBrainz).
+- Long Cool Woman in a Black Dress – The Hollies (catalogue): the catalogue says 1972; the recording used is from 1978 (found via ListenBrainz).
+- Everybody Plays the Fool – The Main Ingredient (catalogue): the catalogue says 1972; the recording used is from 2005 (found via ListenBrainz).
+- Nights in White Satin – The Moody Blues (catalogue): the catalogue says 1972; the recording used is from 2017 (found via ListenBrainz).
+- Crazy Horses – The Osmonds (catalogue): the catalogue says 1972; the recording used is from 1996 (found via ListenBrainz).
+- Leader of the Pack – The Shangri-Las (catalogue): the catalogue says 1972; the recording used is from 1996 (found via ListenBrainz).
+- Come What May – Vicky Leandros (catalogue): the catalogue says 1972; the recording used is from 1975 (found via ListenBrainz).
+- Rubber Bullets – 10cc (catalogue): the catalogue says 1973; the recording used is from 2007 (found via ListenBrainz).
+- Dancin' (on a Saturday Night) – Barry Blue (catalogue): the catalogue says 1973; the recording used is from 2013 (found via ListenBrainz).
+- Will It Go Round in Circles – Billy Preston (catalogue): the catalogue says 1973; the recording used is from 2007 (found via ListenBrainz).
+- Monster Mash – Bobby 'Boris' Pickett (catalogue): the catalogue says 1973; the recording used is from 2012 (found via ListenBrainz).
+- Life on Mars – David Bowie (catalogue): the catalogue says 1973; the recording used is from 2021 (found via ListenBrainz).
+- I Am a Clown – David Cassidy (catalogue): the catalogue says 1973; the recording used is from 2000 (found via ListenBrainz).
+- Drift Away – Dobie Gray (catalogue): the catalogue says 1973; the recording used is from 2003 (found via ListenBrainz).
+- Right Place Wrong Time – Dr. John (catalogue): the catalogue says 1973; the recording used is from 2014 (found via ListenBrainz).
+- Hello, Hello, I'm Back Again – Gary Glitter (catalogue): the catalogue says 1973; the recording used is from 2011 (found via ListenBrainz).
+- We're an American Band – Grand Funk Railroad (catalogue): the catalogue says 1973; the recording used is from 2013 (found via ListenBrainz).
+- The Show Must Go On – Leo Sayer (catalogue): the catalogue says 1973; the recording used is from 2004 (found via ListenBrainz).
+- The Morning After – Maureen McGovern (catalogue): the catalogue says 1973; the recording used is from 1990 (found via ListenBrainz).
+- Alright, Alright, Alright – Mungo Jerry (catalogue): the catalogue says 1973; the recording used is from 2000 (found via ListenBrainz).
+- My Love – Paul McCartney & Wings (catalogue): the catalogue says 1973; the recording used is from 1987 (found via ListenBrainz).
+- Wildflower – Skylark (catalogue): the catalogue says 1973; the recording used is from 1996 (found via ListenBrainz).
+- Hell Raiser – Sweet (catalogue): the catalogue says 1973; the recording used is from 2010 (found via ListenBrainz).
+- Little Willy – Sweet (catalogue): the catalogue says 1973; the recording used is from 1993 (found via ListenBrainz).
+- You Won't Find Another Fool Like Me – The New Seekers (catalogue): the catalogue says 1973; the recording used is from 1978 (found via ListenBrainz).
+- Shambala – Three Dog Night (catalogue): the catalogue says 1973; the recording used is from 1982 (found via ListenBrainz).
+- See My Baby Jive – Wizzard (catalogue): the catalogue says 1973; the recording used is from 2018 (found via ListenBrainz).
+- Rock Me Gently – Andy Kim (catalogue): the catalogue says 1974; the recording used is from 2008 (found via ListenBrainz).
+- Summerlove Sensation – Bay City Rollers (catalogue): the catalogue says 1974; the recording used is from 1988 (found via ListenBrainz).
+- She – Charles Aznavour (catalogue): the catalogue says 1974; the recording used is from 1980 (found via ListenBrainz).
+- Dance with the Devil – Cozy Powell (catalogue): the catalogue says 1974; the recording used is from 2019 (found via ListenBrainz).
+- Boogie Down – Eddie Kendricks (catalogue): the catalogue says 1974; the recording used is from 2008 (found via ListenBrainz).
+- Bennie and the Jets – Elton John (catalogue): the catalogue says 1974; the recording used is from 1990 (found via ListenBrainz).
+- Always Yours – Gary Glitter (catalogue): the catalogue says 1974; the recording used is from 2011 (found via ListenBrainz).
+- Oh Yes! You're Beautiful – Gary Glitter (catalogue): the catalogue says 1974; the recording used is from 2011 (found via ListenBrainz).
+- Hang On in There Baby – Johnny Bristol (catalogue): the catalogue says 1974; the recording used is from 2004 (found via ListenBrainz).
+- The Cat Crept In – Mud (catalogue): the catalogue says 1974; the recording used is from 2004 (found via ListenBrainz).
+- Tiger Feet – Mud (catalogue): the catalogue says 1974; the recording used is from 2003 (found via ListenBrainz).
+- (You're) Having My Baby – Paul Anka (catalogue): the catalogue says 1974; the recording used is from 2001 (found via ListenBrainz).
+- Killer Queen – Queen (catalogue): the catalogue says 1974; the recording used is from 2018 (found via ListenBrainz).
+- There's a Ghost in My House – R. Dean Taylor (catalogue): the catalogue says 1974; the recording used is from 2006 (found via ListenBrainz).
+- Teenage Rampage – Sweet (catalogue): the catalogue says 1974; the recording used is from 2020 (found via ListenBrainz).
+- Kissin' in the Back Row of the Movies – The Drifters (catalogue): the catalogue says 1974; the recording used is from 1996 (found via ListenBrainz).
+- The Air That I Breathe – The Hollies (catalogue): the catalogue says 1974; the recording used is from 1978 (found via ListenBrainz).
+- Give a Little Love – Bay City Rollers (catalogue): the catalogue says 1975; the recording used is from 1993 (found via ListenBrainz).
+- Only You Can – Fox (catalogue): the catalogue says 1975; the recording used is from 1996 (found via ListenBrainz).
+- There's a Whole Lot of Loving – Guys 'n' Dolls (catalogue): the catalogue says 1975; the recording used is from 2026 (found via ListenBrainz).
+- Tears on My Pillow – Johnny Nash (catalogue): the catalogue says 1975; the recording used is from 1991 (found via ListenBrainz).
+- The Bump – Kenny (catalogue): the catalogue says 1975; the recording used is from 2016 (found via ListenBrainz).
+- Moonlighting – Leo Sayer (catalogue): the catalogue says 1975; the recording used is from 2004 (found via ListenBrainz).
+- Wildfire – Michael Martin Murphey (catalogue): the catalogue says 1975; the recording used is from 1982 (found via ListenBrainz).
+- Oh Boy! – Mud (catalogue): the catalogue says 1975; the recording used is from 2004 (found via ListenBrainz).
+- The Secrets That You Keep – Mud (catalogue): the catalogue says 1975; the recording used is from 2004 (found via ListenBrainz).
+- January – Pilot (catalogue): the catalogue says 1975; the recording used is from 2008 (found via ListenBrainz).
+- The Last Farewell – Roger Whittaker (catalogue): the catalogue says 1975; the recording used is from 1985 (found via ListenBrainz).
+- Three Steps to Heaven – Showaddywaddy (catalogue): the catalogue says 1975; the recording used is from 2012 (found via ListenBrainz).
+- Barbados – Typically Tropical (catalogue): the catalogue says 1975; the recording used is from 2011 (found via ListenBrainz).
+- Convoy – C. W. McCall (catalogue): the catalogue says 1976; the recording used is from 1990 (found via ListenBrainz).
+- Sweet Love – Commodores (catalogue): the catalogue says 1976; the recording used is from 1985 (found via ListenBrainz).
+- A Little Bit More – Dr. Hook (catalogue): the catalogue says 1976; the recording used is from 1995 (found via ListenBrainz).
+- All by Myself – Eric Carmen (catalogue): the catalogue says 1976; the recording used is from 2006 (found via ListenBrainz).
+- Jungle Rock – Hank Mizell (catalogue): the catalogue says 1976; the recording used is from 2005 (found via ListenBrainz).
+- You Sexy Thing – Hot Chocolate (catalogue): the catalogue says 1976; the recording used is from 2007 (found via ListenBrainz).
+- Right Back Where We Started From – Maxine Nightingale (catalogue): the catalogue says 1976; the recording used is from 2009 (found via ListenBrainz).
+- Somebody to Love – Queen (catalogue): the catalogue says 1976; the recording used is from 2018 (found via ListenBrainz).
+- My Resistance Is Low – Robin Sarstedt (catalogue): the catalogue says 1976; the recording used is from 2020 (found via ListenBrainz).
+- A Glass of Champagne – Sailor (catalogue): the catalogue says 1976; the recording used is from 1990 (found via ListenBrainz).
+- Under the Moon of Love – Showaddywaddy (catalogue): the catalogue says 1976; the recording used is from 2012 (found via ListenBrainz).
+- Get Up and Boogie – Silver Convention (catalogue): the catalogue says 1976; the recording used is from 1990 (found via ListenBrainz).
+- Forever and Ever – Slik (catalogue): the catalogue says 1976; the recording used is from 2020 (found via ListenBrainz).
+- You Don't Have to Go – The Chi-Lites (catalogue): the catalogue says 1976; the recording used is from 1998 (found via ListenBrainz).
+- Love Machine – The Miracles (catalogue): the catalogue says 1976; the recording used is from 2023 (found via ListenBrainz).
+- Can't Get By Without You – The Real Thing (catalogue): the catalogue says 1976; the recording used is from 2013 (found via ListenBrainz).
+- I Am a Cider Drinker – The Wurzels (catalogue): the catalogue says 1976; the recording used is from 2012 (found via ListenBrainz).
+- I Love to Love – Tina Charles (catalogue): the catalogue says 1976; the recording used is from 1990 (found via ListenBrainz).
+- Let 'Em In – Wings (catalogue): the catalogue says 1976; the recording used is from 1978 (found via ListenBrainz).
+- Silly Love Songs – Wings (catalogue): the catalogue says 1976; the recording used is from 1978 (found via ListenBrainz).
+- Undercover Angel – Alan O'Day (catalogue): the catalogue says 1977; the recording used is from 2023 (found via ListenBrainz).
+- Sideshow – Barry Biggs (catalogue): the catalogue says 1977; the recording used is from 2000 (found via ListenBrainz).
+- Gonna Fly Now – Bill Conti (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
+- The Floral Dance – Brighouse and Rastrick Brass Band (catalogue): the catalogue says 1977; the recording used is from 1997 (found via ListenBrainz).
+- Sound and Vision – David Bowie (catalogue): the catalogue says 1977; the recording used is from 2013 (found via ListenBrainz).
+- Southern Nights – Glen Campbell (catalogue): the catalogue says 1977; the recording used is from 2009 (found via ListenBrainz).
+- Angel in Your Arms – Hot (catalogue): the catalogue says 1977; the recording used is from 2009 (found via ListenBrainz).
+- Ain't Gonna Bump No More (With No Big Fat Woman) – Joe Tex (catalogue): the catalogue says 1977; the recording used is from 2005 (found via ListenBrainz).
+- When I Need You – Leo Sayer (catalogue): the catalogue says 1977; the recording used is from 2004 (found via ListenBrainz).
+- You Don't Have to Be a Star (To Be in My Show) – Marilyn McCoo & Billy Davis Jr. (catalogue): the catalogue says 1977; the recording used is from 2011 (found via ListenBrainz).
+- Torn Between Two Lovers – Mary MacGregor (catalogue): the catalogue says 1977; the recording used is from 2010 (found via ListenBrainz).
+- I've Got Love on My Mind – Natalie Cole (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
+- I Don't Want to Talk About It – Rod Stewart (catalogue): the catalogue says 1977; the recording used is from 2008 (found via ListenBrainz).
+- When – Showaddywaddy (catalogue): the catalogue says 1977; the recording used is from 2012 (found via ListenBrainz).
+- You Got What It Takes – Showaddywaddy (catalogue): the catalogue says 1977; the recording used is from 2012 (found via ListenBrainz).
+- Best of My Love – The Emotions (catalogue): the catalogue says 1977; the recording used is from 1996 (found via ListenBrainz).
+- Float On – The Floaters (catalogue): the catalogue says 1977; the recording used is from 2007 (found via ListenBrainz).
+- Denis – Blondie (catalogue): the catalogue says 1978; the recording used is from 1988 (found via ListenBrainz).
+- Mary's Boy Child – Oh My Lord – Boney M. (catalogue): the catalogue says 1978; the recording used is from 1998 (found via ListenBrainz).
+- Dance, Dance, Dance (Yowsah, Yowsah, Yowsah) – Chic (catalogue): the catalogue says 1978; the recording used is from 1991 (found via ListenBrainz).
+- Substitute – Clout (catalogue): the catalogue says 1978; the recording used is from 2005 (found via ListenBrainz).
+- The Boy from New York City – Darts (catalogue): the catalogue says 1978; the recording used is from 2022 (found via ListenBrainz).
+- Sandy – John Travolta (catalogue): the catalogue says 1978; the recording used is from 2012 (found via ListenBrainz).
+- Hopelessly Devoted to You – Olivia Newton-John (catalogue): the catalogue says 1978; the recording used is from 2002 (found via ListenBrainz).
+- We Are the Champions – Queen (catalogue): the catalogue says 1978; the recording used is from 2006 (found via ListenBrainz).
+- We Will Rock You – Queen (catalogue): the catalogue says 1978; the recording used is from 2006 (found via ListenBrainz).
+- Lay Your Love on Me – Racey (catalogue): the catalogue says 1978; the recording used is from 2003 (found via ListenBrainz).
+- If I Had Words – Scott Fitzgerald & Yvonne Keeley (catalogue): the catalogue says 1978; the recording used is from 2020 (found via ListenBrainz).
+- I Wonder Why – Showaddywaddy (catalogue): the catalogue says 1978; the recording used is from 2012 (found via ListenBrainz).
+- Love Is Like Oxygen – Sweet (catalogue): the catalogue says 1978; the recording used is from 1993 (found via ListenBrainz).
+- The Main Event/Fight – Barbra Streisand (catalogue): the catalogue says 1979; the recording used is from 2002 (found via ListenBrainz).
+- Hooray! Hooray! It's a Holi-Holiday – Boney M. (catalogue): the catalogue says 1979; the recording used is from 1984 (found via ListenBrainz).
+- I Want You to Want Me – Cheap Trick (catalogue): the catalogue says 1979; the recording used is from 2009 (found via ListenBrainz).
+- We Don't Talk Anymore – Cliff Richard (catalogue): the catalogue says 1979; the recording used is from 1988 (found via ListenBrainz).
+- Mama Can't Buy You Love – Elton John (catalogue): the catalogue says 1979; the recording used is from 1989 (found via ListenBrainz).
+- Silly Games – Janet Kay (catalogue): the catalogue says 1979; the recording used is from 2010 (found via ListenBrainz).
+- I Was Made for Dancin' – Leif Garrett (catalogue): the catalogue says 1979; the recording used is from 1998 (found via ListenBrainz).
+- Lucky Number – Lene Lovich (catalogue): the catalogue says 1979; the recording used is from 2005 (found via ListenBrainz).
+- Don't Cry Out Loud – Melissa Manchester (catalogue): the catalogue says 1979; the recording used is from 1997 (found via ListenBrainz).
+- You Don't Bring Me Flowers – Neil Diamond & Barbra Streisand (catalogue): the catalogue says 1979; the recording used is from 1996 (found via ListenBrainz).
+- Some Girls – Racey (catalogue): the catalogue says 1979; the recording used is from 2003 (found via ListenBrainz).
+- Sad Eyes – Robert John (catalogue): the catalogue says 1979; the recording used is from 2017 (found via ListenBrainz).
+- Wanted – The Dooleys (catalogue): the catalogue says 1979; the recording used is from 2005 (found via ListenBrainz).
+- Are 'Friends' Electric? – Tubeway Army (catalogue): the catalogue says 1979; the recording used is from 2008 (found via ListenBrainz).
+- Geno – Dexys Midnight Runners (catalogue): the catalogue says 1980; the recording used is from 2012 (found via ListenBrainz).
+- It's Only Love – Elvis Presley (catalogue): the catalogue says 1980; the recording used is from 1995 (found via ListenBrainz).
+- No Doubt About It – Hot Chocolate (catalogue): the catalogue says 1980; the recording used is from 2011 (found via ListenBrainz).
+- Stop the Cavalry – Jona Lewie (catalogue): the catalogue says 1980; the recording used is from 1982 (found via ListenBrainz).
+- Feels Like I'm in Love – Kelly Marie (catalogue): the catalogue says 1980; the recording used is from 2022 (found via ListenBrainz).
+- Dance Yourself Dizzy – Liquid Gold (catalogue): the catalogue says 1980; the recording used is from 2008 (found via ListenBrainz).
+- She's Out of My Life – Michael Jackson (catalogue): the catalogue says 1980; the recording used is from 1995 (found via ListenBrainz).
+- Coming Up – Paul McCartney (catalogue): the catalogue says 1980; the recording used is from 1987 (found via ListenBrainz).
+- Crazy Little Thing Called Love – Queen (catalogue): the catalogue says 1980; the recording used is from 2006 (found via ListenBrainz).
+- Back Together Again – Roberta Flack & Donny Hathaway (catalogue): the catalogue says 1980; the recording used is from 2021 (found via ListenBrainz).
+- There's No One Quite Like Grandma – St Winifred's School Choir (catalogue): the catalogue says 1980; the recording used is from 2023 (found via ListenBrainz).
+- Banana Republic – The Boomtown Rats (catalogue): the catalogue says 1980; the recording used is from 2013 (found via ListenBrainz).
+- Start! – The Jam (catalogue): the catalogue says 1980; the recording used is from 1997 (found via ListenBrainz).
+- I'm in the Mood for Dancing – The Nolans (catalogue): the catalogue says 1980; the recording used is from 1996 (found via ListenBrainz).
+- Don't Stand So Close to Me – The Police (catalogue): the catalogue says 1980; the recording used is from 1992 (found via ListenBrainz).
+- Cupid/I've Loved You for a Long Time – The Spinners (catalogue): the catalogue says 1980; the recording used is from 2007 (found via ListenBrainz).
+- Working My Way Back to You/Forgive Me, Girl – The Spinners (catalogue): the catalogue says 1980; the recording used is from 2007 (found via ListenBrainz).
+- Turning Japanese – The Vapors (catalogue): the catalogue says 1980; the recording used is from 1996 (found via ListenBrainz).
+- Sukiyaki – A Taste of Honey (catalogue): the catalogue says 1981; the recording used is from 2008 (found via ListenBrainz).
+- Can Can – Bad Manners (catalogue): the catalogue says 1981; the recording used is from 2014 (found via ListenBrainz).
+- Rapture – Blondie (catalogue): the catalogue says 1981; the recording used is from 1988 (found via ListenBrainz).
+- When She Was My Girl – Four Tops (catalogue): the catalogue says 1981; the recording used is from 2000 (found via ListenBrainz).
+- Begin the Beguine (Volver a Empezar) – Julio Iglesias (catalogue): the catalogue says 1981; the recording used is from 1983 (found via ListenBrainz).
+- More Than in Love – Kate Robbins & Beyond (catalogue): the catalogue says 1981; the recording used is from 2006 (found via ListenBrainz).
+- One Day in Your Life – Michael Jackson (catalogue): the catalogue says 1981; the recording used is from 1986 (found via ListenBrainz).
+- Love on the Rocks – Neil Diamond (catalogue): the catalogue says 1981; the recording used is from 1996 (found via ListenBrainz).
+- Souvenir – Orchestral Manoeuvres in the Dark (catalogue): the catalogue says 1981; the recording used is from 1988 (found via ListenBrainz).
+- Jealous Guy – Roxy Music (catalogue): the catalogue says 1981; the recording used is from 1990 (found via ListenBrainz).
+- This Ole House – Shakin' Stevens (catalogue): the catalogue says 1981; the recording used is from 2005 (found via ListenBrainz).
+- Being with You – Smokey Robinson (catalogue): the catalogue says 1981; the recording used is from 1994 (found via ListenBrainz).
+- Chant No. 1 (I Don't Need This Pressure On) – Spandau Ballet (catalogue): the catalogue says 1981; the recording used is from 2000 (found via ListenBrainz).
+- Vienna – Ultravox (catalogue): the catalogue says 1981; the recording used is from 1984 (found via ListenBrainz).
+- Hard to Say I'm Sorry – Chicago (catalogue): the catalogue says 1982; the recording used is from 2012 (found via ListenBrainz).
+- Leader of the Band – Dan Fogelberg (catalogue): the catalogue says 1982; the recording used is from 1995 (found via ListenBrainz).
+- I Don't Wanna Dance – Eddy Grant (catalogue): the catalogue says 1982; the recording used is from 2024 (found via ListenBrainz).
+- Hold Me – Fleetwood Mac (catalogue): the catalogue says 1982; the recording used is from 1988 (found via ListenBrainz).
+- Turn Your Love Around – George Benson (catalogue): the catalogue says 1982; the recording used is from 2009 (found via ListenBrainz).
+- Open Arms – Journey (catalogue): the catalogue says 1982; the recording used is from 1992 (found via ListenBrainz).
+- Quiéreme Mucho (Yours) – Julio Iglesias (catalogue): the catalogue says 1982; the recording used is from 2020 (found via ListenBrainz).
+- Annie, I'm Not Your Daddy – Kid Creole and the Coconuts (catalogue): the catalogue says 1982; the recording used is from 1992 (found via ListenBrainz).
+- You Should Hear How She Talks About You – Melissa Manchester (catalogue): the catalogue says 1982; the recording used is from 1997 (found via ListenBrainz).
+- Inside Out – Odyssey (catalogue): the catalogue says 1982; the recording used is from 2014 (found via ListenBrainz).
+- Physical – Olivia Newton-John (catalogue): the catalogue says 1982; the recording used is from 2002 (found via ListenBrainz).
+- '65 Love Affair – Paul Davis (catalogue): the catalogue says 1982; the recording used is from 2006 (found via ListenBrainz).
+- Leather and Lace – Stevie Nicks and Don Henley (catalogue): the catalogue says 1982; the recording used is from 2016 (found via ListenBrainz).
+- Only the Lonely – The Motels (catalogue): the catalogue says 1982; the recording used is from 1990 (found via ListenBrainz).
+- Der Kommissar – After the Fire (catalogue): the catalogue says 1983; the recording used is from 1996 (found via ListenBrainz).
+- Time (Clock of the Heart) – Culture Club (catalogue): the catalogue says 1983; the recording used is from 1993 (found via ListenBrainz).
+- Hungry Like the Wolf – Duran Duran (catalogue): the catalogue says 1983; the recording used is from 1989 (found via ListenBrainz).
+- Is There Something I Should Know? – Duran Duran (catalogue): the catalogue says 1983; the recording used is from 1989 (found via ListenBrainz).
+- Temptation – Heaven 17 (catalogue): the catalogue says 1983; the recording used is from 1986 (found via ListenBrainz).
+- Baby, Come to Me – Patti Austin and James Ingram (catalogue): the catalogue says 1983; the recording used is from 2023 (found via ListenBrainz).
+- Love of the Common People – Paul Young (catalogue): the catalogue says 1983; the recording used is from 1991 (found via ListenBrainz).
+- Wherever I Lay My Hat (That's My Home) – Paul Young (catalogue): the catalogue says 1983; the recording used is from 1991 (found via ListenBrainz).
+- What Am I Gonna Do (I'm So in Love with You) – Rod Stewart (catalogue): the catalogue says 1983; the recording used is from 2015 (found via ListenBrainz).
+- Gold – Spandau Ballet (catalogue): the catalogue says 1983; the recording used is from 2000 (found via ListenBrainz).
+- True – Spandau Ballet (catalogue): the catalogue says 1983; the recording used is from 1986 (found via ListenBrainz).
+- Agadoo – Black Lace (catalogue): the catalogue says 1984; the recording used is from 1989 (found via ListenBrainz).
+- I Can Dream About You – Dan Hartman (catalogue): the catalogue says 1984; the recording used is from 1987 (found via ListenBrainz).
+- Let's Hear It for the Boy – Deniece Williams (catalogue): the catalogue says 1984; the recording used is from 2001 (found via ListenBrainz).
+- Relax – Frankie Goes to Hollywood (catalogue): the catalogue says 1984; the recording used is from 2000 (found via ListenBrainz).
+- I Should Have Known Better – Jim Diamond (catalogue): the catalogue says 1984; the recording used is from 2010 (found via ListenBrainz).
+- Joanna – Kool & the Gang (catalogue): the catalogue says 1984; the recording used is from 2007 (found via ListenBrainz).
+- No More Lonely Nights – Paul McCartney (catalogue): the catalogue says 1984; the recording used is from 1987 (found via ListenBrainz).
+- We All Stand Together – Paul McCartney & The Frog Chorus (catalogue): the catalogue says 1984; the recording used is from 1987 (found via ListenBrainz).
+- A Love Worth Waiting For – Shakin' Stevens (catalogue): the catalogue says 1984; the recording used is from 2005 (found via ListenBrainz).
+- Talking in Your Sleep – The Romantics (catalogue): the catalogue says 1984; the recording used is from 1990 (found via ListenBrainz).
+- What's Love Got to Do with It – Tina Turner (catalogue): the catalogue says 1984; the recording used is from 1991 (found via ListenBrainz).
+- Jump – Van Halen (catalogue): the catalogue says 1984; the recording used is from 1996 (found via ListenBrainz).
+- That Ole Devil Called Love – Alison Moyet (catalogue): the catalogue says 1985; the recording used is from 2006 (found via ListenBrainz).
+- You're the Inspiration – Chicago (catalogue): the catalogue says 1985; the recording used is from 2002 (found via ListenBrainz).
+- See the Day – Dee C Lee (catalogue): the catalogue says 1985; the recording used is from 2006 (found via ListenBrainz).
+- You Belong to the City – Glenn Frey (catalogue): the catalogue says 1985; the recording used is from 1995 (found via ListenBrainz).
+- Love Don't Live Here Anymore – Jimmy Nail (catalogue): the catalogue says 1985; the recording used is from 1997 (found via ListenBrainz).
+- Move Closer – Phyllis Nelson (catalogue): the catalogue says 1985; the recording used is from 2009 (found via ListenBrainz).
+- 1999 – Prince (catalogue): the catalogue says 1985; the recording used is from 1982 (found via ListenBrainz).
+- Merry Christmas Everyone – Shakin' Stevens (catalogue): the catalogue says 1985; the recording used is from 1991 (found via ListenBrainz).
+- Lovergirl – Teena Marie (catalogue): the catalogue says 1985; the recording used is from 1997 (found via ListenBrainz).
+- Is This Love? – Alison Moyet (catalogue): the catalogue says 1986; the recording used is from 2011 (found via ListenBrainz).
+- There'll Be Sad Songs (To Make You Cry) – Billy Ocean (catalogue): the catalogue says 1986; the recording used is from 2010 (found via ListenBrainz).
+- System Addict – Five Star (catalogue): the catalogue says 1986; the recording used is from 1989 (found via ListenBrainz).
+- Friends and Lovers – Gloria Loring and Carl Anderson (catalogue): the catalogue says 1986; the recording used is from 2005 (found via ListenBrainz).
+- Reet Petite – Jackie Wilson (catalogue): the catalogue says 1986; the recording used is from 2002 (found via ListenBrainz).
+- I Miss You – Klymaxx (catalogue): the catalogue says 1986; the recording used is from 2010 (found via ListenBrainz).
+- Only Love – Nana Mouskouri (catalogue): the catalogue says 1986; the recording used is from 1995 (found via ListenBrainz).
+- Every Loser Wins – Nick Berry (catalogue): the catalogue says 1986; the recording used is from 2010 (found via ListenBrainz).
+- My Favourite Waste of Time – Owen Paul (catalogue): the catalogue says 1986; the recording used is from 2001 (found via ListenBrainz).
+- Every Beat of My Heart – Rod Stewart (catalogue): the catalogue says 1986; the recording used is from 2015 (found via ListenBrainz).
+- Wonderful World – Sam Cooke (catalogue): the catalogue says 1986; the recording used is from 2012 (found via ListenBrainz).
+- Cruising – Sinitta (catalogue): the catalogue says 1986; the recording used is from 2010 (found via ListenBrainz).
+- So Macho – Sinitta (catalogue): the catalogue says 1986; the recording used is from 2006 (found via ListenBrainz).
+- Let's Go All the Way – Sly Fox (catalogue): the catalogue says 1986; the recording used is from 2005 (found via ListenBrainz).
+- Always – Atlantic Starr (catalogue): the catalogue says 1987; the recording used is from 2015 (found via ListenBrainz).
+- Shakedown – Bob Seger (catalogue): the catalogue says 1987; the recording used is from 2003 (found via ListenBrainz).
+- Down to Earth – Curiosity Killed the Cat (catalogue): the catalogue says 1987; the recording used is from 1996 (found via ListenBrainz).
+- I Get the Sweetest Feeling – Jackie Wilson (catalogue): the catalogue says 1987; the recording used is from 2002 (found via ListenBrainz).
+- Can't Be with You Tonight – Judy Boucher (catalogue): the catalogue says 1987; the recording used is from 2007 (found via ListenBrainz).
+- U Got the Look – Prince (catalogue): the catalogue says 1987; the recording used is from 1993 (found via ListenBrainz).
+- C'est la Vie – Robbie Nevil (catalogue): the catalogue says 1987; the recording used is from 2018 (found via ListenBrainz).
+- Letter from America – The Proclaimers (catalogue): the catalogue says 1987; the recording used is from 2020 (found via ListenBrainz).
+- I Need You – B.V.S.M.P. (catalogue): the catalogue says 1988; the recording used is from 2005 (found via ListenBrainz).
+- Beat Dis – Bomb the Bass (catalogue): the catalogue says 1988; the recording used is from 2011 (found via ListenBrainz).
+- Hands to Heaven – Breathe (catalogue): the catalogue says 1988; the recording used is from 2023 (found via ListenBrainz).
+- Drop the Boy – Bros (catalogue): the catalogue says 1988; the recording used is from 2004 (found via ListenBrainz).
+- I Owe You Nothing – Bros (catalogue): the catalogue says 1988; the recording used is from 2013 (found via ListenBrainz).
+- When Will I Be Famous? – Bros (catalogue): the catalogue says 1988; the recording used is from 2001 (found via ListenBrainz).
+- Make Me Lose Control – Eric Carmen (catalogue): the catalogue says 1988; the recording used is from 1997 (found via ListenBrainz).
+- Faith – George Michael (catalogue): the catalogue says 1988; the recording used is from 1998 (found via ListenBrainz).
+- Father Figure – George Michael (catalogue): the catalogue says 1988; the recording used is from 1998 (found via ListenBrainz).
+- One More Try – George Michael (catalogue): the catalogue says 1988; the recording used is from 1998 (found via ListenBrainz).
+- Can I Play with Madness – Iron Maiden (catalogue): the catalogue says 1988; the recording used is from 1998 (found via ListenBrainz).
+- Man in the Mirror – Michael Jackson (catalogue): the catalogue says 1988; the recording used is from 1995 (found via ListenBrainz).
+- Heart – Pet Shop Boys (catalogue): the catalogue says 1988; the recording used is from 1998 (found via ListenBrainz).
+- A Groovy Kind of Love – Phil Collins (catalogue): the catalogue says 1988; the recording used is from 2004 (found via ListenBrainz).
+- First Time – Robin Beck (catalogue): the catalogue says 1988; the recording used is from 2006 (found via ListenBrainz).
+- Roll with It – Steve Winwood (catalogue): the catalogue says 1988; the recording used is from 1995 (found via ListenBrainz).
+- Doctorin' the Tardis – The Timelords (catalogue): the catalogue says 1988; the recording used is from 2021 (found via ListenBrainz).
+- Could've Been – Tiffany (catalogue): the catalogue says 1988; the recording used is from 2010 (found via ListenBrainz).
+- Is This Love – Whitesnake (catalogue): the catalogue says 1988; the recording used is from 1994 (found via ListenBrainz).
+- One Moment in Time – Whitney Houston (catalogue): the catalogue says 1988; the recording used is from 2020 (found via ListenBrainz).
+- Wind Beneath My Wings – Bette Midler (catalogue): the catalogue says 1989; the recording used is from 1993 (found via ListenBrainz).
+- Too Much – Bros (catalogue): the catalogue says 1989; the recording used is from 2004 (found via ListenBrainz).
+- Let's Party – Jive Bunny and the Mastermixers (catalogue): the catalogue says 1989; the recording used is from 2009 (found via ListenBrainz).
+- Swing the Mood – Jive Bunny and the Mastermixers (catalogue): the catalogue says 1989; the recording used is from 2002 (found via ListenBrainz).
+- That's What I Like – Jive Bunny and the Mastermixers (catalogue): the catalogue says 1989; the recording used is from 2002 (found via ListenBrainz).
+- Leave Me Alone – Michael Jackson (catalogue): the catalogue says 1989; the recording used is from 2005 (found via ListenBrainz).
+- Blame It on the Rain – Milli Vanilli (catalogue): the catalogue says 1989; the recording used is from 2006 (found via ListenBrainz).
+- Girl I'm Gonna Miss You – Milli Vanilli (catalogue): the catalogue says 1989; the recording used is from 2020 (found via ListenBrainz).
+- Girl You Know It's True – Milli Vanilli (catalogue): the catalogue says 1989; the recording used is from 2009 (found via ListenBrainz).
+- Straight Up – Paula Abdul (catalogue): the catalogue says 1989; the recording used is from 2007 (found via ListenBrainz).
+- Two Hearts – Phil Collins (catalogue): the catalogue says 1989; the recording used is from 2004 (found via ListenBrainz).
+- I Want It All – Queen (catalogue): the catalogue says 1989; the recording used is from 2006 (found via ListenBrainz).
+- When I'm with You – Sheriff (catalogue): the catalogue says 1989; the recording used is from 2023 (found via ListenBrainz).
+- If You Don't Know Me by Now – Simply Red (catalogue): the catalogue says 1989; the recording used is from 2010 (found via ListenBrainz).
+- Baby, I Love Your Way/Freebird Medley – Will to Power (catalogue): the catalogue says 1989; the recording used is from 2009 (found via ListenBrainz).
+- Touch Me – 49ers (catalogue): the catalogue says 1990; the recording used is from 2014 (found via ListenBrainz).
+- Cradle of Love – Billy Idol (catalogue): the catalogue says 1990; the recording used is from 2023 (found via ListenBrainz).
+- What Is Love – Deee-Lite (catalogue): the catalogue says 1990; the recording used is from 2001 (found via ListenBrainz).
+- Hold On – En Vogue (catalogue): the catalogue says 1990; the recording used is from 2021 (found via ListenBrainz).
+- Blue Savannah – Erasure (catalogue): the catalogue says 1990; the recording used is from 1992 (found via ListenBrainz).
+- The Grease Megamix – John Travolta & Olivia Newton-John (catalogue): the catalogue says 1990; the recording used is from 2021 (found via ListenBrainz).
+- Rub You the Right Way – Johnny Gill (catalogue): the catalogue says 1990; the recording used is from 2008 (found via ListenBrainz).
+- Blaze of Glory – Jon Bon Jovi (catalogue): the catalogue says 1990; the recording used is from 1994 (found via ListenBrainz).
+- Nessun dorma – Luciano Pavarotti (catalogue): the catalogue says 1990; the recording used is from 2014 (found via ListenBrainz).
+- Hangin' Tough – New Kids on the Block (catalogue): the catalogue says 1990; the recording used is from 2019 (found via ListenBrainz).
+- Opposites Attract – Paula Abdul (catalogue): the catalogue says 1990; the recording used is from 2020 (found via ListenBrainz).
+- Downtown Train – Rod Stewart (catalogue): the catalogue says 1990; the recording used is from 2015 (found via ListenBrainz).
+- Two to Make It Right – Seduction (catalogue): the catalogue says 1990; the recording used is from 2011 (found via ListenBrainz).
+- I Wanna Sex You Up – Color Me Badd (catalogue): the catalogue says 1991; the recording used is from 2010 (found via ListenBrainz).
+- Gypsy Woman – Crystal Waters (catalogue): the catalogue says 1991; the recording used is from 2004 (found via ListenBrainz).
+- When You Tell Me That You Love Me – Diana Ross (catalogue): the catalogue says 1991; the recording used is from 1996 (found via ListenBrainz).
+- Ride Like the Wind – East Side Beat (catalogue): the catalogue says 1991; the recording used is from 2009 (found via ListenBrainz).
+- Bring Your Daughter... to the Slaughter – Iron Maiden (catalogue): the catalogue says 1991; the recording used is from 1998 (found via ListenBrainz).
+- Love Will Never Do (Without You) – Janet Jackson (catalogue): the catalogue says 1991; the recording used is from 1989 (found via ListenBrainz).
+- Rhythm Is a Mystery – K-Klass (catalogue): the catalogue says 1991; the recording used is from 1993 (found via ListenBrainz).
+- Romantic – Karyn White (catalogue): the catalogue says 1991; the recording used is from 2005 (found via ListenBrainz).
+- Rhythm of My Heart – Rod Stewart (catalogue): the catalogue says 1991; the recording used is from 2019 (found via ListenBrainz).
+- Masterpiece – Atlantic Starr (catalogue): the catalogue says 1992; the recording used is from 2015 (found via ListenBrainz).
+- It's So Hard to Say Goodbye to Yesterday – Boyz II Men (catalogue): the catalogue says 1992; the recording used is from 2001 (found via ListenBrainz).
+- Hang On in There Baby – Curiosity (catalogue): the catalogue says 1992; the recording used is from 1994 (found via ListenBrainz).
+- Tears in Heaven – Eric Clapton (catalogue): the catalogue says 1992; the recording used is from 1999 (found via ListenBrainz).
+- Barcelona – Freddie Mercury & Montserrat Caballé (catalogue): the catalogue says 1992; the recording used is from 1999 (found via ListenBrainz).
+- Be Quick or Be Dead – Iron Maiden (catalogue): the catalogue says 1992; the recording used is from 1998 (found via ListenBrainz).
+- Ain't No Doubt – Jimmy Nail (catalogue): the catalogue says 1992; the recording used is from 1997 (found via ListenBrainz).
+- Live and Learn – Joe Public (catalogue): the catalogue says 1992; the recording used is from 2002 (found via ListenBrainz).
+- On a Ragga Tip – SL2 (catalogue): the catalogue says 1992; the recording used is from 2010 (found via ListenBrainz).
+- Baker Street – Undercover (catalogue): the catalogue says 1992; the recording used is from 2010 (found via ListenBrainz).
+- U Got 2 Let the Music – Cappella (catalogue): the catalogue says 1993; the recording used is from 2014 (found via ListenBrainz).
+- Dazzey Duks – Duice (catalogue): the catalogue says 1993; the recording used is from 2012 (found via ListenBrainz).
+- Moving on Up – M People (catalogue): the catalogue says 1993; the recording used is from 1998 (found via ListenBrainz).
+- Give In to Me – Michael Jackson (catalogue): the catalogue says 1993; the recording used is from 2009 (found via ListenBrainz).
+- Looking Through Patient Eyes – P.M. Dawn (catalogue): the catalogue says 1993; the recording used is from 1997 (found via ListenBrainz).
+- Go West – Pet Shop Boys (catalogue): the catalogue says 1993; the recording used is from 2020 (found via ListenBrainz).
+- Have I Told You Lately – Rod Stewart (catalogue): the catalogue says 1993; the recording used is from 2019 (found via ListenBrainz).
+- Mr. Loverman – Shabba Ranks (catalogue): the catalogue says 1993; the recording used is from 2011 (found via ListenBrainz).
+- Young at Heart – The Bluebells (catalogue): the catalogue says 1993; the recording used is from 2017 (found via ListenBrainz).
+- I'm Gonna Be (500 Miles) – The Proclaimers (catalogue): the catalogue says 1993; the recording used is from 2003 (found via ListenBrainz).
+- Let Me Be Your Fantasy – Baby D (catalogue): the catalogue says 1994; the recording used is from 1996 (found via ListenBrainz).
+- Please Forgive Me – Bryan Adams (catalogue): the catalogue says 1994; the recording used is from 2005 (found via ListenBrainz).
+- Sweets for My Sweet – C. J. Lewis (catalogue): the catalogue says 1994; the recording used is from 2010 (found via ListenBrainz).
+- Doop – Doop (catalogue): the catalogue says 1994; the recording used is from 2010 (found via ListenBrainz).
+- Confide in Me – Kylie Minogue (catalogue): the catalogue says 1994; the recording used is from 2012 (found via ListenBrainz).
+- Stay (I Missed You) – Lisa Loeb and Nine Stories (catalogue): the catalogue says 1994; the recording used is from 2010 (found via ListenBrainz).
+- She's Got That Vibe – R. Kelly & Public Announcement (catalogue): the catalogue says 1994; the recording used is from 2010 (found via ListenBrainz).
+- Swamp Thing – The Grid (catalogue): the catalogue says 1994; the recording used is from 1998 (found via ListenBrainz).
+- The Real Thing – Tony Di Bart (catalogue): the catalogue says 1994; the recording used is from 1996 (found via ListenBrainz).
+- (Everybody's Got to Learn Sometime) I Need Your Loving – Baby D (catalogue): the catalogue says 1995; the recording used is from 2022 (found via ListenBrainz).
+- Country House – Blur (catalogue): the catalogue says 1995; the recording used is from 2000 (found via ListenBrainz).
+- Father and Son – Boyzone (catalogue): the catalogue says 1995; the recording used is from 2003 (found via ListenBrainz).
+- If You Love Me – Brownstone (catalogue): the catalogue says 1995; the recording used is from 1998 (found via ListenBrainz).
+- Dreamer – Livin' Joy (catalogue): the catalogue says 1995; the recording used is from 1997 (found via ListenBrainz).
+- This Is How We Do It – Montell Jordan (catalogue): the catalogue says 1995; the recording used is from 2009 (found via ListenBrainz).
+- Heaven for Everyone – Queen (catalogue): the catalogue says 1995; the recording used is from 1999 (found via ListenBrainz).
+- Unchained Melody – Robson & Jerome (catalogue): the catalogue says 1995; the recording used is from 2002 (found via ListenBrainz).
+- Scatman (Ski-Ba-Bop-Ba-Dop-Bop) – Scatman John (catalogue): the catalogue says 1995; the recording used is from 2017 (found via ListenBrainz).
+- Strong Enough – Sheryl Crow (catalogue): the catalogue says 1995; the recording used is from 2007 (found via ListenBrainz).
+- Boom Boom Boom – The Outhere Brothers (catalogue): the catalogue says 1995; the recording used is from 2013 (found via ListenBrainz).
+- Words – Boyzone (catalogue): the catalogue says 1996; the recording used is from 2003 (found via ListenBrainz).
+- Sittin' Up in My Room – Brandy (catalogue): the catalogue says 1996; the recording used is from 2005 (found via ListenBrainz).
+- Because You Loved Me – Celine Dion (catalogue): the catalogue says 1996; the recording used is from 1999 (found via ListenBrainz).
+- Counting Blue Cars – Dishwalla (catalogue): the catalogue says 1996; the recording used is from 2003 (found via ListenBrainz).
+- Change the World – Eric Clapton (catalogue): the catalogue says 1996; the recording used is from 1999 (found via ListenBrainz).
+- Missing – Everything but the Girl (catalogue): the catalogue says 1996; the recording used is from 2009 (found via ListenBrainz).
+- Insensitive – Jann Arden (catalogue): the catalogue says 1996; the recording used is from 2001 (found via ListenBrainz).
+- Hey Dude – Kula Shaker (catalogue): the catalogue says 1996; the recording used is from 2002 (found via ListenBrainz).
+- Sweet Dreams – La Bouche (catalogue): the catalogue says 1996; the recording used is from 2003 (found via ListenBrainz).
+- A Design for Life – Manic Street Preachers (catalogue): the catalogue says 1996; the recording used is from 2002 (found via ListenBrainz).
+- Where Do You Go – No Mercy (catalogue): the catalogue says 1996; the recording used is from 2007 (found via ListenBrainz).
+- Flava – Peter Andre (catalogue): the catalogue says 1996; the recording used is from 1998 (found via ListenBrainz).
+- How Deep Is Your Love – Take That (catalogue): the catalogue says 1996; the recording used is from 2005 (found via ListenBrainz).
+- Born Slippy (Nuxx) – Underworld (catalogue): the catalogue says 1996; the recording used is from 2014 (found via ListenBrainz).
+- G.H.E.T.T.O.U.T. – Changing Faces (catalogue): the catalogue says 1997; the recording used is from 2017 (found via ListenBrainz).
+- Foolish Games – Jewel (catalogue): the catalogue says 1997; the recording used is from 2013 (found via ListenBrainz).
+- You Were Meant for Me – Jewel (catalogue): the catalogue says 1997; the recording used is from 2006 (found via ListenBrainz).
+- Hush – Kula Shaker (catalogue): the catalogue says 1997; the recording used is from 2002 (found via ListenBrainz).
+- Ain't Nobody – LL Cool J (catalogue): the catalogue says 1997; the recording used is from 1995 (found via ListenBrainz).
+- The Freshmen – The Verve Pipe (catalogue): the catalogue says 1997; the recording used is from 2023 (found via ListenBrainz).
+- Lady Marmalade – All Saints (catalogue): the catalogue says 1998; the recording used is from 2017 (found via ListenBrainz).
+- I Don't Want to Wait – Paula Cole (catalogue): the catalogue says 1998; the recording used is from 2006 (found via ListenBrainz).
+- How's It Going to Be – Third Eye Blind (catalogue): the catalogue says 1998; the recording used is from 2017 (found via ListenBrainz).
+- 9 PM (Till I Come) – ATB (catalogue): the catalogue says 1999; the recording used is from 2011 (found via ListenBrainz).
+- All I Have to Give – Backstreet Boys (catalogue): the catalogue says 1999; the recording used is from 2001 (found via ListenBrainz).
+- Maria – Blondie (catalogue): the catalogue says 1999; the recording used is from 2002 (found via ListenBrainz).
+- Witch Doctor – Cartoons (catalogue): the catalogue says 1999; the recording used is from 2005 (found via ListenBrainz).
+- The Millennium Prayer – Cliff Richard (catalogue): the catalogue says 1999; the recording used is from 2015 (found via ListenBrainz).
+- Perfect Moment – Martine McCutcheon (catalogue): the catalogue says 1999; the recording used is from 2009 (found via ListenBrainz).
+- Kiss Me – Sixpence None the Richer (catalogue): the catalogue says 1999; the recording used is from 2004 (found via ListenBrainz).
+- Jumper – Third Eye Blind (catalogue): the catalogue says 1999; the recording used is from 2022 (found via ListenBrainz).
+- King of My Castle – Wamdue Project (catalogue): the catalogue says 1999; the recording used is from 2010 (found via ListenBrainz).
+- Seasons in the Sun – Westlife (catalogue): the catalogue says 1999; the recording used is from 2011 (found via ListenBrainz).
+- Swear It Again – Westlife (catalogue): the catalogue says 1999; the recording used is from 2017 (found via ListenBrainz).
+- Day & Night – Billie Piper (catalogue): the catalogue says 2000; the recording used is from 2005 (found via ListenBrainz).
+- You See the Trouble with Me – Black Legend (catalogue): the catalogue says 2000; the recording used is from 2011 (found via ListenBrainz).
+- The Masses Against the Classes – Manic Street Preachers (catalogue): the catalogue says 2000; the recording used is from 2011 (found via ListenBrainz).
+- Absolutely (Story of a Girl) – Nine Days (catalogue): the catalogue says 2000; the recording used is from 2016 (found via ListenBrainz).
+- Bound 4 da Reload (Casualty) – Oxide & Neutrino (catalogue): the catalogue says 2000; the recording used is from 2019 (found via ListenBrainz).
+- Fool Again – Westlife (catalogue): the catalogue says 2000; the recording used is from 2011 (found via ListenBrainz).
+- Eternal Flame – Atomic Kitten (catalogue): the catalogue says 2001; the recording used is from 2004 (found via ListenBrainz).
+- Gotta Get Thru This – Daniel Bedingfield (catalogue): the catalogue says 2001; the recording used is from 2019 (found via ListenBrainz).
+- The Way You Love Me – Faith Hill (catalogue): the catalogue says 2001; the recording used is from 1999 (found via ListenBrainz).
+- World of Our Own – Westlife (catalogue): the catalogue says 2002; the recording used is from 2011 (found via ListenBrainz).
+- Evergreen – Will Young (catalogue): the catalogue says 2002; the recording used is from 2009 (found via ListenBrainz).
+- Light My Fire – Will Young (catalogue): the catalogue says 2002; the recording used is from 2006 (found via ListenBrainz).
+- Favourite Things – Big Brovaz (catalogue): the catalogue says 2003; the recording used is from 2001 (found via ListenBrainz).
+- Are You Ready for Love – Elton John (catalogue): the catalogue says 2003; the recording used is from 1989 (found via ListenBrainz).
+- Loneliness – Tomcraft (catalogue): the catalogue says 2003; the recording used is from 2010 (found via ListenBrainz).
+- Pretty Green Eyes – Ultrabeat (catalogue): the catalogue says 2003; the recording used is from 2007 (found via ListenBrainz).
+- Here Without You – 3 Doors Down (catalogue): the catalogue says 2004; the recording used is from 2008 (found via ListenBrainz).
+- Come On England – 4-4-2 (catalogue): the catalogue says 2004; the recording used is from 2010 (found via ListenBrainz).
+- Thank You – Jamelia (catalogue): the catalogue says 2004; the recording used is from 2007 (found via ListenBrainz).
+- Trick Me – Kelis (catalogue): the catalogue says 2004; the recording used is from 2008 (found via ListenBrainz).
+- She Will Be Loved – Maroon 5 (catalogue): the catalogue says 2004; the recording used is from 2010 (found via ListenBrainz).
+- This Love – Maroon 5 (catalogue): the catalogue says 2004; the recording used is from 2007 (found via ListenBrainz).
+- Let Me Go – 3 Doors Down (catalogue): the catalogue says 2005; the recording used is from 2019 (found via ListenBrainz).
+- Only U – Ashanti (catalogue): the catalogue says 2005; the recording used is from 2022 (found via ListenBrainz).
+- 21st Century Christmas – Cliff Richard (catalogue): the catalogue says 2006; the recording used is from 2015 (found via ListenBrainz).
+- Be Without You – Mary J. Blige (catalogue): the catalogue says 2006; the recording used is from 2019 (found via ListenBrainz).
+- Don't Stop Me Now – McFly (catalogue): the catalogue says 2006; the recording used is from 2012 (found via ListenBrainz).
+- What a Wonderful World – Eva Cassidy & Katie Melua (catalogue): the catalogue says 2007; the recording used is from 2015 (found via ListenBrainz).
+- Crank That (Soulja Boy) – Soulja Boy Tell 'Em (catalogue): the catalogue says 2007; the recording used is from 2021 (found via ListenBrainz).
+- Shine – Take That (catalogue): the catalogue says 2007; the recording used is from 2009 (found via ListenBrainz).
+- Pjanoo – Eric Prydz (catalogue): the catalogue says 2008; the recording used is from 2013 (found via ListenBrainz).
+- Wearing My Rolex – Wiley (catalogue): the catalogue says 2008; the recording used is from 2019 (found via ListenBrainz).
+- Fight for This Love – Cheryl Cole (catalogue): the catalogue says 2009; the recording used is from 2023 (found via ListenBrainz).
+- Bonkers – Dizzee Rascal & Armand van Helden (catalogue): the catalogue says 2009; the recording used is from 2011 (found via ListenBrainz).
+- Just Can't Get Enough – The Saturdays (catalogue): the catalogue says 2009; the recording used is from 2014 (found via ListenBrainz).
+- Love You More – JLS (catalogue): the catalogue says 2010; the recording used is from 2013 (found via ListenBrainz).
+- The Club Is Alive – JLS (catalogue): the catalogue says 2010; the recording used is from 2013 (found via ListenBrainz).
+- Breakeven – The Script (catalogue): the catalogue says 2010; the recording used is from 2014 (found via ListenBrainz).
+- Dance with Me Tonight – Olly Murs (catalogue): the catalogue says 2011; the recording used is from 2018 (found via ListenBrainz).
+- Good Life – OneRepublic (catalogue): the catalogue says 2011; the recording used is from 2013 (found via ListenBrainz).
+- Lights – Ellie Goulding (catalogue): the catalogue says 2012; the recording used is from 2014 (found via ListenBrainz).
+- Sail – Awolnation (catalogue): the catalogue says 2013; the recording used is from 2021 (found via ListenBrainz).
+- Let's Get Ready to Rhumble – PJ & Duncan (catalogue): the catalogue says 2013; the recording used is from 1994 (found via ListenBrainz).
+- Writing's on the Wall – Sam Smith (catalogue): the catalogue says 2015; the recording used is from 2024 (found via ListenBrainz).
+- Chasin' You – Morgan Wallen (catalogue): the catalogue says 2020; the recording used is from 2018 (found via ListenBrainz).
+- Roses – Saint Jhn (catalogue): the catalogue says 2020; the recording used is from 2018 (found via ListenBrainz).
+- Step into Christmas – Elton John (catalogue): the catalogue says 2025; the recording used is from 2015 (found via ListenBrainz).
+- The Fall – Cody Johnson (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
+- Babydoll – Dominic Fike (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
+- Earrings – Malcolm Todd (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
 
 ## Songs per genre ("By genre")
 
-Genres from MusicBrainz/Last.fm tags: 526 songs; hand-set: 1516; changed by hand: 0.
+Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6836; changed by hand: 29.
 
 | Genre | 50s | 60s | 70s | 80s | 90s | 00s | 10s | 20s | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| pop | 5 | 13 | 25 | 26 | 26 | 30 | 42 | 24 | 191 |
-| rock | 11 | 23 | 32 | 34 | 23 | 25 | 15 | 3 | 166 |
-| hiphop | 0 | 0 | 1 | 4 | 14 | 16 | 8 | 5 | 48 |
-| rnb | 4 | 9 | 4 | 10 | 6 | 11 | 5 | 3 | 52 |
-| soul | 1 | 18 | 25 | 11 | 5 | 6 | 6 | 2 | 74 |
-| disco | 0 | 0 | 32 | 7 | 0 | 4 | 4 | 2 | 49 |
-| dance | 0 | 0 | 4 | 11 | 19 | 15 | 26 | 5 | 80 |
-| country | 5 | 6 | 6 | 3 | 6 | 3 | 4 | 5 | 39 |
-| metal | 0 | 0 | 6 | 19 | 7 | 10 | 4 | 0 | 46 |
-| indie | 0 | 1 | 1 | 8 | 8 | 8 | 11 | 2 | 39 |
-| schlager | 14 | 46 | 36 | 46 | 44 | 55 | 53 | 36 | 330 |
-| swedishpop | 0 | 0 | 9 | 9 | 8 | 4 | 13 | 1 | 44 |
-| jazz | 22 | 15 | 4 | 2 | 0 | 5 | 0 | 2 | 76 |
-| reggae | 0 | 4 | 14 | 6 | 6 | 4 | 2 | 0 | 36 |
-| latin | 3 | 2 | 3 | 4 | 6 | 4 | 10 | 4 | 38 |
-| punk | 0 | 0 | 8 | 5 | 7 | 8 | 0 | 1 | 29 |
+| pop | 171 | 295 | 220 | 332 | 236 | 254 | 222 | 121 | 1851 |
+| rock | 88 | 284 | 299 | 328 | 169 | 169 | 62 | 36 | 1435 |
+| hiphop | 0 | 0 | 2 | 18 | 57 | 62 | 57 | 35 | 231 |
+| rnb | 39 | 81 | 61 | 67 | 125 | 91 | 42 | 27 | 533 |
+| soul | 7 | 73 | 114 | 53 | 31 | 18 | 26 | 13 | 335 |
+| disco | 0 | 1 | 109 | 32 | 5 | 13 | 7 | 10 | 177 |
+| dance | 0 | 0 | 8 | 56 | 104 | 72 | 102 | 35 | 377 |
+| country | 59 | 71 | 61 | 21 | 22 | 21 | 20 | 33 | 309 |
+| metal | 0 | 0 | 14 | 46 | 28 | 34 | 7 | 0 | 129 |
+| indie | 0 | 1 | 4 | 20 | 25 | 48 | 31 | 14 | 143 |
+| schlager | 14 | 47 | 38 | 47 | 44 | 55 | 53 | 37 | 335 |
+| swedishpop | 0 | 8 | 22 | 35 | 34 | 61 | 45 | 22 | 227 |
+| jazz | 61 | 47 | 13 | 10 | 3 | 11 | 2 | 2 | 175 |
+| reggae | 0 | 13 | 42 | 33 | 18 | 12 | 9 | 1 | 128 |
+| latin | 6 | 9 | 6 | 11 | 13 | 14 | 24 | 10 | 95 |
+| punk | 0 | 3 | 31 | 16 | 22 | 34 | 1 | 1 | 108 |
