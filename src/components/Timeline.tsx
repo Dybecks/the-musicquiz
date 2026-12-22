@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { isOpenSlot, type Song } from '../game/engine';
 import { msg, useT } from '../i18n';
 import { SongArt } from './SongArt';
@@ -34,11 +34,12 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
     if (wrongIndex === -1) wrongIndex = cards.length;
   }
 
+  // No gap between two cards of the same year.
+  const hasSlot = (i: number) => (selectable || !!votes) && isOpenSlot(cards, i);
+
   const slot = (i: number) => {
     const voters = votes?.get(i);
-    if (!selectable && !votes) return null;
-    // No gap between two cards of the same year.
-    if (!isOpenSlot(cards, i)) return null;
+    if (!hasSlot(i)) return null;
     return (
       <button
         key={`slot-${i}`}
@@ -48,8 +49,7 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
         onClick={() => onSelect(i)}
       >
         <span>
-          {selectedSlot === i ? '♪ ' : '+ '}
-          {slotLabel(cards, i)}
+          <span className="slot-mark">{selectedSlot === i ? '♪' : '+'}</span> <span className="slot-label">{slotLabel(cards, i)}</span>
         </span>
         {voters && (
           <span className="votes" aria-label={t.timeline.votes(voters)}>
@@ -64,8 +64,14 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
     );
   };
 
+  // On wide screens the timeline is a row, and these set how big its cards can be (styles.css).
+  const sizes = {
+    '--cards': Math.max(1, cards.length + (wrongCard ? 1 : 0)),
+    '--slots': Array.from({ length: cards.length + 1 }, (_, i) => i).filter(hasSlot).length,
+  } as CSSProperties;
+
   return (
-    <ol className={`timeline ${compact ? 'compact' : ''}`}>
+    <ol className={`timeline ${compact ? 'compact' : ''}`} style={sizes}>
       {cards.map((card, i) => (
         <Fragment key={card.id}>
           {slot(i)}

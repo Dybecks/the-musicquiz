@@ -955,7 +955,7 @@ export function Setup(props: Props) {
           .filter(Boolean)
           .join(', ');
   return (
-    <main className="setup flow">
+    <main className="setup flow players-step">
       {stepBar}
       <div className="music-summary">
         <span>
@@ -1005,7 +1005,7 @@ export function Setup(props: Props) {
         )}
       </section>
 
-      <section className="panel">
+      <section className="panel players">
         <h2>{ts.playersOrTeams}</h2>
         <ul className="player-list">
           {players.map((name, i) => (

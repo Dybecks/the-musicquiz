@@ -534,8 +534,8 @@ The layout adapts to the screen (`src/styles.css`, "Screen sizes"):
 | Screen | Layout |
 | --- | --- |
 | Phones, upright | One column. The **Lock in guess** button stays pinned to the bottom while you scroll the timeline. |
-| Phones on their side, tablets, laptops | Two columns: the turn and the play button stay put on the left, the timeline scrolls on the right. Short landscape screens get tighter spacing. |
-| Tablets and up (900px+) | The setup screen uses two columns too. |
+| Phones on their side, upright tablets | Two columns: the turn and the play button stay put on the left, the timeline scrolls on the right. Short landscape screens get tighter spacing. |
+| Computers and other wide windows (1000px+ wide, 560px+ tall) | The timeline is a row, oldest on the left, with big years and pictures; the turn and the **Lock in guess** button are above it. The cards share the width, so all of them fit, and go on to a second row in narrow windows. **Name that song** keeps two columns for its buzzer. Setup shows its choices side by side. |
 
 Text scales with the screen width, buttons are at least 44px tall for fingers, and
 on phones with a notch or gesture bar the content stays inside the safe area.
