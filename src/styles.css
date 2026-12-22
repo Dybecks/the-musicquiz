@@ -545,3 +545,96 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv .board-timeline { grid-area: boards; max-height: calc(100vh - 120px); overflow-y: auto; position: sticky; top: 12px; }
   .game.tv .board-main .action-bar { position: static; margin: 14px 0 0; }
 }
+
+/* ---------------- Computer layout ----------------
+ * Wide windows, also when they don't fill the screen: the turn on top with the lock-in
+ * button beside it, and the timeline as a row below, oldest on the left, with big years and
+ * pictures. Phones on their side are too short for it. The TV screen has its own layout.
+ */
+@media (min-width: 1000px) and (min-height: 560px) {
+  .app, .app:has(.game) { max-width: 1840px; }
+  .player-bar-inner { max-width: calc(1840px - 2 * var(--gutter)); }
+
+  /* The game board. Name that song keeps two columns: its buzzer needs the height. */
+  .game:not(.tv) .board:not(:has(.buzz-list)) { display: flex; flex-direction: column; align-items: stretch; }
+  .game:not(.tv) .board:not(:has(.buzz-list)) .board-main { position: static; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 28%, 460px); grid-template-rows: auto 1fr; gap: 10px 14px; }
+  .game:not(.tv) .board:not(:has(.buzz-list)) .turn { grid-column: 1; grid-row: 1 / -1; }
+  /* Nothing beside it (another team's turn, on a guest's screen): the full width. */
+  .game:not(.tv) .board:not(:has(.buzz-list)) .turn:only-child { grid-column: 1 / -1; }
+  .game:not(.tv) .board:not(:has(.buzz-list)) .action-bar { grid-column: 2; margin: 0; }
+  .game:not(.tv) .board:not(:has(.buzz-list)) .missed-songs { grid-column: 2; margin: 0; }
+  .game:not(.tv) .mystery { justify-items: start; text-align: left; }
+
+  /* The answer: the picture big on the left, the year and the rest beside it. */
+  .game:not(.tv) .reveal:has(.reveal-art) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(14, auto) 1fr; column-gap: 28px; text-align: left; }
+  .game:not(.tv) .reveal:has(.reveal-art) > * { grid-column: 2; }
+  .game:not(.tv) .reveal:has(.reveal-art) > .reveal-art { grid-column: 1; grid-row: 1 / -1; margin: 0; width: auto; height: clamp(180px, 27vh, 400px); max-width: 100%; max-height: none; }
+  .game:not(.tv) .reveal .big-card { width: fit-content; max-width: 100%; column-gap: 22px; }
+  .game:not(.tv) .reveal:has(.reveal-art) .big-card { margin: 0; }
+  .game:not(.tv) .reveal .big-card .year { font-size: 4rem; line-height: 1; }
+  .game:not(.tv) .reveal .big-card .title { font-size: 1.4rem; }
+  .game:not(.tv) .reveal .big-card .artist { font-size: 1.1rem; }
+  .game:not(.tv) .reveal .fun-fact { max-width: 75ch; }
+  .game:not(.tv) .reveal:has(.reveal-art) .fun-fact { margin: 14px 0 0; }
+
+  /* The timeline as a row. Cards share the width, up to a size that leaves the rest of the
+     game on screen, and go on to a second row when they would get too small to read. */
+  .game:not(.tv) .board-timeline, .game:not(.tv) .final-timeline { container-type: inline-size; }
+  .game:not(.tv) .timeline:not(.missed-list) {
+    --gap: clamp(4px, 0.5cqw, 8px);
+    --min: 76px;
+    --max: clamp(150px, 24vh, 300px);
+    --room: calc(100cqw - (var(--cards) + var(--slots) - 1) * var(--gap) - 1px);
+    --slot: clamp(36px, var(--room) / (var(--cards) * 2.4 + var(--slots)), 200px);
+    --card: clamp(var(--min), (var(--room) - var(--slots) * var(--slot)) / var(--cards), var(--max));
+    display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--gap);
+    /* A short row sits in the middle; one that wraps keeps its last row to the left. */
+    width: fit-content; margin-inline: auto;
+  }
+  /* Smaller under the answer, so both fit on the screen. */
+  .game:not(.tv) .board:has(.reveal) .timeline:not(.missed-list) { --max: clamp(110px, 17vh, 220px); }
+  .game:not(.tv) .timeline.compact { --max: clamp(120px, 16vh, 180px); }
+  .game:not(.tv) .timeline:not(.missed-list) > .song-card { container-type: inline-size; flex: none; width: var(--card); padding: 6px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+  .game:not(.tv) .timeline:not(.missed-list) .year { font-size: clamp(1.45rem, 37cqw, 5rem); line-height: 1.1; }
+  .game:not(.tv) .timeline:not(.missed-list) .title { font-size: clamp(0.7rem, 9cqw, 1.15rem); line-height: 1.2; }
+  .game:not(.tv) .timeline:not(.missed-list) .artist { font-size: clamp(0.66rem, 7.5cqw, 1rem); line-height: 1.25; }
+  .game:not(.tv) .timeline:not(.missed-list) .title, .game:not(.tv) .timeline:not(.missed-list) .artist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+  .game:not(.tv) .timeline:not(.missed-list) .card-art { order: -1; width: 100%; height: auto; aspect-ratio: 1; margin: 0; border-radius: 8px; background: var(--bg); }
+  .game:not(.tv) .timeline:not(.missed-list) .year { order: -2; }
+  .game:not(.tv) .timeline:not(.missed-list) .card-art.work { object-fit: contain; }
+  /* No picture (yet): a note keeps its place, so the row stays even. */
+  .game:not(.tv) .timeline:not(.missed-list) > .song-card:not(:has(.card-art))::before { content: '♪'; order: -1; width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 30cqw; }
+
+  .game:not(.tv) .timeline > .slot { container-type: inline-size; flex: none; width: var(--slot); min-height: 160px; padding: 6px 2px; flex-direction: column; flex-wrap: nowrap; }
+  .game:not(.tv) .timeline > .slot > * { max-width: 100%; }
+  .game:not(.tv) .slot-mark { display: block; font-size: 1.8rem; line-height: 1.2; }
+  .game:not(.tv) .slot-label { font-size: 0.9rem; }
+  .game:not(.tv) .slot .vote-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Too narrow for the words: the years on both sides say it. Screen readers still get them. */
+  @container (max-width: 72px) {
+    .game:not(.tv) .slot-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+
+  .game:not(.tv) .finished { grid-template-columns: minmax(0, 1fr); }
+  .game:not(.tv) .finished .timeline { margin-inline: 0; }
+  .game:not(.tv) .buzz-list .timeline { margin-inline: 0; }
+  .game:not(.tv) .finished > button.big { max-width: 460px; justify-self: center; }
+  .game:not(.tv) .mystery > .powerups { width: 100%; }
+  .game:not(.tv) .power-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+  /* Setup: choices side by side. */
+  .setup.flow:has(.choices, .mode-options) { max-width: 1100px; }
+  .setup.flow.players-step { max-width: 1500px; }
+  .setup.flow .choices, .setup.flow .mode-options { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .setup.flow .mode { align-content: start; }
+  .players-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  .players-step > * { grid-column: 1 / -1; }
+  .players-step > .players { grid-column: 1; }
+  .players-step > .share { grid-column: 2; }
+  .setup.flow > button.big { width: 100%; max-width: 460px; margin: 4px auto 0; justify-self: center; }
+}
+
+/* Big windows, often seen from across the room. */
+@media (min-width: 1600px) and (min-height: 850px) {
+  html:not(:has(.game.tv)) { font-size: 20px; }
+}

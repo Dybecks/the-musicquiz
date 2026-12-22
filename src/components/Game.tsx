@@ -1095,7 +1095,7 @@ export function AnswerCard({ song }: { song: Song }) {
 export function BuzzBoard({ players, targetCards, highlightId }: { players: readonly Player[]; targetCards: number; highlightId?: string }) {
   const t = useT();
   return (
-    <section className="panel board-timeline">
+    <section className="panel board-timeline buzz-list">
       <h2>{t.modes.buzzKnown}</h2>
       {players.map((p) => (
         <div key={p.id} className="final-timeline">
