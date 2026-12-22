@@ -51,9 +51,9 @@ export const sv: Messages = {
     loginTitle: 'Logga in med Spotify',
     loginDetail:
       'Använd dina egna spellistor eller välj genrer, plus alla färdiga listor. Med Premium spelas hela låtarna direkt här i webbläsaren.',
-    guestTitle: 'Spela utan inloggning',
+    guestTitle: 'Spela utan konto',
     guestDetail:
-      'Färdiga listor eller genrer och år, via en dold Spotify-spelare. Hela låtar om webbläsaren är inloggad på Spotify, annars 30 sekunders smakprov.',
+      'Välj bland färdiga listor eller genrer och år. Du hör 30 sekunder av varje låt. Vill du ha hela låtar? Logga in på open.spotify.com i samma webbläsare först.',
     youtubeTitle: 'Spela från YouTube',
     youtubeDetail: 'Använd en av dina spellistor på YouTube. Ingen Spotify behövs: låtarna spelas genom en dold YouTube-spelare.',
     loggedInAs: (name) => `Inloggad som **${name}**.`,
@@ -62,7 +62,7 @@ export const sv: Messages = {
     nextMusic: 'Nästa: välj musik',
 
     playingWithLogin: 'Spelar med Spotify-inloggning. Ändra',
-    playingWithoutLogin: 'Spelar utan inloggning. Ändra',
+    playingWithoutLogin: 'Spelar utan konto. Ändra',
     playingWithYouTube: 'Spelar från YouTube. Ändra',
 
     ytTitle: 'Din spellista på YouTube',
@@ -109,7 +109,7 @@ export const sv: Messages = {
     pickLists: 'Välj listor',
     pickListsHint: 'Välj en eller flera. Låtar från flera listor blandas ihop.',
     deckCount: (playable, all) => (playable === all ? `${all}` : `${playable} av ${all}`),
-    withoutLoginHint: 'Utan inloggning kan bara låtar med en känd Spotify-länk spelas.',
+    withoutLoginHint: 'Utan Spotify-konto kan bara låtar med en känd Spotify-länk spelas.',
     continueWith: (n) => `Fortsätt med ${n} låtar`,
 
     howPick: 'Hur vill du välja?',
@@ -165,11 +165,12 @@ export const sv: Messages = {
     addPlayerButton: '+ Lägg till spelare eller lag',
     cardsToWin: 'Kort som krävs för att vinna',
     playsPremium: 'Musiken spelas direkt här i webbläsaren genom ditt Spotify Premium.',
+    playsMaybePremium: 'Med Spotify Premium spelas hela låtarna direkt här i webbläsaren. Utan Premium spelas musiken genom en dold Spotify-spelare.',
     playsBlocked: (time) =>
       `Spelets anropsgräns hos Spotify är slut till ${time}, så under tiden spelas musiken genom en dold Spotify-spelare.`,
     playsNotPremium: 'Ditt konto har inte Premium, så musiken spelas genom en dold Spotify-spelare.',
     playsGuest:
-      'Musiken spelas genom en dold Spotify-spelare: hela låtar om webbläsaren är inloggad på Spotify, annars 30 sekunders smakprov.',
+      'Du hör 30 sekunder av varje låt. Vill du ha hela låtar? Logga in på open.spotify.com i samma webbläsare och ladda om spelet.',
     playsYouTube: 'Musiken spelas genom en dold YouTube-spelare. Om en låt inte startar med Spela kan du öppna spelaren med pilen i spelarlisten.',
     startGame: 'Starta spelet',
   },

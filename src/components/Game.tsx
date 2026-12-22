@@ -4,6 +4,7 @@ import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
   createPremiumPlayback,
+  PremiumNeededError,
   createSilentPlayback,
   type Playback,
   type PlaybackKind,
@@ -230,7 +231,12 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         p.onProgress((pr) => setProgress({ ...pr, at: performance.now() }));
         setPlayback(p);
       })
-      .catch((e) => !cancelled && setPlaybackError(message(e)));
+      .catch((e) => {
+        if (cancelled) return;
+        // No Premium after all (Spotify only says so here): carry on with the hidden player.
+        if (e instanceof PremiumNeededError) return onModeChange('embed');
+        setPlaybackError(message(e));
+      });
     return () => {
       cancelled = true;
       created?.destroy();
