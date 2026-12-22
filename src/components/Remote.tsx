@@ -533,19 +533,6 @@ function Joined({
             )}
           </section>
 
-          {myTurn && (
-            <div className="action-bar">
-              {mine.locked ? (
-                <button className="ghost big" onClick={() => send({ type: 'lock', locked: false })}>
-                  {tt.game.lockedTapToChange}
-                </button>
-              ) : (
-                <button className="primary big" disabled={!readyToLock(mine, !!question)} onClick={() => send({ type: 'lock', locked: true })}>
-                  {readyToLock(mine, !!question) ? tt.game.lockMyVote : question ? tt.modes.tapToVoteBoth : tt.game.tapToVote}
-                </button>
-              )}
-            </div>
-          )}
           <MissedSongs misses={game.misses} players={game.players} />
         </div>
 
@@ -569,6 +556,16 @@ function Joined({
               selectedSlot={myTurn ? mine.vote : null}
               onSelect={(slot) => send({ type: 'vote', slot: slot === mine.vote ? null : slot })}
               votes={votes}
+              lock={
+                myTurn
+                  ? {
+                      locked: mine.locked,
+                      disabled: !mine.locked && !readyToLock(mine, !!question),
+                      label: mine.locked ? tt.game.lockedTapToChange : readyToLock(mine, !!question) ? tt.game.lockMyVote : tt.modes.answerToo,
+                      onPress: () => send({ type: 'lock', locked: !mine.locked }),
+                    }
+                  : undefined
+              }
               highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
               wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight ? game.lastGuess.song : undefined}
             />

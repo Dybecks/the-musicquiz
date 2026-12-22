@@ -17,7 +17,7 @@ import { loadArtwork } from '../facts/artwork';
 import { betterYear } from '../facts/yearCheck';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
-import { Timeline } from './Timeline';
+import { Timeline, type Lock } from './Timeline';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
@@ -568,6 +568,19 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         ? tg.anyoneMovesOn
         : null;
 
+  /** The button at the picked spot: the host's own vote when on the team, else the guess itself. */
+  const lock: Lock | undefined =
+    state.phase !== 'guessing' || tv
+      ? undefined
+      : hostVoting
+        ? {
+            locked: hostMember.locked,
+            disabled: !hostMember.locked && !readyToLock(hostMember, !!question),
+            label: hostMember.locked ? tg.lockedTapToChange : readyToLock(hostMember, !!question) ? tg.lockMyVote : t.modes.answerToo,
+            onPress: () => host.act({ type: 'lock', locked: !hostMember.locked }),
+          }
+        : { disabled: !picked, label: picked ? tg.lockGuess : t.modes.answerToo, onPress: lockIn };
+
   const activeTimeline = (
     <Timeline
       cards={player.timeline}
@@ -581,6 +594,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       highlightId={state.phase === 'revealed' && state.lastGuess?.correct ? state.lastGuess.song.id : undefined}
       wrongCard={state.phase === 'revealed' && state.lastGuess && !state.lastGuess.correct ? state.lastGuess.song : undefined}
       votes={votes}
+      lock={lock}
     />
   );
 
@@ -745,7 +759,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               )}
             </section>
 
-            {(!tv || (state.phase === 'revealed' && (rule === 'host' || !phones))) && (
+            {/* Locking in a spot happens on the timeline, at the spot (see lock below). */}
+            {(tv ? state.phase === 'revealed' && (rule === 'host' || !phones) : buzzMode || state.phase === 'revealed') && (
             <div className="action-bar">
               {state.phase === 'guessing' && buzzMode ? (
                 state.buzzer ? (
@@ -779,50 +794,6 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                     </button>
                   </>
                 )
-              ) : state.phase === 'guessing' && hostVoting ? (
-                <>
-                  {hostMember.locked ? (
-                    <button className="ghost big" onClick={() => host.act({ type: 'lock', locked: false })}>
-                      {tg.lockedTapToChange}
-                    </button>
-                  ) : (
-                    <button
-                      className="primary big"
-                      disabled={!readyToLock(hostMember, !!question)}
-                      onClick={() => host.act({ type: 'lock', locked: true })}
-                    >
-                      {readyToLock(hostMember, !!question) ? tg.lockMyVote : question ? t.modes.tapToVoteBoth : tg.tapToVote}
-                    </button>
-                  )}
-                  {host.decision.kind === 'waiting' && (
-                    <p className="hint center vote-status">
-                      {tg.teamLocked(host.decision.locked, host.decision.total)}
-                    </p>
-                  )}
-                  {host.decision.kind === 'split' && (
-                    <p className="warn center vote-status">{question ? t.modes.split : tg.split}</p>
-                  )}
-                </>
-              ) : state.phase === 'guessing' ? (
-                <>
-                  <button className="primary big" disabled={!picked} onClick={lockIn}>
-                    {!picked
-                      ? host.decision.kind === 'none'
-                        ? question
-                          ? t.modes.pickBoth
-                          : tg.pickSpot
-                        : tg.waitingVotes
-                      : tg.lockGuess}
-                  </button>
-                  {host.decision.kind === 'waiting' && (
-                    <p className="hint center vote-status">
-                      {tg.phonesLocked(host.decision.locked, host.decision.total)}
-                    </p>
-                  )}
-                  {host.decision.kind === 'split' && (
-                    <p className="warn center vote-status">{question ? t.modes.split : tg.split}</p>
-                  )}
-                </>
               ) : (
                 <>
                   <button className="primary big" onClick={next}>
@@ -887,6 +858,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   </p>
                 )
               ) : null}
+              {state.phase === 'guessing' && host.decision.kind === 'waiting' && (
+                <p className="hint vote-status">
+                  {(hostVoting ? tg.teamLocked : tg.phonesLocked)(host.decision.locked, host.decision.total)}
+                </p>
+              )}
+              {state.phase === 'guessing' && host.decision.kind === 'split' && (
+                <p className="warn vote-status">{question ? t.modes.split : tg.split}</p>
+              )}
               {activeTimeline}
             </section>
           )}

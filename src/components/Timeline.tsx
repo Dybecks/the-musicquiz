@@ -1,7 +1,16 @@
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { isOpenSlot, type Song } from '../game/engine';
 import { msg, useT } from '../i18n';
 import { SongArt } from './SongArt';
+
+/** The button that locks in the picked spot, shown at that spot. */
+export interface Lock {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  /** Already locked in: the button takes it back. */
+  locked?: boolean;
+}
 
 interface Props {
   cards: Song[];
@@ -15,6 +24,8 @@ interface Props {
   compact?: boolean;
   /** Votes from the team's phones, as slot → names. Shown on the gaps, even when they can't be tapped. */
   votes?: Map<number, string[]>;
+  /** Locks in the picked spot. */
+  lock?: Lock;
 }
 
 function slotLabel(cards: Song[], slot: number): string {
@@ -25,7 +36,7 @@ function slotLabel(cards: Song[], slot: number): string {
   return t.between(cards[slot - 1].year, cards[slot].year);
 }
 
-export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightId, wrongCard, compact, votes }: Props) {
+export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightId, wrongCard, compact, votes, lock }: Props) {
   const t = useT();
   // Where the wrong card really belongs (first card with a later year).
   let wrongIndex = -1;
@@ -41,26 +52,28 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
     const voters = votes?.get(i);
     if (!hasSlot(i)) return null;
     return (
-      <button
-        key={`slot-${i}`}
-        className={`slot ${selectedSlot === i ? 'selected' : ''} ${voters ? 'voted' : ''}`}
-        aria-pressed={selectable ? selectedSlot === i : undefined}
-        disabled={!selectable}
-        onClick={() => onSelect(i)}
-      >
-        <span>
-          <span className="slot-mark">{selectedSlot === i ? '♪' : '+'}</span> <span className="slot-label">{slotLabel(cards, i)}</span>
-        </span>
-        {voters && (
-          <span className="votes" aria-label={t.timeline.votes(voters)}>
-            {voters.map((name, j) => (
-              <span key={j} className="vote-chip">
-                {name}
-              </span>
-            ))}
+      <li key={`slot-${i}`} className={`slot-cell ${lock && selectedSlot === i ? 'picked' : ''}`}>
+        <button
+          className={`slot ${selectedSlot === i ? 'selected' : ''} ${voters ? 'voted' : ''}`}
+          aria-pressed={selectable ? selectedSlot === i : undefined}
+          disabled={!selectable}
+          onClick={() => onSelect(i)}
+        >
+          <span>
+            <span className="slot-mark">{selectedSlot === i ? '♪' : '+'}</span> <span className="slot-label">{slotLabel(cards, i)}</span>
           </span>
-        )}
-      </button>
+          {voters && (
+            <span className="votes" aria-label={t.timeline.votes(voters)}>
+              {voters.map((name, j) => (
+                <span key={j} className="vote-chip">
+                  {name}
+                </span>
+              ))}
+            </span>
+          )}
+        </button>
+        {lock && selectedSlot === i && <LockButton {...lock} />}
+      </li>
     );
   };
 
@@ -71,7 +84,7 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
   } as CSSProperties;
 
   return (
-    <ol className={`timeline ${compact ? 'compact' : ''}`} style={sizes}>
+    <ol className={`timeline ${compact ? 'compact' : ''} ${lock ? 'lockable' : ''}`} style={sizes}>
       {cards.map((card, i) => (
         <Fragment key={card.id}>
           {slot(i)}
@@ -90,6 +103,55 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
       {slot(cards.length)}
       {wrongIndex === cards.length && wrongCard && <WrongCard song={wrongCard} />}
     </ol>
+  );
+}
+
+/** Taps this soon after the button shows up (or changes) were meant for what was there before. */
+const DOUBLE_TAP_MS = 350;
+
+/** Beside the picked spot, or below it where the timeline is a row (styles.css). */
+function LockButton({ label, onPress, disabled, locked }: Lock) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const since = useRef(0);
+  useEffect(() => {
+    since.current = performance.now();
+  }, [locked]);
+  // A spot near the bottom of the screen: bring the button into view.
+  useEffect(() => {
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    ref.current?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+  }, []);
+  // In a row it is centred under a spot that is often narrower than the button:
+  // near the ends, move it in so it stays inside the timeline's panel.
+  useLayoutEffect(() => {
+    const button = ref.current;
+    const list = button?.closest('.timeline');
+    const box = list?.parentElement;
+    if (!button || !list || !box) return;
+    const fit = () => {
+      button.style.setProperty('--shift', '0px');
+      const b = button.getBoundingClientRect();
+      const { left, right } = box.getBoundingClientRect();
+      const edge = 10;
+      const shift = b.left < left + edge ? left + edge - b.left : b.right > right - edge ? right - edge - b.right : 0;
+      button.style.setProperty('--shift', `${shift}px`);
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(fit);
+    watch.observe(list);
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [label]);
+  return (
+    <button
+      ref={ref}
+      className={`lock ${locked ? 'ghost' : 'primary'}`}
+      disabled={disabled}
+      onClick={() => performance.now() - since.current > DOUBLE_TAP_MS && onPress()}
+    >
+      {label}
+    </button>
   );
 }
 
