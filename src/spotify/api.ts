@@ -188,14 +188,32 @@ export async function findTrackUri(song: Song): Promise<string | null> {
   for (const q of queries) {
     const params = new URLSearchParams({ q, type: 'track', limit: '5' });
     const body = await (await spotifyFetch(`/search?${params}`)).json();
-    const items: { uri: string; name: string }[] = body?.tracks?.items ?? [];
+    const items: { uri: string; name: string; duration_ms?: number }[] = body?.tracks?.items ?? [];
     // Prefer the plain recording over live/karaoke/remix versions.
     const clean = items.find((t) => !/\b(live|karaoke|remix|instrumental|cover|acoustic)\b/i.test(t.name));
-    uri = (clean ?? items[0])?.uri ?? null;
+    const pick = clean ?? items[0];
+    uri = pick?.uri ?? null;
+    if (uri && pick!.duration_ms) durationCache.set(uri, pick!.duration_ms);
     if (uri) break;
   }
   trackCache.set(song.id, uri);
   return uri;
+}
+
+const durationCache = new Map<string, number>();
+
+/**
+ * How long the track is, in ms: known from the search that found it, else
+ * asked for (one request, only when a song shouldn't start at the beginning).
+ */
+export async function trackDurationMs(uri: string): Promise<number> {
+  const known = durationCache.get(uri);
+  if (known) return known;
+  const id = uri.split(':').pop()!;
+  const track = await spotifyGet<{ duration_ms?: number }>(`/tracks/${encodeURIComponent(id)}`);
+  const ms = track?.duration_ms ?? 0;
+  if (ms > 0) durationCache.set(uri, ms);
+  return ms;
 }
 
 /** `?device_id=…`, or nothing for the device Spotify is playing on right now. */

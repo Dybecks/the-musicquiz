@@ -10,7 +10,7 @@
  * Songs without a known id are found via search, which needs the login.
  */
 import type { Song } from '../game/engine';
-import { findTrackUri, getPlaybackState, pauseDevice, playOnDevice, RateLimitError, resumeDevice, seekDevice, SpotifyError, transferPlayback, type PlaybackState } from './api';
+import { findTrackUri, trackDurationMs, getPlaybackState, pauseDevice, playOnDevice, RateLimitError, resumeDevice, seekDevice, SpotifyError, transferPlayback, type PlaybackState } from './api';
 import { getAccessToken } from './auth';
 import { msg } from '../i18n';
 
@@ -22,10 +22,20 @@ export interface Progress {
   durationMs: number;
 }
 
+/**
+ * Where to start a song that was just loaded, in ms, worked out from its
+ * length (0 when the player doesn't know it). Asked once, when the song first
+ * plays, so the song starts right there instead of jumping after it began.
+ */
+export type StartAt = (durationMs: number) => number;
+
 export interface Playback {
   kind: PlaybackKind;
-  /** Look up and load the song. Rejects with a readable message if it can't be played. */
-  prepare(song: Song): Promise<void>;
+  /**
+   * Look up and load the song. Rejects with a readable message if it can't be played.
+   * `startAt`: where it starts when first played; missing, at the beginning.
+   */
+  prepare(song: Song, startAt?: StartAt): Promise<void>;
   play(): Promise<void>;
   pause(): Promise<void>;
   stop(): Promise<void>;
@@ -282,13 +292,13 @@ async function connectPlayer(): Promise<Playback> {
    * So connect again, make this player the active one and ask again, a few
    * times. Stops by itself when another song was loaded meanwhile.
    */
-  const playHere = async (song: string) => {
+  const playHere = async (song: string, positionMs = 0) => {
     soundBlocked = false;
     for (let attempt = 0; uri === song; attempt++) {
       const last = attempt >= RETRY_WAITS_MS.length;
       songFailed = false;
       try {
-        await playOnDevice(deviceId, song);
+        await playOnDevice(deviceId, song, positionMs);
         if (await startsHere(song)) {
           everPlayed = true;
           return;
@@ -309,17 +319,17 @@ async function connectPlayer(): Promise<Playback> {
   };
 
   /** Starts the song: where Spotify plays now, or here if nothing is active. */
-  const start = async (song: string) => {
+  const start = async (song: string, positionMs: number) => {
     await player.activateElement().catch(() => {});
     // A state here means the music wasn't moved away: this player is still the one in use.
-    if (!startedHere || (await player.getCurrentState().catch(() => null))) await playHere(song);
+    if (!startedHere || (await player.getCurrentState().catch(() => null))) await playHere(song, positionMs);
     else {
       try {
-        await playOnDevice('', song);
+        await playOnDevice('', song, positionMs);
       } catch (e) {
         if (refused(e)) throw cantControl();
         if (!noDevice(e)) throw e;
-        await playHere(song);
+        await playHere(song, positionMs);
       }
     }
     // Not when the song was skipped (or the game left) before it started.
@@ -339,21 +349,36 @@ async function connectPlayer(): Promise<Playback> {
     }
   };
 
+  /** Where the loaded song starts (see StartAt). */
+  let startAt: StartAt | undefined;
+  /** Spotify starts the song right at the spot, so nothing of the beginning is heard. */
+  const firstSpot = async (song: string) => {
+    const pick = startAt;
+    if (!pick) return 0;
+    const length = await trackDurationMs(song).catch(() => 0);
+    if (length > 0) durationMs = length;
+    return Math.max(0, Math.round(pick(length)));
+  };
+
   return {
     kind: 'premium',
-    async prepare(song) {
+    async prepare(song, at) {
       // No song while the last one is paused, so its last report is left out.
       uri = null;
       await pauseNow().catch(() => {});
       uri = await uriFor(song);
       started = false;
       durationMs = 0;
+      startAt = at;
     },
     async play() {
       if (!uri) return;
       if (!started) {
         const song = uri;
-        await start(song);
+        const spot = await firstSpot(song);
+        if (uri !== song) return;
+        if (spot > 0) report(spot, durationMs);
+        await start(song, spot);
         // Another song was loaded while this one was starting.
         if (uri !== song) return;
         started = true;
@@ -417,7 +442,8 @@ async function connectPlayer(): Promise<Playback> {
 /* ---------------- Embed (iFrame API) ---------------- */
 
 interface EmbedController {
-  loadUri(uri: string): void;
+  /** `startAt`: seconds into the song where the next play() starts. */
+  loadUri(uri: string, preferVideo?: boolean, startAt?: number): void;
   play(): void;
   resume(): void;
   pause(): void;
@@ -443,6 +469,9 @@ function loadIframeApi(): Promise<IFrameApi> {
   return iframeApi;
 }
 
+/** How long to wait for the hidden player to say how long a loaded song is. */
+const LENGTH_WAIT_MS = 1500;
+
 export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> {
   const api = await loadIframeApi();
   let mount: HTMLElement | null = null;
@@ -452,6 +481,16 @@ export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> 
   let ready: Promise<void> = Promise.resolve();
   let loadedUri: string | null = null;
   let started = false;
+  /** The loaded song's length as the player last said, 0 while unknown. */
+  let lengthMs = 0;
+  /** Where the loaded song starts (see StartAt), until it has started. */
+  let startAt: StartAt | undefined;
+  /** Where the song was last loaded to start, in whole seconds. */
+  let loadedAt = 0;
+  /** Not known before the song played: jump once the player says how long it is. */
+  let jumpWhenKnown: StartAt | undefined;
+  /** Called when the player is ready after a load. */
+  let onLoaded: (() => void) | null = null;
 
   const ensureController = (uri: string) =>
     new Promise<void>((resolve, reject) => {
@@ -475,36 +514,79 @@ export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> 
         // A 30-second preview may end without reporting a pause: treat the end as stopped.
         c.addListener('playback_update', (e) => {
           const { isPaused, position, duration } = e.data;
+          if (duration > 0) lengthMs = duration;
           listener(!isPaused && !(duration > 0 && position >= duration));
           if (typeof position === 'number') progress({ positionMs: position, durationMs: duration > 0 ? duration : 0 });
+          if (jumpWhenKnown && started && !isPaused && duration > 0) {
+            const at = jumpWhenKnown(duration);
+            jumpWhenKnown = undefined;
+            if (at >= 1000) c.seek(Math.floor(at / 1000));
+          }
         });
         c.addListener('ready', () => {
           clearTimeout(timer);
+          onLoaded?.();
           resolve();
         });
       });
     });
 
+  /** Loads the song again (or another), to start `startSec` into it on play(). */
+  const load = (uri: string, startSec: number) => {
+    if (uri !== loadedUri) lengthMs = 0;
+    loadedAt = startSec;
+    ready = new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        onLoaded = null;
+        resolve();
+      };
+      const timer = setTimeout(done, 3000);
+      onLoaded = done;
+      controller!.loadUri(uri, false, startSec);
+    });
+  };
+  /** Waits a moment for the player to say how long the song is. */
+  const lengthKnown = async () => {
+    for (let waited = 0; lengthMs <= 0 && waited < LENGTH_WAIT_MS; waited += 100) await wait(100);
+  };
+
   return {
     kind: 'embed',
-    async prepare(song) {
+    async prepare(song, at) {
       controller?.pause();
       const uri = await uriFor(song);
       started = false;
-      if (!controller) ready = ensureController(uri);
-      else if (uri !== loadedUri) {
-        ready = new Promise((resolve) => {
-          controller!.addListener('ready', () => resolve());
-          controller!.loadUri(uri);
-          setTimeout(resolve, 3000);
-        });
-      }
+      startAt = at;
+      jumpWhenKnown = undefined;
+      if (!controller) {
+        lengthMs = 0;
+        loadedAt = 0;
+        ready = ensureController(uri);
+      } else if (uri !== loadedUri) load(uri, 0);
       loadedUri = uri;
       await ready;
+      // Load it to start at its spot now, so Play doesn't wait for that.
+      if (at) await lengthKnown();
+      const spot = at ? Math.floor(Math.max(0, at(lengthMs)) / 1000) : 0;
+      if (spot !== loadedAt && loadedUri === uri) {
+        load(uri, spot);
+        await ready;
+      }
     },
     async play() {
       await ready;
       if (!started) {
+        const pick = startAt;
+        startAt = undefined;
+        if (pick && loadedUri) {
+          // Where to start may have changed since the song was loaded (a phone following the host).
+          const spot = lengthMs > 0 ? Math.floor(Math.max(0, pick(lengthMs)) / 1000) : 0;
+          if (lengthMs > 0 && Math.abs(spot - loadedAt) > 2) {
+            load(loadedUri, spot);
+            await ready;
+          } else if (lengthMs <= 0 && loadedAt === 0) jumpWhenKnown = pick;
+        }
         controller?.play();
         started = true;
       } else controller?.resume();

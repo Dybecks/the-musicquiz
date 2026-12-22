@@ -7,6 +7,7 @@ vi.mock('./api', async (original) => ({
   ...(await original<typeof import('./api')>()),
   ...api,
   findTrackUri: async (s: Song) => `spotify:track:${s.id}`,
+  trackDurationMs: async () => 200_000,
   pauseDevice: async () => {},
   getPlaybackState: async () => null,
 }));
@@ -127,6 +128,19 @@ describe('starting a song in the browser', () => {
     sdk.used = false;
     sdk.playing = false;
     expect(await next('four')).toBe('');
+  });
+
+  it('starts a song right at its spot, on every try, instead of jumping there', async () => {
+    const p = await createPremiumPlayback();
+    const reports: number[] = [];
+    p.onProgress((pr) => reports.push(pr.positionMs));
+    await p.prepare(song('one'), (durationMs) => durationMs / 2);
+    api.playOnDevice.mockRejectedValueOnce(notFound()).mockImplementation(async () => void (sdk.playing = true));
+    const result = settle(p.play());
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await result).toBeNull();
+    expect(api.playOnDevice.mock.calls.map((c) => c[2])).toEqual([100_000, 100_000]);
+    expect(reports).not.toContain(0);
   });
 
   it('says this browser cannot play when no song ever gets going', async () => {

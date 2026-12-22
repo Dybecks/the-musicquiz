@@ -96,7 +96,11 @@ In the modes with ⭐, cards plus stars count toward the target.
 Under the modes, **Where songs start** picks where each song starts playing: from the beginning
 (as before), in the middle (halfway in, often right in a chorus), or anywhere (a random spot 15–75%
 into the song). It always leaves at least 20 seconds to hear, and the intro challenge always starts at
-the beginning. The jump happens once the song plays and its length is known (`startPositionMs`).
+the beginning. The player starts the song right at that spot (`StartAt` in `src/spotify/playback.ts`),
+so the beginning isn't heard first: Spotify's browser player and remote speakers get the spot with the
+play command (the length comes from the search, or one track lookup), the hidden Spotify player loads the
+song to start there, and YouTube stays muted until it is there. Phones that play the music themselves
+start where the host is the same way.
 
 The rules are in `src/game/engine.ts` (`GameMode`, `makeQuestion`, `scoreOf`, `applyPower`, `nextTurn`),
 and the groups in `MODE_GROUPS`.

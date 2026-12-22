@@ -112,7 +112,10 @@ export function ListenHere({ audio }: { audio: Audio | null }) {
       setPreview(false);
       Object.assign(s, { pos: 0, durationMs: 0, at: performance.now() });
       try {
-        await p.prepare({ id, title: '', artist: '', year: 0, ...(k === 'youtube' ? { youtubeId: id } : { spotifyId: id }) });
+        // Start where the host is (when it starts), not at the beginning and then jump there.
+        // A 30-second clip can't follow the host's spot in the whole song.
+        const startAt = (durationMs: number) => (k === 'spotify' && durationMs > 0 && durationMs <= PREVIEW_MS ? 0 : hostAt());
+        await p.prepare({ id, title: '', artist: '', year: 0, ...(k === 'youtube' ? { youtubeId: id } : { spotifyId: id }) }, startAt);
         s.loaded = id;
       } catch (e) {
         setError(message(e));
