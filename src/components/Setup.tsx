@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { GAME_MODES, SONG_STARTS, usesStars, type GameMode, type Song, type SongStart } from '../game/engine';
 import { onSpotifyWait, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
 import { BUILT_IN_CLIENT_ID, getClientIdOverride, hasScopes, redirectUri, setClientId } from '../spotify/auth';
 import type { PlaybackKind } from '../spotify/playback';
-import { DECKS, chooseSongs, deckSongs, genreSongs, normalizeDecks, parseSavedDecks, playableSongs, type DeckId } from '../data/decks';
+import { DECKS, chooseSongs, deckSongs, genreSongs, normalizeDecks, parseSavedDecks, playableSongs, toggleDeck, type DeckId } from '../data/decks';
 import {
   MAX_GENRES,
   PLAYLIST_SCOPES,
@@ -221,13 +221,15 @@ export function Setup(props: Props) {
   const names = players.map((p) => p.trim()).filter(Boolean);
 
   const activeDecks = normalizeDecks(decks);
-  const readySongs = chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk });
+  const deckKey = activeDecks.join();
+  // Kept while nothing changed: with every song in it, the list is long.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const readySongs = useMemo(() => chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk }), [deckKey, mode, canAsk]);
   const ownSource = source === 'own' || fromYouTube;
   const songs = ownSource ? ownSongs : readySongs;
 
-  const toggleDeck = (id: DeckId) => {
-    const next = activeDecks.includes(id) ? activeDecks.filter((d) => d !== id) : normalizeDecks([...activeDecks, id]);
-    if (next.length === 0) return; // keep at least one deck
+  const pickDeck = (id: DeckId) => {
+    const next = toggleDeck(activeDecks, id);
     setDecks(next);
     saveJson(DECK_KEY, next);
   };
@@ -583,7 +585,7 @@ export function Setup(props: Props) {
         <p className="hint">{ts.pickListsHint}</p>
         <div className="mode-options deck-options" role="group" aria-label={ts.pickLists}>
           {DECKS.map((d) => (
-            <DeckOption key={d.id} title={t.decks[d.id].title} detail={t.decks[d.id].detail} count={deckCount(d.id)} checked={activeDecks.includes(d.id)} onToggle={() => toggleDeck(d.id)} />
+            <DeckOption key={d.id} title={t.decks[d.id].title} detail={t.decks[d.id].detail} count={deckCount(d.id)} checked={activeDecks.includes(d.id)} onToggle={() => pickDeck(d.id)} />
           ))}
         </div>
         {!loggedIn && <p className="hint">{ts.withoutLoginHint}</p>}

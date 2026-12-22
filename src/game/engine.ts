@@ -279,10 +279,15 @@ export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   return out;
 }
 
+/** A decade with less than this share of the songs isn't drawn on its own. */
+const TINY_DECADE = 0.01;
+
 /**
  * Orders songs so that every decade comes up about equally often, however
  * many songs each decade has: each draw picks a random decade among those
  * left, then a random song from it. Big decades are used up last.
+ * Decades with hardly any of the songs are drawn together with the one after:
+ * among thousands of songs, a handful from the 1930s would come up all the time.
  */
 export function spreadByDecade(songs: readonly Song[], rng: Rng = Math.random): Song[] {
   const groups = new Map<number, Song[]>();
@@ -292,7 +297,15 @@ export function spreadByDecade(songs: readonly Song[], rng: Rng = Math.random): 
     if (group) group.push(song);
     else groups.set(decade, [song]);
   }
-  const lists = [...groups.values()];
+  const lists: Song[][] = [];
+  let few: Song[] = [];
+  for (const [, group] of [...groups].sort(([a], [b]) => a - b)) {
+    few = few.length ? shuffle([...few, ...group], rng) : group;
+    if (few.length < songs.length * TINY_DECADE) continue;
+    lists.push(few);
+    few = [];
+  }
+  if (few.length) lists.push(shuffle([...(lists.pop() ?? []), ...few], rng));
   const out: Song[] = [];
   while (lists.length) {
     const i = Math.min(lists.length - 1, Math.floor(rng() * lists.length));
