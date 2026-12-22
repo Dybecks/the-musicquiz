@@ -2,7 +2,7 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **5707 of 7387**. classic 160, movies 52, musicals 52, tv 53, games 57, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
+Songs with a Spotify id: **5795 of 7475**. classic 160, movies 52, musicals 52, tv 53, games 146, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
 
 ## Not looked up yet
 
@@ -2288,7 +2288,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Mamma Mia – A-Teens (catalogue): the catalogue says 1999; the recording used is from 2004 (found via ListenBrainz).
 - Turn Around – Phats & Small (catalogue): the catalogue says 1999; the recording used is from 2019 (found via ListenBrainz).
 - Kernkraft 400 – Zombie Nation (catalogue): the catalogue says 1999; the recording used is from 2006 (found via ListenBrainz).
-- Halo – Martin O'Donnell, Michael Salvatori (catalogue): the catalogue says 2001; the recording used is from 2010 (found via ListenBrainz).
 - The Centre of the Heart – Roxette (catalogue): the catalogue says 2001; the recording used is from 2005 (found via ListenBrainz).
 - Gimme the Light – Sean Paul (catalogue): the catalogue says 2002; the recording used is from 2011 (found via ListenBrainz).
 - Tu es foutu – In-Grid (catalogue): the catalogue says 2003; the recording used is from 2011 (found via ListenBrainz).
@@ -3287,7 +3286,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 
 ## Songs per genre ("By genre")
 
-Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6836; changed by hand: 29.
+Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6924; changed by hand: 29.
 
 | Genre | 50s | 60s | 70s | 80s | 90s | 00s | 10s | 20s | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

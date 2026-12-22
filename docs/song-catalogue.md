@@ -1,6 +1,6 @@
 # The song catalogue
 
-Every song the game knows (5,707 in December 2026) is one row in `src/data/catalog/songs.json`:
+Every song the game knows (5,795 in December 2026) is one row in `src/data/catalog/songs.json`:
 
 ```json
 {"id":"5kI61e8YOAxhQO7UBKQ0CW","title":"Waterloo","artist":"ABBA","year":1974,"genres":["pop","swedishpop"]}
