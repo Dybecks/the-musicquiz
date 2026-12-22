@@ -12,7 +12,8 @@
     "spotify-data": "vite-node scripts/spotify-precompute.ts",
     "fill-songs": "UNTIL_DONE=1 vite-node scripts/spotify-precompute.ts",
     "source-songs": "vite-node scripts/source-candidates.ts",
-    "chart-songs": "vite-node scripts/chart-songs.ts"
+    "chart-songs": "vite-node scripts/chart-songs.ts",
+    "youtube-data": "vite-node scripts/youtube-videos.ts"
   },
   "dependencies": {
     "peerjs": "^1.5.5",

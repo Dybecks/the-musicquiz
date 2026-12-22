@@ -57,6 +57,8 @@ interface Props {
   onPlayersChange: (names: string[]) => void;
   /** Inviting phones (the share panel), shown with the players. */
   invite: ReactNode;
+  /** Says whether the players step is showing: the game code is only shown there (and in the game). */
+  onPlayersStep?: (showing: boolean) => void;
 }
 
 /** Whether the host plays with a Spotify login, without one, or from YouTube. */
@@ -189,6 +191,10 @@ export function Setup(props: Props) {
     setSourceState(s);
     localStorage.setItem(SOURCE_KEY, s);
   };
+  const { onPlayersStep } = props;
+  useEffect(() => {
+    onPlayersStep?.(step === 'players');
+  }, [step, onPlayersStep]);
   const go = (s: Step) => {
     setError(null);
     setStep(s);

@@ -136,6 +136,24 @@ connection, and so does the room after the host's page reloads. A phone that dro
 a few seconds is still counted as in the game, with its vote and lock kept, and no screen
 shows anything about it unless it stays away for more than eight seconds.
 
+### The TV screen
+
+For a host who leads the game without playing: tap **📺 TV screen** at the bottom of the game and
+connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
+song's music video big, every team's timeline side by side (the team whose turn it is outlined, with its
+votes on the gaps), the scores, and the answer and fun fact under the video. There are no buttons to
+answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
+phones start the next song. Only when the host has chosen **Only me** under **Who starts the next song**,
+or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
+the choice is kept in that browser.
+
+The TV screen plays only music videos, with their own sound: Spotify isn't used at all. Songs without a
+video (`"youtube"` in `songs.json`, see "Music videos" below), or whose video won't play here, are skipped
+by themselves. **Music video: Right away / At the answer** decides when the video shows; until then a vinyl
+covers it, while the sound plays. Right away, the top of the video is covered until the answer, since
+YouTube shows the video's title there. Name that song and bonus questions always wait for the answer.
+The code: `tv` in `Game.tsx`.
+
 ### Adding your own songs from a phone (optional)
 
 Joining needs no Spotify login. Anyone who wants to can tap **Add songs from my Spotify**
@@ -293,6 +311,34 @@ pop too. A song none of them know anything about gets no genre, and isn't in **B
 To fill and check one genre at a time, run `GENRE=schlager npm run spotify-data`
 (any of the 16 genre ids). `RETRY=1` searches that genre's songs that weren't found before again. Only that genre's songs are looked up and tagged, and
 `REVIEW.md` then lists every song in the genre, oldest first, with a Spotify link.
+
+### Music videos
+
+Catalogue songs get their YouTube music video ahead of time, saved with the song in `songs.json` as
+`"youtube": "<video id>"`, so a game asks YouTube nothing. `npm run youtube-data` fills them in, locally like
+`spotify-data` (not both at once, since both write `songs.json`):
+
+1. **Wikidata** first, for free: many songs list their video (property P1651), found by the song's
+   Spotify id or by its title and performer. In December 2026 that covered about 470 of the 1,223 songs.
+2. **YouTube search** for the rest. A search costs 100 of an API key's 10,000 free units a day, so a run
+   does about 90 songs and stops by itself (`MAX_UNITS=…` lowers that). Songs in the ready-made decks go
+   first. YouTube's day starts at 9:00 Swedish time; the next run carries on where this one stopped.
+3. **Every video is checked** (1 unit per 50 videos): public, allowed on other sites, not age-restricted,
+   shown in Sweden and 1–15 minutes long. The title and channel must name the song and the artist, and
+   live versions, covers, remixes and karaoke are left out. The official video wins, then other uploads
+   of the song, then YouTube's own audio uploads ("Artist - Topic", a still picture), and lyric videos last.
+
+Without a key, only the Wikidata step runs, and its videos are checked with YouTube's public oEmbed
+endpoint instead (free): whether the video exists and may be shown on other sites, and its title and
+channel, but not its length, age limit or countries. The TV screen skips a video that won't play.
+
+The site's YouTube key only works from the site's address, so searching needs a key of its own: in
+Google Cloud, create an API key limited to the YouTube Data API v3 (no website limit) and put
+`YOUTUBE_API_KEY=…` in `.env.local`. Commit `src/data/catalog/songs.json` and
+`scripts/youtube-progress.json` after a run. Songs without a video are listed in the progress file and
+not searched again (`RETRY=1` searches them again); `GENRE=…` does one genre, and `RECHECK=1` checks the
+saved videos again and looks anew for those that were removed or blocked. The rules are in
+`src/youtube/musicVideo.ts`.
 
 ## Setting up a game
 

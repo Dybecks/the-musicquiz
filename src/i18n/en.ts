@@ -396,6 +396,19 @@ export const en = {
     buzzOnlyMine: 'Only my team',
   },
 
+  tv: {
+    enter: '📺 TV screen',
+    leave: 'Leave the TV screen',
+    hint: 'Connect this screen to the TV (HDMI, AirPlay or Chromecast). Only songs with a music video are played, sound and all, and everyone answers on their phones.',
+    videoWhen: 'Music video:',
+    videoNow: 'Right away',
+    videoAtAnswer: 'At the answer',
+    videoForced: 'In this game mode the video waits for the answer, since it gives the song away.',
+    answerOnPhones: 'Answer on your phones.',
+    joinWithCode: (code: string) => `Join on your phone with the code **${code}** to answer.`,
+    noVideos: 'None of the songs left have a music video. Leave the TV screen to play them with sound.',
+    noVideo: 'No music video for this song.',
+  },
   timeline: {
     placeHere: 'Place here',
     before: (year: number) => `Before ${year}`,
@@ -409,6 +422,7 @@ export const en = {
   share: {
     inviteTitle: 'Invite players to their phones',
     playTogether: 'Play together on phones',
+    playersAndTeams: (phones: number) => (phones ? `Players and teams · ${phones} phone${phones === 1 ? '' : 's'} connected` : 'Players and teams'),
     intro:
       'Share a code so everyone can follow the game on their own phone or computer, join a team and vote for the spot before the team locks in together. They can also add songs from their own Spotify if they like. The music still plays here.',
     shareCode: 'Share a game code',

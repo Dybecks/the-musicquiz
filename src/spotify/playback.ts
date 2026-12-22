@@ -162,7 +162,10 @@ export async function createPremiumPlayback(): Promise<Playback> {
   };
 
   player.addListener('player_state_changed', (state) => {
-    if (state && typeof state.position === 'number') report(state.position, state.duration ?? 0);
+    // Only progress of this song: right after a new song is asked for, Spotify still reports the last one.
+    const track = state?.track_window?.current_track;
+    const thisSong = !track || (!!uri && (track.uri === uri || track.linked_from?.uri === uri));
+    if (state && thisSong && typeof state.position === 'number') report(state.position, state.duration ?? 0);
     if (state && !state.paused) return listener(true);
     // Paused or gone here: paused, or moved to another device in the app.
     void getPlaybackState()
@@ -236,6 +239,8 @@ export async function createPremiumPlayback(): Promise<Playback> {
   return {
     kind: 'premium',
     async prepare(song) {
+      // No song while the last one is paused, so its last report is left out.
+      uri = null;
       await pauseNow().catch(() => {});
       uri = await uriFor(song);
       started = false;
