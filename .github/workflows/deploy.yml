@@ -25,6 +25,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Adds the YouTube videos that the daily job (youtube-videos.yml) has found. The site is built without them if that fails.
+      - if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          if git fetch --depth 1 origin youtube-videos; then
+            git show FETCH_HEAD:found.json > "$RUNNER_TEMP/found.json"
+            npm run youtube-found -- add "$RUNNER_TEMP/found.json"
+          fi
       - run: npm test
       - run: npm run build
         env:

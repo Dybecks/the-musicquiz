@@ -52,6 +52,9 @@ export function unplayableReason(video: YouTubeVideo, region = 'SE'): string | n
 const OTHER_VERSION =
   /\b(live|cover|karaoke|remix|re-?mix|reaction|instrumental|sped up|slowed|nightcore|8d|tutorial|lesson|acoustic|reverb|bass boosted|mashup|medley|parody|tribute|full album|lullaby|piano version|guitar|drum|behind the scenes|making of|teaser|trailer|reacts?|rehearsal|concert|unplugged)\b/gi;
 
+/** The words are on screen, and so is the title sooner or later: lyric videos and sing-alongs. */
+const WORDS_SHOWN = /\blyrics?\b|\bsing[ -]?along\b/i;
+
 const sameTitle = (a: string, b: string) => normalizeKey(cleanTitle(a)) === normalizeKey(cleanTitle(b));
 
 /**
@@ -64,7 +67,9 @@ const sameTitle = (a: string, b: string) => normalizeKey(cleanTitle(a)) === norm
 export function videoScore(title: string, channel: string, song: { title: string; artist: string }): number | null {
   const own = new Set((song.title.match(OTHER_VERSION) ?? []).map((w) => w.toLowerCase()));
   if ((title.match(OTHER_VERSION) ?? []).some((w) => !own.has(w.toLowerCase()))) return null;
-  const parsed = parseVideoTitle(title, channel);
+  // "Artist: Title", as some labels write it, is read as "Artist - Title".
+  const colon = title.match(/^([^:]+):\s+(.+)$/);
+  const parsed = parseVideoTitle(colon && sameArtist([colon[1]], song.artist) ? `${colon[1]} - ${colon[2]}` : title, channel);
   if (!parsed) return null;
   const channelArtist = artistFromChannel(channel);
   // "Artist - Title" and, now and then, "Title - Artist".
@@ -77,7 +82,7 @@ export function videoScore(title: string, channel: string, song: { title: string
   if (/\bofficial\b[^)\]]*\bvideo\b|\bmusic video\b|\bvideoclip\b/i.test(title)) score += 3;
   if (/vevo$/i.test(channel.replace(/\s/g, '')) || (!topic && sameArtist([channelArtist], song.artist))) score += 2;
   if (topic) score += 1;
-  if (/\blyrics?\b|\blyric video\b/i.test(title)) score -= 3;
+  if (WORDS_SHOWN.test(title)) score -= 3;
   if (/\b(official )?audio\b|\bvisuali[sz]er\b/i.test(title)) score -= 1;
   return score;
 }
@@ -108,7 +113,7 @@ export function showsTitle(video: YouTubeVideo): boolean {
   const channel = video.snippet?.channelTitle ?? '';
   return (
     /\s-\s*Topic$/i.test(channel) ||
-    /\blyrics?\b|\blyric video\b/i.test(title) ||
+    WORDS_SHOWN.test(title) ||
     /\b(official )?audio\b|\bvisuali[sz]er\b/i.test(title)
   );
 }

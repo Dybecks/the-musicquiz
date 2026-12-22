@@ -6,9 +6,10 @@
  *
  * 1. Wikidata (free): many songs list their video (property P1651). The song
  *    is found by its Spotify id (P2207), or by its title and performer.
- * 2. YouTube search for the rest. A search costs 100 of the key's 10,000
- *    daily units, so about 90 songs a run. Songs in the ready-made decks go
- *    first. YouTube's day starts at midnight Pacific time (9:00 in Sweden).
+ * 2. YouTube search for the rest. A key gets 100 searches a day, so 95 songs
+ *    a run. Songs in the ready-made decks go first, starting with the deck
+ *    that has the smallest share of videos. YouTube's day starts at midnight
+ *    Pacific time (9:00 in Sweden).
  * 3. Every video is checked before it's kept (1 unit per 50 videos): public,
  *    allowed on other sites, not age-restricted, shown in Sweden, and
  *    1–15 minutes long. The title and channel must name the song and the
@@ -27,11 +28,14 @@
  * may be shown on other sites, and gives its title and channel, but not its
  * length, age limit or countries; the game skips a video that won't play.
  *
+ * On GitHub this runs every day by itself (.github/workflows/youtube-videos.yml).
+ * To run it yourself:
+ *
  * Put YOUTUBE_API_KEY=… in .env.local (never committed). The site's own key
  * is limited to the site's address and won't work here: make a second key in
  * Google Cloud, limited to the YouTube Data API v3 only. Then
- * `npm run youtube-data`. GENRE=schlager does one genre; MAX_UNITS=… lowers
- * the units a run may use; RECHECK=1 checks the saved videos again (removed
+ * `npm run youtube-data`. GENRE=schlager does one genre; MAX_SEARCHES=… lowers
+ * the searches a run may do; RECHECK=1 checks the saved videos again (removed
  * or blocked ones are looked for anew, and the rest marked with
  * youtubeShowsTitle where it fits; this works without a key too).
  */
@@ -59,9 +63,10 @@ const DECKS_FILE = file('../src/data/catalog/decks.json');
 const PROGRESS_FILE = file('./youtube-progress.json');
 
 const KEY = process.env.YOUTUBE_API_KEY || '';
-/** YouTube units a run may use; the key has 10,000 a day. */
-const MAX_UNITS = Number(process.env.MAX_UNITS || 9500);
-const SEARCH_UNITS = 100;
+/** Searches a run may do; YouTube gives a Google Cloud project 100 a day, apart from its units for everything else. */
+const MAX_SEARCHES = Number(process.env.MAX_SEARCHES || 95);
+/** Units for everything else (1 per request) a run may use; a project has 10,000 a day. */
+const MAX_UNITS = 2000;
 /** Videos must play here. */
 const REGION = process.env.YOUTUBE_REGION || 'SE';
 const GENRE = process.env.GENRE || null;
@@ -117,17 +122,23 @@ function save(): void {
 // ---- YouTube ----
 
 let units = 0;
+let searches = 0;
 class OutOfUnits extends Error {}
 
-async function youtube<T>(path: string, params: Record<string, string>, cost: number): Promise<T> {
-  if (units + cost > MAX_UNITS) throw new OutOfUnits(`This run's ${MAX_UNITS} units are used up.`);
-  units += cost;
+async function youtube<T>(path: string, params: Record<string, string>): Promise<T> {
+  if (path === 'search') {
+    if (searches >= MAX_SEARCHES) throw new OutOfUnits(`This run's ${MAX_SEARCHES} searches are used up.`);
+    searches++;
+  } else {
+    if (units >= MAX_UNITS) throw new OutOfUnits(`This run's ${MAX_UNITS} units are used up.`);
+    units++;
+  }
   await sleep(200);
   const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key: KEY })}`);
   if (res.ok) return (await res.json()) as T;
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string; errors?: { reason?: string }[] } };
   const reason = body.error?.errors?.[0]?.reason ?? '';
-  if (/quota/i.test(reason)) throw new OutOfUnits("The key's units for today are used up. Run again after 9:00 Swedish time.");
+  if (/quota|rateLimit/i.test(reason)) throw new OutOfUnits("The key's searches for today are used up. Run again after 9:00 Swedish time.");
   if (/referer|referrer/i.test(reason + (body.error?.message ?? ''))) {
     throw new Error('The key is limited to a website. Make a key limited to the YouTube Data API v3 only (see the top of this script).');
   }
@@ -159,7 +170,6 @@ async function details(ids: readonly string[]): Promise<Map<string, YouTubeVideo
     const page = await youtube<{ items?: YouTubeVideo[] }>(
       'videos',
       { part: 'snippet,status,contentDetails', id: ids.slice(i, i + 50).join(','), maxResults: '50' },
-      1,
     );
     for (const v of page.items ?? []) out.set(v.id, v);
   }
@@ -178,7 +188,6 @@ async function search(song: CatalogRow): Promise<YouTubeVideo | null> {
       regionCode: REGION,
       videoEmbeddable: 'true',
     },
-    SEARCH_UNITS,
   );
   const ids = (page.items ?? []).map((i) => i.id?.videoId).filter((id): id is string => !!id);
   if (ids.length === 0) return null;
@@ -285,11 +294,14 @@ async function main(): Promise<void> {
     for (const id of Object.keys(progress.none)) delete progress.searched[id];
     progress.none = {};
   }
-  // Songs in the ready-made decks first: they're played the most.
-  const inDeck = new Set(Object.values(decks).flat());
+  // Songs in the ready-made decks first: they're played the most. The deck with the smallest share of videos leads.
+  const share = (ids: string[]) => ids.filter((id) => videos[id]).length / ids.length;
+  const order = new Map<string, number>();
+  for (const id of Object.values(decks).sort((a, b) => share(a) - share(b)).flat()) if (!order.has(id)) order.set(id, order.size);
+  const place = (s: CatalogRow) => order.get(s.id) ?? Infinity;
   const todo = songs
     .filter((s) => s.id && !videos[s.id] && (!GENRE || s.genres.includes(GENRE)))
-    .sort((a, b) => Number(inDeck.has(b.id)) - Number(inDeck.has(a.id)));
+    .sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)));
   try {
     if (process.env.RECHECK) await recheck();
     await fromWikidata(todo);
@@ -318,9 +330,9 @@ async function main(): Promise<void> {
   const left = scope.filter((s) => !videos[s.id] && !progress.searched[s.id]).length;
   console.log(
     `\n${withVideo} of ${scope.length} songs${GENRE ? ` (${GENRE})` : ''} have a video. ` +
-      `${left} not searched yet, ${scope.length - withVideo - left} without a video. Used ${units} units.`,
+      `${left} not searched yet, ${scope.length - withVideo - left} without a video. Used ${searches} searches and ${units} units.`,
   );
-  if (left) console.log(`About ${Math.ceil(left / Math.floor(MAX_UNITS / (SEARCH_UNITS + 1)))} more runs (one a day).`);
+  if (left) console.log(`About ${Math.ceil(left / MAX_SEARCHES)} more runs (one a day).`);
 }
 
 main().catch((e) => {
