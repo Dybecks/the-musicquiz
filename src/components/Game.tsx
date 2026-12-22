@@ -10,7 +10,7 @@ import {
 } from '../spotify/playback';
 import { createYouTubePlayback } from '../youtube/playback';
 import { videoFirst } from '../youtube/videoFirst';
-import { videoCovered } from '../youtube/videoCover';
+import { coverReason, secondsToVideo } from '../youtube/videoCover';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
@@ -43,9 +43,9 @@ interface Props {
 type SongStatus = 'loading' | 'ready' | 'error';
 
 /** When the TV screen shows the music video: right away, or once the song is revealed. */
-type VideoWhen = 'now' | 'answer';
+type VideoWhen = 'always' | 'countdown' | 'answer';
 const TV_KEY = 'mq.tv';
-const VIDEO_WHEN_KEY = 'mq.tvVideo';
+const VIDEO_WHEN_KEY = 'mq.videoWhen';
 /** Music videos on the normal game screen (on the TV screen they always show). */
 const VIDEOS_KEY = 'mq.videos';
 
@@ -158,7 +158,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const [videosSetting, setVideosSetting] = useStored<'on' | 'off'>(VIDEOS_KEY, 'off', ['on', 'off']);
   /** Songs with a music video show it: on the TV screen, or with Music videos switched on. */
   const videoMode = tv || videosSetting === 'on';
-  const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'now', ['now', 'answer']);
+  const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'always', ['always', 'countdown', 'answer']);
   const videoHost = useRef<HTMLDivElement>(null);
   const tvRef = useRef(tv);
   tvRef.current = tv;
@@ -304,14 +304,33 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const videosLeft = [state.current, ...state.deck].some((s) => s?.youtubeId);
   // The video gives the title away: in the modes that ask for it, it waits for the answer.
   const videoForced = buzzMode || modeOf(state) === 'bonus' || modeOf(state) === 'intro';
-  const videoHidden = videoCovered({
+  const videoCover = coverReason({
     guessing: state.phase === 'guessing',
+    always: videoWhen === 'always',
     atAnswer: videoWhen === 'answer' || videoForced,
     showsTitle: state.current?.youtubeShowsTitle,
     playing,
     positionMs: progress.positionMs,
     durationMs: progress.durationMs,
   });
+  const videoHidden = videoCover !== null;
+  /** Said on the cover while the teams guess, so a covered video doesn't look broken. */
+  const coverNote =
+    state.phase !== 'guessing' || songStatus !== 'ready'
+      ? null
+      : !video
+        ? videoMode && !tv && !silent ? t.tv.noVideoPlaysAsUsual : null
+        : videoCover === 'answer'
+          ? t.tv.coverAtAnswer
+          : videoCover === 'title'
+            ? t.tv.coverShowsTitle
+            : videoCover === 'paused'
+              ? t.tv.coverPaused
+              : videoCover === 'opening'
+                ? t.tv.coverOpening(secondsToVideo(progress.positionMs))
+                : videoCover === 'closing'
+                  ? t.tv.coverClosing
+                  : null;
   const showLabel =
     mode === 'youtube' ? (showPlayer ? tg.hideYouTube : tg.showYouTube) : showPlayer ? tg.hideSpotify : tg.showSpotify;
 
@@ -601,9 +620,13 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                     {!video && <p className="hint">{t.tv.noVideo}</p>}
                   </>
                 ) : (
-                  <div className={`vinyl ${playing ? 'spinning' : ''}`} aria-hidden>
-                    ?
-                  </div>
+                  <>
+                    {/* Counting down to the video on the record. */}
+                    <div className={`vinyl ${playing ? 'spinning' : ''} ${videoCover === 'opening' ? 'countdown' : ''}`} aria-hidden>
+                      {video && videoCover === 'opening' ? secondsToVideo(progress.positionMs) : '?'}
+                    </div>
+                    {coverNote && <p className="hint tv-cover-note">{coverNote}</p>}
+                  </>
                 )}
               </div>
             )}
@@ -612,13 +635,18 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           </div>
           <div className="tv-options">
             <span>{t.tv.videoWhen}</span>
-            <button className={`chip ${videoWhen === 'now' && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'now'} onClick={() => setVideoWhen('now')}>
-              {t.tv.videoNow}
-            </button>
+            {(['always', 'countdown'] as const).map((when) => (
+              <button key={when} className={`chip ${videoWhen === when && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === when} onClick={() => setVideoWhen(when)}>
+                {when === 'always' ? t.tv.videoAlways : t.tv.videoCountdown}
+              </button>
+            ))}
             <button className={`chip ${videoWhen === 'answer' || videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'answer'} onClick={() => setVideoWhen('answer')}>
               {t.tv.videoAtAnswer}
             </button>
-            <span className="hint">{videoForced ? t.tv.videoForced : tv ? t.tv.hint : t.tv.videosHint}</span>
+            <span className="hint">
+              {videoForced ? t.tv.videoForced : videoWhen === 'always' ? t.tv.whenAlways : videoWhen === 'countdown' ? t.tv.whenCountdown : t.tv.whenAnswer}
+              {tv && ` ${t.tv.hint}`}
+            </span>
           </div>
         </section>
       )}
