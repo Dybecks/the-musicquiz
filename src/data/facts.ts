@@ -184,6 +184,13 @@ const CLASSIC: Row[] = [
   ['Beautiful Things', 'Benson Boone', 'Benson Boone was once an American Idol contestant, but left the show before the live rounds.'],
   ['APT.', 'ROSÉ & Bruno Mars', 'Named after "apateu", a Korean drinking game. Rosé is a member of BLACKPINK.'],
   ['Die With A Smile', 'Lady Gaga & Bruno Mars', 'It won the Grammy for Best Pop Duo/Group Performance.'],
+  ['Fernando', 'ABBA', "Frida first sang it in Swedish on a solo album, with quite different words. ABBA's English version has two old soldiers remembering a war."],
+  ['Hooked on a Feeling', 'Blue Swede', 'Björn Skifs is the singer. It was the first US number one by a Swedish act, and came back in the film Guardians of the Galaxy.'],
+  ["It's Raining Men", 'The Weather Girls', 'Donna Summer, Diana Ross and Cher are all said to have turned it down before The Weather Girls recorded it.'],
+  ['Cotton Eye Joe', 'Rednex', 'Rednex are Swedish, but the song is an old American folk tune from before the Civil War.'],
+  ['Dragostea din tei', 'O-Zone', 'The trio came from Moldova and sang in Romanian. The title has to do with linden trees in bloom.'],
+  ['Boten Anna', 'Basshunter', "It's about a chat channel user that Basshunter took for a bot, until she turned out to be a real person."],
+  ['Bara bada bastu', 'KAJ', 'KAJ come from Vörå in Finland. They won Melodifestivalen for Sweden with a song about the sauna.'],
 ];
 
 const MOVIES: Row[] = [
@@ -236,6 +243,27 @@ const MOVIES: Row[] = [
   ['Into the Unknown', 'Idina Menzel, AURORA', "The siren-like voice calling Elsa belongs to Norwegian singer AURORA."],
   ["We Don't Talk About Bruno", 'Carolina Gaitán, Mauro Castillo, Adassa', 'Written by Lin-Manuel Miranda. It topped the US chart, which even "Let It Go" never did.'],
   ['What Was I Made For?', 'Billie Eilish', 'Written by Billie Eilish and Finneas, it won both the Oscar and the Grammy for Song of the Year.'],
+  ['Que Sera, Sera (Whatever Will Be, Will Be)', 'Doris Day', 'It won the Oscar for Best Original Song. In the Hitchcock film, Doris Day sings it loudly so that her kidnapped son will hear her.'],
+  ['James Bond Theme', 'John Barry', 'Monty Norman is credited as the composer, but John Barry made the arrangement, with Vic Flick on the famous guitar.'],
+  ['The Good, the Bad and the Ugly', 'Ennio Morricone', 'The famous opening notes are meant to sound like a howling coyote.'],
+  ['The Bare Necessities', 'Phil Harris, Bruce Reitherman', 'Terry Gilkyson wrote it. It was the only one of his songs that Disney kept when the Sherman Brothers took over the music.'],
+  ['Idas sommarvisa', 'Lena Wisborg', 'Astrid Lindgren wrote the words and Georg Riedel the music. It is now sung at the end of the school year all over Sweden.'],
+  ['Jaws (Main Title)', 'John Williams', 'When John Williams first played the simple two-note theme, Steven Spielberg thought he was joking. The score won an Oscar.'],
+  ['Gonna Fly Now', 'Bill Conti', 'It reached number one in the US, though the lyrics are only about 30 words long.'],
+  ['Grease', 'Frankie Valli', 'Barry Gibb of the Bee Gees wrote it specially for the film. It was not in the stage musical.'],
+  ['9 to 5', 'Dolly Parton', 'Dolly Parton found the rhythm by clicking her acrylic nails together on the film set. She also plays one of the leads.'],
+  ['On the Road Again', 'Willie Nelson', "Willie Nelson wrote it on a plane, after the film's producer asked him for a song about life on tour."],
+  ["Arthur's Theme (Best That You Can Do)", 'Christopher Cross', 'It won the Oscar. The line about being caught between the moon and New York City came from a plane waiting to land there.'],
+  ['Chariots of Fire', 'Vangelis', 'Vangelis won the Oscar for the score, played mostly on synthesizers although the film is set in the 1920s.'],
+  ['Up Where We Belong', 'Joe Cocker, Jennifer Warnes', "One of the film's producers wanted it cut because he didn't think it was a hit. It went to number one in the US and won the Oscar."],
+  ['When Doves Cry', 'Prince', 'Prince took the bass line out at the last minute, which was almost unheard of in a dance song.'],
+  ['Axel F', 'Harold Faltermeyer', "Named after Eddie Murphy's character in the film, detective Axel Foley."],
+  ['Fight the Power', 'Public Enemy', "Director Spike Lee asked Public Enemy for an anthem for the film, where it plays again and again from Radio Raheem's boombox."],
+  ['Circle of Life', 'Carmen Twillie, Lebo M.', 'The opening call is in Zulu, sung by the South African musician Lebo M.'],
+  ['May It Be', 'Enya', 'Enya sings partly in Quenya, one of the Elvish languages that Tolkien invented.'],
+  ['Gabriellas sång', 'Helen Sjöholm', 'Stefan Nilsson wrote the music and Py Bäckman the words. Helen Sjöholm plays Gabriella and sings it herself in the film.'],
+  ["You're Welcome", 'Dwayne Johnson', "Lin-Manuel Miranda, who made Hamilton, wrote it for Dwayne Johnson's voice."],
+  ['Naatu Naatu', 'Rahul Sipligunj, Kaala Bhairava', 'The first song from an Indian film to win the Oscar for Best Original Song. The dance was filmed outside the presidential palace in Kyiv.'],
 ];
 
 const MUSICALS: Row[] = [
@@ -284,6 +312,18 @@ const MUSICALS: Row[] = [
   ["You'll Be Back", 'Jonathan Groff', 'King George is on stage for only a few minutes in the whole show, yet often steals it.'],
   ['Waving Through a Window', 'Ben Platt', 'Written by Pasek and Paul. Ben Platt won a Tony as Evan and played him again in the film.'],
   ['Dead Mom', 'Sophia Anne Caruso', "The musical is based on Tim Burton's 1988 film Beetlejuice."],
+  ['Summertime', 'Anne Brown', 'George Gershwin wrote it as a lullaby that opens the opera. Anne Brown was the very first Bess.'],
+  ['Camelot', 'Richard Burton', "After President Kennedy's death his widow said he had loved this record, and his time in office has been called Camelot ever since."],
+  ['Superstar', 'Murray Head', 'Jesus Christ Superstar was a record before it was a stage show, because nobody wanted to pay for putting it on.'],
+  ["And I Am Telling You I'm Not Going", 'Jennifer Holliday', 'Jennifer Holliday won a Tony for the role. Jennifer Hudson later won an Oscar for the same part in the film.'],
+  ['One Night in Bangkok', 'Murray Head', 'Chess was written by Benny Andersson and Björn Ulvaeus of ABBA together with Tim Rice.'],
+  ['Do You Hear the People Sing?', 'Les Misérables Original London Cast', 'Protesters around the world have taken it up, among them the crowds in Hong Kong.'],
+  ['Du måste finnas', 'Helen Sjöholm', "Benny Andersson and Björn Ulvaeus based the musical on Vilhelm Moberg's novels about Swedish emigrants to America."],
+  ['Seasons of Love', 'Rent Original Broadway Cast', 'The 525,600 minutes in the song are exactly the number of minutes in a year.'],
+  ['Electricity', 'Billy Elliot Original Cast', 'Elton John wrote the music for the show, after being moved to tears by the film.'],
+  ['My Shot', 'Lin-Manuel Miranda', 'Lin-Manuel Miranda has said that he spent about a year writing this song alone.'],
+  ['Me and the Sky', 'Jenn Colella', 'About Beverley Bass, the first female captain at American Airlines, whose plane was sent to Newfoundland on 11 September 2001.'],
+  ['Ex-Wives', 'SIX', 'Two Cambridge students wrote the show, where the six wives of Henry VIII form a pop group.'],
 ];
 
 const TV: Row[] = [
@@ -320,6 +360,20 @@ const TV: Row[] = [
   ['All for Us', 'Labrinth, Zendaya', 'Zendaya, who sings it in the show, won an Emmy for playing Rue in Euphoria.'],
   ['Ted Lasso Theme', 'Marcus Mumford, Tom Howe', 'Marcus Mumford is the lead singer of Mumford & Sons.'],
   ['Enemy', 'Imagine Dragons, JID', 'Arcane is based on the video game League of Legends.'],
+  ["The Fishin' Hole", 'Andy Griffith', 'The TV version has no words at all: it is whistled by Earle Hagen, one of its composers.'],
+  ['Happy Days', 'Pratt & McClain', 'At first the show opened with "Rock Around the Clock", and this song only played at the end.'],
+  ['Theme from S.W.A.T.', 'Rhythm Heritage', 'One of the few TV themes without singing to reach number one in the US.'],
+  ["Good Ol' Boys", 'Waylon Jennings', 'Waylon Jennings is also the storyteller you hear in every episode.'],
+  ['Believe It or Not', 'Joey Scarbury', 'In Seinfeld, George Costanza sings his own version of it on his answering machine.'],
+  ['The X-Files Theme', 'Mark Snow', 'The echoing sound came about by accident, when Mark Snow leaned on his keyboard with an echo effect switched on.'],
+  ['Tossed Salads and Scrambled Eggs', 'Kelsey Grammer', 'Kelsey Grammer, who plays Frasier, sings it himself. The odd title stands for the mixed-up people who call his radio show.'],
+  ["A Cruel Angel's Thesis", 'Yoko Takahashi', 'It has been one of the most sung karaoke songs in Japan for decades.'],
+  ['Teletubbies Say "Eh-Oh!"', 'Teletubbies', 'It went straight to number one in the UK.'],
+  ['Can We Fix It?', 'Bob the Builder', 'It was the Christmas number one in the UK in 2000, sung by the actor Neil Morrissey.'],
+  ["BoJack's Theme", 'Patrick Carney, Ralph Carney', 'Patrick Carney is the drummer in The Black Keys. He made it with his uncle Ralph, who plays the saxophone.'],
+  ['Agatha All Along', 'Kathryn Hahn', 'Written by Kristen Anderson-Lopez and Robert Lopez, the couple behind "Let It Go".'],
+  ['Way Back Then', 'Jung Jaeil', 'It is played on recorders, the instrument that many Koreans learn at school.'],
+  ['The Rings of Power Main Title', 'Howard Shore', 'Howard Shore also wrote the music for the Lord of the Rings films. The rest of the series was scored by Bear McCreary.'],
 ];
 
 const GAMES: Row[] = [
