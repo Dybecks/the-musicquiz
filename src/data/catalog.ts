@@ -28,6 +28,8 @@ export interface CatalogRow {
   from?: string;
   /** Its YouTube music video, found by `npm run youtube-data`. */
   youtube?: string;
+  /** The video shows the title or the cover the whole time (see showsTitle in src/youtube/musicVideo.ts). */
+  youtubeShowsTitle?: true;
 }
 
 export type BuiltInDeckId = 'classic' | 'swedish' | 'melodifestivalen' | 'eurovision' | 'party' | 'summer' | 'love' | 'movies' | 'musicals' | 'tv' | 'games';
@@ -43,8 +45,9 @@ function toSong(row: CatalogRow & { id: string }): Song {
     year: row.year,
     spotifyId: row.id,
     ...(row.from ? { from: row.from } : {}),
-    // Its music video, for the TV screen (see src/youtube/tvPlayback.ts).
+    // Its music video (see "Music videos" in README.md).
     ...(row.youtube ? { youtubeId: row.youtube } : {}),
+    ...(row.youtube && row.youtubeShowsTitle ? { youtubeShowsTitle: true } : {}),
   };
 }
 

@@ -510,8 +510,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .footer-actions { display: flex; gap: 16px; align-items: center; }
 .tv-stage { margin-bottom: 14px; }
 .tv-stage.hidden { display: none; }
+/* Music videos on the normal game screen: smaller than on the TV screen. */
+.game:not(.tv) .tv-stage { max-width: 640px; margin-inline: auto; }
+.game:not(.tv) .tv-cover .vinyl { width: clamp(100px, 12vw, 200px); }
 .tv-screen { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
-.tv-video, .tv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tv-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Zoomed in a little, so YouTube's bars and logo at the edges fall outside the screen. */
+.tv-video iframe { position: absolute; inset: -10%; width: 120%; height: 120%; border: 0; }
 .tv-video { pointer-events: none; }
 .tv-video.off { visibility: hidden; }
 .tv-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center;
@@ -519,7 +524,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-cover .vinyl { width: clamp(120px, 18vw, 260px); font-size: clamp(2.4rem, 5vw, 4.4rem); }
 .tv-art { max-height: 75%; max-width: 75%; border-radius: 12px; box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); justify-self: center; }
 .tv-art.album { aspect-ratio: 1; object-fit: cover; }
-.tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(#000 70%, transparent); }
+.tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: max(12%, 40px); background: linear-gradient(#000 70%, transparent); }
 .tv-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
 .tv-options .hint { flex: 1 1 260px; margin: 0; }
 .tv-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
@@ -628,6 +633,21 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .players-step > .players { grid-column: 1; }
   .players-step > .share { grid-column: 2; }
   .setup.flow > button.big { width: 100%; max-width: 460px; margin: 4px auto 0; justify-self: center; }
+
+  /* Music videos on the normal screen: the video beside the turn, the timeline as a row below.
+     Name that song keeps its own layout, with the video on top. */
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) { display: grid; grid-template-columns: min(40%, 52vh) minmax(0, 1fr); column-gap: 14px; align-items: start;
+    grid-template-areas: "score score" "stage turn" "boards boards"; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > * { grid-column: 1 / -1; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .scoreboard { grid-area: score; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .tv-stage { grid-area: stage; max-width: none; margin: 0; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .board { display: contents; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-main { grid-area: turn; }
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-timeline { grid-area: boards; }
+  /* The explanation would push the timeline down: the choice alone. */
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-options .hint { display: none; }
+  /* Smaller cards, so the timeline still fits under the video. */
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .timeline:not(.missed-list) { --max: clamp(120px, 17vh, 240px); }
 }
 
 /* Big windows, often seen from across the room. */

@@ -9,6 +9,8 @@ import {
   type PlaybackKind,
 } from '../spotify/playback';
 import { createYouTubePlayback } from '../youtube/playback';
+import { videoFirst } from '../youtube/videoFirst';
+import { videoCovered } from '../youtube/videoCover';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
@@ -44,6 +46,8 @@ type SongStatus = 'loading' | 'ready' | 'error';
 type VideoWhen = 'now' | 'answer';
 const TV_KEY = 'mq.tv';
 const VIDEO_WHEN_KEY = 'mq.tvVideo';
+/** Music videos on the normal game screen (on the TV screen they always show). */
+const VIDEOS_KEY = 'mq.videos';
 
 /** A choice kept in this browser. */
 function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (v: T) => void] {
@@ -151,6 +155,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   /** The TV screen: the music video big, and every team's timeline. For a host who isn't playing. */
   const [tvSetting, setTvSetting] = useStored<'on' | 'off'>(TV_KEY, 'off', ['on', 'off']);
   const tv = tvSetting === 'on';
+  const [videosSetting, setVideosSetting] = useStored<'on' | 'off'>(VIDEOS_KEY, 'off', ['on', 'off']);
+  /** Songs with a music video show it: on the TV screen, or with Music videos switched on. */
+  const videoMode = tv || videosSetting === 'on';
   const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'now', ['now', 'answer']);
   const videoHost = useRef<HTMLDivElement>(null);
   const tvRef = useRef(tv);
@@ -189,8 +196,17 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           : mode === 'youtube'
             ? createYouTubePlayback(embedHost.current!)
             : Promise.resolve(createSilentPlayback());
+    // Music videos switched on: songs with a video play as the video, the rest as usual.
+    const withVideos = async () => {
+      const fallback = await usual();
+      try {
+        return videoFirst(await createYouTubePlayback(videoHost.current!, { video: true }), fallback);
+      } catch {
+        return fallback;
+      }
+    };
     // The TV screen plays only music videos, with their own sound: no Spotify.
-    const make = tv ? createYouTubePlayback(videoHost.current!, { video: true }) : usual();
+    const make = tv ? createYouTubePlayback(videoHost.current!, { video: true }) : videoMode ? withVideos() : usual();
     make
       .then((p) => {
         if (cancelled) return p.destroy();
@@ -205,7 +221,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       created?.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, tv]);
+  }, [mode, tv, videoMode]);
 
   // Load each new song as it is drawn.
   const songId = state.phase === 'guessing' ? state.current?.id : undefined;
@@ -280,15 +296,22 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   }, [songId]);
 
   const player = currentPlayer(state);
+  /** The song's music video is loaded, to show. */
+  const video = videoMode && songStatus === 'ready' && !!playback?.video;
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
-  const embedded = mode === 'embed' || (mode === 'youtube' && !tv);
-  /** The song's music video is loaded on the TV screen. */
-  const video = tv && songStatus === 'ready';
+  const embedded = (mode === 'embed' || (mode === 'youtube' && !tv)) && !video;
   /** Songs left with a music video, for the TV screen. */
   const videosLeft = [state.current, ...state.deck].some((s) => s?.youtubeId);
   // The video gives the title away: in the modes that ask for it, it waits for the answer.
-  const videoForced = buzzMode || modeOf(state) === 'bonus';
-  const videoHidden = state.phase === 'guessing' && (videoWhen === 'answer' || videoForced);
+  const videoForced = buzzMode || modeOf(state) === 'bonus' || modeOf(state) === 'intro';
+  const videoHidden = videoCovered({
+    guessing: state.phase === 'guessing',
+    atAnswer: videoWhen === 'answer' || videoForced,
+    showsTitle: state.current?.youtubeShowsTitle,
+    playing,
+    positionMs: progress.positionMs,
+    durationMs: progress.durationMs,
+  });
   const showLabel =
     mode === 'youtube' ? (showPlayer ? tg.hideYouTube : tg.showYouTube) : showPlayer ? tg.hideSpotify : tg.showSpotify;
 
@@ -562,10 +585,10 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   );
 
   return (
-    <main className={tv ? 'game tv' : 'game'}>
+    <main className={tv ? 'game tv' : videoMode ? 'game videos' : 'game'}>
       <Scoreboard state={state} />
 
-      {tv && (
+      {videoMode && (
         <section className={`tv-stage ${state.phase === 'finished' ? 'hidden' : ''}`}>
           <div className="tv-screen">
             {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
@@ -595,7 +618,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             <button className={`chip ${videoWhen === 'answer' || videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'answer'} onClick={() => setVideoWhen('answer')}>
               {t.tv.videoAtAnswer}
             </button>
-            <span className="hint">{videoForced ? t.tv.videoForced : t.tv.hint}</span>
+            <span className="hint">{videoForced ? t.tv.videoForced : tv ? t.tv.hint : t.tv.videosHint}</span>
           </div>
         </section>
       )}
@@ -931,6 +954,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           {tg.round(state.round)} · {state.refill ? tg.moreOnTheWay : tg.songsLeft(state.deck.length)}
         </span>
         <span className="footer-actions">
+          {!tv && (
+            <button className="link" aria-pressed={videoMode} onClick={() => setVideosSetting(videoMode ? 'off' : 'on')}>
+              {videoMode ? t.tv.videosOff : t.tv.videosOn}
+            </button>
+          )}
           <button className="link" onClick={() => setTvSetting(tv ? 'off' : 'on')}>
             {tv ? t.tv.leave : t.tv.enter}
           </button>

@@ -1,0 +1,31 @@
+/**
+ * When the music video is covered while the teams guess. YouTube's embedded
+ * player shows the video's title and suggested videos when it isn't playing,
+ * and many official videos show the artist and the song's name in a corner in
+ * their first seconds and their credits or end screen in the last.
+ */
+
+/** The first seconds of a video, covered: many show the names in a corner then. */
+export const OPENING_MS = 12_000;
+/** The last seconds of a video, covered: credits, and YouTube's end screen with other videos. */
+export const CLOSING_MS = 20_000;
+
+export interface CoverInput {
+  /** The teams are guessing (the answer isn't shown yet). */
+  guessing: boolean;
+  /** The video waits for the answer: chosen so, or the game mode asks for the song's name. */
+  atAnswer: boolean;
+  /** The video shows the title or the cover the whole time (`youtubeShowsTitle`). */
+  showsTitle?: boolean;
+  playing: boolean;
+  positionMs: number;
+  /** 0 while unknown. */
+  durationMs: number;
+}
+
+export function videoCovered({ guessing, atAnswer, showsTitle, playing, positionMs, durationMs }: CoverInput): boolean {
+  if (!guessing) return false;
+  if (atAnswer || showsTitle || !playing) return true;
+  if (positionMs < OPENING_MS) return true;
+  return durationMs > 0 && durationMs - positionMs < CLOSING_MS;
+}

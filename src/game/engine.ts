@@ -15,6 +15,8 @@ export interface Song {
   spotifyId?: string;
   /** YouTube video id, for songs from a YouTube playlist (played with YouTube's player). */
   youtubeId?: string;
+  /** The video shows the title or the cover the whole time (a lyric video, or a still picture): covered until the answer. */
+  youtubeShowsTitle?: boolean;
   /** The film, show, game or musical the song is from, shown on the card. */
   from?: string;
 }

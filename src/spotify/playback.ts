@@ -36,6 +36,8 @@ export interface Playback {
   onProgress(cb: (p: Progress) => void): void;
   /** Sets the volume here, 0 to 1. Missing where the player can't (Spotify's embed). */
   setVolume?(volume: number): void;
+  /** The loaded song shows as a music video (src/youtube/videoFirst.ts and the TV screen). */
+  readonly video?: boolean;
   destroy(): void;
 }
 

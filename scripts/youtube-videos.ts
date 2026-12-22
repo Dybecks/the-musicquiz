@@ -14,7 +14,9 @@
  *    1–15 minutes long. The title and channel must name the song and the
  *    artist, and live versions, covers, remixes and the like are left out.
  *    The official video wins, then other uploads, then YouTube's own audio
- *    uploads ("Artist - Topic"), and lyric videos last.
+ *    uploads ("Artist - Topic"), and lyric videos last. Videos that show the
+ *    title or the cover the whole time (lyric videos, still pictures) get
+ *    `"youtubeShowsTitle": true`: the game covers them until the answer.
  *
  * Songs without a video are listed in scripts/youtube-progress.json and not
  * searched again (RETRY=1 searches them again). Everything is saved as it
@@ -30,13 +32,14 @@
  * Google Cloud, limited to the YouTube Data API v3 only. Then
  * `npm run youtube-data`. GENRE=schlager does one genre; MAX_UNITS=… lowers
  * the units a run may use; RECHECK=1 checks the saved videos again (removed
- * or blocked ones are looked for anew).
+ * or blocked ones are looked for anew, and the rest marked with
+ * youtubeShowsTitle where it fits; this works without a key too).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS } from '../src/data/searchGenres';
-import { bestVideo, unplayableReason, type YouTubeVideo } from '../src/youtube/musicVideo';
+import { bestVideo, showsTitle, unplayableReason, type YouTubeVideo } from '../src/youtube/musicVideo';
 import { sameArtist } from '../src/youtube/years';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -91,13 +94,22 @@ const songs = readJson<CatalogRow[]>(SONGS_FILE, []);
 const decks = readJson<Record<string, string[]>>(DECKS_FILE, {});
 /** Spotify id → YouTube video id, as saved in songs.json. */
 const videos: Record<string, string> = Object.fromEntries(songs.filter((s) => s.youtube).map((s) => [s.id, s.youtube!]));
+/** Spotify ids whose video shows the title or the cover the whole time (`youtubeShowsTitle`). */
+const showing = new Set(songs.filter((s) => s.youtube && s.youtubeShowsTitle).map((s) => s.id));
+const keep = (song: CatalogRow, video: YouTubeVideo) => {
+  videos[song.id] = video.id;
+  if (showsTitle(video)) showing.add(song.id);
+  else showing.delete(song.id);
+};
 const progress = readJson<Progress>(PROGRESS_FILE, { wikidata: {}, searched: {}, none: {} });
 const label = (s: CatalogRow) => `${s.title} – ${s.artist}`;
 
 function save(): void {
   const sorted = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
   // The same layout as spotify-precompute.ts: one song per line.
-  const rows = songs.map(({ youtube: _old, ...row }) => (videos[row.id] ? { ...row, youtube: videos[row.id] } : row));
+  const rows = songs.map(({ youtube: _old, youtubeShowsTitle: _shows, ...row }) =>
+    videos[row.id] ? { ...row, youtube: videos[row.id], ...(showing.has(row.id) ? { youtubeShowsTitle: true } : {}) } : row,
+  );
   writeFileSync(SONGS_FILE, '[\n' + rows.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n');
   writeFileSync(
     PROGRESS_FILE,
@@ -158,7 +170,7 @@ async function details(ids: readonly string[]): Promise<Map<string, YouTubeVideo
 }
 
 /** Searches YouTube for the song and keeps the best video, if any. */
-async function search(song: CatalogRow): Promise<string | null> {
+async function search(song: CatalogRow): Promise<YouTubeVideo | null> {
   const page = await youtube<{ items?: { id?: { videoId?: string } }[] }>(
     'search',
     {
@@ -175,7 +187,7 @@ async function search(song: CatalogRow): Promise<string | null> {
   if (ids.length === 0) return null;
   const found = await details(ids);
   // Keep YouTube's order (best match first) for ties.
-  return bestVideo(ids.map((id) => found.get(id)).filter((v): v is YouTubeVideo => !!v), song, REGION)?.id ?? null;
+  return bestVideo(ids.map((id) => found.get(id)).filter((v): v is YouTubeVideo => !!v), song, REGION);
 }
 
 // ---- Wikidata ----
@@ -238,7 +250,7 @@ async function fromWikidata(todo: CatalogRow[]): Promise<void> {
       const candidates = (listed.get(song.id) ?? []).map((id) => checked.get(id)).filter((v): v is YouTubeVideo => !!v);
       const best = bestVideo(candidates, song, REGION);
       if (best) {
-        videos[song.id] = best.id;
+        keep(song, best);
         found++;
         console.log(`✓ ${label(song)}: ${best.id} (Wikidata)`);
       }
@@ -257,7 +269,11 @@ async function recheck(): Promise<void> {
   for (const [spotifyId, videoId] of Object.entries(videos)) {
     const v = found.get(videoId);
     const why = v ? unplayableReason(v, REGION) : 'removed';
-    if (!why) continue;
+    if (!why) {
+      // Kept: and marked if it shows the title or the cover the whole time.
+      if (v?.snippet?.title && showsTitle(v)) showing.add(spotifyId);
+      continue;
+    }
     console.log(`✗ ${videoId} (${why}): looking again`);
     delete videos[spotifyId];
     delete progress.wikidata[spotifyId];
@@ -282,12 +298,12 @@ async function main(): Promise<void> {
     await fromWikidata(todo);
     for (const song of KEY ? todo : []) {
       if (videos[song.id] || progress.searched[song.id]) continue;
-      const id = await search(song);
+      const found = await search(song);
       progress.searched[song.id] = today();
-      if (id) {
-        videos[song.id] = id;
+      if (found) {
+        keep(song, found);
         delete progress.none[song.id];
-        console.log(`✓ ${label(song)}: ${id}`);
+        console.log(`✓ ${label(song)}: ${found.id}`);
       } else {
         progress.none[song.id] = label(song);
         console.log(`– ${label(song)}: no video that fits`);
