@@ -85,6 +85,77 @@ const DECADES = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 // Versions of a song that aren't the song as people know it.
 const NOT_ORIGINAL = /\b(karaoke|instrumental|tribute|cover|remix|re-?mix|acoustic|sped up|slowed|8-?bit|lullaby|piano version|made famous|in the style of)\b|\(live\b|\s-\s.*\blive\b|\blive (at|from|in)\b/i;
 
+// ---- Until done: the run's own branch ----
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * UNTIL_DONE=1 (`npm run fill-songs`) keeps going until every song is looked
+ * up: when Spotify stops a run (the request cap, or a quota pause of hours)
+ * the script saves, commits and pushes what it has, looks up genres (free)
+ * while it waits, and carries on by itself. Meant to run overnight on the Mac.
+ */
+const UNTIL_DONE = process.env.UNTIL_DONE === '1' || process.argv.includes('--until-done');
+/** Wait after a batch of MAX_REQUESTS when Spotify didn't say how long (minutes). */
+const BATCH_PAUSE_MIN = Number(process.env.BATCH_PAUSE_MIN || 60);
+/** A quota pause longer than this ends even an --until-done run. */
+const LONGEST_QUOTA_WAIT_S = 26 * 3600;
+/** PUSH=0 commits but doesn't push. */
+const PUSH = process.env.PUSH !== '0';
+/** The files a run changes; only these are committed. */
+const DATA_FILES = ['src/data/catalog', 'scripts/candidates.json', 'scripts/spotify-progress.json', 'scripts/genre-progress.json'];
+const REPO = file('..');
+
+function git(...args: string[]): string {
+  return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+/** Puts the run on its own branch (songs/fill-<date>), never main. Returns the branch. */
+function startBranch(): string {
+  const current = git('rev-parse', '--abbrev-ref', 'HEAD');
+  if (current.startsWith('songs/')) return current;
+  if (current === 'main') {
+    try {
+      git('pull', '--ff-only', 'origin', 'main');
+    } catch (e) {
+      console.log(`Couldn't update main first (${(e as Error).message.split('\n')[0]}); going on from here.`);
+    }
+  }
+  const branch = `songs/fill-${today()}`;
+  try {
+    git('switch', '-c', branch);
+  } catch {
+    git('switch', branch);
+  }
+  console.log(`Working on the branch ${branch}.`);
+  return branch;
+}
+
+/** Commits the data files (if they changed) and pushes what isn't pushed yet. */
+function commitAndPush(branch: string, message: string): void {
+  try {
+    git('add', '--', ...DATA_FILES);
+    if (git('diff', '--cached', '--name-only', '--', ...DATA_FILES)) {
+      git('commit', '-m', message, '--', ...DATA_FILES);
+      console.log(`Committed: ${message}`);
+    }
+    // Also commits an earlier push failed on, even when nothing changed since.
+    if (!PUSH || git('rev-list', '--count', 'HEAD', '--not', '--remotes=origin') === '0') return;
+    git('push', '-u', 'origin', branch);
+    console.log(`Pushed to ${branch}. Open a pull request: https://github.com/Dybecks/the-musicquiz/compare/main...${branch}?expand=1`);
+  } catch (e) {
+    // A failed push (no network for a moment) is tried again next time.
+    console.log(`Git: ${(e as Error).message.split('\n')[0]}`);
+  }
+}
+
+if (UNTIL_DONE && MAX_REQUESTS <= 0) throw new Error('UNTIL_DONE needs MAX_REQUESTS above 0.');
+/**
+ * The run's own branch. Set up before the song files are read below: it pulls main or switches
+ * branch, and songs read before that would be saved over the newer ones.
+ */
+const branch = UNTIL_DONE ? startBranch() : '';
+
 // ---- Files ----
 
 interface Progress {
@@ -179,7 +250,6 @@ if (process.env.RETRY === '1' || process.env.RETRY === 'names') {
   console.log(`Searching ${again} songs that weren't found before again.`);
 }
 const sortKeys = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Which ready-made deck a song is in, for messages. */
 function deckOf(row: Row): string {
@@ -1000,64 +1070,6 @@ function review(): string {
 
 // ---- Run ----
 
-/**
- * UNTIL_DONE=1 (`npm run fill-songs`) keeps going until every song is looked
- * up: when Spotify stops a run (the request cap, or a quota pause of hours)
- * the script saves, commits and pushes what it has, looks up genres (free)
- * while it waits, and carries on by itself. Meant to run overnight on the Mac.
- */
-const UNTIL_DONE = process.env.UNTIL_DONE === '1' || process.argv.includes('--until-done');
-/** Wait after a batch of MAX_REQUESTS when Spotify didn't say how long (minutes). */
-const BATCH_PAUSE_MIN = Number(process.env.BATCH_PAUSE_MIN || 60);
-/** A quota pause longer than this ends even an --until-done run. */
-const LONGEST_QUOTA_WAIT_S = 26 * 3600;
-/** PUSH=0 commits but doesn't push. */
-const PUSH = process.env.PUSH !== '0';
-/** The files a run changes; only these are committed. */
-const DATA_FILES = ['src/data/catalog', 'scripts/candidates.json', 'scripts/spotify-progress.json', 'scripts/genre-progress.json'];
-const REPO = file('..');
-
-function git(...args: string[]): string {
-  return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-}
-
-/** Puts the run on its own branch (songs/fill-<date>), never main. Returns the branch. */
-function startBranch(): string {
-  const current = git('rev-parse', '--abbrev-ref', 'HEAD');
-  if (current.startsWith('songs/')) return current;
-  if (current === 'main') {
-    try {
-      git('pull', '--ff-only', 'origin', 'main');
-    } catch (e) {
-      console.log(`Couldn't update main first (${(e as Error).message.split('\n')[0]}); going on from here.`);
-    }
-  }
-  const branch = `songs/fill-${today()}`;
-  try {
-    git('switch', '-c', branch);
-  } catch {
-    git('switch', branch);
-  }
-  console.log(`Working on the branch ${branch}.`);
-  return branch;
-}
-
-/** Commits the data files (if they changed) and pushes the branch. */
-function commitAndPush(branch: string, message: string): void {
-  try {
-    git('add', '--', ...DATA_FILES);
-    if (!git('diff', '--cached', '--name-only')) return;
-    git('commit', '-m', message, '--', ...DATA_FILES);
-    console.log(`Committed: ${message}`);
-    if (!PUSH) return;
-    git('push', '-u', 'origin', branch);
-    console.log(`Pushed to ${branch}. Open a pull request: https://github.com/Dybecks/the-musicquiz/compare/main...${branch}?expand=1`);
-  } catch (e) {
-    // A failed push (no network for a moment) is tried again with the next commit.
-    console.log(`Git: ${(e as Error).message.split('\n')[0]}`);
-  }
-}
-
 /** One line on where the run stands, for commit messages. */
 function status(): string {
   const waiting = rows.filter((r) => !r.id && inFocus(r)).length;
@@ -1076,12 +1088,9 @@ async function lookUp(): Promise<void> {
 
 async function main(): Promise<void> {
   let stopped: string | null = null;
-  let branch = '';
   if (UNTIL_DONE) {
-    if (MAX_REQUESTS <= 0) throw new Error('UNTIL_DONE needs MAX_REQUESTS above 0.');
     // Keeps the Mac awake for as long as this runs.
     if (process.platform === 'darwin') spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref();
-    branch = startBranch();
   }
   for (;;) {
     try {
