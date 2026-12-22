@@ -106,7 +106,9 @@ export async function createPremiumPlayback(): Promise<Playback> {
     name: 'The Music Quiz',
     volume: 0.8,
     getOAuthToken: (cb) => {
-      void getAccessToken().then((t) => t && cb(t));
+      void getAccessToken()
+        .then((t) => t && cb(t))
+        .catch(() => {});
     },
   });
   let listener: (playing: boolean) => void = () => {};

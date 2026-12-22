@@ -624,6 +624,7 @@ export const en = {
     notRegistered:
       "**Spotify won't let this account in yet.** The game's Spotify app is in development mode, so Spotify only accepts accounts that the app's owner has added by email in the Spotify developer dashboard. Ask the owner to add the email of your Spotify account, then log in again.",
     loginIncomplete: 'Spotify login could not be completed. Please try again.',
+    loginNotRenewed: "Spotify couldn't renew your login right now. Try again in a moment.",
     loginFailed: (status: number) => `Spotify login failed (${status}).`,
     readingPlaylists: 'Reading your playlists',
     readingSongs: 'Looking up the songs',
