@@ -63,6 +63,20 @@ describe('videoFirst', () => {
     await expect(p.prepare(withVideo)).rejects.toThrow('network');
   });
 
+  it('passes on that a video turned out not to play', async () => {
+    let report: (e: SongNotFoundError) => void = () => {};
+    const video = { ...fake('youtube'), onUnavailable: (cb: typeof report) => void (report = cb) };
+    const p = videoFirst(video, fake('embed'));
+    const seen = vi.fn();
+    p.onUnavailable!(seen);
+    await p.prepare(withVideo);
+    report(new SongNotFoundError('blocked'));
+    expect(seen).toHaveBeenCalledTimes(1);
+    await p.prepare(without);
+    report(new SongNotFoundError('blocked'));
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+
   it('reports only the player in use', async () => {
     const video = fake('youtube');
     const usual = fake('embed');

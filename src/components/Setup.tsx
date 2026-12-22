@@ -225,7 +225,7 @@ export function Setup(props: Props) {
   // Kept while nothing changed: with every song in it, the list is long.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const readySongs = useMemo(() => chooseSongs({ decks: activeDecks, mode, loggedIn: canAsk }), [deckKey, mode, canAsk]);
-  const ownSource = source === 'own' || fromYouTube;
+  const ownSource = source === 'own';
   const songs = ownSource ? ownSongs : readySongs;
 
   const pickDeck = (id: DeckId) => {
@@ -287,7 +287,7 @@ export function Setup(props: Props) {
     const label = `${SEARCH_GENRES.filter((g) => genres.includes(g.id)).map((g) => g.label).join(', ')} · ${decadesLabel(from, to)}`;
     setBuildReturn('genres');
     // From the game's own catalogue: no Spotify requests.
-    finishBuild(id, genreSongs(genres, from, to), label, 'genres', [], null, null);
+    finishBuild(id, playableSongs(genreSongs(genres, from, to), mode, canAsk), label, 'genres', [], null, null);
   };
 
   const chosenPlaylists = (playlists ?? []).filter((p) => picked.includes(p.id));
@@ -535,7 +535,7 @@ export function Setup(props: Props) {
             {profile ? ts.allowPlaylists : ts.loginTitle}
           </button>
         ) : (
-          <button className="primary big" disabled={!account} onClick={() => go(fromYouTube ? 'youtube' : 'source')}>
+          <button className="primary big" disabled={!account} onClick={() => go('source')}>
             {ts.nextMusic}
           </button>
         )}
@@ -549,7 +549,7 @@ export function Setup(props: Props) {
     return (
       <main className="setup flow">
         {stepBar}
-        {back('account', useLogin ? ts.playingWithLogin : ts.playingWithoutLogin)}
+        {back('account', fromYouTube ? ts.playingWithYouTube : useLogin ? ts.playingWithLogin : ts.playingWithoutLogin)}
         <h2 className="screen-title">{ts.sourceQuestion}</h2>
         <div className="choices" role="radiogroup" aria-label={ts.sourceQuestion}>
           <Choice
@@ -562,8 +562,8 @@ export function Setup(props: Props) {
           <Choice
             icon="🎛️"
             title={ts.ownTitle}
-            detail={ts.ownDetail}
-            tag={loggedIn ? undefined : ts.ownTag}
+            detail={fromYouTube ? ts.ownDetailYouTube : ts.ownDetail}
+            tag={loggedIn || fromYouTube ? undefined : ts.ownTag}
             tagKind="warn"
             selected={source === 'own'}
             onSelect={() => setSource('own')}
@@ -588,7 +588,7 @@ export function Setup(props: Props) {
             <DeckOption key={d.id} title={t.decks[d.id].title} detail={t.decks[d.id].detail} count={deckCount(d.id)} checked={activeDecks.includes(d.id)} onToggle={() => pickDeck(d.id)} />
           ))}
         </div>
-        {!loggedIn && <p className="hint">{ts.withoutLoginHint}</p>}
+        {fromYouTube ? <p className="hint">{ts.youtubeListsHint}</p> : !loggedIn && <p className="hint">{ts.withoutLoginHint}</p>}
         {errorLine}
         <button
           className="primary big"
@@ -610,23 +610,36 @@ export function Setup(props: Props) {
         {stepBar}
         {back('source')}
         <h2 className="screen-title">{ts.howPick}</h2>
-        {loggedIn && (
+        {loggedIn && !fromYouTube && (
           <p className="hint">
             <Rich text={ts.loggedInAs(profile?.display_name ?? '')} />
           </p>
         )}
         <div className="choices">
           <Choice icon="🎸" title={ts.byGenre} detail={ts.byGenreDetail} onSelect={() => go('genres')} />
-          <Choice
-            icon="📃"
-            title={ts.fromPlaylists}
-            detail={ts.fromPlaylistsDetail}
-            tag={loggedIn ? undefined : ts.playlistsTag}
-            tagKind="warn"
-            disabled={!loggedIn}
-            onSelect={() => go('playlists')}
-          />
-          <Choice icon="🔗" title={ts.fromLinks} detail={ts.fromLinksDetail} onSelect={() => go('links')} />
+          {fromYouTube ? (
+            <Choice
+              icon="📃"
+              title={ts.fromYouTubePlaylist}
+              detail={ts.fromYouTubePlaylistDetail}
+              tag={youTubeKey() ? undefined : ts.needsYouTubeKey}
+              tagKind="warn"
+              onSelect={() => go('youtube')}
+            />
+          ) : (
+            <>
+              <Choice
+                icon="📃"
+                title={ts.fromPlaylists}
+                detail={ts.fromPlaylistsDetail}
+                tag={loggedIn ? undefined : ts.playlistsTag}
+                tagKind="warn"
+                disabled={!loggedIn}
+                onSelect={() => go('playlists')}
+              />
+              <Choice icon="🔗" title={ts.fromLinks} detail={ts.fromLinksDetail} onSelect={() => go('links')} />
+            </>
+          )}
           {ownList && ownSongs.length > 0 && (
             <Choice
               icon="↺"
@@ -782,7 +795,7 @@ export function Setup(props: Props) {
     return (
       <main className="setup flow">
         {stepBar}
-        {back('account', ts.playingWithYouTube)}
+        {back('own')}
         <h2 className="screen-title">{ts.ytTitle}</h2>
         <section className="panel">
           <label className="field">
@@ -829,17 +842,6 @@ export function Setup(props: Props) {
         <button className="primary big" disabled={!ytLink.trim() || !hasKey} onClick={readYouTube}>
           {ts.ytRead}
         </button>
-        {ownList && ownSongs.length > 0 && (
-          <button
-            className="ghost big"
-            onClick={() => {
-              setSource('own');
-              go('players');
-            }}
-          >
-            {ts.ytLastList(ownList.label ?? ts.yourSongs, ownSongs.length)}
-          </button>
-        )}
       </main>
     );
   }
@@ -953,7 +955,7 @@ export function Setup(props: Props) {
         <span>
           <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
         </span>
-        <button className="link" onClick={() => go(fromYouTube ? 'youtube' : source === 'own' ? 'own' : 'source')}>
+        <button className="link" onClick={() => go(source === 'own' ? 'own' : 'source')}>
           {ts.change}
         </button>
       </div>

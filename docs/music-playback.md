@@ -7,7 +7,7 @@ Step 1 of setup decides how the music plays:
 | Log in with Spotify (Premium) | Full songs via the [Web Playback SDK](https://developer.spotify.com/documentation/web-playback-sdk). The browser tab becomes a Spotify device. If it can't start, the game offers the hidden player instead. |
 | Log in with Spotify (Free) | The hidden player below, for any song. |
 | Play without login | A covered-up [Spotify Embed](https://developer.spotify.com/documentation/embeds) player. Uses the songs that have a known Spotify id. Full songs if the browser is signed in to Spotify, otherwise 30-second previews. |
-| Play from YouTube | A covered-up [YouTube player](https://developers.google.com/youtube/iframe_api_reference) playing the videos of a YouTube playlist. No Spotify needed. See "YouTube playlists" below. |
+| Play from YouTube | A covered-up [YouTube player](https://developers.google.com/youtube/iframe_api_reference) playing full songs. No Spotify and no login needed. Ready-made lists and **By genre** use the songs with a saved video (`"youtube"` in `songs.json`, see [Finding music videos](song-catalogue.md#finding-music-videos)), so they ask YouTube's API nothing and need no key. A video that was removed or is blocked here is skipped by itself. A YouTube playlist needs a key, see "YouTube playlists" below. |
 
 ## YouTube playlists
 

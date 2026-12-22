@@ -96,6 +96,12 @@ describe('deck choice', () => {
     expect(songs).toHaveLength(MOVIE_SONGS.length + TV_SONGS.length);
   });
 
+  it('only keeps songs with a saved video for YouTube', () => {
+    const songs = chooseSongs({ decks: ['classic'], mode: 'youtube', loggedIn: false });
+    expect(songs.length).toBeGreaterThanOrEqual(100);
+    expect(songs).toEqual(DEFAULT_SONGS.filter((s) => s.youtubeId));
+  });
+
   it('only keeps songs with a Spotify id for the hidden player without login', () => {
     const songs = chooseSongs({ decks: ['classic', 'games'], mode: 'embed', loggedIn: false });
     expect(songs).toHaveLength(DEFAULT_SONGS.length + BUILT_IN.games.length);

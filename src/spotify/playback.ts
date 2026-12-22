@@ -34,6 +34,8 @@ export interface Playback {
   onStateChange(cb: (playing: boolean) => void): void;
   /** Called whenever the player says where in the song it is. */
   onProgress(cb: (p: Progress) => void): void;
+  /** Called when a song that loaded turns out not to be playable (YouTube only says so for some videos on Play). */
+  onUnavailable?(cb: (error: SongNotFoundError) => void): void;
   /** Sets the volume here, 0 to 1. Missing where the player can't (Spotify's embed). */
   setVolume?(volume: number): void;
   /** The loaded song shows as a music video (src/youtube/videoFirst.ts and the TV screen). */

@@ -1,5 +1,5 @@
 /**
- * Plays songs from a YouTube playlist with YouTube's own embedded player
+ * Plays the ready-made lists' videos and songs from a YouTube playlist with YouTube's own embedded player
  * (the IFrame Player API), kept behind the same cover as the hidden Spotify
  * player so nobody sees the video or its title. The host can open it from
  * the player bar if the Play button doesn't work (some phones only let
@@ -78,6 +78,7 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
   host.append(mount);
   let listener: (playing: boolean) => void = () => {};
   let progress: (p: Progress) => void = () => {};
+  let unavailable: (error: SongNotFoundError) => void = () => {};
   /** Called once with the result of cueing a video. */
   let cued: ((error: number | null) => void) | null = null;
   let videoId: string | null = null;
@@ -115,8 +116,14 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
         },
         onError: ({ data }) => {
           listener(false);
-          cued?.(data);
-          cued = null;
+          if (cued) {
+            cued(data);
+            cued = null;
+          } else if (UNAVAILABLE.has(data)) {
+            // Loaded, but not allowed to play here: loading it again would fail the same way.
+            videoId = null;
+            unavailable(new SongNotFoundError(msg().errors.videoUnavailable));
+          }
         },
       },
     });
@@ -162,6 +169,9 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
     },
     onProgress(cb) {
       progress = cb;
+    },
+    onUnavailable(cb) {
+      unavailable = cb;
     },
     setVolume(volume) {
       player.setVolume(Math.round(Math.max(0, Math.min(1, volume)) * 100));

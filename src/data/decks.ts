@@ -75,10 +75,12 @@ export function deckSongs(id: DeckId): Song[] {
 }
 
 /**
- * Without a login, the hidden player can only play songs with a known Spotify
- * id. Every other combination can look songs up by search.
+ * YouTube play needs the song's saved video, so it asks YouTube nothing and
+ * needs no API key. Without a login, the hidden player can only play songs with
+ * a known Spotify id. Every other combination can look songs up by search.
  */
 export function playableSongs(songs: readonly Song[], mode: PlaybackKind, loggedIn: boolean): Song[] {
+  if (mode === 'youtube') return songs.filter((s) => s.youtubeId);
   return mode === 'embed' && !loggedIn ? songs.filter((s) => s.spotifyId) : songs.slice();
 }
 
