@@ -172,6 +172,13 @@ const CLASSIC: Row[] = [
   ['Beautiful Things', 'Benson Boone', 'Benson Boone var en gång deltagare i American Idol, men lämnade programmet före liverundorna.'],
   ['APT.', 'ROSÉ & Bruno Mars', 'Uppkallad efter ”apateu”, en koreansk dryckeslek. Rosé är medlem i BLACKPINK.'],
   ['Die With A Smile', 'Lady Gaga & Bruno Mars', 'Den vann Grammy för bästa popframträdande av duo eller grupp.'],
+  ['Fernando', 'ABBA', 'Frida sjöng den först på svenska på en soloskiva, med en helt annan text. I ABBAs engelska version minns två gamla soldater ett krig.'],
+  ['Hooked on a Feeling', 'Blue Swede', 'Det är Björn Skifs som sjunger. Det var den första USA-ettan med en svensk artist, och låten fick nytt liv i filmen Guardians of the Galaxy.'],
+  ["It's Raining Men", 'The Weather Girls', 'Donna Summer, Diana Ross och Cher ska alla ha tackat nej innan The Weather Girls spelade in den.'],
+  ['Cotton Eye Joe', 'Rednex', 'Rednex är svenskar, men låten är en gammal amerikansk folkvisa från tiden före inbördeskriget.'],
+  ['Dragostea din tei', 'O-Zone', 'Trion kom från Moldavien och sjöng på rumänska. Titeln handlar om blommande lindar.'],
+  ['Boten Anna', 'Basshunter', 'Den handlar om en användare i en chattkanal som Basshunter trodde var en bot, tills det visade sig att hon var en riktig människa.'],
+  ['Bara bada bastu', 'KAJ', 'KAJ kommer från Vörå i Finland. De vann Melodifestivalen med en hyllning till bastun.'],
 ];
 
 const MOVIES: Row[] = [
@@ -224,6 +231,27 @@ const MOVIES: Row[] = [
   ['Into the Unknown', 'Idina Menzel, AURORA', 'Den sirenlika rösten som lockar på Elsa tillhör den norska sångerskan AURORA.'],
   ["We Don't Talk About Bruno", 'Carolina Gaitán, Mauro Castillo, Adassa', 'Skriven av Lin-Manuel Miranda. Den toppade USA-listan, något inte ens ”Let It Go” lyckades med.'],
   ['What Was I Made For?', 'Billie Eilish', 'Skriven av Billie Eilish och Finneas. Den vann både Oscar och Grammy för årets låt.'],
+  ['Que Sera, Sera (Whatever Will Be, Will Be)', 'Doris Day', 'Den vann en Oscar för bästa sång. I Hitchcocks film sjunger Doris Day den högt för att hennes kidnappade son ska höra henne.'],
+  ['James Bond Theme', 'John Barry', 'Monty Norman står som kompositör, men det var John Barry som arrangerade den. Vic Flick spelar den berömda gitarren.'],
+  ['The Good, the Bad and the Ugly', 'Ennio Morricone', 'De berömda inledande tonerna ska låta som en ylande prärievarg.'],
+  ['The Bare Necessities', 'Phil Harris, Bruce Reitherman', 'Den är skriven av Terry Gilkyson och var den enda av hans låtar som Disney behöll när bröderna Sherman tog över musiken.'],
+  ['Idas sommarvisa', 'Lena Wisborg', 'Astrid Lindgren skrev texten och Georg Riedel musiken. I dag sjungs den på skolavslutningar i hela Sverige.'],
+  ['Jaws (Main Title)', 'John Williams', 'När John Williams först spelade upp temat med bara två toner trodde Steven Spielberg att han skämtade. Musiken vann en Oscar.'],
+  ['Gonna Fly Now', 'Bill Conti', 'Den blev etta i USA, trots att texten bara är ungefär 30 ord lång.'],
+  ['Grease', 'Frankie Valli', 'Barry Gibb i Bee Gees skrev den till filmen. Den fanns inte med i scenmusikalen.'],
+  ['9 to 5', 'Dolly Parton', 'Dolly Parton hittade rytmen genom att klicka med sina lösnaglar under inspelningen. Hon har också en av huvudrollerna.'],
+  ['On the Road Again', 'Willie Nelson', 'Willie Nelson skrev den på ett flygplan, när filmens producent hade bett om en låt om turnélivet.'],
+  ["Arthur's Theme (Best That You Can Do)", 'Christopher Cross', 'Den vann en Oscar. Raden om att vara fast mellan månen och New York kom till på ett plan som väntade på att få landa.'],
+  ['Chariots of Fire', 'Vangelis', 'Vangelis vann en Oscar för musiken, som mest spelas på synt trots att filmen utspelar sig på 1920-talet.'],
+  ['Up Where We Belong', 'Joe Cocker, Jennifer Warnes', 'En av filmens producenter ville klippa bort den för att den inte lät som en hit. Den blev etta i USA och vann en Oscar.'],
+  ['When Doves Cry', 'Prince', 'Prince tog bort basen i sista stund, något som nästan aldrig hände i en danslåt.'],
+  ['Axel F', 'Harold Faltermeyer', 'Den är uppkallad efter Eddie Murphys rollfigur i filmen, polisen Axel Foley.'],
+  ['Fight the Power', 'Public Enemy', 'Regissören Spike Lee bad Public Enemy om en kampsång till filmen, där den spelas gång på gång ur Radio Raheems bergsprängare.'],
+  ['Circle of Life', 'Carmen Twillie, Lebo M.', 'Det inledande ropet är på zulu och sjungs av den sydafrikanske musikern Lebo M.'],
+  ['May It Be', 'Enya', 'Enya sjunger delvis på quenya, ett av de alviska språk som Tolkien hittade på.'],
+  ['Gabriellas sång', 'Helen Sjöholm', 'Stefan Nilsson skrev musiken och Py Bäckman texten. Helen Sjöholm spelar Gabriella och sjunger den själv i filmen.'],
+  ["You're Welcome", 'Dwayne Johnson', 'Lin-Manuel Miranda, som skapade Hamilton, skrev den för Dwayne Johnsons röst.'],
+  ['Naatu Naatu', 'Rahul Sipligunj, Kaala Bhairava', 'Den första låten från en indisk film som vann en Oscar för bästa sång. Dansen filmades utanför presidentpalatset i Kiev.'],
 ];
 
 const MUSICALS: Row[] = [
@@ -272,6 +300,18 @@ const MUSICALS: Row[] = [
   ["You'll Be Back", 'Jonathan Groff', 'Kung George är bara på scenen några minuter under hela föreställningen, men stjäl ofta showen.'],
   ['Waving Through a Window', 'Ben Platt', 'Skriven av Pasek och Paul. Ben Platt vann en Tony som Evan och spelade honom igen i filmen.'],
   ['Dead Mom', 'Sophia Anne Caruso', 'Musikalen bygger på Tim Burtons film Beetlejuice från 1988.'],
+  ['Summertime', 'Anne Brown', 'George Gershwin skrev den som en vaggvisa som inleder operan. Anne Brown var den allra första Bess.'],
+  ['Camelot', 'Richard Burton', 'Efter president Kennedys död berättade hans änka att han älskade skivan, och hans tid vid makten har kallats Camelot sedan dess.'],
+  ['Superstar', 'Murray Head', 'Jesus Christ Superstar var en skiva innan den blev en föreställning, eftersom ingen ville betala för att sätta upp den.'],
+  ["And I Am Telling You I'm Not Going", 'Jennifer Holliday', 'Jennifer Holliday vann en Tony för rollen. Jennifer Hudson vann senare en Oscar för samma roll i filmen.'],
+  ['One Night in Bangkok', 'Murray Head', 'Chess skrevs av Benny Andersson och Björn Ulvaeus från ABBA tillsammans med Tim Rice.'],
+  ['Do You Hear the People Sing?', 'Les Misérables Original London Cast', 'Demonstranter över hela världen har gjort den till sin, bland annat i Hongkong.'],
+  ['Du måste finnas', 'Helen Sjöholm', 'Benny Andersson och Björn Ulvaeus byggde musikalen på Vilhelm Mobergs romaner om svenska utvandrare till Amerika.'],
+  ['Seasons of Love', 'Rent Original Broadway Cast', 'De 525 600 minuterna i låten är precis så många minuter som det går på ett år.'],
+  ['Electricity', 'Billy Elliot Original Cast', 'Elton John skrev musiken till föreställningen, efter att ha gråtit när han såg filmen.'],
+  ['My Shot', 'Lin-Manuel Miranda', 'Lin-Manuel Miranda har berättat att bara den här låten tog ungefär ett år att skriva.'],
+  ['Me and the Sky', 'Jenn Colella', 'Den handlar om Beverley Bass, American Airlines första kvinnliga kapten, vars plan fick landa på Newfoundland den 11 september 2001.'],
+  ['Ex-Wives', 'SIX', 'Två studenter i Cambridge skrev föreställningen, där Henrik VIII:s sex fruar bildar en popgrupp.'],
 ];
 
 const TV: Row[] = [
@@ -308,6 +348,20 @@ const TV: Row[] = [
   ['All for Us', 'Labrinth, Zendaya', 'Zendaya, som sjunger den i serien, vann en Emmy för rollen som Rue i Euphoria.'],
   ['Ted Lasso Theme', 'Marcus Mumford, Tom Howe', 'Marcus Mumford är sångare i Mumford & Sons.'],
   ['Enemy', 'Imagine Dragons, JID', 'Arcane bygger på datorspelet League of Legends.'],
+  ["The Fishin' Hole", 'Andy Griffith', 'I tv-versionen finns ingen text alls, utan den visslas av Earle Hagen, en av kompositörerna.'],
+  ['Happy Days', 'Pratt & McClain', 'Först inleddes serien med ”Rock Around the Clock”, och den här låten hördes bara på slutet.'],
+  ['Theme from S.W.A.T.', 'Rhythm Heritage', 'Ett av få tv-teman utan sång som har blivit etta i USA.'],
+  ["Good Ol' Boys", 'Waylon Jennings', 'Det är också Waylon Jennings som är berättarröst i serien.'],
+  ['Believe It or Not', 'Joey Scarbury', 'I Seinfeld sjunger George Costanza en egen version av den på sin telefonsvarare.'],
+  ['The X-Files Theme', 'Mark Snow', 'Det ekande ljudet kom till av misstag, när Mark Snow lutade sig mot sin synt medan en ekoeffekt var på.'],
+  ['Tossed Salads and Scrambled Eggs', 'Kelsey Grammer', 'Det är Kelsey Grammer själv, som spelar Frasier, som sjunger. Den märkliga titeln syftar på de förvirrade människor som ringer hans radioprogram.'],
+  ["A Cruel Angel's Thesis", 'Yoko Takahashi', 'Den har varit en av Japans mest sjungna karaokelåtar i årtionden.'],
+  ['Teletubbies Say "Eh-Oh!"', 'Teletubbies', 'Den gick rakt in som etta i Storbritannien.'],
+  ['Can We Fix It?', 'Bob the Builder', 'Den låg etta i Storbritannien julen 2000 och sjungs av skådespelaren Neil Morrissey.'],
+  ["BoJack's Theme", 'Patrick Carney, Ralph Carney', 'Patrick Carney är trummis i The Black Keys. Han gjorde låten med sin farbror Ralph, som spelar saxofon.'],
+  ['Agatha All Along', 'Kathryn Hahn', 'Den är skriven av Kristen Anderson-Lopez och Robert Lopez, paret bakom ”Let It Go”.'],
+  ['Way Back Then', 'Jung Jaeil', 'Den spelas på blockflöjt, instrumentet som många koreaner lär sig i skolan.'],
+  ['The Rings of Power Main Title', 'Howard Shore', 'Howard Shore skrev också musiken till Sagan om ringen-filmerna. Resten av serien har musik av Bear McCreary.'],
 ];
 
 const GAMES: Row[] = [
