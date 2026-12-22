@@ -188,7 +188,7 @@ export const en = {
     movies: { title: 'Movie songs', detail: 'From The Wizard of Oz to Barbie.' },
     musicals: { title: 'Musicals', detail: 'From Oklahoma! to Hamilton.' },
     tv: { title: 'TV themes', detail: 'From Peter Gunn to Wednesday.' },
-    games: { title: 'Video game music', detail: 'From Super Mario Bros. to Clair Obscur: Expedition 33.' },
+    games: { title: 'Video game music', detail: 'From Pac-Man to Clair Obscur: Expedition 33.' },
   },
 
   /** Genres to search Spotify by (src/spotify/listening.ts). */

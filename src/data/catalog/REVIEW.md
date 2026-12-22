@@ -2,7 +2,7 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **5771 of 7451**. classic 160, movies 52, musicals 52, tv 53, games 122, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
+Songs with a Spotify id: **5795 of 7475**. classic 160, movies 52, musicals 52, tv 53, games 146, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
 
 ## Not looked up yet
 
@@ -3286,7 +3286,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 
 ## Songs per genre ("By genre")
 
-Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6900; changed by hand: 29.
+Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6924; changed by hand: 29.
 
 | Genre | 50s | 60s | 70s | 80s | 90s | 00s | 10s | 20s | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

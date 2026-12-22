@@ -236,7 +236,7 @@ shuffled together, and a song that appears in two decks is only used once.
 
 | Deck | Songs | Range |
 | --- | --- | --- |
-| Play everything | 5,771 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
+| Play everything | 5,795 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
 | Swedish favourites | 50 | Swedish artists, from Jan Johansson (1964) to Loreen (2023) |
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
@@ -247,9 +247,9 @@ shuffled together, and a song that appears in two decks is only used once.
 | Movie songs | 52 | The Wizard of Oz (1939) to Barbie (2023) |
 | Musicals | 52 | Oklahoma! (1943) to Beetlejuice (2019) |
 | TV themes | 53 | Peter Gunn (1958) to Wednesday (2022) |
-| Video game music | 122 | Super Mario Bros. (1985) to Clair Obscur: Expedition 33 (2025) |
+| Video game music | 146 | Pac-Man (1980) to Clair Obscur: Expedition 33 (2025) |
 
-All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,771 songs, all
+All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,795 songs, all
 playable without a login. Adding songs, genres and music videos: [docs/song-catalogue.md](docs/song-catalogue.md).
 The theme decks (Swedish, Melodifestivalen, Eurovision, party, summer, love) may share songs with each other and
 with Classic hits; a song in two ticked decks is still only played once.
@@ -300,7 +300,7 @@ A list you make yourself is simply shuffled.
 
 When a song is revealed, a short fun fact appears under the card.
 
-343 songs, mostly in Classic hits and the soundtrack decks, have facts written for them in
+350 songs, mostly in Classic hits and the soundtrack decks, have facts written for them in
 `src/data/facts.ts`. They need no network, so they appear right away. To add one, append
 `[title, artist, fact]` to one of its lists; `facts.test.ts` checks that the title and artist
 match a song. Leave a song out rather than add a fact you aren't sure of. Every written fact
