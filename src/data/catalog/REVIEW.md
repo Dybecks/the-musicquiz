@@ -2,7 +2,7 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **5795 of 7475**. classic 160, movies 52, musicals 52, tv 53, games 146, swedish 50, party 56, summer 53, love 53, eurovision 72, melodifestivalen 65.
+Songs with a Spotify id: **5925 of 7596**. classic 160, movies 144, musicals 107, tv 103, games 146, swedish 114, party 125, summer 53, love 53, eurovision 72, melodifestivalen 65.
 
 ## Not looked up yet
 
@@ -535,7 +535,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Vill ha dej – Freestyle
 - Mitt hjärta klappar för dig – Jerry Williams
 - Shaddap You Face – Joe Dolce Music Theatre
-- Theme from The Greatest American Hero (Believe It or Not) – Joey Scarbury
 - (Just Like) Starting Over – John Lennon
 - Woman – John Lennon
 - Before I Let You Go – Maze
@@ -571,7 +570,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - I.O.U. – Freeez
 - White Lines (Don't Don't Do It) – Grandmaster Melle Mel
 - Boxerbeat – JoBoxers
-- Up Where We Belong – Joe Cocker and Jennifer Warnes
 - We've Got Tonight – Kenny Rogers and Sheena Easton
 - Candy Girl – New Edition
 - Cry Just a Little Bit – Shakin' Stevens
@@ -582,7 +580,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Mickey – Toni Basil
 - The Story of the Blues – Wah!
 - Street Dance – Break Machine
-- The Never Ending Story – Limahl
 - Rock Box – Run-DMC
 - Do They Know It's Christmas? – Band Aid
 - There Must Be an Angel (Playing with My Heart) – Eurythmics
@@ -604,7 +601,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - The Chicken Song – Spitting Image
 - Jack Your Body – Steve 'Silk' Hurley
 - Starting Together – Su Pollard
-- Burning Heart – Survivor
 - Don't Leave Me This Way – The Communards
 - Bigmouth Strikes Again – The Smiths
 - The Greatest Love of All – Whitney Houston
@@ -637,7 +633,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Allt jag behöver – Mauro Scocco
 - One – Metallica
 - Blue Monday 1988 – New Order
-- She's Like the Wind – Patrick Swayze featuring Wendy Fraser
 - Theme from S-Express – S'Express
 - Tramp – Salt-n-Pepa
 - Den jeg elsker – Sanne Salomonsen
@@ -657,7 +652,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - French Kiss – Lil Louis
 - On the Inside – Lynne Hamilton
 - Something's Gotten Hold of My Heart – Marc Almond featuring Gene Pitney
-- Love Changes Everything – Michael Ball
 - The Living Years – Mike and the Mechanics
 - Street Tuff – Rebel MC & Double Trouble
 - Ferry Cross the Mersey – The Christians, Holly Johnson, Paul McCartney, Gerry Marsden & Stock Aitken Waterman
@@ -819,7 +813,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Can't Nobody Hold Me Down – Puff Daddy featuring Mase
 - Stay – Sash! featuring La Trec
 - Ecuador – Sash! featuring Rodriguez
-- Teletubbies say 'Eh-oh!' – Teletubbies
 - Mo Money Mo Problems – The Notorious B.I.G.
 - It's Your Love – Tim McGraw with Faith Hill
 - Vänner – Together
@@ -885,7 +878,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Heartbreak Hotel – Whitney Houston featuring Faith Evans and Kelly Price
 - Wild Wild West – Will Smith featuring Dru Hill and Kool Moe Dee
 - Bring It All to Me – Blaque
-- Can We Fix It? – Bob the Builder
 - Don't Give Up – Chicane featuring Bryan Adams
 - Come On Over Baby (All I Want Is You) – Christina Aguilera
 - Independent Women – Destiny's Child
@@ -1641,7 +1633,6 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Blessings – Calvin Harris featuring Clementine Douglas
 - Raindance – Dave featuring Tems
 - Which One – Drake & Central Cee
-- Golden – Huntrix
 - Luther – Kendrick Lamar and SZA
 - TV Off – Kendrick Lamar featuring Lefty Gunplay
 - On and On and On – Klara Hammarström
@@ -3286,7 +3277,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 
 ## Songs per genre ("By genre")
 
-Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 6924; changed by hand: 29.
+Genres from MusicBrainz/Last.fm tags: 522 songs; hand-set: 7045; changed by hand: 29.
 
 | Genre | 50s | 60s | 70s | 80s | 90s | 00s | 10s | 20s | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

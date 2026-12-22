@@ -236,20 +236,20 @@ shuffled together, and a song that appears in two decks is only used once.
 
 | Deck | Songs | Range |
 | --- | --- | --- |
-| Play everything | 5,795 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
+| Play everything | 5,925 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
-| Swedish favourites | 50 | Swedish artists, from Jan Johansson (1964) to Loreen (2023) |
+| Swedish favourites | 114 | Swedish artists, from Siw Malmkvist (1959) to KAJ (2025) |
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
 | Eurovision winners | 72 | Lys Assia (1956) to Dara (2026); only 2001's "Everybody" is missing, since Spotify doesn't have the original |
-| Party anthems | 56 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
+| Party anthems | 125 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
 | Summer hits | 53 | Sunny songs, from Pérez Prado (1949) to Shaboozey (2024) |
 | Love songs | 53 | Ballads and love songs, Ella & Louis (1950) to Lady Gaga & Bruno Mars (2024) |
-| Movie songs | 52 | The Wizard of Oz (1939) to Barbie (2023) |
-| Musicals | 52 | Oklahoma! (1943) to Beetlejuice (2019) |
-| TV themes | 53 | Peter Gunn (1958) to Wednesday (2022) |
+| Movie songs | 144 | The Wizard of Oz (1939) to KPop Demon Hunters (2025) |
+| Musicals | 107 | Porgy and Bess (1935) to Beetlejuice (2019) |
+| TV themes | 103 | Peter Gunn (1958) to The Rings of Power (2022) |
 | Video game music | 146 | Pac-Man (1980) to Clair Obscur: Expedition 33 (2025) |
 
-All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,795 songs, all
+All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,925 songs, all
 playable without a login. Adding songs, genres and music videos: [docs/song-catalogue.md](docs/song-catalogue.md).
 The theme decks (Swedish, Melodifestivalen, Eurovision, party, summer, love) may share songs with each other and
 with Classic hits; a song in two ticked decks is still only played once.
@@ -270,11 +270,12 @@ Setup asks one thing per screen, in three steps:
    playlists), and you come back to step 2. With a Premium login the music plays right here in the
    browser, otherwise through the hidden Spotify player. Spotify no longer tells the game whether an
    account has Premium, so the game tries the browser player first and switches if Spotify refuses.
-2. **Music:** **Ready-made lists** or **Make your own**. (With YouTube: paste a playlist link and check
-   the years.)
+2. **Music:** **Ready-made lists** or **Make your own**. With YouTube
+   the lists hold the songs with a saved video, so no login or API key is needed.
    - **Ready-made lists:** tick one or more of the decks above. No Spotify requests.
    - **Make your own:** **By genre**, **From my playlists** (needs the login), **Paste song links**, or
-     **Use my last list** to play the list built last time again.
+     **Use my last list** to play the list built last time again. With YouTube: **By genre**,
+     **From a YouTube playlist** (paste its link and check the years; needs an API key) or the last list.
 3. **Players & play:** the game mode, players or teams, cards needed to win, the code for phones, and
    **Start game**.
 
@@ -301,7 +302,7 @@ A list you make yourself is simply shuffled.
 
 When a song is revealed, a short fun fact appears under the card.
 
-350 songs, mostly in Classic hits and the soundtrack decks, have facts written for them in
+404 songs, mostly in Classic hits and the soundtrack decks, have facts written for them in
 `src/data/facts.ts`. They need no network, so they appear right away. To add one, append
 `[title, artist, fact]` to one of its lists; `facts.test.ts` checks that the title and artist
 match a song. Leave a song out rather than add a fact you aren't sure of. Every written fact
