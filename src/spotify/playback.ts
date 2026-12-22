@@ -135,7 +135,32 @@ function loadSdk(): Promise<void> {
   return sdkReady;
 }
 
+/**
+ * Only the first Spotify player on a page works: a later one says it is ready,
+ * but Spotify answers "Device not found" to everything sent to it, for good
+ * (seen in Chrome, December 2026). So there is one player, kept until the page
+ * is left and handed to each new game or screen that needs it.
+ */
+let shared: Promise<Playback> | null = null;
+/** Counts who has the player, so one that lets go of it late doesn't stop the next. */
+let holder = 0;
+
 export async function createPremiumPlayback(): Promise<Playback> {
+  shared ??= connectPlayer().catch((e) => {
+    shared = null;
+    throw e;
+  });
+  const player = await shared;
+  const mine = ++holder;
+  return {
+    ...player,
+    destroy() {
+      if (mine === holder) player.destroy();
+    },
+  };
+}
+
+async function connectPlayer(): Promise<Playback> {
   if (!(await hasSpotifyDrm())) throw new BrowserCantPlayError();
   await loadSdk();
   const player = new window.Spotify!.Player({
@@ -188,6 +213,8 @@ export async function createPremiumPlayback(): Promise<Playback> {
    * can name no device, or still name this one, for a while.
    */
   let startedHere = false;
+  /** A song has played here at some time, so this browser can. */
+  let everPlayed = false;
   /** Where the next command goes: '' is the device Spotify plays on now. */
   const target = () => (startedHere ? '' : deviceId);
 
@@ -237,7 +264,7 @@ export async function createPremiumPlayback(): Promise<Playback> {
   let songFailed = false;
   player.addListener('playback_error', () => (songFailed = true));
   /** A song that never got going: if none ever did, this browser can't. */
-  const didNotStart = () => (startedHere ? new Error(msg().errors.songDidNotStart) : new BrowserCantPlayError());
+  const didNotStart = () => (everPlayed ? new Error(msg().errors.songDidNotStart) : new BrowserCantPlayError());
 
   /** Whether the song really plays here, a moment after Spotify was asked to. */
   const startsHere = async (song: string) => {
@@ -262,7 +289,10 @@ export async function createPremiumPlayback(): Promise<Playback> {
       songFailed = false;
       try {
         await playOnDevice(deviceId, song);
-        if (await startsHere(song)) return;
+        if (await startsHere(song)) {
+          everPlayed = true;
+          return;
+        }
         if (uri !== song) return;
         if (soundBlocked) throw new Error(msg().errors.soundBlocked);
         if (last) throw didNotStart();
@@ -292,13 +322,15 @@ export async function createPremiumPlayback(): Promise<Playback> {
         await playHere(song);
       }
     }
-    startedHere = true;
+    // Not when the song was skipped (or the game left) before it started.
+    if (uri === song) startedHere = true;
   };
 
   const pauseNow = async () => {
+    const device = target();
     if (await playingHere()) return player.pause();
     try {
-      await pauseDevice(target());
+      await pauseDevice(device);
     } catch (e) {
       // Spotify answers 403 or 404 to pausing what already stopped; only a song still playing means it failed.
       const s = await getPlaybackState().catch(() => null);
@@ -372,7 +404,12 @@ export async function createPremiumPlayback(): Promise<Playback> {
     destroy() {
       clearTimeout(syncTimer);
       if (startedHere) void pauseNow().catch(() => {});
-      player.disconnect();
+      // The player itself stays connected, for the next one who needs it.
+      listener = () => {};
+      progress = () => {};
+      uri = null;
+      started = false;
+      startedHere = false;
     },
   };
 }

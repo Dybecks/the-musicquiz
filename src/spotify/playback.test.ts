@@ -11,12 +11,18 @@ vi.mock('./api', async (original) => ({
   getPlaybackState: async () => null,
 }));
 
-const { SpotifyError } = await import('./api');
-const { BrowserCantPlayError, createPremiumPlayback, hasSpotifyDrm } = await import('./playback');
+// Loaded afresh for each test, like a page: the player is kept for as long as the page is.
+let SpotifyError: typeof import('./api').SpotifyError;
+let BrowserCantPlayError: typeof import('./playback').BrowserCantPlayError;
+let createPremiumPlayback: typeof import('./playback').createPremiumPlayback;
+let hasSpotifyDrm: typeof import('./playback').hasSpotifyDrm;
 
 /** Spotify's player: `playing` is what the browser really does, `used` that Spotify still has it as its device. */
-const sdk = { playing: false, used: false, listeners: {} as Record<string, (arg?: unknown) => void> };
+const sdk = { playing: false, used: false, players: 0, disconnected: 0, listeners: {} as Record<string, (arg?: unknown) => void> };
 class Player {
+  constructor() {
+    sdk.players++;
+  }
   addListener(event: string, cb: (arg?: unknown) => void) {
     sdk.listeners[event] = cb;
   }
@@ -24,7 +30,9 @@ class Player {
     sdk.listeners.ready({ device_id: 'here' });
     return true;
   }
-  disconnect() {}
+  disconnect() {
+    sdk.disconnected++;
+  }
   async activateElement() {}
   async pause() {
     sdk.playing = false;
@@ -37,7 +45,11 @@ class Player {
 const song = (id: string) => ({ id, title: id, artist: 'A', year: 2000 }) as Song;
 const notFound = () => new SpotifyError('Spotify: Device not found', 404);
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ SpotifyError } = await import('./api'));
+  ({ BrowserCantPlayError, createPremiumPlayback, hasSpotifyDrm } = await import('./playback'));
+  sdk.players = sdk.disconnected = 0;
   vi.useFakeTimers();
   vi.stubGlobal('window', { Spotify: { Player } });
   sdk.playing = sdk.used = false;
@@ -123,6 +135,31 @@ describe('starting a song in the browser', () => {
     const result = settle(p.play());
     await vi.advanceTimersByTimeAsync(20_000);
     expect(await result).toBeInstanceOf(BrowserCantPlayError);
+  });
+});
+
+describe('one player per page', () => {
+  it('hands the same player to the next game, since Spotify ignores a second one', async () => {
+    api.playOnDevice.mockImplementation(async () => void (sdk.playing = true));
+    const first = await loaded();
+    await first.p.play();
+    first.p.destroy();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(sdk.playing).toBe(false);
+    const second = await loaded();
+    await second.p.play();
+    expect(sdk).toMatchObject({ players: 1, disconnected: 0, playing: true });
+    expect(second.states.at(-1)).toBe(true);
+  });
+
+  it('is not stopped by someone who lets go of it late', async () => {
+    api.playOnDevice.mockImplementation(async () => void (sdk.playing = true));
+    const first = await loaded();
+    const second = await loaded();
+    await second.p.play();
+    first.p.destroy();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(sdk.playing).toBe(true);
   });
 });
 

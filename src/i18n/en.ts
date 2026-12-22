@@ -639,7 +639,7 @@ export const en = {
     songNotFound: 'This song could not be found on Spotify. Skip it to draw another.',
     playerTimeout: 'The Spotify player did not start in time.',
     browserCantPlay: 'Spotify can’t play in this browser, so you hear short clips of the songs. Open the game in Chrome, Edge or Firefox for full songs.',
-    songDidNotStart: 'Spotify didn’t start the song. Press Play to try again.',
+    songDidNotStart: 'Spotify didn’t start the song. Press Play to try again, or reload the page: the game carries on where it was.',
     soundBlocked: 'The browser stopped the sound. Press Play to start the song.',
     premiumNeeded: 'Spotify Premium is needed for in-browser playback.',
     connectCantControl:

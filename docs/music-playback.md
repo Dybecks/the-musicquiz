@@ -36,6 +36,9 @@ speaker (a Sonos, say), connect that device to it. The game has no speaker picke
 own: Spotify won't let outside apps control many speakers (a grouped Sonos answers
 "Restricted device"), so it was removed.
 
+The page keeps one Spotify player for as long as it is open, also between games: a second
+player on the same page says it is ready, but Spotify answers "Device not found" to it.
+
 With the login, a song moved to another device in the Spotify app keeps playing there:
 after the first song, play, pause and the next songs go to wherever Spotify plays, with no
 device id. A speaker Spotify locks for apps can't be controlled that way; the game then
