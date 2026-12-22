@@ -1,0 +1,80 @@
+# Finds YouTube videos for songs that don't have one, about 95 a day, and publishes the site with them.
+#
+# It needs a repository secret YOUTUBE_SEARCH_KEY: a Google Cloud API key limited to the YouTube
+# Data API v3, with no website limit (see "Music videos" in docs/song-catalogue.md). Without the
+# secret it does nothing. What it finds is kept in found.json on the branch `youtube-videos`,
+# never on main, and deploy.yml adds it when it builds the site.
+name: Find YouTube videos
+
+on:
+  schedule:
+    # YouTube's day starts at midnight Pacific time: 7:00 or 8:00 UTC.
+    - cron: '23 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: youtube-videos
+
+jobs:
+  find:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FOUND: ${{ github.workspace }}/../found
+    steps:
+      - id: key
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_SEARCH_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            echo "set=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No repository secret YOUTUBE_SEARCH_KEY, so there is nothing to search with."
+          fi
+      - if: steps.key.outputs.set
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.set
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.key.outputs.set
+        run: npm ci
+      - if: steps.key.outputs.set
+        name: Add the videos found before
+        run: |
+          git init -q -b youtube-videos "$FOUND"
+          if git ls-remote --exit-code origin youtube-videos; then
+            git fetch --depth 1 origin youtube-videos
+            git show FETCH_HEAD:found.json > "$FOUND/found.json"
+            cp "$FOUND/found.json" "$RUNNER_TEMP/before.json"
+            npm run youtube-found -- add "$FOUND/found.json"
+          fi
+      - if: steps.key.outputs.set
+        name: Find videos
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_SEARCH_KEY }}
+        # On Mondays the saved videos are checked again too, and those that no longer play are replaced.
+        run: |
+          if [ "$(date -u +%u)" = 1 ]; then export RECHECK=1; fi
+          npm run youtube-data
+      - if: steps.key.outputs.set
+        run: npm test
+      - if: steps.key.outputs.set
+        name: Save them and publish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run youtube-found -- save "$FOUND/found.json"
+          if cmp -s "$FOUND/found.json" "$RUNNER_TEMP/before.json"; then echo "Nothing new."; exit 0; fi
+          # One commit that replaces the branch: only the latest file matters.
+          cd "$FOUND"
+          git add found.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'YouTube videos found by the daily job'
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" youtube-videos
+          gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"

@@ -96,9 +96,9 @@ Catalogue songs get their YouTube music video ahead of time, saved with the song
 
 1. **Wikidata** first, for free: many songs list their video (property P1651), found by the song's
    Spotify id or by its title and performer.
-2. **YouTube search** for the rest. A search costs 100 of an API key's 10,000 free units a day, so a run
-   does about 90 songs and stops by itself (`MAX_UNITS=…` lowers that). Songs in the ready-made decks go
-   first. YouTube's day starts at 9:00 Swedish time; the next run carries on where this one stopped.
+2. **YouTube search** for the rest. YouTube gives a Google Cloud project 100 free searches a day, so a run
+   does 95 songs and stops by itself (`MAX_SEARCHES=…` lowers that). Songs in the ready-made decks go
+   first, starting with the deck that has the smallest share of videos. YouTube's day starts at 9:00 Swedish time; the next run carries on where this one stopped.
 3. **Every video is checked** (1 unit per 50 videos): public, allowed on other sites, not age-restricted,
    shown in Sweden and 1–15 minutes long. The title and channel must name the song and the artist, and
    live versions, covers, remixes and karaoke are left out. The official video wins, then other uploads
@@ -109,9 +109,27 @@ Without a key, only the Wikidata step runs, and its videos are checked with YouT
 endpoint instead (free): whether the video exists and may be shown on other sites, and its title and
 channel, but not its length, age limit or countries. The TV screen skips a video that won't play.
 
-The site's YouTube key only works from the site's address, so searching needs a key of its own: in
-Google Cloud, create an API key limited to the YouTube Data API v3 (no website limit) and put
-`YOUTUBE_API_KEY=…` in `.env.local`. Commit `src/data/catalog/songs.json` and
+### The daily job
+
+`.github/workflows/youtube-videos.yml` runs this every day at about 9:30–10:30 Swedish time, and by hand under
+**Actions → Find YouTube videos → Run workflow**. The site's YouTube key only works from the site's
+address, so the job needs a key of its own:
+
+1. In [Google Cloud](https://console.cloud.google.com/apis/credentials), create an API key. Under
+   **API restrictions**, pick only **YouTube Data API v3**. Leave **Application restrictions** at **None**.
+2. In the repository, under **Settings → Secrets and variables → Actions → Secrets**, save it as
+   `YOUTUBE_SEARCH_KEY`. A secret, not a variable: this key works from anywhere, so it must stay hidden.
+
+`main` only takes pull requests, so the job keeps what it finds in `found.json` on the branch
+`youtube-videos` (one commit, replaced each day) and then starts the deploy, which adds the videos to
+`songs.json` while it builds the site. Don't delete that branch. A video in `songs.json` on `main` stays
+unless the job finds that it no longer plays; every Monday it checks them all. To move the found videos
+into `main`: `git fetch origin youtube-videos && git show FETCH_HEAD:found.json > /tmp/found.json`, then
+`npm run youtube-found -- add /tmp/found.json`, and open a pull request.
+
+### Running it yourself
+
+Put the same kind of key in `.env.local` as `YOUTUBE_API_KEY=…`. Commit `src/data/catalog/songs.json` and
 `scripts/youtube-progress.json` after a run. Songs without a video are listed in the progress file and
 not searched again (`RETRY=1` searches them again); `GENRE=…` does one genre, and `RECHECK=1` checks the
 saved videos again, looks anew for those that were removed or blocked, and marks the rest with

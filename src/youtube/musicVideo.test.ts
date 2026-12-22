@@ -33,6 +33,8 @@ describe('music videos', () => {
   it('needs the right song and artist', () => {
     expect(videoScore('ABBA - Dancing Queen (Official Music Video Remastered)', 'ABBA', song)).not.toBeNull();
     expect(videoScore('Dancing Queen', 'ABBA - Topic', song)).not.toBeNull();
+    expect(videoScore('ABBA: Dancing Queen [OFFICIAL VIDEO]', 'Some Label', song)).not.toBeNull();
+    expect(videoScore('Some Band: Dancing Queen', 'Some Label', song)).toBeNull();
     expect(videoScore('ABBA - Waterloo (Official Music Video)', 'ABBA', song)).toBeNull();
     expect(videoScore('Dancing Queen', 'Some Band - Topic', song)).toBeNull();
   });
@@ -75,6 +77,7 @@ describe('showsTitle', () => {
   it('marks lyric videos and still pictures', () => {
     expect(showsTitle(v('Africa', 'Toto - Topic'))).toBe(true);
     expect(showsTitle(v('Toto - Africa (Lyrics)', 'Some Channel'))).toBe(true);
+    expect(showsTitle(v('Toto - Africa (Sing-Along)', 'Some Channel'))).toBe(true);
     expect(showsTitle(v('Toto - Africa (Official Audio)', 'TotoVEVO'))).toBe(true);
   });
   it('leaves music videos alone', () => {
