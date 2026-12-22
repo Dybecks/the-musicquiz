@@ -2,8 +2,9 @@
  * Fills in the Spotify track ids in the song catalogue
  * (src/data/catalog/songs.json), so the game can play every song without
  * asking Spotify anything at game time. Rows with "id": null are looked up:
- * first on Wikidata (free, checked with Spotify's oEmbed), then with at most
- * two Spotify searches each. Songs Spotify doesn't have are taken out of the
+ * first on Wikidata (free, checked with Spotify's oEmbed), then on ListenBrainz
+ * (free, checked on Spotify's embed page), then with at most two Spotify
+ * searches each. Songs Spotify doesn't have are taken out of the
  * catalogue and listed in src/data/catalog/REVIEW.md, never guessed.
  *
  * Run locally with the app's Client ID and Secret (Client Credentials flow,
@@ -23,11 +24,12 @@
  * Put SPOTIFY_CLIENT_ID=… and SPOTIFY_CLIENT_SECRET=… in .env.local (never
  * committed), then `npm run spotify-data`. Environment variables work too.
  */
+import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { BuiltInDeckId, CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS as SEARCH_GENRES } from '../src/data/searchGenres';
-import { genresFromTags, mergeGenres, type Tags } from '../src/data/genreTags';
+import { autoGenres, genresFromTags, mergeGenres, wikidataTags, type Tags } from '../src/data/genreTags';
 import {
   cleanTitle,
   needsYearCheck,
@@ -36,6 +38,7 @@ import {
   songKey,
   type SpotifyTrack,
 } from '../src/spotify/personalDeck';
+import { trackFromEmbed, type EmbedTrack } from '../src/spotify/embedPage';
 import { spotifyArtist } from './artist-names';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -82,6 +85,77 @@ const DECADES = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 // Versions of a song that aren't the song as people know it.
 const NOT_ORIGINAL = /\b(karaoke|instrumental|tribute|cover|remix|re-?mix|acoustic|sped up|slowed|8-?bit|lullaby|piano version|made famous|in the style of)\b|\(live\b|\s-\s.*\blive\b|\blive (at|from|in)\b/i;
 
+// ---- Until done: the run's own branch ----
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * UNTIL_DONE=1 (`npm run fill-songs`) keeps going until every song is looked
+ * up: when Spotify stops a run (the request cap, or a quota pause of hours)
+ * the script saves, commits and pushes what it has, looks up genres (free)
+ * while it waits, and carries on by itself. Meant to run overnight on the Mac.
+ */
+const UNTIL_DONE = process.env.UNTIL_DONE === '1' || process.argv.includes('--until-done');
+/** Wait after a batch of MAX_REQUESTS when Spotify didn't say how long (minutes). */
+const BATCH_PAUSE_MIN = Number(process.env.BATCH_PAUSE_MIN || 60);
+/** A quota pause longer than this ends even an --until-done run. */
+const LONGEST_QUOTA_WAIT_S = 26 * 3600;
+/** PUSH=0 commits but doesn't push. */
+const PUSH = process.env.PUSH !== '0';
+/** The files a run changes; only these are committed. */
+const DATA_FILES = ['src/data/catalog', 'scripts/candidates.json', 'scripts/spotify-progress.json', 'scripts/genre-progress.json'];
+const REPO = file('..');
+
+function git(...args: string[]): string {
+  return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+/** Puts the run on its own branch (songs/fill-<date>), never main. Returns the branch. */
+function startBranch(): string {
+  const current = git('rev-parse', '--abbrev-ref', 'HEAD');
+  if (current.startsWith('songs/')) return current;
+  if (current === 'main') {
+    try {
+      git('pull', '--ff-only', 'origin', 'main');
+    } catch (e) {
+      console.log(`Couldn't update main first (${(e as Error).message.split('\n')[0]}); going on from here.`);
+    }
+  }
+  const branch = `songs/fill-${today()}`;
+  try {
+    git('switch', '-c', branch);
+  } catch {
+    git('switch', branch);
+  }
+  console.log(`Working on the branch ${branch}.`);
+  return branch;
+}
+
+/** Commits the data files (if they changed) and pushes what isn't pushed yet. */
+function commitAndPush(branch: string, message: string): void {
+  try {
+    git('add', '--', ...DATA_FILES);
+    if (git('diff', '--cached', '--name-only', '--', ...DATA_FILES)) {
+      git('commit', '-m', message, '--', ...DATA_FILES);
+      console.log(`Committed: ${message}`);
+    }
+    // Also commits an earlier push failed on, even when nothing changed since.
+    if (!PUSH || git('rev-list', '--count', 'HEAD', '--not', '--remotes=origin') === '0') return;
+    git('push', '-u', 'origin', branch);
+    console.log(`Pushed to ${branch}. Open a pull request: https://github.com/Dybecks/the-musicquiz/compare/main...${branch}?expand=1`);
+  } catch (e) {
+    // A failed push (no network for a moment) is tried again next time.
+    console.log(`Git: ${(e as Error).message.split('\n')[0]}`);
+  }
+}
+
+if (UNTIL_DONE && MAX_REQUESTS <= 0) throw new Error('UNTIL_DONE needs MAX_REQUESTS above 0.');
+/**
+ * The run's own branch. Set up before the song files are read below: it pulls main or switches
+ * branch, and songs read before that would be saved over the newer ones.
+ */
+const branch = UNTIL_DONE ? startBranch() : '';
+
 // ---- Files ----
 
 interface Progress {
@@ -91,6 +165,8 @@ interface Progress {
   rechecked?: Record<string, string>;
   /** Songs already looked up on Wikidata (title|artist → when). */
   wikidata?: Record<string, string>;
+  /** Songs already looked up on ListenBrainz (title|artist → when). */
+  listenbrainz?: Record<string, string>;
   /** Songs that matched nothing and were taken out of the catalogue, with why. */
   unmatched?: Record<string, string>;
   /** Deck songs whose Spotify page names another artist (title|artist → id), for a look by hand. */
@@ -125,6 +201,7 @@ const progress = readJson<Progress>(PROGRESS_FILE, { tried: {} });
 progress.unmatched ??= {};
 progress.yearNotes ??= {};
 progress.wikidata ??= {};
+progress.listenbrainz ??= {};
 progress.rechecked ??= {};
 
 /** What MusicBrainz and Last.fm said about a song, and the genres it had before. */
@@ -139,6 +216,12 @@ interface GenreEntry {
   mbAt?: string;
   lastfm?: Tags;
   lastfmAt?: string;
+  /** For songs with no hand-set genres (from the charts): the song's and the artist's genres on Wikidata. */
+  wdSong?: string[];
+  wdArtist?: string[];
+  /** The artist is from Sweden, by Wikidata. */
+  swedish?: boolean;
+  wdAt?: string;
 }
 const genreData = readJson<Record<string, GenreEntry>>(GENRES_FILE, {});
 
@@ -167,7 +250,6 @@ if (process.env.RETRY === '1' || process.env.RETRY === 'names') {
   console.log(`Searching ${again} songs that weren't found before again.`);
 }
 const sortKeys = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Which ready-made deck a song is in, for messages. */
 function deckOf(row: Row): string {
@@ -210,7 +292,15 @@ function save(): void {
 
 // ---- Spotify ----
 
-class StopRun extends Error {}
+/** Ends the Spotify part of a run. waitS: how long Spotify asked to be left alone, when it said. */
+class StopRun extends Error {
+  constructor(
+    message: string,
+    readonly waitS?: number,
+  ) {
+    super(message);
+  }
+}
 
 let token = '';
 let tokenExpires = 0;
@@ -262,7 +352,7 @@ async function spotify<T>(path: string): Promise<T> {
     if (res.status === 429) {
       const wait = Number(res.headers.get('retry-after')) || 30;
       const text = await res.text();
-      if (wait > LONGEST_WAIT_S || attempt >= 3) throw new StopRun(`Spotify asked for a pause of ${wait} s (${text.slice(0, 200)}).`);
+      if (wait > LONGEST_WAIT_S || attempt >= 3) throw new StopRun(`Spotify asked for a pause of ${wait} s (${text.slice(0, 200)}).`, wait);
       console.log(`Spotify asked for a pause of ${wait} s; waiting.`);
       await sleep(wait * 1000);
       continue;
@@ -521,6 +611,86 @@ async function fromWikidata(): Promise<void> {
   }
 }
 
+/** A song's first credited artist ("Stan Getz & Charlie Byrd" → "Stan Getz"). */
+const firstArtistOf = (artist: string) => artist.split(/\s*(?:,|&|\band\b|\boch\b|feat\.|ft\.)\s*/i)[0];
+
+/** The track on Spotify's public embed page (not part of the API quota), or null when the page can't tell. */
+async function embedTrack(id: string): Promise<EmbedTrack | null> {
+  try {
+    if (!process.env.NO_SLEEP) await sleep(300);
+    const res = await fetch(`https://open.spotify.com/embed/track/${id}`, { headers: AGENT, signal: AbortSignal.timeout(30_000) });
+    return res.ok ? trackFromEmbed(await res.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** At most this many of ListenBrainz's ids are checked per song (each is one free page load). */
+const LISTENBRAINZ_IDS = 15;
+/** Embed pages loaded at the same time. */
+const EMBED_AT_ONCE = 5;
+
+/**
+ * Free of Spotify API requests: ListenBrainz (the MusicBrainz people) keeps a
+ * copy of Spotify's catalogue and answers "which Spotify tracks are this title
+ * by this artist?" for many songs at once. Each id it gives is read on
+ * Spotify's public embed page, which has the title, the artists and the
+ * release date, and the same rules as a search pick the best one: right title
+ * and artist, not a live or karaoke version, the release closest to the song's
+ * year. Songs it can't place are searched on Spotify afterwards.
+ */
+async function fromListenBrainz(): Promise<void> {
+  const todo = rows.filter((r) => inFocus(r) && !r.id && !progress.tried[keyOf(r)] && !progress.listenbrainz![keyOf(r)]);
+  if (todo.length === 0) return;
+  console.log(`Looking up ${todo.length} songs on ListenBrainz (free).`);
+  let embedFailures = 0;
+  for (let i = 0; i < todo.length; i += 25) {
+    const chunk = todo.slice(i, i + 25);
+    // Asked by the whole artist credit and, when there are several, by the first name alone.
+    const asks = chunk.flatMap((song) =>
+      [...new Set([song.artist, firstArtistOf(song.artist)])].map((artist) => ({ song, body: { artist_name: artist, track_name: song.title, release_name: '' } })),
+    );
+    let answers: { spotify_track_ids?: string[] }[];
+    try {
+      const body = await postJson<{ spotify_track_ids?: string[] }[]>('https://labs.api.listenbrainz.org/spotify-id-from-metadata/json', asks.map((a) => a.body));
+      if (!Array.isArray(body) || body.length !== asks.length) throw new Error('an answer of the wrong shape');
+      answers = body;
+    } catch (e) {
+      console.log(`ListenBrainz not available (${(e as Error).message}); searching Spotify instead.`);
+      return;
+    }
+    for (const song of chunk) {
+      const ids = [...new Set(asks.flatMap((a, j) => (a.song === song ? (answers[j].spotify_track_ids ?? []) : [])))]
+        .filter((id) => /^[0-9A-Za-z]{22}$/.test(id) && !rows.some((o) => o !== song && o.id === id))
+        .slice(0, LISTENBRAINZ_IDS);
+      // A few pages at a time: one by one, a thousand songs took hours.
+      const pages: (EmbedTrack | null)[] = [];
+      for (let k = 0; k < ids.length; k += EMBED_AT_ONCE) pages.push(...(await Promise.all(ids.slice(k, k + EMBED_AT_ONCE).map(embedTrack))));
+      for (const t of pages) embedFailures = t ? 0 : embedFailures + 1;
+      if (embedFailures >= 10) {
+        console.log("Spotify's embed pages can't be read right now; searching Spotify instead.");
+        save();
+        return;
+      }
+      const tracks = pages.filter((t): t is EmbedTrack => !!t?.playable);
+      const found = bestMatch(song, tracks);
+      if (found) {
+        setId(song, found.track.id);
+        // The embed page already named the artist, so the Wikidata check in auditIds isn't needed.
+        progress.audited ??= {};
+        progress.audited[keyOf(song)] = today();
+        const year = releaseYear(found.track.album.release_date);
+        if (year !== null && Math.abs(year - song.year) > 1) {
+          progress.yearNotes![keyOf(song)] = `the catalogue says ${song.year}; the recording used is from ${year} (found via ListenBrainz).`;
+        }
+        console.log(`✓ ${song.title} – ${song.artist}: ${found.track.id} (ListenBrainz)`);
+      }
+      progress.listenbrainz![keyOf(song)] = today();
+    }
+    save();
+  }
+}
+
 /**
  * Deck songs whose Spotify page names another artist are searched once on
  * Spotify; a match by the right artist replaces the id, in the decks too.
@@ -629,6 +799,23 @@ async function getJson<T>(url: string, pause: number): Promise<T | null> {
   throw new Error(`${new URL(url).host} is busy`);
 }
 
+/** A JSON POST that waits and retries when the service is busy. */
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  let wait = 1000;
+  for (let attempt = 0; ; attempt++) {
+    if (!process.env.NO_SLEEP) await sleep(wait);
+    let res: Response | null = null;
+    try {
+      res = await fetch(url, { method: 'POST', headers: { ...AGENT, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });
+    } catch {
+      /* tried again below */
+    }
+    if (res?.ok) return (await res.json()) as T;
+    if (attempt >= 4 || (res && res.status !== 429 && res.status < 500)) throw new Error(res ? `${new URL(url).host} answered ${res.status}` : `${new URL(url).host} didn't answer`);
+    wait = Math.min(60_000, Math.max(Number(res?.headers.get('retry-after')) * 1000 || 0, wait * 3));
+  }
+}
+
 interface MbRecording {
   title: string;
   score?: number;
@@ -675,11 +862,84 @@ async function lastFmTags(row: Row, key: string): Promise<Tags> {
   return (body?.toptags?.tag ?? []).slice(0, 15).map((t) => [t.name, Number(t.count) || 0]);
 }
 
+/** Rows of a Wikidata query, or null when Wikidata can't answer now. */
+async function wikidataRows(query: string): Promise<Record<string, { value: string }>[] | null> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const body = await getJson<{ results: { bindings: Record<string, { value: string }>[] } }>(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, 1000);
+      return body?.results.bindings ?? [];
+    } catch (e) {
+      // A long answer is sometimes cut off on the way: ask again.
+      if (attempt < 3) continue;
+      console.log(`Wikidata not available for genres (${(e as Error).message}); trying next run.`);
+      return null;
+    }
+  }
+}
+
+/**
+ * For songs with no hand-set genres (the ones from the charts): their genres on Wikidata, their
+ * artist's genres, and whether the artist is from Sweden. The song is found by its title and a
+ * performer with the same name; the artist by name, and only when one music act has that name.
+ */
+async function wikidataGenres(): Promise<void> {
+  const todo = rows.filter((r) => {
+    const e = genreData[keyOf(r)];
+    return r.id && inFocus(r) && !r.from && e && !e.manual && e.handSet.length === 0 && !e.wdAt;
+  });
+  if (todo.length) console.log(`Looking up genres on Wikidata for ${todo.length} chart songs.`);
+  const literals = (list: string[]) => [...new Set(list)].map((t) => `${JSON.stringify(t)}@en ${JSON.stringify(t)}@sv`).join(' ');
+  const swedishOf = '(EXISTS { ?perf wdt:P27|wdt:P495 wd:Q34 } AS ?swedish)';
+  for (let i = 0; i < todo.length; i += 10) {
+    const chunk = todo.slice(i, i + 10);
+    const songRows = await wikidataRows(`SELECT ?label ?perfLabel ?genreLabel ?swedish WHERE {
+      VALUES ?label { ${literals(chunk.map((s) => s.title))} }
+      ?song rdfs:label ?label; wdt:P175 ?perf.
+      ?perf rdfs:label ?perfLabel. FILTER(LANG(?perfLabel) = "en")
+      OPTIONAL { ?song wdt:P136 ?genre. ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel) = "en") }
+      BIND${swedishOf}
+    }`);
+    const names = chunk.flatMap((s) => [s.artist, firstArtistOf(s.artist)]);
+    const artistRows = await wikidataRows(`SELECT ?perf ?name ?genreLabel ?swedish WHERE {
+      VALUES ?name { ${literals(names)} }
+      ?perf rdfs:label ?name; wdt:P136 ?genre.
+      { ?perf wdt:P31 wd:Q5. } UNION { ?perf wdt:P31/wdt:P279* wd:Q215380. }
+      ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel) = "en")
+      BIND${swedishOf}
+    }`);
+    if (!songRows || !artistRows) return;
+    for (const song of chunk) {
+      const entry = genreData[keyOf(song)];
+      const byPerformer = songRows.filter((r) => r.label.value === song.title && sameArtist({ artists: [{ id: '', name: r.perfLabel.value }] } as SpotifyTrack, song.artist));
+      // The artist: the whole credit, else the first name; skipped when two acts share the name.
+      const act = [song.artist, firstArtistOf(song.artist)]
+        .map((name) => artistRows.filter((r) => r.name.value === name))
+        .find((list) => list.length && new Set(list.map((r) => r.perf.value)).size === 1) ?? [];
+      entry.wdSong = [...new Set(byPerformer.map((r) => r.genreLabel?.value).filter((g): g is string => !!g))];
+      entry.wdArtist = [...new Set(act.map((r) => r.genreLabel.value))];
+      entry.swedish = [...byPerformer, ...act].some((r) => r.swedish?.value === 'true');
+      entry.wdAt = today();
+    }
+    // Saved as it goes: thousands of songs take a while.
+    if ((i / 10) % 20 === 19) {
+      console.log(`  Wikidata genres: ${Math.min(i + 10, todo.length)} of ${todo.length}`);
+      save();
+    }
+  }
+}
+
 /** Sets each song's genres from the tags; looks up songs not asked yet. */
 async function fillGenres(): Promise<void> {
   const lastFmKey = process.env.LASTFM_API_KEY;
   let asked = 0;
   let failures = 0;
+  for (const row of rows) {
+    if (!row.id || !inFocus(row)) continue;
+    const entry = (genreData[keyOf(row)] ??= { handSet: [...row.genres] });
+    if (entry.applied && !sameList(entry.applied, row.genres)) entry.manual = true;
+  }
+  // Wikidata first, in batches: it is only a fallback, but asking song by song would be slow.
+  await wikidataGenres();
   for (const row of rows) {
     if (!row.id || !inFocus(row)) continue; // a candidate not found yet, or another genre
     const key = keyOf(row);
@@ -687,7 +947,8 @@ async function fillGenres(): Promise<void> {
     if (entry.applied && !sameList(entry.applied, row.genres)) entry.manual = true;
     if (entry.manual) continue;
     try {
-      if (!entry.mbAt) {
+      // MUSICBRAINZ=0 skips MusicBrainz (it may turn a busy network away); a later run asks it.
+      if (!entry.mbAt && process.env.MUSICBRAINZ !== '0') {
         entry.mb = await musicBrainzTags(row);
         entry.mbAt = today();
         asked++;
@@ -709,7 +970,12 @@ async function fillGenres(): Promise<void> {
       continue;
     }
     // Film, TV, game and stage songs keep their hand-set genres: score tags ("soundtrack", "ambient") say little.
-    const genres = row.from ? [...entry.handSet] : mergeGenres(entry.handSet, genresFromTags(entry.mb ?? [], entry.lastfm ?? []), ORDER);
+    // Songs from the charts have no hand-set genres: tags first, then Wikidata (song, then artist), never schlager.
+    const genres = row.from
+      ? [...entry.handSet]
+      : entry.handSet.length
+        ? mergeGenres(entry.handSet, genresFromTags(entry.mb ?? [], entry.lastfm ?? []), ORDER)
+        : autoGenres({ tags: [entry.mb ?? [], entry.lastfm ?? []], song: wikidataTags(entry.wdSong ?? []), artist: wikidataTags(entry.wdArtist ?? []), swedish: entry.swedish }, ORDER);
     if (!sameList(genres, row.genres)) console.log(`♪ ${row.title} – ${row.artist}: ${row.genres.join(', ') || '–'} → ${genres.join(', ') || '–'}`);
     row.genres = genres;
     entry.applied = genres;
@@ -804,25 +1070,66 @@ function review(): string {
 
 // ---- Run ----
 
+/** One line on where the run stands, for commit messages. */
+function status(): string {
+  const waiting = rows.filter((r) => !r.id && inFocus(r)).length;
+  return `${rows.filter((r) => r.id).length} songs with an id, ${waiting} waiting`;
+}
+
+/** Everything that can use Spotify, in order. Throws StopRun when Spotify stops it. */
+async function lookUp(): Promise<void> {
+  await auditIds();
+  await fromWikidata();
+  await fromListenBrainz();
+  await fixSuspects();
+  await fillIds();
+  await recheckOddYears();
+}
+
 async function main(): Promise<void> {
   let stopped: string | null = null;
-  try {
-    await auditIds();
-    await fromWikidata();
-    await fixSuspects();
-    await fillIds();
-    await recheckOddYears();
-  } catch (e) {
-    if (!(e instanceof StopRun)) {
-      save();
-      throw e;
-    }
-    stopped = e.message;
-    console.log(`\nSpotify stopped the run: ${stopped} (${requests} requests). Genres are looked up next.`);
+  if (UNTIL_DONE) {
+    // Keeps the Mac awake for as long as this runs.
+    if (process.platform === 'darwin') spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref();
   }
+  for (;;) {
+    try {
+      requests = 0;
+      await lookUp();
+      stopped = null;
+      break;
+    } catch (e) {
+      if (!(e instanceof StopRun)) {
+        save();
+        throw e;
+      }
+      stopped = e.message;
+      console.log(`\nSpotify stopped the run: ${stopped} (${requests} requests).`);
+      if (!UNTIL_DONE) break;
+      const waitS = e.waitS ? e.waitS + 60 : BATCH_PAUSE_MIN * 60;
+      if (waitS > LONGEST_QUOTA_WAIT_S) {
+        console.log(`That pause is longer than ${LONGEST_QUOTA_WAIT_S / 3600} hours; stopping here. Start it again later.`);
+        break;
+      }
+      const until = Date.now() + waitS * 1000;
+      save();
+      commitAndPush(branch, `Song lookup: ${status()}`);
+      // Genres cost no Spotify requests, so the wait is used for them.
+      if (process.env.GENRES !== '0') await fillGenres();
+      commitAndPush(branch, `Song genres: ${status()}`);
+      const left = until - Date.now();
+      if (left > 0) {
+        console.log(`Waiting until ${new Date(until).toLocaleTimeString()} before asking Spotify again.`);
+        await sleep(left);
+      }
+    }
+  }
+  if (!stopped) console.log('\nEvery song is looked up.');
+  else if (!UNTIL_DONE) console.log('Genres are looked up next.');
   // Genres cost no Spotify requests, so they are looked up even when Spotify stopped the run.
   if (process.env.GENRES !== '0') await fillGenres();
   save();
+  if (UNTIL_DONE) commitAndPush(branch, `Song lookup ${stopped ? 'paused' : 'done'}: ${status()}`);
   console.log(`\n${requests} requests. ${stopped ? `Stopped early: ${stopped} The next run carries on.` : 'All done.'}`);
 }
 

@@ -245,8 +245,16 @@ and that every deck song is in the catalogue with an id.
 Every song in the catalogue has a Spotify id (a test checks this). To add songs, put them
 in `scripts/candidates.json` (`{"title", "artist", "year", "genres"}`, no id), and add one
 to a deck by id once it is in the catalogue. `scripts/spotify-precompute.ts` looks the
-candidates up and moves each one it finds into the catalogue: Wikidata first (checked with Spotify's public oEmbed, which costs no API requests),
-then at most two Spotify searches each. Songs Spotify doesn't have are dropped, never guessed. `src/data/catalog/REVIEW.md` lists them, songs not looked up
+candidates up and moves each one it finds into the catalogue, trying the free sources first:
+
+1. Wikidata's Spotify ids (checked with Spotify's public oEmbed);
+2. [ListenBrainz](https://labs.api.listenbrainz.org/spotify-id-from-metadata), which knows
+   Spotify's track ids for a title and artist. Each id is read on Spotify's public embed
+   page (title, artists, release date), and the same rules as a search pick the release
+   closest to the song's year;
+3. only then Spotify's search, at most two searches each.
+
+Steps 1 and 2 cost no Spotify API requests, so the quota goes to the songs they can't place. Songs Spotify doesn't have are dropped, never guessed. `src/data/catalog/REVIEW.md` lists them, songs not looked up
 yet, years that differ from Spotify's, and how many songs each genre has per decade.
 
 The same script sets each song's genres from the tags people gave that recording on
@@ -267,10 +275,38 @@ shared by every app on the developer account, so a run makes at most 300 request
 for a long pause. Running it again carries on where it stopped, and once everything is
 looked up it makes no requests at all.
 
+To look everything up without starting it again by hand, run `npm run fill-songs` (best
+overnight). It does the same, but when Spotify stops it (300 requests, or a quota pause of
+hours) it commits and pushes what it has to a branch of its own, `songs/fill-<date>`
+(never `main`; it pulls `main` first if you are on it), looks up genres while it waits, and
+carries on by itself after the pause (`BATCH_PAUSE_MIN=…`, default 60 minutes, when Spotify
+doesn't say how long). It keeps the Mac awake while it runs and stops when every song is
+looked up, or if Spotify asks for a pause of more than a day. `PUSH=0` commits without
+pushing. Then open a pull request from the branch it printed.
+
 New songs for a genre come from Wikidata rather than by hand: `GENRE=schlager npm run source-songs`
 lists the genre's best-known songs (by how many Wikipedia languages have an article;
 for schlager also every Melodifestivalen entry) in `scripts/sources/schlager.md`, and
 `APPLY=1` adds the new ones to `scripts/candidates.json` (`TOP=…`, default 150).
+
+Songs in bulk come from the charts: `SOURCE=sweden npm run chart-songs` reads a chart list
+from English Wikipedia and writes every song in it, with the first year it charted, to
+`scripts/sources/chart-sweden.md`, marking which ones are new. Look the list through, then
+run it again with `APPLY=1` to add the new ones to `scripts/candidates.json`, and
+`npm run fill-songs` to find them on Spotify. One source at a time:
+
+- `sweden`: every number one in Sweden (Kvällstoppen 1962–1975, Topplistan since 1975);
+- `tioitopp`: every number one on Tio i Topp (1961–1974);
+- `uk`: UK singles since 1952: before 1995 the ones that reached the top 3, from 1995 the 50
+  biggest top ten singles of each year (highest peak, then most weeks in the top 10;
+  `MAX_PEAK=…`, `RECENT_FROM=…`, `RECENT_TOP=…`);
+- `billboard`: the top 40 of every Billboard Year-End Hot 100 since 1950 (`TOP_PER_YEAR=…`).
+
+Songs from the charts have no genres to begin with. Once a song is found on Spotify it gets
+them from its tags on MusicBrainz, or else from the song's genres on Wikidata, or else from
+the artist's genres on Wikidata (only when exactly one music act has that name). Schlager is
+never set this way, and a song by a Swedish artist in one of the popular genres is Swedish
+pop too. A song none of them know anything about gets no genre, and isn't in **By genre**.
 
 To fill and check one genre at a time, run `GENRE=schlager npm run spotify-data`
 (any of the 16 genre ids). `RETRY=1` searches that genre's songs that weren't found before again. Only that genre's songs are looked up and tagged, and
