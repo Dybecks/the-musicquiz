@@ -2,11 +2,11 @@ import type { Song } from '../game/engine';
 import type { PlaybackKind } from '../spotify/playback';
 import { mergeById } from '../spotify/listening';
 import { mergeSongs } from '../spotify/personalDeck';
-import { catalogSongs, deckFromCatalog, type BuiltInDeckId } from './catalog';
+import { CATALOG, catalogSongs, deckFromCatalog, type BuiltInDeckId } from './catalog';
 import { msg } from '../i18n';
 
-/** The ready-made decks a game can be played with. Any combination can be chosen. */
-export type DeckId = BuiltInDeckId;
+/** The ready-made decks a game can be played with. Any combination can be chosen, or 'all': every song in the game. */
+export type DeckId = BuiltInDeckId | 'all';
 
 export interface DeckInfo {
   id: DeckId;
@@ -16,7 +16,7 @@ export interface DeckInfo {
 
 /** The decks, in order. Titles and details are in the current language (src/i18n). */
 export const DECKS: DeckInfo[] = (
-  ['classic', 'swedish', 'melodifestivalen', 'eurovision', 'party', 'summer', 'love', 'movies', 'musicals', 'tv', 'games'] as const
+  ['all', 'classic', 'swedish', 'melodifestivalen', 'eurovision', 'party', 'summer', 'love', 'movies', 'musicals', 'tv', 'games'] as const
 ).map((id) => ({
   id,
   get title() {
@@ -44,10 +44,19 @@ export const BUILT_IN: Record<BuiltInDeckId, Song[]> = {
 
 const ALL_IDS = DECKS.map((d) => d.id);
 
-/** Keeps known ids, in the order of DECKS, and falls back to the classic deck. */
+/** Keeps known ids, in the order of DECKS, and falls back to the classic deck. 'all' has every other deck in it, so it stands alone. */
 export function normalizeDecks(ids: readonly string[]): DeckId[] {
+  if (ids.includes('all')) return ['all'];
   const out = ALL_IDS.filter((id) => ids.includes(id));
   return out.length ? out : ['classic'];
+}
+
+/** Ticks or unticks a deck. 'all' replaces the others, and any other deck replaces 'all'. At least one stays ticked. */
+export function toggleDeck(decks: readonly DeckId[], id: DeckId): DeckId[] {
+  if (id === 'all') return ['all'];
+  if (!decks.includes(id)) return normalizeDecks([...decks.filter((d) => d !== 'all'), id]);
+  const rest = decks.filter((d) => d !== id);
+  return rest.length ? rest : [...decks];
 }
 
 /** Reads a saved choice. Earlier versions saved a single value, or the removed "My Spotify music" deck: both fall back. */
@@ -62,7 +71,7 @@ export function parseSavedDecks(saved: string | null): DeckId[] {
 }
 
 export function deckSongs(id: DeckId): Song[] {
-  return BUILT_IN[id];
+  return id === 'all' ? CATALOG : BUILT_IN[id];
 }
 
 /**

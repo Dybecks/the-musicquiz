@@ -175,6 +175,7 @@ export const sv: Messages = {
   },
 
   decks: {
+    all: { title: 'Spela allt', detail: 'Alla låtar i spelet, från alla listor och genrer.' },
     classic: { title: 'Klassiska hits', detail: 'Kända låtar från 1950-talet till i dag.' },
     swedish: { title: 'Svenska favoriter', detail: 'Från ABBA och Gyllene Tider till Avicii och Loreen.' },
     melodifestivalen: { title: 'Vinnare i Melodifestivalen', detail: 'Alla vinnarlåtar från 1959 till i dag.' },

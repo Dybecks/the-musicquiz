@@ -236,6 +236,7 @@ shuffled together, and a song that appears in two decks is only used once.
 
 | Deck | Songs | Range |
 | --- | --- | --- |
+| Play everything | 5,707 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
 | Swedish favourites | 50 | Swedish artists, from Jan Johansson (1964) to Loreen (2023) |
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
@@ -290,6 +291,8 @@ How playback, logins, limits and playlists work: [docs/music-playback.md](docs/m
 With ready-made lists, the game spreads the songs evenly over the decades: each
 draw picks a decade first and then a song from it, so a deck that is mostly recent
 music still brings up older songs regularly (`spreadByDecade` in `src/game/engine.ts`).
+A decade with less than 1% of the songs is drawn together with the next one, so **Play everything**
+doesn't keep playing its few songs from before 1950.
 A list you make yourself is simply shuffled.
 
 ## Fun facts

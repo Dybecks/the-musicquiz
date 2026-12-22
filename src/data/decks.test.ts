@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN, chooseSongs, normalizeDecks, parseSavedDecks } from './decks';
+import { CATALOG } from './catalog';
+import { BUILT_IN, chooseSongs, normalizeDecks, parseSavedDecks, toggleDeck } from './decks';
 import { mergeSongs, songKey } from '../spotify/personalDeck';
 
 const { classic: DEFAULT_SONGS, movies: MOVIE_SONGS, tv: TV_SONGS, musicals, games } = BUILT_IN;
@@ -73,6 +74,21 @@ describe('deck choice', () => {
     expect(parseSavedDecks(null)).toEqual(['classic']);
     expect(parseSavedDecks('["tv","movies","nope"]')).toEqual(['movies', 'tv']);
     expect(normalizeDecks([])).toEqual(['classic']);
+  });
+
+  it('plays every song in the game, once each', () => {
+    const songs = chooseSongs({ decks: ['all'], mode: 'embed', loggedIn: false });
+    expect(songs).toHaveLength(CATALOG.length);
+    expect(normalizeDecks(['tv', 'all'])).toEqual(['all']);
+  });
+
+  it('switches between everything and single decks, and keeps at least one', () => {
+    expect(toggleDeck(['movies', 'tv'], 'all')).toEqual(['all']);
+    expect(toggleDeck(['all'], 'tv')).toEqual(['tv']);
+    expect(toggleDeck(['all'], 'all')).toEqual(['all']);
+    expect(toggleDeck(['tv'], 'movies')).toEqual(['movies', 'tv']);
+    expect(toggleDeck(['movies', 'tv'], 'tv')).toEqual(['movies']);
+    expect(toggleDeck(['tv'], 'tv')).toEqual(['tv']);
   });
 
   it('combines decks', () => {

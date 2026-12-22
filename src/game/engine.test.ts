@@ -717,3 +717,17 @@ describe('stealing while more songs are fetched', () => {
     expect(g.phase).toBe('guessing');
   });
 });
+
+describe('spreadByDecade with a decade of hardly any songs', () => {
+  it('draws it with the next decade, and keeps every song', () => {
+    const from = (year: number, n: number) => Array.from({ length: n }, (_, i) => ({ id: `${year}-${i}`, title: `T${year}-${i}`, artist: 'A', year }));
+    const songs = [...from(1935, 5), ...from(1955, 400), ...from(1985, 800), ...from(2025, 5)];
+    let seed = 1;
+    const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const order = spreadByDecade(songs, rng);
+    expect(new Set(order.map((s) => s.id)).size).toBe(songs.length);
+    const early = order.slice(0, 100);
+    expect(early.filter((s) => s.year === 1935 || s.year === 2025).length).toBeLessThan(10);
+    expect(early.filter((s) => s.year === 1955).length).toBeGreaterThan(30);
+  });
+});

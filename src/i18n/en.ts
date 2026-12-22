@@ -177,6 +177,7 @@ export const en = {
   },
 
   decks: {
+    all: { title: 'Play everything', detail: 'Every song in the game, from all lists and genres.' },
     classic: { title: 'Classic hits', detail: 'Well-known songs from the 1950s to today.' },
     swedish: { title: 'Swedish favourites', detail: 'From ABBA and Gyllene Tider to Avicii and Loreen.' },
     melodifestivalen: { title: 'Melodifestivalen winners', detail: 'Sweden’s Eurovision selection, every winner from 1959 to today.' },
