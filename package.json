@@ -14,6 +14,7 @@
     "source-songs": "vite-node scripts/source-candidates.ts",
     "chart-songs": "vite-node scripts/chart-songs.ts",
     "youtube-data": "vite-node scripts/youtube-videos.ts",
+    "song-fame": "vite-node scripts/song-fame.ts",
     "youtube-found": "vite-node scripts/youtube-found.ts"
   },
   "dependencies": {
