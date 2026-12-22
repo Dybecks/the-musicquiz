@@ -103,7 +103,7 @@ Catalogue songs get their YouTube music video ahead of time, saved with the song
    shown in Sweden and 1–15 minutes long. The title and channel must name the song and the artist, and
    live versions, covers, remixes and karaoke are left out. The official video wins, then other uploads
    of the song, then YouTube's own audio uploads ("Artist - Topic", a still picture), and lyric videos last.
-   Those two get `"youtubeShowsTitle": true`, so the game covers them until the answer.
+   Those two get `"youtubeShowsTitle": true`, so the game covers them until the answer (unless videos show all the time).
 
 Without a key, only the Wikidata step runs, and its videos are checked with YouTube's public oEmbed
 endpoint instead (free): whether the video exists and may be shown on other sites, and its title and

@@ -11,6 +11,8 @@ export const OPENING_MS = 12_000;
 export const CLOSING_MS = 20_000;
 
 export interface CoverInput {
+  /** Shown all the time (unless the game mode waits for the answer): nothing else is covered. */
+  always?: boolean;
   /** The teams are guessing (the answer isn't shown yet). */
   guessing: boolean;
   /** The video waits for the answer: chosen so, or the game mode asks for the song's name. */
@@ -23,9 +25,20 @@ export interface CoverInput {
   durationMs: number;
 }
 
-export function videoCovered({ guessing, atAnswer, showsTitle, playing, positionMs, durationMs }: CoverInput): boolean {
-  if (!guessing) return false;
-  if (atAnswer || showsTitle || !playing) return true;
-  if (positionMs < OPENING_MS) return true;
-  return durationMs > 0 && durationMs - positionMs < CLOSING_MS;
+/** Why the video is covered now, to say so on the cover; null when it shows. */
+export type CoverReason = 'answer' | 'title' | 'paused' | 'opening' | 'closing';
+
+export function coverReason({ always, guessing, atAnswer, showsTitle, playing, positionMs, durationMs }: CoverInput): CoverReason | null {
+  if (!guessing) return null;
+  if (atAnswer) return 'answer';
+  if (always) return null;
+  if (showsTitle) return 'title';
+  if (!playing) return 'paused';
+  if (positionMs < OPENING_MS) return 'opening';
+  return durationMs > 0 && durationMs - positionMs < CLOSING_MS ? 'closing' : null;
 }
+
+export const videoCovered = (input: CoverInput): boolean => coverReason(input) !== null;
+
+/** Whole seconds until the opening cover lifts, at least 1. */
+export const secondsToVideo = (positionMs: number): number => Math.max(1, Math.ceil((OPENING_MS - positionMs) / 1000));

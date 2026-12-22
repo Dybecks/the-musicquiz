@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { SongArt } from './SongArt';
 
 /**
- * A button under the lock-in button that opens the songs placed wrong so far,
+ * A button below the turn that opens the songs placed wrong so far,
  * newest first, with their real year and the teams that missed them.
  */
 export function MissedSongs({ misses, players }: { misses: readonly Miss[] | undefined; players: readonly Player[] }) {
