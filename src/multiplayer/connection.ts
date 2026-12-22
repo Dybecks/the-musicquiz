@@ -309,7 +309,10 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
       peer.reconnect();
       return; // 'open' fires again and connects.
     }
-    conn?.close();
+    // Let go of the old connection first: closing it must not look like losing the new one.
+    const old = conn;
+    conn = null;
+    old?.close();
     const c = peer.connect(peerIdFor(code), { reliable: true, serialization: 'json' });
     conn = c;
     clearTimeout(openTimer);

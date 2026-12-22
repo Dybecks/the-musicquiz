@@ -17,6 +17,7 @@ export const en = {
     checkingLogin: 'Checking Spotify login…',
     defaultTeam: (n: number) => `Team ${n}`,
     defaultHost: 'Host',
+    defaultPlayer: 'Player',
     you: 'You',
   },
 
@@ -278,6 +279,21 @@ export const en = {
 
   modes: {
     title: 'Game mode',
+    groups: { basics: 'Start here', points: 'Extra points', rivals: 'Against each other', quick: 'Quick ears' },
+    /** A few words on each mode in the picker; the full rules (…Detail) show for the chosen one. */
+    short: {
+      classic: 'Place songs on your timeline',
+      shared: 'Everyone places every song',
+      bonus: 'Answer a question too',
+      decades: 'Guess the decade too',
+      betting: 'Bet on how sure you are',
+      steal: 'Take songs others miss',
+      powerups: 'Buy hints and attacks',
+      sudden: 'One miss and you’re out',
+      buzz: 'First to say artist and title',
+      intro: 'Hear only 2 seconds',
+      speed: '30 seconds per song',
+    },
     classic: 'Classic',
     classicDetail: 'Place the song on your timeline. First to the target number of cards wins.',
     bonus: 'Bonus questions',

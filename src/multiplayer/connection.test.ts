@@ -96,6 +96,16 @@ describe('a phone in a room', () => {
     expect(statuses).not.toContain('reconnecting');
   });
 
+  it('stays on the new link after an error on the old one', async () => {
+    const { peer } = await joined();
+    peer.conns[0].emit('error', new Error('glitch')); // Still open: closing it must not start another round.
+    await vi.advanceTimersByTimeAsync(1000);
+    peer.conns[1].up();
+    await vi.advanceTimersByTimeAsync(GRACE_MS * 2);
+    expect(peer.conns).toHaveLength(2);
+    expect(peer.conns[1].open).toBe(true);
+  });
+
   it('says it is reconnecting once it has been away for a while', async () => {
     const { statuses, peer } = await joined();
     peer.conns[0].drop();

@@ -25,7 +25,7 @@
  * committed), then `npm run spotify-data`. Environment variables work too.
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { BuiltInDeckId, CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS as SEARCH_GENRES } from '../src/data/searchGenres';
@@ -177,13 +177,8 @@ interface Progress {
   yearNotes?: Record<string, string>;
 }
 
-const readJson = <T,>(path: string, fallback: T): T => {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as T;
-  } catch {
-    return fallback;
-  }
-};
+/** Only a missing file gives the fallback: a broken one (say, with merge conflicts) stops the run, or it would be saved over as empty. */
+const readJson = <T,>(path: string, fallback: T): T => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback);
 
 /** A catalogue row, or a candidate (id null) that hasn't been found yet. */
 type Row = Omit<CatalogRow, 'id'> & { id: string | null };

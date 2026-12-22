@@ -1,4 +1,5 @@
 import { POWERS, asksQuestion, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { msg } from '../i18n';
 
 /**
  * Shared play: the host device (the one that plays the music) opens a room
@@ -472,6 +473,30 @@ export function majorityWantsNext(room: Room, game: GameState): boolean {
   return yes > 0 && yes >= needed;
 }
 
+/**
+ * Lobby team ids are places in the list (p1, p2…), so removing or adding a team
+ * in the middle moves the ones after it: their members move along. `before`
+ * is the list the members' ids belong to.
+ */
+export function followTeams(room: Room, before: readonly Team[], after: readonly Team[]): Room {
+  const moved = after.length - before.length;
+  if (Math.abs(moved) !== 1) return dropMissingTeams(room, after);
+  const at = before.findIndex((t, i) => t.name !== after[i]?.name);
+  if (at === -1) return room;
+  const idAfter = (id: string) => {
+    const i = before.findIndex((t) => t.id === id);
+    if (i !== -1 && i < at) return id;
+    return i === -1 || (moved < 0 && i === at) ? null : (after[i + moved]?.id ?? null);
+  };
+  return {
+    ...room,
+    members: room.members.map((m) => {
+      const teamId = m.teamId && idAfter(m.teamId);
+      return teamId === m.teamId ? m : { ...m, teamId, vote: null, answer: null, locked: false };
+    }),
+  };
+}
+
 /** Members whose team no longer exists (a team removed before the start) choose again. */
 export function dropMissingTeams(room: Room, teams: readonly Team[]): Room {
   const ids = new Set(teams.map((t) => t.id));
@@ -479,7 +504,7 @@ export function dropMissingTeams(room: Room, teams: readonly Team[]): Room {
   return { ...room, members: room.members.map((m) => (m.teamId && !ids.has(m.teamId) ? { ...m, teamId: null, vote: null, locked: false } : m)) };
 }
 
-const cleanName = (name: string) => name.trim().slice(0, 24) || 'Player';
+const cleanName = (name: unknown) => (typeof name === 'string' && name.trim().slice(0, 24)) || msg().app.defaultPlayer;
 
 /** Only well-formed songs from a phone are used. */
 export function cleanSongs(input: unknown): Song[] {

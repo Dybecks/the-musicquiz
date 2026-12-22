@@ -1,4 +1,3 @@
-import { writtenFact } from '../data/facts';
 import type { Song } from '../game/engine';
 import { getLang, type Lang } from '../i18n';
 import { findFact, type SongFact } from './wikipedia';
@@ -13,6 +12,13 @@ export type { SongFact };
  * Cached per song and language for the session. Errors (offline, rate limited) are cached as
  * "no fact" too, so a failing lookup isn't retried on every render.
  */
+/** The written facts load with the first song, not with the page. */
+const written = (song: Song, lang: Lang) =>
+  import('../data/facts').then(
+    ({ writtenFact }) => writtenFact(song, lang),
+    () => undefined,
+  );
+
 const cache = new Map<string, Promise<SongFact | null>>();
 
 export function loadFact(
@@ -23,8 +29,9 @@ export function loadFact(
   const key = `${lang}:${song.id}`;
   let hit = cache.get(key);
   if (!hit) {
-    const written = writtenFact(song, lang);
-    hit = written ? Promise.resolve({ text: written, about: 'song' as const }) : lookup(song, lang).catch(() => null);
+    hit = written(song, lang)
+      .then((text) => (text ? { text, about: 'song' as const } : lookup(song, lang)))
+      .catch(() => null);
     cache.set(key, hit);
   }
   return hit;

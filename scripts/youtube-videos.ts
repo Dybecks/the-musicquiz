@@ -35,7 +35,7 @@
  * or blocked ones are looked for anew, and the rest marked with
  * youtubeShowsTitle where it fits; this works without a key too).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS } from '../src/data/searchGenres';
@@ -82,13 +82,8 @@ interface Progress {
   none: Record<string, string>;
 }
 
-const readJson = <T,>(path: string, fallback: T): T => {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as T;
-  } catch {
-    return fallback;
-  }
-};
+/** Only a missing file gives the fallback: a broken one stops the run, or it would be saved over as empty. */
+const readJson = <T,>(path: string, fallback: T): T => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback);
 
 const songs = readJson<CatalogRow[]>(SONGS_FILE, []);
 const decks = readJson<Record<string, string[]>>(DECKS_FILE, {});

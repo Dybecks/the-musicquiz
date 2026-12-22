@@ -7,11 +7,14 @@
  *  - Other files: cache first. Vite gives built files hashed names, so a cached
  *    copy is never stale.
  */
-const CACHE = 'mq-v1';
+// Filled in by vite.config.ts: a new build gives a new worker, with its own cache.
+const BUILD = 'dev';
+const FILES = [];
+const CACHE = `mq-${BUILD}`;
 const SHELL = new URL('./', self.location).href;
 
-// Cache the page and the scripts and styles it links to, so the first visit
-// is enough to play offline later.
+// Cache the page, what it links to and the parts of the game it loads later,
+// so the first visit is enough to play offline later.
 async function cacheShell() {
   const cache = await caches.open(CACHE);
   const res = await fetch(SHELL, { cache: 'no-cache' });
@@ -20,7 +23,15 @@ async function cacheShell() {
   const files = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|webmanifest|svg|png))"/g)]
     .map((m) => new URL(m[1], SHELL).href)
     .filter((url) => url.startsWith(self.location.origin));
-  await cache.addAll([...new Set(files)]);
+  const urls = new Set([...files, ...FILES.map((f) => new URL(f, SHELL).href)]);
+  await Promise.all(
+    [...urls].map(async (url) => {
+      // Built files have hashed names: one the previous build had too isn't fetched again.
+      const had = url.includes('/assets/') ? await caches.match(url, { ignoreVary: true }) : undefined;
+      if (had) return cache.put(url, had);
+      return cache.add(url);
+    }),
+  );
 }
 
 self.addEventListener('install', (event) => {
@@ -31,7 +42,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('mq-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

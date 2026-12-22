@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, buzzIn, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, buzzIn, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -693,5 +693,24 @@ describe('where songs start', () => {
     expect(startPositionMs('random', 200_000, 0)).toBe(30_000);
     expect(startPositionMs('random', 200_000, 1)).toBe(150_000);
     expect(startPositionMs('random', 200_000, 0.5)).toBe(90_000);
+  });
+});
+
+describe('the mode picker', () => {
+  it('has every game mode in exactly one group', () => {
+    expect(MODE_GROUPS.flatMap((g) => g.modes).sort()).toEqual([...GAME_MODES].sort());
+  });
+});
+
+describe('stealing while more songs are fetched', () => {
+  it('goes ahead, since the steal is about the same song', () => {
+    const songs = [1960, 1970, 1980].map((year) => ({ id: `s${year}`, title: `S${year}`, artist: 'A', year }));
+    let g: GameState = { ...createGame({ playerNames: ['A', 'B'], targetCards: 10, songs, mode: 'steal' }), refill: {} as GameState['refill'] };
+    expect(g.deck).toHaveLength(0);
+    g = placeCurrent(g, g.current!.year < g.players[0].timeline[0].year ? 1 : 0);
+    expect(waitingForSongs(g)).toBe(true);
+    g = nextTurn(g);
+    expect(g.stealing).toBe(true);
+    expect(g.phase).toBe('guessing');
   });
 });

@@ -72,6 +72,18 @@ const JUMP_RETRY_MS = 2_000;
 const JUMP_SETTLE_MS = 700;
 const JUMP_SLACK_MS = 4_000;
 
+/** False once the game was left: an answer that comes after that must not bring the game back. */
+function useAlive() {
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  return alive;
+}
+
 /**
  * Keeps the deck topped up for lists that are fetched a few songs at a
  * time (playlists): when it runs low, one more batch (one request) is
@@ -81,6 +93,7 @@ function useRefill(state: GameState, onChange: (s: GameState) => void): string |
   const latest = useRef(state);
   latest.current = state;
   const busy = useRef(false);
+  const alive = useAlive();
   const [note, setNote] = useState<string | null>(null);
   const plan = state.refill as RefillPlan | undefined;
   const low = !!plan && state.phase !== 'finished' && state.deck.length <= REFILL_AT;
@@ -89,8 +102,9 @@ function useRefill(state: GameState, onChange: (s: GameState) => void): string |
     if (!low || !plan || busy.current) return;
     busy.current = true;
     fetchBatch(plan)
-      .then(({ songs, plan: next }) => onChange(addSongs(latest.current, songs, next ?? undefined)))
+      .then(({ songs, plan: next }) => alive.current && onChange(addSongs(latest.current, songs, next ?? undefined)))
       .catch((e) => {
+        if (!alive.current) return;
         setNote(msg().game.refillFailed(message(e)));
         onChange({ ...latest.current, refill: undefined });
       })
@@ -116,6 +130,7 @@ const YEAR_CHECK_AHEAD = 2;
 function useYearCheck(state: GameState, onChange: (s: GameState) => void): void {
   const latest = useRef(state);
   latest.current = state;
+  const alive = useAlive();
   const checked = useRef(new Set<string>());
   const songs = [state.current, ...state.deck.slice(0, YEAR_CHECK_AHEAD)];
   const key = songs.map((s) => s?.id ?? '').join('|');
@@ -126,7 +141,7 @@ function useYearCheck(state: GameState, onChange: (s: GameState) => void): void 
       checked.current.add(song.id);
       betterYear(song)
         .then((year) => {
-          if (year === null) return;
+          if (year === null || !alive.current) return;
           const next = correctYear(latest.current, song.id, year);
           if (next !== latest.current) onChange(next);
         })
@@ -540,6 +555,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   );
 
   const skip = () => {
+    // The next song is still being fetched: this one plays on.
+    if (waitingForSongs(state)) return;
     void playback?.stop();
     setPlaying(false);
     setSelectedSlot(null);
