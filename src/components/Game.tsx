@@ -585,7 +585,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   );
 
   return (
-    <main className={tv ? 'game tv' : 'game'}>
+    <main className={tv ? 'game tv' : videoMode ? 'game videos' : 'game'}>
       <Scoreboard state={state} />
 
       {videoMode && (
