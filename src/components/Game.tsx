@@ -664,7 +664,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
 
       {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
       {videoMode && (
-        <section className={`tv-stage ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''}`}>
+        <section className={`tv-stage ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''} ${!video && (songStatus === 'ready' || !state.current?.youtubeId) ? 'no-video' : ''}`}>
           <div className="tv-screen">
             {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
             <div ref={videoHost} className={`tv-video ${video ? '' : 'off'}`} />
