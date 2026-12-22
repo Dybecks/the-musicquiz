@@ -8,7 +8,8 @@
  *    is found by its Spotify id (P2207), or by its title and performer.
  * 2. YouTube search for the rest. A key gets 100 searches a day, so 95 songs
  *    a run. Songs in the ready-made decks go first, starting with the deck
- *    that has the smallest share of videos. YouTube's day starts at midnight
+ *    that has the smallest share of videos, and then the best-known songs
+ *    (scripts/song-fame.json, from `npm run song-fame`). YouTube's day starts at midnight
  *    Pacific time (9:00 in Sweden).
  * 3. Every video is checked before it's kept (1 unit per 50 videos): public,
  *    allowed on other sites, not age-restricted, shown in Sweden, and
@@ -61,6 +62,7 @@ try {
 const SONGS_FILE = file('../src/data/catalog/songs.json');
 const DECKS_FILE = file('../src/data/catalog/decks.json');
 const PROGRESS_FILE = file('./youtube-progress.json');
+const FAME_FILE = file('./song-fame.json');
 
 const KEY = process.env.YOUTUBE_API_KEY || '';
 /** Searches a run may do; YouTube gives a Google Cloud project 100 a day, apart from its units for everything else. */
@@ -299,9 +301,11 @@ async function main(): Promise<void> {
   const order = new Map<string, number>();
   for (const id of Object.values(decks).sort((a, b) => share(a) - share(b)).flat()) if (!order.has(id)) order.set(id, order.size);
   const place = (s: CatalogRow) => order.get(s.id) ?? Infinity;
+  // Then the best-known songs: those with articles in the most Wikipedia languages.
+  const fame = readJson<Record<string, number>>(FAME_FILE, {});
   const todo = songs
     .filter((s) => s.id && !videos[s.id] && (!GENRE || s.genres.includes(GENRE)))
-    .sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)));
+    .sort((a, b) => (place(a) === place(b) ? (fame[b.id] ?? 0) - (fame[a.id] ?? 0) : place(a) - place(b)));
   try {
     if (process.env.RECHECK) await recheck();
     await fromWikidata(todo);

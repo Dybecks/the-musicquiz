@@ -98,7 +98,9 @@ Catalogue songs get their YouTube music video ahead of time, saved with the song
    Spotify id or by its title and performer.
 2. **YouTube search** for the rest. YouTube gives a Google Cloud project 100 free searches a day, so a run
    does 95 songs and stops by itself (`MAX_SEARCHES=…` lowers that). Songs in the ready-made decks go
-   first, starting with the deck that has the smallest share of videos. YouTube's day starts at 9:00 Swedish time; the next run carries on where this one stopped.
+   first, starting with the deck that has the smallest share of videos, and then the best-known songs: those with
+   articles in the most Wikipedia languages (`scripts/song-fame.json`; run `npm run song-fame` after adding
+   songs, free and without a key). YouTube's day starts at 9:00 Swedish time; the next run carries on where this one stopped.
 3. **Every video is checked** (1 unit per 50 videos): public, allowed on other sites, not age-restricted,
    shown in Sweden and 1–15 minutes long. The title and channel must name the song and the artist, and
    live versions, covers, remixes and karaoke are left out. The official video wins, then other uploads
