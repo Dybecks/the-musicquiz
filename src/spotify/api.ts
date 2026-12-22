@@ -156,7 +156,19 @@ export async function spotifyGet<T>(path: string): Promise<T> {
 export interface SpotifyProfile {
   id: string;
   display_name: string;
-  product: 'premium' | 'free' | 'open' | string;
+  /** Missing since February 2026: Spotify no longer tells Development Mode apps. */
+  product?: 'premium' | 'free' | 'open' | string;
+}
+
+/**
+ * Whether the account can play whole songs in the browser: 'unknown' when
+ * Spotify doesn't say. Then Spotify's player is tried, and it refuses an
+ * account without Premium (PremiumNeededError in playback.ts).
+ */
+export function premiumStatus(profile: SpotifyProfile | null): 'yes' | 'no' | 'unknown' {
+  if (!profile) return 'no';
+  if (!profile.product) return 'unknown';
+  return profile.product === 'premium' ? 'yes' : 'no';
 }
 
 export async function getProfile(): Promise<SpotifyProfile> {

@@ -18,7 +18,7 @@ vi.mock('./api', async (original) => ({
     requests.push(path);
     const offset = Number(new URLSearchParams(path.split('?')[1]).get('offset'));
     const items = [];
-    for (let n = offset; n < Math.min(offset + 50, SIZE); n++) items.push({ track: track(n) });
+    for (let n = offset; n < Math.min(offset + 50, SIZE); n++) items.push({ item: track(n) });
     return { items };
   },
 }));
@@ -34,6 +34,7 @@ describe('songs from playlists', () => {
     expect(songs).toHaveLength(12);
     // All four pages were read into the pool before any song was picked.
     expect(requests).toHaveLength(4);
+    expect(requests.every((r) => r.startsWith('/playlists/pl/items?'))).toBe(true);
     const pages = new Set(songs.map((s) => Math.floor(numberOf(s.id) / 50)));
     expect(pages.size).toBeGreaterThan(1);
     expect(plan?.pool).toHaveLength(SIZE - 12);

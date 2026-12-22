@@ -265,10 +265,11 @@ songs Spotify doesn't have under their title and artist were taken out of the de
 
 Setup asks one thing per screen, in three steps:
 
-1. **Sound:** how the music plays: **log in with Spotify**, **play without login**, or **play from
+1. **Sound:** how the music plays: **log in with Spotify**, **play without an account**, or **play from
    YouTube**. Choosing the login sends you to Spotify right away (with permission to read your
    playlists), and you come back to step 2. With a Premium login the music plays right here in the
-   browser, otherwise through the hidden Spotify player.
+   browser, otherwise through the hidden Spotify player. Spotify no longer tells the game whether an
+   account has Premium, so the game tries the browser player first and switches if Spotify refuses.
 2. **Music:** **Ready-made lists** or **Make your own**. (With YouTube: paste a playlist link and check
    the years.)
    - **Ready-made lists:** tick one or more of the decks above. No Spotify requests.
