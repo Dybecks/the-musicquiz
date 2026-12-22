@@ -1,7 +1,7 @@
 /**
  * Music videos on the game screen: a song with a music video plays as the
  * video (with its own sound), and any other song with the usual player, so
- * nothing is skipped. See "Music videos" in README.md.
+ * nothing is skipped. See "The TV screen" in README.md.
  */
 import type { Song } from '../game/engine';
 import { SongNotFoundError, type Playback, type PlaybackKind } from '../spotify/playback';

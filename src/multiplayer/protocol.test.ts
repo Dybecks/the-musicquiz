@@ -16,6 +16,7 @@ import {
   teamRename,
   cleanSongs,
   dropMissingTeams,
+  followTeams,
   lobbyTeams,
   clearVotes,
   gameView,
@@ -444,5 +445,28 @@ describe('playing the music on a phone too', () => {
     expect(spotifyIdOf('spotify:track:5kI61e8YOAxhQO7UBKQ0CW')).toBe('5kI61e8YOAxhQO7UBKQ0CW');
     expect(spotifyIdOf('spotify:album:5kI61e8YOAxhQO7UBKQ0CW')).toBeNull();
     expect(spotifyIdOf(null)).toBeNull();
+  });
+});
+
+describe('teams changed in the lobby', () => {
+  const lobby = (names: string[]) => lobbyTeams(names);
+  const member = (id: string, teamId: string | null) => ({ id, name: id, teamId, connected: true, vote: null, locked: false });
+  const room = { code: 'ABCD', members: [member('a', 'p1'), member('b', 'p2'), member('c', 'p3')] };
+  const teamIds = (r: typeof room) => r.members.map((m) => m.teamId);
+
+  it('keeps everyone in their own team when one before it is removed', () => {
+    expect(teamIds(followTeams(room, lobby(['Red', 'Blue', 'Green']), lobby(['Blue', 'Green'])) as typeof room)).toEqual([null, 'p1', 'p2']);
+    expect(teamIds(followTeams(room, lobby(['Red', 'Blue', 'Green']), lobby(['Red', 'Blue'])) as typeof room)).toEqual(['p1', 'p2', null]);
+  });
+  it('leaves the teams alone when one is renamed or added last', () => {
+    expect(followTeams(room, lobby(['Red', 'Blue', 'Green']), lobby(['Red', 'Navy', 'Green']))).toBe(room);
+    expect(teamIds(followTeams(room, lobby(['Red', 'Blue', 'Green']), lobby(['Red', 'Blue', 'Green', 'Pink'])) as typeof room)).toEqual(['p1', 'p2', 'p3']);
+  });
+});
+
+describe('a phone without a proper name', () => {
+  it('still joins, as "Player"', () => {
+    const bad = { type: 'hello', memberId: 'x' } as unknown as Parameters<typeof applyMessage>[3];
+    expect(applyMessage({ code: 'ABCD', members: [] }, null, 'x', bad).members[0].name).toBe('Player');
   });
 });

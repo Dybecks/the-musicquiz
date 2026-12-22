@@ -15,6 +15,7 @@ export const sv: Messages = {
     checkingLogin: 'Kollar Spotify-inloggningen…',
     defaultTeam: (n) => `Lag ${n}`,
     defaultHost: 'Värd',
+    defaultPlayer: 'Spelare',
     you: 'Du',
   },
 
@@ -271,6 +272,20 @@ export const sv: Messages = {
 
   modes: {
     title: 'Spelläge',
+    groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron' },
+    short: {
+      classic: 'Placera låtar på er tidslinje',
+      shared: 'Alla placerar varje låt',
+      bonus: 'Svara på en fråga också',
+      decades: 'Gissa årtiondet också',
+      betting: 'Satsa på hur säkra ni är',
+      steal: 'Ta låtar som andra missar',
+      powerups: 'Köp ledtrådar och attacker',
+      sudden: 'Ett fel och ni är ute',
+      buzz: 'Först att säga artist och titel',
+      intro: 'Hör bara 2 sekunder',
+      speed: '30 sekunder per låt',
+    },
     classic: 'Classic',
     classicDetail: 'Placera låten på din tidslinje. Först till målet av kort vinner.',
     bonus: 'Bonusfrågor',

@@ -13,7 +13,7 @@ import {
   cleanSongs,
   clearVotes,
   countSongs,
-  dropMissingTeams,
+  followTeams,
   isKicked,
   kickMember,
   KICKED_REASON,
@@ -246,9 +246,12 @@ export function useHostRoom(
     else localStorage.removeItem(ROOM_KEY);
   }, [room]);
 
-  // A team removed in setup: its members choose again.
+  // A team removed in setup: its members choose again, and the others keep their team.
+  const lastTeams = useRef(teams);
   useEffect(() => {
-    setRoom((r) => (r ? dropMissingTeams(r, teams) : r));
+    const before = lastTeams.current;
+    lastTeams.current = teams;
+    setRoom((r) => (r ? followTeams(r, before, teams) : r));
   }, [teams]);
 
   // A new song, turn or game: everyone votes afresh.
@@ -272,13 +275,14 @@ export function useHostRoom(
 
   const decision: Decision = room && game ? teamDecision(room, game) : { kind: 'none' };
 
-  // The whole team locked in: that's the guess.
+  // The whole team locked in: that's the guess. Only when the decision changes, not when the
+  // turn does: votes from before a second try (power-up 'retry') must not be placed again.
   const placeSlot = decision.kind === 'place' ? decision.slot : null;
   const placeAnswer = decision.kind === 'place' ? decision.answer : null;
   useEffect(() => {
     if (placeSlot === null) return;
     setGame((g) => (g && g.phase === 'guessing' ? placeCurrent(g, placeSlot, placeAnswer) : g));
-  }, [placeSlot, placeAnswer, turnKey, setGame]);
+  }, [placeSlot, placeAnswer, setGame]);
 
   // Every change goes to every phone right away.
   useEffect(() => {

@@ -1,6 +1,5 @@
 import type { Song } from '../game/engine';
 import { getLang } from '../i18n';
-import { catalogYear } from '../spotify/listening';
 import { loadFact } from './index';
 import { statedYear } from './wikipedia';
 
@@ -19,6 +18,7 @@ import { statedYear } from './wikipedia';
  */
 export async function betterYear(song: Song, load: typeof loadFact = loadFact): Promise<number | null> {
   if (!song.id.startsWith('sp:') && !song.id.startsWith('yt:')) return null;
+  const { catalogYear } = await import('../data/catalogYears');
   if (catalogYear(song.spotifyId ?? '', song.title, song.artist) !== undefined) return null;
   const fact = await load(song);
   if (!fact) return null;

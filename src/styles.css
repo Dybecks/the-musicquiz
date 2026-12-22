@@ -100,6 +100,15 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .mode.selected { border-color: var(--accent); background: #35284f; }
 .spotify-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--panel-2); }
 
+/* Game modes by kind: small tiles, with the chosen mode's rules under its group. */
+.mode-picker { display: grid; gap: 14px; }
+.mode-group h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 700; color: var(--accent-2); }
+.mode-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.mode-tile { align-content: start; gap: 2px; padding: 10px 12px; }
+.mode-tile > span { font-size: 0.82rem; line-height: 1.3; }
+.mode-rules { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 10px 10px 0; font-size: 0.92rem; }
+.start-detail { margin: 0; }
+
 /* Scoreboard */
 .scoreboard { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 14px; overflow-x: auto; }
 .scoreboard li { flex: 1 0 auto; min-width: 90px; background: var(--panel); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; border: 2px solid transparent; }
@@ -643,6 +652,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .setup.flow.players-step { max-width: 1500px; }
   .setup.flow .choices, .setup.flow .mode-options { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .setup.flow .mode { align-content: start; }
+  .mode-picker { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .mode-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .players-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .players-step > * { grid-column: 1 / -1; }
   .players-step > .players { grid-column: 1; }

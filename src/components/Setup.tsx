@@ -3,12 +3,11 @@ import { GAME_MODES, SONG_STARTS, usesStars, type GameMode, type Song, type Song
 import { onSpotifyWait, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
 import { BUILT_IN_CLIENT_ID, getClientIdOverride, hasScopes, redirectUri, setClientId } from '../spotify/auth';
 import type { PlaybackKind } from '../spotify/playback';
-import { DECKS, chooseSongs, deckSongs, normalizeDecks, parseSavedDecks, playableSongs, type DeckId } from '../data/decks';
+import { DECKS, chooseSongs, deckSongs, genreSongs, normalizeDecks, parseSavedDecks, playableSongs, type DeckId } from '../data/decks';
 import {
   MAX_GENRES,
   PLAYLIST_SCOPES,
   SEARCH_GENRES,
-  genreSongs,
   newPlaylistPlan,
   startList,
   type RefillPlan,
@@ -23,7 +22,10 @@ import { BUILT_IN_YOUTUBE_KEY, fetchPlaylist, getYouTubeKeyOverride, playlistIdF
 import { candidateSongs, findYears, toCandidates, type YouTubeCandidate } from '../youtube/years';
 import { locale, msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { Choice } from './Choice';
+import { ModePicker } from './ModePicker';
 import { PasteLinks } from './PasteLinks';
+import { TARGET_KEY, savedTarget } from './StartPage';
 
 export interface SetupValues {
   players: string[];
@@ -49,8 +51,8 @@ interface Props {
   onLogout: () => void;
   onPersonalChange: (deck: PersonalDeck | null) => void;
   onStart: (values: SetupValues) => void;
-  /** Join a game someone else is hosting, with its code. */
-  onJoin: () => void;
+  /** Back to the first page (host or join). */
+  onBack: () => void;
   /** The players or teams, which phones can rename before the start. */
   players: string[];
   /** The players or teams as they are typed, so phones can pick a team before the start. */
@@ -65,10 +67,9 @@ interface Props {
 type Account = 'login' | 'guest' | 'youtube';
 /** Where the songs come from. */
 type Source = 'ready' | 'own';
-type Step = 'start' | 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'links' | 'youtube' | 'ytreview' | 'building' | 'players';
+type Step = 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'links' | 'youtube' | 'ytreview' | 'building' | 'players';
 
 const PLAYERS_KEY = 'mq.players';
-const TARGET_KEY = 'mq.target';
 const GAME_MODE_KEY = 'mq.gameMode';
 const SONG_START_KEY = 'mq.songStart';
 const DECK_KEY = 'mq.deck';
@@ -118,9 +119,9 @@ export function Setup(props: Props) {
   const { profile, authMessage, personal, onLogout } = props;
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
-  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'start'));
+  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'account'));
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
-  const [target, setTarget] = useState<number>(() => Number(localStorage.getItem(TARGET_KEY)) || 10);
+  const [target, setTarget] = useState<number>(savedTarget);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
   const [songStart, setSongStart] = useState<SongStart>(() => loadJson<SongStart>(SONG_START_KEY, 'beginning', (v) => SONG_STARTS.includes(v as SongStart)));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
@@ -474,26 +475,6 @@ export function Setup(props: Props) {
     clientIdInput
   );
 
-  // ---- First page: host or join ----
-
-  if (step === 'start') {
-    return (
-      <main className="setup flow">
-        <section className="panel intro">
-          <h1>{ts.introTitle}</h1>
-          <p>
-            <Rich text={ts.intro(target)} />
-          </p>
-        </section>
-        <h2 className="screen-title">{ts.hostOrJoin}</h2>
-        <div className="choices">
-          <Choice icon="📺" title={ts.hostTitle} detail={ts.hostDetail} onSelect={() => go('account')} />
-          <Choice icon="📱" title={ts.joinTitle} detail={ts.joinDetail} onSelect={props.onJoin} />
-        </div>
-      </main>
-    );
-  }
-
   // ---- Step 1: Spotify ----
 
   if (step === 'account') {
@@ -501,7 +482,11 @@ export function Setup(props: Props) {
     return (
       <main className="setup flow">
         {stepBar}
-        {back('start')}
+        <p>
+          <button className="link" onClick={props.onBack}>
+            ← {ts.back}
+          </button>
+        </p>
         <section className="panel">
           <h2>{ts.loginQuestion}</h2>
           <div className="mode-options" role="radiogroup" aria-label={ts.loginQuestion}>
@@ -946,6 +931,11 @@ export function Setup(props: Props) {
 
   // ---- Step 3: Players & play ----
 
+  const starts: Record<SongStart, { name: string; detail: string }> = {
+    beginning: { name: t.modes.startBeginning, detail: t.modes.startBeginningDetail },
+    middle: { name: t.modes.startMiddle, detail: t.modes.startMiddleDetail },
+    random: { name: t.modes.startRandom, detail: t.modes.startRandomDetail },
+  };
   const summary = summarize(songs);
   const what =
     ownSource
@@ -980,27 +970,18 @@ export function Setup(props: Props) {
 
       <section className="panel">
         <h2>{t.modes.title}</h2>
-        <div className="mode-options" role="radiogroup" aria-label={t.modes.title}>
-          <ModeOption value="classic" current={gameMode} onSelect={setGameMode} title={t.modes.classic} detail={t.modes.classicDetail} />
-          <ModeOption value="bonus" current={gameMode} onSelect={setGameMode} title={`⭐ ${t.modes.bonus}`} detail={t.modes.bonusDetail} />
-          <ModeOption value="steal" current={gameMode} onSelect={setGameMode} title={`🕵️ ${t.modes.steal}`} detail={t.modes.stealDetail} />
-          <ModeOption value="powerups" current={gameMode} onSelect={setGameMode} title={`🪙 ${t.modes.powerups}`} detail={t.modes.powerupsDetail} />
-          <ModeOption value="sudden" current={gameMode} onSelect={setGameMode} title={`💀 ${t.modes.sudden}`} detail={t.modes.suddenDetail} />
-          <ModeOption value="decades" current={gameMode} onSelect={setGameMode} title={`📅 ${t.modes.decades}`} detail={t.modes.decadesDetail} />
-          <ModeOption value="betting" current={gameMode} onSelect={setGameMode} title={`🎲 ${t.modes.betting}`} detail={t.modes.bettingDetail} />
-          <ModeOption value="speed" current={gameMode} onSelect={setGameMode} title={`⚡ ${t.modes.speed}`} detail={t.modes.speedDetail} />
-          <ModeOption value="intro" current={gameMode} onSelect={setGameMode} title={`🎧 ${t.modes.intro}`} detail={t.modes.introDetail} />
-          <ModeOption value="shared" current={gameMode} onSelect={setGameMode} title={`🎶 ${t.modes.shared}`} detail={t.modes.sharedDetail} />
-          <ModeOption value="buzz" current={gameMode} onSelect={setGameMode} title={`🔔 ${t.modes.buzz}`} detail={t.modes.buzzDetail} />
-        </div>
+        <ModePicker mode={gameMode} onSelect={setGameMode} />
         {gameMode !== 'intro' && (
           <>
             <h3 className="start-title">{t.modes.startTitle}</h3>
-            <div className="mode-options" role="radiogroup" aria-label={t.modes.startTitle}>
-              <ModeOption value="beginning" current={songStart} onSelect={setSongStart} title={`⏮️ ${t.modes.startBeginning}`} detail={t.modes.startBeginningDetail} />
-              <ModeOption value="middle" current={songStart} onSelect={setSongStart} title={`⏯️ ${t.modes.startMiddle}`} detail={t.modes.startMiddleDetail} />
-              <ModeOption value="random" current={songStart} onSelect={setSongStart} title={`🎲 ${t.modes.startRandom}`} detail={t.modes.startRandomDetail} />
+            <div className="chips" role="radiogroup" aria-label={t.modes.startTitle}>
+              {SONG_STARTS.map((start) => (
+                <button key={start} role="radio" aria-checked={start === songStart} className={`chip ${start === songStart ? 'selected' : ''}`} onClick={() => setSongStart(start)}>
+                  {starts[start].name}
+                </button>
+              ))}
             </div>
+            <p className="hint start-detail">{starts[songStart].detail}</p>
           </>
         )}
       </section>
@@ -1063,34 +1044,6 @@ function ModeOption<T extends string>(props: { value: T; current: T | null; onSe
     <button role="radio" aria-checked={selected} className={`mode ${selected ? 'selected' : ''}`} onClick={() => props.onSelect(props.value)}>
       <strong>{props.title}</strong>
       <span>{props.detail}</span>
-    </button>
-  );
-}
-
-function Choice(props: {
-  icon: string;
-  title: string;
-  detail: string;
-  tag?: string;
-  tagKind?: 'ok' | 'warn';
-  selected?: boolean;
-  disabled?: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      role={props.selected === undefined ? undefined : 'radio'}
-      aria-checked={props.selected}
-      className={`choice ${props.selected ? 'selected' : ''}`}
-      disabled={props.disabled}
-      onClick={props.onSelect}
-    >
-      <span className="choice-icon" aria-hidden="true">
-        {props.icon}
-      </span>
-      <strong>{props.title}</strong>
-      <span>{props.detail}</span>
-      {props.tag && <small className={`tag ${props.tagKind ?? 'ok'}`}>{props.tag}</small>}
     </button>
   );
 }

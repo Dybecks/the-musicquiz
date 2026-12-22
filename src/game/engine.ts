@@ -60,6 +60,14 @@ export interface Player {
 export type GameMode = 'classic' | 'bonus' | 'steal' | 'powerups' | 'sudden' | 'decades' | 'betting' | 'speed' | 'intro' | 'shared' | 'buzz';
 export const GAME_MODES: GameMode[] = ['classic', 'bonus', 'steal', 'powerups', 'sudden', 'decades', 'betting', 'speed', 'intro', 'shared', 'buzz'];
 
+/** The modes by kind, in the order the host sees them. Every mode is in one group. */
+export const MODE_GROUPS: { id: 'basics' | 'points' | 'rivals' | 'quick'; modes: GameMode[] }[] = [
+  { id: 'basics', modes: ['classic', 'shared'] },
+  { id: 'points', modes: ['bonus', 'decades', 'betting'] },
+  { id: 'rivals', modes: ['steal', 'powerups', 'sudden'] },
+  { id: 'quick', modes: ['buzz', 'intro', 'speed'] },
+];
+
 /** Modes with a multiple-choice question while the song plays. */
 export const asksQuestion = (mode: GameMode) => mode === 'bonus' || mode === 'decades';
 /** Where in each song playback starts: at the beginning, around the middle, or at a random spot. */
@@ -690,8 +698,6 @@ export function correctYear(state: GameState, songId: string, year: number): Gam
 export function nextTurn(state: GameState): GameState {
   if (state.phase !== 'revealed') return state;
   if (state.winnerIds.length > 0) return { ...state, phase: 'finished', current: null, question: null };
-  // More songs are on the way: wait for them rather than end the game.
-  if (waitingForSongs(state)) return state;
   const steal = state.lastGuess?.stealNext;
   if (steal) {
     // The same song, for the next team to steal.
@@ -706,6 +712,8 @@ export function nextTurn(state: GameState): GameState {
       ...FRESH_TURN,
     };
   }
+  // More songs are on the way: wait for them rather than end the game.
+  if (waitingForSongs(state)) return state;
   // After a steal the stealing team plays its own turn.
   return drawFor(state, !state.stealing);
 }

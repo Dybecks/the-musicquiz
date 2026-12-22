@@ -1,6 +1,6 @@
 /**
  * The host's own song lists. "By genre" picks from the game's own song
- * catalogue (no Spotify requests at all); "From my playlists" reads the
+ * catalogue (genreSongs in src/data/decks.ts); "From my playlists" reads the
  * playlists the host picks (one request lists them all). The result is kept
  * in this browser only.
  */
@@ -8,13 +8,11 @@ import { shuffle, type Rng, type Song } from '../game/engine';
 import { RateLimitError, spotifyGet, SpotifyError } from './api';
 import { msg } from '../i18n';
 import { SEARCH_GENRE_DEFS } from '../data/searchGenres';
-import { CATALOG, catalogSong, catalogSongs } from '../data/catalog';
 import {
   cleanTitle,
   earliestYear,
   needsYearCheck,
   releaseYear,
-  songKey,
   trackToSong,
   uniqueTracks,
   withContributor,
@@ -200,25 +198,12 @@ const slim = (t: PoolTrack): PoolTrack => ({
   album: { name: t.album.name, album_type: t.album.album_type, release_date: t.album.release_date },
 });
 
-/** Original years of catalogue songs, by title and artist: known without a search. */
-let catalogYears: Map<string, number> | null = null;
-/**
- * Keyed by title and first artist on both sides: the catalogue writes
- * "Marvin Gaye & Tammi Terrell" where Spotify lists two artists.
- */
-export function catalogYear(id: string, title: string, artist: string): number | undefined {
-  if (!catalogYears) {
-    catalogYears = new Map();
-    for (const s of CATALOG) {
-      const key = songKey(s.title, s.artist);
-      catalogYears.set(key, Math.min(s.year, catalogYears.get(key) ?? Infinity));
-    }
-  }
-  return catalogSong(id)?.year ?? catalogYears.get(songKey(title, artist));
-}
+/** The catalogue is big, so it is only loaded when songs are dated (see "What loads when" in README.md). */
+const loadCatalog = () => import('../data/catalogYears');
+type CatalogYear = Awaited<ReturnType<typeof loadCatalog>>['catalogYear'];
 
 /** The track's year without a search; undefined when it needs one, null when it has none. */
-function yearWithoutSearch(t: PoolTrack, yearCache: Record<string, number | null>): number | null | undefined {
+function yearWithoutSearch(t: PoolTrack, yearCache: Record<string, number | null>, catalogYear: CatalogYear): number | null | undefined {
   if (t.id in yearCache) return yearCache[t.id];
   const known = catalogYear(t.id, t.name, t.artists[0]?.name ?? '');
   if (known != null) return known;
@@ -261,11 +246,12 @@ export async function dealFromPool(
   yearChecks = YEAR_CHECKS_PER_BATCH,
   rng: Rng = Math.random,
 ): Promise<{ songs: Song[]; rest: PoolTrack[] }> {
+  const { catalogYear } = await loadCatalog();
   const dated: { t: PoolTrack; year: number }[] = [];
   const rest: PoolTrack[] = [];
   const unknown: PoolTrack[] = [];
   for (const t of shuffle(pool, rng)) {
-    const year = yearWithoutSearch(t, yearCache);
+    const year = yearWithoutSearch(t, yearCache, catalogYear);
     if (year === undefined) unknown.push(t);
     else if (year !== null) dated.push({ t, year });
   }
@@ -346,17 +332,6 @@ async function playlistBatch(plan: RefillPlan, want: number, yearChecks: number,
   return { songs, plan: done ? null : next };
 }
 
-// ---- By genre ----
-
-/**
- * A genre list: every song in the game's catalogue (src/data/catalog) tagged
- * with one of the genres, from those years. They all have a Spotify id, so
- * building the list and playing it costs no Spotify requests.
- */
-export function genreSongs(genreIds: readonly string[], from: number, to: number): Song[] {
-  return mergeById(catalogSongs(genreIds, Math.min(from, to), Math.max(from, to)));
-}
-
 // ---- From playlists ----
 
 export function newPlaylistPlan(playlists: readonly PlaylistSummary[]): RefillPlan {
@@ -385,6 +360,7 @@ export async function songsFromLinks(
   canAsk: boolean,
   onProgress: (p: BuildProgress) => void = () => {},
 ): Promise<LinkedSongs> {
+  const { catalogSong, catalogYear } = await loadCatalog();
   const songs: Song[] = [];
   const unknown: string[] = [];
   for (const id of ids) {
@@ -414,7 +390,7 @@ export async function songsFromLinks(
     }
     const [t] = uniqueTracks([track]);
     let year: number | null = null;
-    const known = t ? yearWithoutSearch(t, yearCache) : null;
+    const known = t ? yearWithoutSearch(t, yearCache, catalogYear) : null;
     if (known !== undefined) year = known;
     else if (t) {
       // A reissue's own album year is the wrong answer, so every one is searched.
@@ -468,7 +444,7 @@ export async function startList(
   return { songs, plan: next, note: null };
 }
 
-function mergeById(songs: Song[]): Song[] {
+export function mergeById(songs: Song[]): Song[] {
   const seen = new Set<string>();
   return songs.filter((s) => {
     const key = `${s.title.toLowerCase()}|${s.artist.toLowerCase()}`;

@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { createGame, type GameState } from './game/engine';
 import { getProfile, RateLimitError, type SpotifyProfile } from './spotify/api';
 import { handleRedirect, isLoggedIn, login, logout, takeAfterLogin } from './spotify/auth';
 import { loadPersonalDeck } from './spotify/listening';
 import type { PersonalDeck } from './spotify/personalDeck';
 import type { PlaybackKind } from './spotify/playback';
-import { Setup, type SetupValues } from './components/Setup';
+import type { SetupValues } from './components/Setup';
+import { StartPage } from './components/StartPage';
 import { Game } from './components/Game';
 import { Remote, savedRemote } from './components/Remote';
 import { isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
@@ -15,6 +16,32 @@ import { RoomCode } from './components/RoomCode';
 import { mergeSongs } from './spotify/personalDeck';
 import { msg, useT } from './i18n';
 import { LanguagePicker } from './i18n/LanguagePicker';
+
+/**
+ * The setup screens bring the whole song catalogue, so they load after the
+ * first page (see "What loads when" in README.md). A page left open while a
+ * new version was published can't find its own files any more: reload once.
+ */
+const RELOADED_KEY = 'mq.reloaded';
+const Setup = lazy(() =>
+  import('./components/Setup').then(
+    (m) => {
+      sessionStorage.removeItem(RELOADED_KEY);
+      return { default: m.Setup };
+    },
+    (e) => {
+      if (sessionStorage.getItem(RELOADED_KEY)) throw e;
+      sessionStorage.setItem(RELOADED_KEY, '1');
+      window.location.reload();
+      return new Promise<never>(() => {});
+    },
+  ),
+);
+/** Fetched ahead for a host, so the next screens and the first fun fact are there when needed. */
+const loadAhead = () => {
+  void import('./components/Setup').catch(() => {});
+  void import('./data/facts').catch(() => {});
+};
 
 const GAME_KEY = 'mq.game';
 const MODE_KEY = 'mq.mode';
@@ -50,6 +77,12 @@ function finishLogin() {
   return startup;
 }
 
+/** The page was opened by Spotify's login: carry on with setup rather than show the first page. */
+const returningFromSpotify = () => {
+  const params = new URLSearchParams(window.location.search);
+  return params.has('state') && (params.has('code') || params.has('error'));
+};
+
 /** A `?join=CODE` link opens the join screen; the parameter is then removed from the address. */
 function codeFromLink(): string | null {
   const params = new URLSearchParams(window.location.search);
@@ -77,6 +110,7 @@ export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [personal, setPersonal] = useState<PersonalDeck | null>(loadPersonalDeck);
   const [returnedFromLogin, setReturnedFromLogin] = useState(false);
+  const [hosting, setHosting] = useState(returningFromSpotify);
   // The teams typed in setup, so phones can join a team before the game starts.
   const [teamNames, setTeamNames] = useState<string[]>(() => loadJson<string[]>('mq.players') ?? [msg().app.defaultTeam(1), msg().app.defaultTeam(2)]);
   const lobby = useMemo(() => lobbyTeams(teamNames), [teamNames]);
@@ -126,6 +160,10 @@ export function App() {
   }, [refreshProfile]);
 
   useEffect(() => {
+    if (!remote) loadAhead();
+  }, [remote]);
+
+  useEffect(() => {
     if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
     else localStorage.removeItem(GAME_KEY);
   }, [game]);
@@ -164,33 +202,46 @@ export function App() {
             setMode(m);
           }}
           onChange={setGame}
-          onQuit={() => setGame(null)}
+          onQuit={() => {
+            setHosting(false);
+            setGame(null);
+          }}
           host={host}
         />
+      ) : !hosting ? (
+        <StartPage onHost={() => setHosting(true)} onJoin={() => setRemote({})} />
       ) : !authChecked ? (
         <p className="hint center">{t.app.checkingLogin}</p>
       ) : (
-        <Setup
-          profile={profile}
-          authMessage={authMessage}
-          personal={personal}
-          returnedFromLogin={returnedFromLogin}
-          onReturnHandled={() => setReturnedFromLogin(false)}
-          onLogin={(extraScopes) =>
-            login({ extraScopes, afterLogin: 'music' }).catch((e) => setAuthMessage(e instanceof Error ? e.message : String(e)))
+        <Suspense
+          fallback={
+            <p className="hint center" role="status">
+              {t.setup.loading}
+            </p>
           }
-          onPersonalChange={setPersonal}
-          onLogout={() => {
-            logout();
-            setProfile(null);
-          }}
-          onStart={start}
-          onJoin={() => setRemote({})}
-          players={teamNames}
-          onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}
-          invite={<SharePanel host={host} lobby />}
-          onPlayersStep={setOnPlayersStep}
-        />
+        >
+          <Setup
+            profile={profile}
+            authMessage={authMessage}
+            personal={personal}
+            returnedFromLogin={returnedFromLogin}
+            onReturnHandled={() => setReturnedFromLogin(false)}
+            onLogin={(extraScopes) =>
+              login({ extraScopes, afterLogin: 'music' }).catch((e) => setAuthMessage(e instanceof Error ? e.message : String(e)))
+            }
+            onPersonalChange={setPersonal}
+            onLogout={() => {
+              logout();
+              setProfile(null);
+            }}
+            onStart={start}
+            onBack={() => setHosting(false)}
+            players={teamNames}
+            onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}
+            invite={<SharePanel host={host} lobby />}
+            onPlayersStep={setOnPlayersStep}
+          />
+        </Suspense>
       )}
     </div>
   );

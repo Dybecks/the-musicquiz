@@ -322,6 +322,9 @@ interface IFrameApi {
   createController(el: HTMLElement, opts: { uri: string; width?: string | number; height?: string | number }, cb: (c: EmbedController) => void): void;
 }
 
+/** How long the hidden player may take to get ready. */
+const READY_TIMEOUT_MS = 15_000;
+
 let iframeApi: Promise<IFrameApi> | null = null;
 function loadIframeApi(): Promise<IFrameApi> {
   iframeApi ??= new Promise<IFrameApi>((resolve, reject) => {
@@ -333,8 +336,7 @@ function loadIframeApi(): Promise<IFrameApi> {
 
 export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> {
   const api = await loadIframeApi();
-  const mount = document.createElement('div');
-  host.replaceChildren(mount);
+  let mount: HTMLElement | null = null;
   let controller: EmbedController | null = null;
   let listener: (playing: boolean) => void = () => {};
   let progress: (p: Progress) => void = () => {};
@@ -343,8 +345,23 @@ export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> 
   let started = false;
 
   const ensureController = (uri: string) =>
-    new Promise<void>((resolve) => {
-      api.createController(mount, { uri, width: '100%', height: 152 }, (c) => {
+    new Promise<void>((resolve, reject) => {
+      // Never ready: say so (with "Try again"), instead of looking for the song forever.
+      const timer = setTimeout(() => {
+        if (el === mount) {
+          controller?.destroy();
+          controller = null;
+          mount = null;
+        }
+        reject(new Error(msg().errors.playerTimeout));
+      }, READY_TIMEOUT_MS);
+      // Each try gets its own place, so a slow one can't end up in the next one's.
+      const el = document.createElement('div');
+      mount = el;
+      host.replaceChildren(el);
+      api.createController(el, { uri, width: '100%', height: 152 }, (c) => {
+        // Too late: a new try has its own player.
+        if (el !== mount) return c.destroy();
         controller = c;
         // A 30-second preview may end without reporting a pause: treat the end as stopped.
         c.addListener('playback_update', (e) => {
@@ -352,7 +369,10 @@ export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> 
           listener(!isPaused && !(duration > 0 && position >= duration));
           if (typeof position === 'number') progress({ positionMs: position, durationMs: duration > 0 ? duration : 0 });
         });
-        c.addListener('ready', () => resolve());
+        c.addListener('ready', () => {
+          clearTimeout(timer);
+          resolve();
+        });
       });
     });
 

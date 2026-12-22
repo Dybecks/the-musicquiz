@@ -45,7 +45,7 @@ function toSong(row: CatalogRow & { id: string }): Song {
     year: row.year,
     spotifyId: row.id,
     ...(row.from ? { from: row.from } : {}),
-    // Its music video (see "Music videos" in README.md).
+    // Its music video (see docs/song-catalogue.md).
     ...(row.youtube ? { youtubeId: row.youtube } : {}),
     ...(row.youtube && row.youtubeShowsTitle ? { youtubeShowsTitle: true } : {}),
   };

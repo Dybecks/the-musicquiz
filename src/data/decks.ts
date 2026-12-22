@@ -1,7 +1,8 @@
 import type { Song } from '../game/engine';
 import type { PlaybackKind } from '../spotify/playback';
+import { mergeById } from '../spotify/listening';
 import { mergeSongs } from '../spotify/personalDeck';
-import { deckFromCatalog, type BuiltInDeckId } from './catalog';
+import { catalogSongs, deckFromCatalog, type BuiltInDeckId } from './catalog';
 import { msg } from '../i18n';
 
 /** The ready-made decks a game can be played with. Any combination can be chosen. */
@@ -81,4 +82,13 @@ export interface DeckOptions {
 /** All playable songs from the chosen decks, without duplicates. */
 export function chooseSongs({ decks, mode, loggedIn }: DeckOptions): Song[] {
   return mergeSongs(...decks.map((id) => playableSongs(deckSongs(id), mode, loggedIn)));
+}
+
+/**
+ * A genre list: every song in the game's catalogue (src/data/catalog) tagged
+ * with one of the genres, from those years. They all have a Spotify id, so
+ * building the list and playing it costs no Spotify requests.
+ */
+export function genreSongs(genreIds: readonly string[], from: number, to: number): Song[] {
+  return mergeById(catalogSongs(genreIds, Math.min(from, to), Math.max(from, to)));
 }
