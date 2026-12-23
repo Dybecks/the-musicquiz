@@ -240,7 +240,7 @@ shuffled together, and a song that appears in two decks is only used once.
 
 | Deck | Songs | Range |
 | --- | --- | --- |
-| Play everything | 5,925 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
+| Play everything | 5,924 | Every song in the catalogue, also those with no genre or list. Replaces the other choices |
 | Classic hits | 160 | Well-known songs from the 1950s to today |
 | Swedish favourites | 114 | Swedish artists, from Siw Malmkvist (1959) to KAJ (2025) |
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
@@ -251,9 +251,9 @@ shuffled together, and a song that appears in two decks is only used once.
 | Movie songs | 144 | The Wizard of Oz (1939) to KPop Demon Hunters (2025) |
 | Musicals | 107 | Porgy and Bess (1935) to Beetlejuice (2019) |
 | TV themes | 103 | Peter Gunn (1958) to The Rings of Power (2022) |
-| Video game music | 146 | Pac-Man (1980) to Clair Obscur: Expedition 33 (2025) |
+| Video game music | 145 | Pac-Man (1980) to Clair Obscur: Expedition 33 (2025) |
 
-All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,925 songs, all
+All decks are lists of songs from the song catalogue, `src/data/catalog/songs.json`: 5,924 songs, all
 playable without a login. Adding songs, genres and music videos: [docs/song-catalogue.md](docs/song-catalogue.md).
 The theme decks (Swedish, Melodifestivalen, Eurovision, party, summer, love) may share songs with each other and
 with Classic hits; a song in two ticked decks is still only played once.

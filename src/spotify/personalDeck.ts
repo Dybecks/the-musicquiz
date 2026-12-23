@@ -45,9 +45,19 @@ export interface PersonalDeck {
 const RELEASE_WORDS =
   /\b(remaster(ed)?|re-?recorded|version|edit|mono|stereo|mix|live|single|deluxe|anniversary|bonus|demo|from|recorded|taylor's)\b/i;
 
+// "Can't Wait - 2022 Remix", "Song (Remixed 2009)": an old recording mixed
+// again for a reissue. A remix with a name ("Kygo Remix") is its own song.
+const NEW_MIX = String.raw`(?:(?:19|20)\d{2}\s+(?:stereo\s+)?remix(?:ed)?|remix(?:ed)?\s+(?:in\s+)?(?:19|20)\d{2})(?:\s+version)?`;
+const NEW_MIX_SUFFIX = new RegExp(String.raw`\s+-\s+${NEW_MIX}$|\s*[([]${NEW_MIX}[)\]]`, 'i');
+
+/** Strips " - 2022 Remix": the song is as old as its first release. */
+export function withoutNewMix(name: string): string {
+  return name.replace(NEW_MIX_SUFFIX, '').trim() || name.trim();
+}
+
 /** Strips release suffixes such as " - Remastered 2011" from a track title. */
 export function cleanTitle(name: string): string {
-  let title = name.trim();
+  let title = withoutNewMix(name);
   const dash = title.match(/^(.+?)\s+-\s+(.+)$/);
   if (dash && RELEASE_WORDS.test(dash[2])) title = dash[1];
   title = title.replace(/\s*[([]([^)\]]*)[)\]]/g, (whole, inner: string) =>

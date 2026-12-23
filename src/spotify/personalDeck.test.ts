@@ -30,6 +30,12 @@ describe('cleanTitle', () => {
     expect(cleanTitle('Rain - Radio Edit')).toBe('Rain');
     expect(cleanTitle('Señorita (feat. Someone)')).toBe('Señorita');
   });
+  it('strips the year of a new mix, but keeps a remix with a name', () => {
+    expect(cleanTitle("Can't Wait - 2022 Remix")).toBe("Can't Wait");
+    expect(cleanTitle('Some Song (Remixed 2009)')).toBe('Some Song');
+    expect(cleanTitle('Sexual Healing - Kygo Remix')).toBe('Sexual Healing - Kygo Remix');
+    expect(cleanTitle('Ignition - Remix')).toBe('Ignition - Remix');
+  });
   it('keeps titles that only look like suffixes', () => {
     expect(cleanTitle("(I Can't Get No) Satisfaction")).toBe("(I Can't Get No) Satisfaction");
     expect(cleanTitle('Hey - Ho')).toBe('Hey - Ho');
@@ -58,6 +64,11 @@ describe('earliestYear', () => {
       track('e', 'Bohemian Rhapsody Medley', '1960-01-01'),
     ];
     expect(earliestYear(remaster, candidates)).toBe(1975);
+  });
+  it('dates a new mix by the original', () => {
+    const mix = track('m', "Can't Wait - 2022 Remix", '2023-01-27');
+    expect(needsYearCheck(mix)).toBe(true);
+    expect(earliestYear(mix, [track('o', "Can't Wait", '1997-09-30')])).toBe(1997);
   });
   it('falls back to the album year', () => expect(earliestYear(remaster, [])).toBe(2011));
 });

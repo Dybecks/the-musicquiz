@@ -62,6 +62,8 @@ const START_YEAR_CHECKS = 10;
 const PAUSE_MS = 250;
 /** Remembered year lookups, so building again is quick. */
 const CACHE_LIMIT = 8000;
+/** Raised when years are worked out in a new way, so old answers aren't used. 2: "2022 Remix" gets the original's year. */
+const CACHE_VERSION = 2;
 
 /** Reading playlists needs these on top of the login's usual access. */
 export const PLAYLIST_SCOPES = ['playlist-read-private', 'playlist-read-collaborative'];
@@ -101,7 +103,7 @@ export function savePersonalDeck(contributor: Contributor): PersonalDeck {
 function readYearCache(): Record<string, number | null> {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
-    if (c && typeof c.years === 'object') return c.years;
+    if (c && c.version === CACHE_VERSION && typeof c.years === 'object') return c.years;
   } catch {
     /* ignore */
   }
@@ -112,7 +114,7 @@ function writeYearCache(years: Record<string, number | null>): void {
   const entries = Object.entries(years);
   const kept = entries.length > CACHE_LIMIT ? Object.fromEntries(entries.slice(-CACHE_LIMIT)) : years;
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ years: kept, genres: {} }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ version: CACHE_VERSION, years: kept }));
   } catch {
     /* the cache is only a speed-up */
   }

@@ -38,6 +38,7 @@ import {
   songKey,
   type SpotifyTrack,
 } from '../src/spotify/personalDeck';
+import { hasOtherPerformers, isOtherVersion } from './recording';
 import { trackFromEmbed, type EmbedTrack } from '../src/spotify/embedPage';
 import { spotifyArtist } from './artist-names';
 
@@ -81,9 +82,6 @@ const LONGEST_WAIT_S = 120;
 const MARKET = process.env.SPOTIFY_MARKET || 'SE';
 /** Decades shown in the review's genre table. */
 const DECADES = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
-
-// Versions of a song that aren't the song as people know it.
-const NOT_ORIGINAL = /\b(karaoke|instrumental|tribute|cover|remix|re-?mix|acoustic|sped up|slowed|8-?bit|lullaby|piano version|made famous|in the style of)\b|\(live\b|\s-\s.*\blive\b|\blive (at|from|in)\b/i;
 
 // ---- Until done: the run's own branch ----
 
@@ -418,19 +416,21 @@ function sameTitle(track: SpotifyTrack, title: string): boolean {
 
 /**
  * The best match among search results: same title and artist, not a karaoke
- * or live version, preferring the original album or single over reissues,
- * then the earliest release.
+ * version, remix or live version, preferring tracks without other performers,
+ * then the original album or single over reissues, then the closest year.
  */
 export function bestMatch(song: Pick<Row, 'title' | 'artist' | 'year'>, items: SpotifyTrack[]): { track: SpotifyTrack & { id: string }; earliest: number | null } | null {
   const ok = uniqueTracksKeepAll(items).filter(
-    (t) => sameTitle(t, song.title) && sameArtist(t, song.artist) && (NOT_ORIGINAL.test(song.title) || !NOT_ORIGINAL.test(`${t.name} ${t.album.name ?? ''}`)),
+    (t) => sameTitle(t, song.title) && sameArtist(t, song.artist) && !isOtherVersion(song, t),
   );
   if (ok.length === 0) return null;
   const years = ok.map((t) => releaseYear(t.album.release_date)).filter((y): y is number => y !== null);
   const earliest = years.length ? Math.min(...years) : null;
-  // The original album or single first; then the release closest to the
+  // Tracks by the song's own artists first: others are often covers. Then
+  // the original album or single; then the release closest to the
   // song's known year. A release dated before the song is broken metadata
   // (Spotify has "1932" compilations of 1970s musicals), so it counts as far.
+  const others = (t: SpotifyTrack) => (hasOtherPerformers(song, t) ? 1 : 0);
   const rank = (t: SpotifyTrack) => (needsYearCheck(t) ? 1 : 0);
   const distance = (t: SpotifyTrack) => {
     const y = releaseYear(t.album.release_date);
@@ -439,7 +439,7 @@ export function bestMatch(song: Pick<Row, 'title' | 'artist' | 'year'>, items: S
   };
   const sorted = ok
     .map((t, i) => ({ t, i }))
-    .sort((a, b) => rank(a.t) - rank(b.t) || distance(a.t) - distance(b.t) || a.i - b.i);
+    .sort((a, b) => others(a.t) - others(b.t) || rank(a.t) - rank(b.t) || distance(a.t) - distance(b.t) || a.i - b.i);
   return { track: sorted[0].t, earliest };
 }
 

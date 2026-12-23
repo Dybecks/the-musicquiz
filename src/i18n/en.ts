@@ -88,7 +88,7 @@ export const en = {
 
     ytReview: 'Check the years',
     ytReviewHint:
-      'Fix any year that looks wrong, and add the missing ones. Songs without a year are left out. A remix counts from the year the remix came out.',
+      'Fix any year that looks wrong, and add the missing ones. Songs without a year are left out. A DJ’s remix counts from the year the remix came out, but a new mix of an old recording (“2022 Remix”) from the original’s year.',
     ytCounts: (withYear: number, without: number) =>
       without ? `${withYear} songs with a year · **${without} without**` : `All ${withYear} songs have a year`,
     ytKeep: (title: string) => `Play ${title}`,
