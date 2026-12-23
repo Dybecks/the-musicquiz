@@ -2,7 +2,7 @@
 
 Written by `scripts/spotify-precompute.ts` from `songs.json` and `decks.json`.
 
-Songs with a Spotify id: **5925 of 7596**. classic 160, movies 144, musicals 107, tv 103, games 146, swedish 114, party 125, summer 53, love 53, eurovision 72, melodifestivalen 65.
+Songs with a Spotify id: **5924 of 7596**. classic 160, movies 144, musicals 107, tv 103, games 145, swedish 114, party 125, summer 53, love 53, eurovision 72, melodifestivalen 65.
 
 ## Not looked up yet
 
@@ -832,6 +832,7 @@ These stay out of the game until `npm run spotify-data` finds them.
 - Calcutta (Taxi Taxi Taxi) – Dr. Bombay
 - When the Lights Go Out – Five
 - Together Again – Janet
+- Song of Storms – Koji Kondo
 - Doo Wop (That Thing) – Lauryn Hill
 - Ex-Factor – Lauryn Hill
 - Deja Vu (Uptown Baby) – Lord Tariq and Peter Gunz
@@ -1835,11 +1836,9 @@ Their Spotify page names another artist. Check the id by hand (open.spotify.com/
 The catalogue year was kept. Spotify is often wrong (it dates songs by album), but these are worth a check.
 
 - Rock Around the Clock – Bill Haley & His Comets (classic): the catalogue says 1954; the recording used is from 2019 (Rock and Roll Revolution, Vol. 1, Part I (1954-1955)).
-- Tutti Frutti – Little Richard (classic): the catalogue says 1955; the recording used is from 2023 (Tutti Frutti).
 - Heartbreak Hotel – Elvis Presley (classic): the catalogue says 1956; the recording used is from 1958 (Elvis' Golden Records).
 - Great Balls of Fire – Jerry Lee Lewis (classic): the catalogue says 1957; the recording used is from 2020 (Great Balls of Fire).
 - What'd I Say – Ray Charles (classic): the catalogue says 1959; the recording used is from 2011 (The Genious of Soul - Ray Charles).
-- Y.M.C.A. – Village People (classic): the catalogue says 1978; the recording used is from 1983 (83 Seoul International Song Festival).
 - Stay – The Kid LAROI & Justin Bieber (classic): the catalogue says 2021; the recording used is from 2024 (Hits 2025 - As Mais Tocadas).
 - When You Wish Upon a Star – Cliff Edwards (movies): the catalogue says 1940; the recording used is from 2019 (I Can't Give You Anything But Love).
 - Moon River – Audrey Hepburn (movies): the catalogue says 1961; the recording used is from 2000 (Breakfast at Tiffany's).
@@ -1871,45 +1870,28 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Giants in the Sky – Ben Wright (musicals): the catalogue says 1987; the recording used is from 2007 (Broadway Scene Stealers - The Men).
 - Rawhide – Frankie Laine (tv): the catalogue says 1959; the recording used is from 1961 (Hell Bent For Leather!).
 - The Ballad of Jed Clampett – Flatt & Scruggs (tv): the catalogue says 1962; the recording used is from 2020 (The Foggy Mountain Boys - 50 Classic Tracks).
-- Doctor Who Theme – Ron Grainer (tv): the catalogue says 1963; the recording used is from 2023 (TV Themes).
-- The Addams Family Theme – Vic Mizzy (tv): the catalogue says 1964; the recording used is from 2005 (AMEB Piano For Leisure Series 2 Grade 1).
-- Batman Theme – Neal Hefti (tv): the catalogue says 1966; the recording used is from 2003 (Fanfarras de Ópio).
-- Mission: Impossible Theme – Lalo Schifrin (tv): the catalogue says 1966; the recording used is from 2010 (It`s time).
-- Theme from Star Trek – Alexander Courage (tv): the catalogue says 1966; the recording used is from 2013 (トランペットラブレター).
-- Hawaii Five-O – Morton Stevens (tv): the catalogue says 1968; the recording used is from 2025 (FILM, MUSICAL & TV MUSIC, vol.1).
 - Sesame Street Theme – Sesame Street (tv): the catalogue says 1969; the recording used is from 2003 (Sesame Street: Songs From The Street, Vol. 1).
 - The Muppet Show Theme – The Muppets (tv): the catalogue says 1976; the recording used is from 2011 (The Muppets (Original Motion Picture Soundtrack)).
-- Knight Rider Theme – Stu Phillips (tv): the catalogue says 1982; the recording used is from 2023 (TV Themes).
-- The A-Team – Mike Post, Pete Carpenter (tv): the catalogue says 1983; the recording used is from 2012 (The "A" Team - Theme from the Television Series (Mike Post)).
-- The Simpsons Theme – Danny Elfman (tv): the catalogue says 1989; the recording used is from 2023 (TV Themes).
 - Twin Peaks Theme – Angelo Badalamenti (tv): the catalogue says 1990; the recording used is from 2017 (Twin Peaks (Limited Event Series Soundtrack)).
 - The Fresh Prince of Bel-Air – DJ Jazzy Jeff & The Fresh Prince (tv): the catalogue says 1990; the recording used is from 1998 (Greatest Hits).
-- Pokémon Theme – Jason Paige (tv): the catalogue says 1998; the recording used is from 2017 (POKÉJON).
 - The Game Is On – David Arnold, Michael Price (tv): the catalogue says 2010; the recording used is from 2012 (Sherlock (Soundtrack from the TV series)).
 - Bluey Theme Tune – Joff Bush (tv): the catalogue says 2018; the recording used is from 2026 (The Bluey Album Collection).
-- Super Mario Bros. Theme – Koji Kondo (games): the catalogue says 1985; the recording used is from 2022 (Gaming Music).
-- Vampire Killer – Konami Kukeiha Club (games): the catalogue says 1986; the recording used is from 2023 (Dead Cells Return To Castlevania).
-- Guile's Theme – Yoko Shimomura (games): the catalogue says 1991; the recording used is from 2018 (The Essential Games Music Collection Vol.2).
 - At Doom's Gate – Bobby Prince (games): the catalogue says 1993; the recording used is from 2026 (DOOM (1993) [Original Game Soundtrack]).
-- Song of Storms – Koji Kondo (games): the catalogue says 1998; the recording used is from 2021 (Acoustica: The Legend of Zelda).
-- Spiral Mountain – Grant Kirkhope (games): the catalogue says 1998; the recording used is from 2021 (Banjo Kazooie: Re-Jiggyed).
-- To Zanarkand – Nobuo Uematsu (games): the catalogue says 2001; the recording used is from 2016 (Fleeting Symphony).
 - Live and Learn – Crush 40 (games): the catalogue says 2001; the recording used is from 2009 (Super Sonic Songs - The Best Of Crush 40 (Bonus Tracks)).
 - Baba Yetu – Christopher Tin (games): the catalogue says 2005; the recording used is from 2009 (Calling All Dawns).
 - Sing, Sing, Sing – Benny Goodman (catalogue): the catalogue says 1937; the recording used is from 2022 (Absolutely The Best).
 - Strange Fruit – Billie Holiday (catalogue): the catalogue says 1939; the recording used is from 1956 (Lady Sings The Blues).
 - Hound Dog – Big Mama Thornton (catalogue): the catalogue says 1953; the recording used is from 1966 (In Europe).
 - Shake, Rattle and Roll – Big Joe Turner (catalogue): the catalogue says 1954; the recording used is from 1957 (Rock & Roll).
-- Love Me Tender – Elvis Presley (love): the catalogue says 1956; the recording used is from 1958 (Elvis' Golden Records).
+- Love Me Tender – Elvis Presley (movies): the catalogue says 1956; the recording used is from 1958 (Elvis' Golden Records).
 - Diana – Paul Anka (catalogue): the catalogue says 1957; the recording used is from 1966 (Sings His Favorites).
 - Volare (Nel blu dipinto di blu) – Domenico Modugno (catalogue): the catalogue says 1958; the recording used is from 2001 (Encore).
 - Dream Lover – Bobby Darin (catalogue): the catalogue says 1959; the recording used is from 2007 (Sing & Swing with Bobby Darin).
 - Ack Värmeland, du sköna – Jan Johansson (swedish): the catalogue says 1964; the recording used is from 1968 (Musik genom fyra sekler).
 - Hej clown – Jan Malmsjö (swedish): the catalogue says 1969; the recording used is from 1971 (Hej clown).
-- S.O.S. – ABBA (swedish): the catalogue says 1975, Spotify's earliest release is 1992 (Plays Abba Hits).
 - Got to Give It Up – Marvin Gaye (catalogue): the catalogue says 1977; the recording used is from 2008 (Favorites).
 - Crazy Train – Ozzy Osbourne (catalogue): the catalogue says 1980; the recording used is from 2002 (The Osbourne Family Album (Clean Version)).
-- On the Road Again – Willie Nelson (catalogue): the catalogue says 1980; the recording used is from 1988 (Willie Nelson The Collection).
+- On the Road Again – Willie Nelson (movies): the catalogue says 1980; the recording used is from 1988 (Willie Nelson The Collection).
 - The Message – Grandmaster Flash and the Furious Five (catalogue): the catalogue says 1982; the recording used is from 2008 (Hip Hop Soundtrack To The Concrete Jungle (Re-Recorded)).
 - Electric Avenue – Eddy Grant (catalogue): the catalogue says 1983; the recording used is from 2024 (Electric Avenue).
 - Blue Monday – New Order (catalogue): the catalogue says 1983; the recording used is from 1987 (Substance).
@@ -1953,13 +1935,13 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - My Funny Valentine – Chet Baker (catalogue): the catalogue says 1954; the recording used is from 1956 (Chet Baker Sings).
 - Augustin – Brita Borg (catalogue): the catalogue says 1959; the recording used is from 2013 (The EP-Collection 1957-1963).
 - Är du kär i mej ännu Klas-Göran? – Lill-Babs (catalogue): the catalogue says 1959; the recording used is from 1991 (Gamla fina låtar 3).
-- En gång i Stockholm – Monica Zetterlund (melodifestivalen): the catalogue says 1963; the recording used is from 2001 (Monicas Bästa).
+- En gång i Stockholm – Monica Zetterlund (swedish): the catalogue says 1963; the recording used is from 2001 (Monicas Bästa).
 - Säg inte nej, säg kanske – Sven-Ingvars (catalogue): the catalogue says 1963; the recording used is from 1965 (Säg inte nej, säg kanske).
 - Fröken Fräken – Sven-Ingvars (catalogue): the catalogue says 1964; the recording used is from 1990 (På Begäran).
-- Jennie, Jennie – Lasse Berghagen (melodifestivalen): the catalogue says 1975; the recording used is from 1989 (20 av Lars Berghagens bästa).
+- Jennie, Jennie – Lasse Berghagen (swedish): the catalogue says 1975; the recording used is from 1989 (20 av Lars Berghagens bästa).
 - Fångad i en dröm – Björn Skifs (melodifestivalen): the catalogue says 1981; the recording used is from 2010 (Da Capo).
 - Guld och gröna skogar – Hasse Andersson (catalogue): the catalogue says 1982; the recording used is from 2015 (Guld och gröna skogar).
-- En dag – Tommy Nilsson (melodifestivalen): the catalogue says 1989; the recording used is from 2001 (En Samling 1981 - 2001).
+- En dag – Tommy Nilsson (swedish): the catalogue says 1989; the recording used is from 2001 (En Samling 1981 - 2001).
 - Som en vind – Edin-Ådahl (melodifestivalen): the catalogue says 1990; the recording used is from 2016 (Schlager - 50 Favoriter).
 - Bara du – Lasse Stefanz (catalogue): the catalogue says 1993; the recording used is from 1984 (Elaine).
 - Gråt inga tårar – Thorleifs (catalogue): the catalogue says 1996; the recording used is from 2018 (Upp till dans 7).
@@ -2013,8 +1995,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Save Your Kisses for Me – Brotherhood of Man (eurovision): the catalogue says 1976; the recording used is from 1990 (Save Your Kisses for Me).
 - Johan B. Lund – Svante Thuresson (catalogue): the catalogue says 1977; the recording used is from 2002 (Svensktoppar).
 - Je suis l'enfant soleil – Anne-Marie David (catalogue): the catalogue says 1979; the recording used is from 2005 (Live á Charleroi).
-- Växeln hallå – Janne Lucas Persson (catalogue): the catalogue says 1980, Spotify's earliest release is 1997 (Hi-Five: Svenska Schlagerhits 2).
-- What's Another Year – Johnny Logan (eurovision): the catalogue says 1980; the recording used is from 2001 (Reach For Me).
+- Växeln hallå – Janne Lucas Persson (swedish): the catalogue says 1980, Spotify's earliest release is 1997 (Hi-Five: Svenska Schlagerhits 2).
 - Theater – Katja Ebstein (catalogue): the catalogue says 1980; the recording used is from 1994 (Wunder gibt es immer wieder).
 - Hit men inte längre – Liza Öhman (catalogue): the catalogue says 1980; the recording used is from 2007 (Festivalfavoriter 2).
 - Johnny Blue – Lena Valaitis (catalogue): the catalogue says 1981; the recording used is from 1994 (Meine größten Erfolge).
@@ -2024,7 +2005,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Sankta Cecilia – Göran Folkestad & Lotta Pedersen (catalogue): the catalogue says 1984; the recording used is from 2002 (Vem e' de' du vill ha).
 - Rendez-vous – John Ballard (catalogue): the catalogue says 1984; the recording used is from 2007 (Festivalfavoriter 3).
 - Für alle – Wind (catalogue): the catalogue says 1985; the recording used is from 1996 (Mach' mich an).
-- Hold Me Now – Johnny Logan (eurovision): the catalogue says 1987; the recording used is from 2001 (Reach For Me).
 - Gente di mare – Umberto Tozzi and Raf (catalogue): the catalogue says 1987; the recording used is from 2006 (Try To Remember).
 - Laß die Sonne in dein Herz – Wind (catalogue): the catalogue says 1987; the recording used is from 1996 (Mach' mich an).
 - 100% – Lotta Engberg & Triple & Touch (catalogue): the catalogue says 1988; the recording used is from 1994 (100%).
@@ -2077,10 +2057,10 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - I Saw Linda Yesterday – Dickey Lee (catalogue): the catalogue says 1963; the recording used is from 2015 (found via ListenBrainz).
 - (You're the) Devil in Disguise – Elvis Presley (catalogue): the catalogue says 1963; the recording used is from 1968 (found via ListenBrainz).
 - Joshua Fit the Battle of Jericho – Elvis Presley (catalogue): the catalogue says 1963; the recording used is from 2025 (found via ListenBrainz).
-- Return to Sender – Elvis Presley (catalogue): the catalogue says 1963; the recording used is from 2002 (found via ListenBrainz).
+- Return to Sender – Elvis Presley (movies): the catalogue says 1963; the recording used is from 2002 (found via ListenBrainz).
 - Blame It on the Bossa Nova – Eydie Gormé (catalogue): the catalogue says 1963; the recording used is from 2002 (found via ListenBrainz).
 - L'amour s'en va – Françoise Hardy (catalogue): the catalogue says 1963; the recording used is from 2001 (found via ListenBrainz).
-- The Pink Panther Theme – Henry Mancini (catalogue): the catalogue says 1963; the recording used is from 1975 (found via ListenBrainz).
+- The Pink Panther Theme – Henry Mancini (movies): the catalogue says 1963; the recording used is from 1975 (found via ListenBrainz).
 - Lush Life – John Coltrane & Johnny Hartman (catalogue): the catalogue says 1963; the recording used is from 1975 (found via ListenBrainz).
 - Cupboard Love – John Leyton (catalogue): the catalogue says 1963; the recording used is from 1994 (found via ListenBrainz).
 - Stand Up – Michael Cox (catalogue): the catalogue says 1963; the recording used is from 2010 (found via ListenBrainz).
@@ -2168,7 +2148,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - I'm on Fire – 5000 Volts (catalogue): the catalogue says 1976; the recording used is from 2010 (found via ListenBrainz).
 - Boogie Nights – Heatwave (catalogue): the catalogue says 1976; the recording used is from 1990 (found via ListenBrainz).
 - Legalize It – Peter Tosh (catalogue): the catalogue says 1976; the recording used is from 1996 (found via ListenBrainz).
-- Baretta's Theme – Sammy Davis, Jr. (catalogue): the catalogue says 1976; the recording used is from 2021 (found via ListenBrainz).
+- Baretta's Theme – Sammy Davis, Jr. (tv): the catalogue says 1976; the recording used is from 2021 (found via ListenBrainz).
 - Heaven Must Be Missing an Angel – Tavares (catalogue): the catalogue says 1976; the recording used is from 1994 (found via ListenBrainz).
 - Uptown Top Ranking – Althea & Donna (catalogue): the catalogue says 1977; the recording used is from 2012 (found via ListenBrainz).
 - Orgasm Addict – Buzzcocks (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
@@ -2187,14 +2167,14 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Mary's Boy Child – Boney M. (catalogue): the catalogue says 1979; the recording used is from 1998 (found via ListenBrainz).
 - Relight My Fire – Dan Hartman (catalogue): the catalogue says 1979; the recording used is from 2003 (found via ListenBrainz).
 - One Way Ticket – Eruption (catalogue): the catalogue says 1979; the recording used is from 2010 (found via ListenBrainz).
-- Born to Be Alive – Patrick Hernandez (catalogue): the catalogue says 1979; the recording used is from 2016 (found via ListenBrainz).
+- Born to Be Alive – Patrick Hernandez (party): the catalogue says 1979; the recording used is from 2016 (found via ListenBrainz).
 - He's the Greatest Dancer – Sister Sledge (catalogue): the catalogue says 1979; the recording used is from 1999 (found via ListenBrainz).
 - Lost in Music – Sister Sledge (catalogue): the catalogue says 1979; the recording used is from 2020 (found via ListenBrainz).
 - I Fought the Law – The Clash (catalogue): the catalogue says 1979; the recording used is from 2000 (found via ListenBrainz).
 - Pressure Drop – The Clash (catalogue): the catalogue says 1979; the recording used is from 2013 (found via ListenBrainz).
 - Smash It Up – The Damned (catalogue): the catalogue says 1979; the recording used is from 1987 (found via ListenBrainz).
 - Gangsters – The Specials (catalogue): the catalogue says 1979; the recording used is from 1992 (found via ListenBrainz).
-- In the Navy – Village People (catalogue): the catalogue says 1979; the recording used is from 1994 (found via ListenBrainz).
+- In the Navy – Village People (party): the catalogue says 1979; the recording used is from 1994 (found via ListenBrainz).
 - Mona Tumbas slim club – Ebba Grön (catalogue): the catalogue says 1980; the recording used is from 1987 (found via ListenBrainz).
 - Iron Maiden – Iron Maiden (catalogue): the catalogue says 1980; the recording used is from 1998 (found via ListenBrainz).
 - Atmosphere – Joy Division (catalogue): the catalogue says 1980; the recording used is from 2008 (found via ListenBrainz).
@@ -2203,7 +2183,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Mirror in the Bathroom – The Beat (catalogue): the catalogue says 1980; the recording used is from 2023 (found via ListenBrainz).
 - Too Much Too Young – The Specials (catalogue): the catalogue says 1980; the recording used is from 1996 (found via ListenBrainz).
 - Hubba hubba zoot-zoot – Caramba (catalogue): the catalogue says 1981; the recording used is from 2011 (found via ListenBrainz).
-- Vill ha dig – Freestyle (catalogue): the catalogue says 1981; the recording used is from 1998 (found via ListenBrainz).
+- Vill ha dig – Freestyle (swedish): the catalogue says 1981; the recording used is from 1998 (found via ListenBrainz).
 - In The Air Tonight – Phil Collins (catalogue): the catalogue says 1981; the recording used is from 2002 (found via ListenBrainz).
 - Ghost Town – The Specials (catalogue): the catalogue says 1981; the recording used is from 2000 (found via ListenBrainz).
 - Två av oss – X-Models (catalogue): the catalogue says 1981; the recording used is from 2017 (found via ListenBrainz).
@@ -2237,20 +2217,20 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Here I Go Again – Whitesnake (catalogue): the catalogue says 1987; the recording used is from 1994 (found via ListenBrainz).
 - Only One Woman – Alien (catalogue): the catalogue says 1988; the recording used is from 1993 (found via ListenBrainz).
 - Hand in Hand – Koreana (catalogue): the catalogue says 1988; the recording used is from 2024 (found via ListenBrainz).
-- Sarah – Mauro Scocco (catalogue): the catalogue says 1988; the recording used is from 2003 (found via ListenBrainz).
+- Sarah – Mauro Scocco (swedish): the catalogue says 1988; the recording used is from 2003 (found via ListenBrainz).
 - There She Goes – The La's (catalogue): the catalogue says 1988; the recording used is from 1990 (found via ListenBrainz).
 - Maybe We're About To Fall in Love – Tommy Nilsson (catalogue): the catalogue says 1988; the recording used is from 2001 (found via ListenBrainz).
-- Ride on Time – Black Box (catalogue): the catalogue says 1989; the recording used is from 2006 (found via ListenBrainz).
+- Ride on Time – Black Box (party): the catalogue says 1989; the recording used is from 2006 (found via ListenBrainz).
 - Volare – Gipsy Kings (catalogue): the catalogue says 1989; the recording used is from 2000 (found via ListenBrainz).
 - Did I Tell You – Jerry Williams (catalogue): the catalogue says 1989; the recording used is from 1999 (found via ListenBrainz).
 - Fools Gold – The Stone Roses (catalogue): the catalogue says 1989; the recording used is from 2009 (found via ListenBrainz).
 - Step On – Happy Mondays (catalogue): the catalogue says 1990; the recording used is from 1999 (found via ListenBrainz).
-- Om – Niklas Strömstedt (catalogue): the catalogue says 1990; the recording used is from 2008 (found via ListenBrainz).
+- Om – Niklas Strömstedt (swedish): the catalogue says 1990; the recording used is from 2008 (found via ListenBrainz).
 - Stand by Me – Seal (catalogue): the catalogue says 1990; the recording used is from 2008 (found via ListenBrainz).
 - Bro Hymn – Pennywise (catalogue): the catalogue says 1991; the recording used is from 1997 (found via ListenBrainz).
 - Iron Lion Zion – Bob Marley & The Wailers (catalogue): the catalogue says 1992; the recording used is from 2002 (found via ListenBrainz).
 - Jump – Kris Kross (catalogue): the catalogue says 1992; the recording used is from 1999 (found via ListenBrainz).
-- This Used to Be My Playground – Madonna (catalogue): the catalogue says 1992; the recording used is from 1995 (found via ListenBrainz).
+- This Used to Be My Playground – Madonna (movies): the catalogue says 1992; the recording used is from 1995 (found via ListenBrainz).
 - To Be with You – Mr. Big (catalogue): the catalogue says 1992; the recording used is from 1996 (found via ListenBrainz).
 - Somebody Dance with Me – DJ Bobo (catalogue): the catalogue says 1993; the recording used is from 2002 (found via ListenBrainz).
 - Living on My Own – Freddie Mercury (catalogue): the catalogue says 1993; the recording used is from 2006 (found via ListenBrainz).
@@ -2294,7 +2274,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Swedish Pagans – Sabaton (catalogue): the catalogue says 2008; the recording used is from 2010 (found via ListenBrainz).
 - Hold You – Gyptian (catalogue): the catalogue says 2010; the recording used is from 2012 (found via ListenBrainz).
 - Black Fender – Hans Edler (catalogue): the catalogue says 2010; the recording used is from 2012 (found via ListenBrainz).
-- We No Speak Americano – Yolanda Be Cool & DCUP (catalogue): the catalogue says 2010; the recording used is from 2015 (found via ListenBrainz).
+- We No Speak Americano – Yolanda Be Cool & DCUP (party): the catalogue says 2010; the recording used is from 2015 (found via ListenBrainz).
 - Ai Se Eu Te Pego! – Michel Teló (catalogue): the catalogue says 2012; the recording used is from 2019 (found via ListenBrainz).
 - Din soldat – Albin feat. Kristin Amparo (catalogue): the catalogue says 2014; the recording used is from 2020 (found via ListenBrainz).
 - 17 år – Veronica Maggio (catalogue): the catalogue says 2016; the recording used is from 2008 (found via ListenBrainz).
@@ -2421,7 +2401,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Honky Tonk – Bill Doggett (catalogue): the catalogue says 1956; the recording used is from 2013 (found via ListenBrainz).
 - My September Love – David Whitfield (catalogue): the catalogue says 1956; the recording used is from 2010 (found via ListenBrainz).
 - Band of Gold – Don Cherry (catalogue): the catalogue says 1956; the recording used is from 2013 (found via ListenBrainz).
-- Que Sera, Sera (Whatever Will Be, Will Be) – Doris Day (catalogue): the catalogue says 1956; the recording used is from 2008 (found via ListenBrainz).
+- Que Sera, Sera (Whatever Will Be, Will Be) – Doris Day (movies): the catalogue says 1956; the recording used is from 2008 (found via ListenBrainz).
 - Canadian Sunset – Eddie Heywood & Hugo Winterhalter (catalogue): the catalogue says 1956; the recording used is from 2000 (found via ListenBrainz).
 - Don't Be Cruel – Elvis Presley (catalogue): the catalogue says 1956; the recording used is from 1958 (found via ListenBrainz).
 - Hound Dog – Elvis Presley (catalogue): the catalogue says 1956; the recording used is from 1958 (found via ListenBrainz).
@@ -2666,7 +2646,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Walk Right In – The Rooftop Singers (catalogue): the catalogue says 1963; the recording used is from 2001 (found via ListenBrainz).
 - Atlantis – The Shadows (catalogue): the catalogue says 1963; the recording used is from 1987 (found via ListenBrainz).
 - Foot Tapper – The Shadows (catalogue): the catalogue says 1963; the recording used is from 1989 (found via ListenBrainz).
-- People – Barbra Streisand (catalogue): the catalogue says 1964; the recording used is from 1968 (found via ListenBrainz).
+- People – Barbra Streisand (musicals): the catalogue says 1964; the recording used is from 1968 (found via ListenBrainz).
 - Let It Be Me – Betty Everett & Jerry Butler (catalogue): the catalogue says 1964; the recording used is from 2010 (found via ListenBrainz).
 - Little Children – Billy J. Kramer & The Dakotas (catalogue): the catalogue says 1964; the recording used is from 1991 (found via ListenBrainz).
 - Someone, Someone – Brian Poole & The Tremeloes (catalogue): the catalogue says 1964; the recording used is from 1990 (found via ListenBrainz).
@@ -2759,7 +2739,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Windy – The Association (catalogue): the catalogue says 1967; the recording used is from 2001 (found via ListenBrainz).
 - Baby, Now That I've Found You – The Foundations (catalogue): the catalogue says 1967; the recording used is from 2002 (found via ListenBrainz).
 - Autumn Almanac – The Kinks (catalogue): the catalogue says 1967; the recording used is from 2008 (found via ListenBrainz).
-- Georgy Girl – The Seekers (catalogue): the catalogue says 1967; the recording used is from 1989 (found via ListenBrainz).
+- Georgy Girl – The Seekers (movies): the catalogue says 1967; the recording used is from 1989 (found via ListenBrainz).
 - The Happening – The Supremes (catalogue): the catalogue says 1967; the recording used is from 1997 (found via ListenBrainz).
 - Silence Is Golden – The Tremeloes (catalogue): the catalogue says 1967; the recording used is from 1997 (found via ListenBrainz).
 - Happy Jack – The Who (catalogue): the catalogue says 1967; the recording used is from 1971 (found via ListenBrainz).
@@ -2863,7 +2843,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Lady Eleanor – Lindisfarne (catalogue): the catalogue says 1972; the recording used is from 1989 (found via ListenBrainz).
 - Brandy (You're a Fine Girl) – Looking Glass (catalogue): the catalogue says 1972; the recording used is from 2019 (found via ListenBrainz).
 - (If Loving You Is Wrong) I Don't Want to Be Right – Luther Ingram (catalogue): the catalogue says 1972; the recording used is from 1967 (found via ListenBrainz).
-- Ben – Michael Jackson (catalogue): the catalogue says 1972; the recording used is from 2008 (found via ListenBrainz).
+- Ben – Michael Jackson (movies): the catalogue says 1972; the recording used is from 2008 (found via ListenBrainz).
 - How Do You Do – Mouth & MacNeal (catalogue): the catalogue says 1972; the recording used is from 2014 (found via ListenBrainz).
 - You're a Lady – Peter Skellern (catalogue): the catalogue says 1972; the recording used is from 2001 (found via ListenBrainz).
 - Back Off Boogaloo – Ringo Starr (catalogue): the catalogue says 1972; the recording used is from 2007 (found via ListenBrainz).
@@ -2934,7 +2914,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - A Little Bit More – Dr. Hook (catalogue): the catalogue says 1976; the recording used is from 1995 (found via ListenBrainz).
 - All by Myself – Eric Carmen (catalogue): the catalogue says 1976; the recording used is from 2006 (found via ListenBrainz).
 - Jungle Rock – Hank Mizell (catalogue): the catalogue says 1976; the recording used is from 2005 (found via ListenBrainz).
-- You Sexy Thing – Hot Chocolate (catalogue): the catalogue says 1976; the recording used is from 2007 (found via ListenBrainz).
 - Right Back Where We Started From – Maxine Nightingale (catalogue): the catalogue says 1976; the recording used is from 2009 (found via ListenBrainz).
 - Somebody to Love – Queen (catalogue): the catalogue says 1976; the recording used is from 2018 (found via ListenBrainz).
 - My Resistance Is Low – Robin Sarstedt (catalogue): the catalogue says 1976; the recording used is from 2020 (found via ListenBrainz).
@@ -2951,7 +2930,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Silly Love Songs – Wings (catalogue): the catalogue says 1976; the recording used is from 1978 (found via ListenBrainz).
 - Undercover Angel – Alan O'Day (catalogue): the catalogue says 1977; the recording used is from 2023 (found via ListenBrainz).
 - Sideshow – Barry Biggs (catalogue): the catalogue says 1977; the recording used is from 2000 (found via ListenBrainz).
-- Gonna Fly Now – Bill Conti (catalogue): the catalogue says 1977; the recording used is from 1979 (found via ListenBrainz).
 - The Floral Dance – Brighouse and Rastrick Brass Band (catalogue): the catalogue says 1977; the recording used is from 1997 (found via ListenBrainz).
 - Sound and Vision – David Bowie (catalogue): the catalogue says 1977; the recording used is from 2013 (found via ListenBrainz).
 - Southern Nights – Glen Campbell (catalogue): the catalogue says 1977; the recording used is from 2009 (found via ListenBrainz).
@@ -2972,7 +2950,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Substitute – Clout (catalogue): the catalogue says 1978; the recording used is from 2005 (found via ListenBrainz).
 - The Boy from New York City – Darts (catalogue): the catalogue says 1978; the recording used is from 2022 (found via ListenBrainz).
 - Sandy – John Travolta (catalogue): the catalogue says 1978; the recording used is from 2012 (found via ListenBrainz).
-- Hopelessly Devoted to You – Olivia Newton-John (catalogue): the catalogue says 1978; the recording used is from 2002 (found via ListenBrainz).
+- Hopelessly Devoted to You – Olivia Newton-John (movies): the catalogue says 1978; the recording used is from 2002 (found via ListenBrainz).
 - We Are the Champions – Queen (catalogue): the catalogue says 1978; the recording used is from 2006 (found via ListenBrainz).
 - We Will Rock You – Queen (catalogue): the catalogue says 1978; the recording used is from 2006 (found via ListenBrainz).
 - Lay Your Love on Me – Racey (catalogue): the catalogue says 1978; the recording used is from 2003 (found via ListenBrainz).
@@ -3052,7 +3030,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - True – Spandau Ballet (catalogue): the catalogue says 1983; the recording used is from 1986 (found via ListenBrainz).
 - Agadoo – Black Lace (catalogue): the catalogue says 1984; the recording used is from 1989 (found via ListenBrainz).
 - I Can Dream About You – Dan Hartman (catalogue): the catalogue says 1984; the recording used is from 1987 (found via ListenBrainz).
-- Let's Hear It for the Boy – Deniece Williams (catalogue): the catalogue says 1984; the recording used is from 2001 (found via ListenBrainz).
+- Let's Hear It for the Boy – Deniece Williams (movies): the catalogue says 1984; the recording used is from 2001 (found via ListenBrainz).
 - Relax – Frankie Goes to Hollywood (catalogue): the catalogue says 1984; the recording used is from 2000 (found via ListenBrainz).
 - I Should Have Known Better – Jim Diamond (catalogue): the catalogue says 1984; the recording used is from 2010 (found via ListenBrainz).
 - Joanna – Kool & the Gang (catalogue): the catalogue says 1984; the recording used is from 2007 (found via ListenBrainz).
@@ -3142,7 +3120,6 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Downtown Train – Rod Stewart (catalogue): the catalogue says 1990; the recording used is from 2015 (found via ListenBrainz).
 - Two to Make It Right – Seduction (catalogue): the catalogue says 1990; the recording used is from 2011 (found via ListenBrainz).
 - I Wanna Sex You Up – Color Me Badd (catalogue): the catalogue says 1991; the recording used is from 2010 (found via ListenBrainz).
-- Gypsy Woman – Crystal Waters (catalogue): the catalogue says 1991; the recording used is from 2004 (found via ListenBrainz).
 - When You Tell Me That You Love Me – Diana Ross (catalogue): the catalogue says 1991; the recording used is from 1996 (found via ListenBrainz).
 - Ride Like the Wind – East Side Beat (catalogue): the catalogue says 1991; the recording used is from 2009 (found via ListenBrainz).
 - Bring Your Daughter... to the Slaughter – Iron Maiden (catalogue): the catalogue says 1991; the recording used is from 1998 (found via ListenBrainz).
@@ -3187,12 +3164,12 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - This Is How We Do It – Montell Jordan (catalogue): the catalogue says 1995; the recording used is from 2009 (found via ListenBrainz).
 - Heaven for Everyone – Queen (catalogue): the catalogue says 1995; the recording used is from 1999 (found via ListenBrainz).
 - Unchained Melody – Robson & Jerome (catalogue): the catalogue says 1995; the recording used is from 2002 (found via ListenBrainz).
-- Scatman (Ski-Ba-Bop-Ba-Dop-Bop) – Scatman John (catalogue): the catalogue says 1995; the recording used is from 2017 (found via ListenBrainz).
+- Scatman (Ski-Ba-Bop-Ba-Dop-Bop) – Scatman John (party): the catalogue says 1995; the recording used is from 2017 (found via ListenBrainz).
 - Strong Enough – Sheryl Crow (catalogue): the catalogue says 1995; the recording used is from 2007 (found via ListenBrainz).
 - Boom Boom Boom – The Outhere Brothers (catalogue): the catalogue says 1995; the recording used is from 2013 (found via ListenBrainz).
 - Words – Boyzone (catalogue): the catalogue says 1996; the recording used is from 2003 (found via ListenBrainz).
 - Sittin' Up in My Room – Brandy (catalogue): the catalogue says 1996; the recording used is from 2005 (found via ListenBrainz).
-- Because You Loved Me – Celine Dion (catalogue): the catalogue says 1996; the recording used is from 1999 (found via ListenBrainz).
+- Because You Loved Me – Celine Dion (movies): the catalogue says 1996; the recording used is from 1999 (found via ListenBrainz).
 - Counting Blue Cars – Dishwalla (catalogue): the catalogue says 1996; the recording used is from 2003 (found via ListenBrainz).
 - Change the World – Eric Clapton (catalogue): the catalogue says 1996; the recording used is from 1999 (found via ListenBrainz).
 - Missing – Everything but the Girl (catalogue): the catalogue says 1996; the recording used is from 2009 (found via ListenBrainz).
@@ -3267,13 +3244,19 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Lights – Ellie Goulding (catalogue): the catalogue says 2012; the recording used is from 2014 (found via ListenBrainz).
 - Sail – Awolnation (catalogue): the catalogue says 2013; the recording used is from 2021 (found via ListenBrainz).
 - Let's Get Ready to Rhumble – PJ & Duncan (catalogue): the catalogue says 2013; the recording used is from 1994 (found via ListenBrainz).
-- Writing's on the Wall – Sam Smith (catalogue): the catalogue says 2015; the recording used is from 2024 (found via ListenBrainz).
+- Writing's on the Wall – Sam Smith (movies): the catalogue says 2015; the recording used is from 2024 (found via ListenBrainz).
 - Chasin' You – Morgan Wallen (catalogue): the catalogue says 2020; the recording used is from 2018 (found via ListenBrainz).
 - Roses – Saint Jhn (catalogue): the catalogue says 2020; the recording used is from 2018 (found via ListenBrainz).
 - Step into Christmas – Elton John (catalogue): the catalogue says 2025; the recording used is from 2015 (found via ListenBrainz).
 - The Fall – Cody Johnson (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
 - Babydoll – Dominic Fike (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
 - Earrings – Malcolm Todd (catalogue): the catalogue says 2026; the recording used is from 2024 (found via ListenBrainz).
+- Tutti Frutti – Little Richard (classic): the catalogue says 1955; the recording used is from 1957 (Here's Little Richard (Deluxe Edition)).
+- Mission: Impossible Theme – Lalo Schifrin (tv): the catalogue says 1966; the recording used is from 2008 (Mission: Impossible And Other Thrilling Themes).
+- Hawaii Five-O – Morton Stevens (tv): the catalogue says 1968; the recording used is from 2011 (a compilation).
+- Doctor Who Theme – Ron Grainer (tv): the catalogue says 1963; the recording used is from 2020 (Best RON GRAINER Early Movie Themes).
+- The Simpsons Theme – Danny Elfman (tv): the catalogue says 1989; the recording used is from 2009 (Music For A Darkened Theatre Volume One).
+- Vampire Killer – Konami Kukeiha Club (games): the catalogue says 1986; the recording used is from 2011 (Akumajo Dracula Harmony of Despair ORIGINAL SOUNDTRACK SELECTION).
 
 ## Songs per genre ("By genre")
 

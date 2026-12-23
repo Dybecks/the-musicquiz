@@ -86,7 +86,7 @@ export const sv: Messages = {
 
     ytReview: 'Kolla årtalen',
     ytReviewHint:
-      'Rätta årtal som ser fel ut och fyll i de som saknas. Låtar utan årtal tas inte med. En remix räknas från året remixen kom ut.',
+      'Rätta årtal som ser fel ut och fyll i de som saknas. Låtar utan årtal tas inte med. En dj-remix räknas från året remixen kom ut, men en ny mix av en gammal inspelning (”2022 Remix”) räknas från originalets år.',
     ytCounts: (withYear, without) =>
       without ? `${withYear} låtar med årtal · **${without} utan**` : `Alla ${withYear} låtar har ett årtal`,
     ytKeep: (title) => `Spela ${title}`,
