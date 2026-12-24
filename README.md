@@ -218,7 +218,16 @@ Some networks (strict mobile carrier or company NATs) block direct connections; 
 the same Wi-Fi works best. To use your own PeerJS server, set `VITE_PEER_HOST`
 (and optionally `VITE_PEER_PORT`, `VITE_PEER_PATH`, `VITE_PEER_SECURE=false`).
 
-When a direct connection can't be made, the link has to go through a TURN relay. The game
+When a direct link can't be made (some Wi-Fi routers, carriers and company networks won't
+let one through), a phone that hasn't got through after one try (about 12 seconds) falls
+back to a relay: the messages then go through the free public MQTT broker
+`wss://broker.hivemq.com:8884/mqtt` over a WebSocket, which works on any network that can
+open a web page. The host listens there from the moment it shares the game; whichever way
+reaches the host first is kept. Like the PeerJS server, the broker is open: anyone who knows
+a game's code could read its messages (names, votes, the game state). Set `VITE_RELAY_URL`
+to use another broker. The code: `src/multiplayer/relay.ts`.
+
+A TURN relay is the other way past such networks. The game
 tries PeerJS's free relay, which is often down. For a relay that works, get TURN credentials
 (for example the free tier of [Metered](https://www.metered.ca/stun-turn) or
 [Cloudflare](https://developers.cloudflare.com/realtime/turn/)) and set the repository

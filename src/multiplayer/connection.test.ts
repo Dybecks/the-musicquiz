@@ -59,6 +59,8 @@ class FakePeer extends Emitter {
 }
 let peers: FakePeer[] = [];
 vi.mock('peerjs', () => ({ Peer: FakePeer }));
+vi.mock('mqtt', async () => (await import('./fakeMqtt')).fakeMqtt);
+const { resetFakeBroker, dropFirstClient } = await import('./fakeMqtt');
 
 const { joinRoom, openHost, iceServers, GRACE_MS, OPEN_TIMEOUT_MS } = await import('./connection');
 
@@ -70,6 +72,7 @@ const settle = async () => {
 
 beforeEach(() => {
   peers = [];
+  resetFakeBroker();
   vi.useFakeTimers();
 });
 afterEach(() => vi.useRealTimers());
@@ -161,6 +164,70 @@ describe('a phone joining', () => {
     await settle();
     expect(peers[0].destroyed).toBe(true);
     expect(peers).toHaveLength(2);
+  });
+});
+
+describe('the relay, when the direct link can\'t get through', () => {
+  /** Lets the phone's PeerJS load, after the host's. */
+  const phoneToo = async () => {
+    for (let i = 0; i < 10 && peers.length < 2; i++) {
+      await vi.dynamicImportSettled();
+      await vi.advanceTimersByTimeAsync(0);
+    }
+  };
+
+  it('gets a phone into the game through the relay', async () => {
+    const got: { id: string; type: string }[] = [];
+    const host = openHost('ABCD', { onStatus: () => {}, onMessage: (id, m) => got.push({ id, type: m.type }), onLeave: () => {} });
+    await settle();
+    const views: unknown[] = [];
+    const statuses: string[] = [];
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: (s) => statuses.push(s.kind), onView: (v) => views.push(v) });
+    await phoneToo();
+    const phonePeer = peers[1];
+    phonePeer.emit('open'); // On the PeerJS server, but the link never opens.
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS + 100);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(got).toContainEqual({ id: 'm1', type: 'hello' });
+    expect(statuses.at(-1)).toBe('connected');
+    expect(phonePeer.destroyed).toBe(true); // The direct link is given up.
+    host.broadcast({ type: 'state', view: { members: [] } as never });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(views).toHaveLength(1);
+  });
+
+  it('says hello again when the host has forgotten the phone', async () => {
+    const got: string[] = [];
+    const handlers = { onStatus: () => {}, onMessage: (_id: string, m: { type: string }) => got.push(m.type), onLeave: () => {} };
+    openHost('ABCD', handlers);
+    await settle();
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: () => {}, onView: () => {} });
+    await phoneToo();
+    peers[1].emit('open');
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS + 100);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(got.filter((t) => t === 'hello')).toHaveLength(1);
+    dropFirstClient(); // The host page reloads…
+    await vi.advanceTimersByTimeAsync(1000);
+    openHost('ABCD', handlers); // …and opens the room again.
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(got.filter((t) => t === 'hello')).toHaveLength(2);
+  });
+
+  it('closes the relay when the direct link makes it after all', async () => {
+    resetFakeBroker();
+    const statuses: string[] = [];
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: (s) => statuses.push(s.kind), onView: () => {} });
+    await settle();
+    const peer = peers[0];
+    peer.emit('open');
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS + 500);
+    peer.conns[1].up();
+    expect(statuses.at(-1)).toBe('connected');
+    expect(peer.destroyed).toBe(false);
   });
 });
 
