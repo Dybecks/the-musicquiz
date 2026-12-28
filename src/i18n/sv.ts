@@ -379,6 +379,8 @@ export const sv: Messages = {
     sharedLocked: 'Har låst ✓',
     sharedThinking: 'Funderar…',
     sharedPlaceFor: (team) => `Placera åt ${team}`,
+    sharedPass: (team) => `Vänta inte på ${team}`,
+    sharedConfirmPass: (team) => `Gå vidare utan ${team}? Laget missar den här låten.`,
     cardTitle: 'Startkort',
     cardSame: 'Samma för alla',
     cardSameDetail: 'Alla lag börjar med samma kort på tidslinjen.',
