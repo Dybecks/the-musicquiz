@@ -130,6 +130,17 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .verdict { font-weight: 800; font-size: 1.2rem; }
 .reveal.right .verdict { color: var(--good); }
 .reveal.wrong .verdict { color: var(--bad); }
+/* Own team right or wrong: the one block of solid colour, so it reads at a glance. The other teams' results step back. */
+.own-result { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 14px; padding: 14px 16px; border-radius: var(--radius); color: #1b1030; text-align: left; animation: pop 0.4s ease-out; }
+.own-result.right { background: var(--good); }
+.own-result.wrong { background: var(--bad); }
+.own-mark { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #1b1030; font-size: 2rem; font-weight: 900; line-height: 1; }
+.own-result.right .own-mark { color: var(--good); }
+.own-result.wrong .own-mark { color: var(--bad); }
+.own-text { display: grid; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.own-text strong { font-size: 1.7rem; font-weight: 900; line-height: 1.15; }
+.reveal.personal .verdict { color: var(--text); font-size: 1rem; }
+.reveal.personal .own-result ~ .verdict ~ .mode-note { font-size: 0.92rem; }
 .reveal-art { display: block; margin: 12px auto 10px; max-width: min(200px, 60vw); max-height: 220px; width: auto; height: auto; border-radius: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); animation: pop 0.4s ease-out; }
 .reveal-art.album { aspect-ratio: 1; object-fit: cover; }
 .fun-fact { max-width: 360px; margin: 14px auto 0; text-align: left; font-size: 0.92rem; line-height: 1.45; animation: pop 0.3s ease-out; }

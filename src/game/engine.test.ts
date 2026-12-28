@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -755,5 +755,29 @@ describe('spreadByDecade with a decade of hardly any songs', () => {
     const early = order.slice(0, 100);
     expect(early.filter((s) => s.year === 1935 || s.year === 2025).length).toBeLessThan(10);
     expect(early.filter((s) => s.year === 1955).length).toBeGreaterThan(30);
+  });
+});
+
+describe('resultFor', () => {
+  const guess = { playerId: 'p1', song: song(1980), slot: 1, correct: true };
+  it('is only for the team whose turn it was', () => {
+    expect(resultFor(guess, 'p1')).toEqual({ correct: true, slot: 1 });
+    expect(resultFor(guess, 'p2')).toBeNull();
+    expect(resultFor(guess, undefined)).toBeNull();
+  });
+  it('gives each team its own result when all place the same song', () => {
+    const shared = [
+      { playerId: 'p1', slot: 1, correct: true },
+      { playerId: 'p2', slot: 0, correct: false },
+    ];
+    expect(resultFor({ ...guess, shared }, 'p2')).toMatchObject({ correct: false, slot: 0 });
+    expect(resultFor({ ...guess, shared }, 'p3')).toBeNull();
+  });
+  it('is only for the team that buzzed in', () => {
+    const buzz = (playerId: string | null, right: boolean) => ({ ...guess, slot: -1, correct: right, buzz: { playerId, right } });
+    expect(resultFor(buzz('p1', false), 'p1')).toMatchObject({ correct: false });
+    expect(resultFor(buzz('p1', true), 'p2')).toBeNull();
+    // Nobody buzzed: the guess still names the team in turn, but it is nobody's result.
+    expect(resultFor(buzz(null, false), 'p1')).toBeNull();
   });
 });

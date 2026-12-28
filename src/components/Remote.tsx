@@ -477,7 +477,7 @@ function Joined({
             )}
             {game.phase === 'revealed' && game.lastGuess ? (
               <>
-                <Reveal guess={game.lastGuess} players={game.players} />
+                <Reveal guess={game.lastGuess} players={game.players} ownTeamId={myTeam.id} />
                 <NextSong view={view} me={me} send={send} />
               </>
             ) : (
