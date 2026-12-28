@@ -661,12 +661,16 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
   /* The timelines get what is left under the video, which gives up some width when that is too little.
      The choices go below what the TV shows. */
-  .game.tv.tv-answer:not(.tv-hidden) { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
-    --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
-    grid-template-columns: var(--video-w) minmax(0, 1fr);
-    grid-template-areas: "score score" "stage turn" "boards turn" "opts opts" "rest rest"; grid-template-rows: auto; }
-  .game.tv.tv-answer:not(.tv-hidden) .tv-options { margin: 14px 0; }
-  .game.tv.tv-answer .tv-boards-place { height: calc(var(--left) - var(--video-w) * 9 / 16 - 12px); margin: 12px 0 0; }
+  @media (min-height: 560px) {
+    .game.tv.tv-answer:not(.tv-hidden) { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
+      --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
+      grid-template-columns: var(--video-w) minmax(0, 1fr);
+      grid-template-areas: "score score" "stage turn" "boards turn" "opts opts" "rest rest"; grid-template-rows: auto; }
+    .game.tv.tv-answer:not(.tv-hidden) .tv-options { margin: 14px 0; }
+    .game.tv.tv-answer .tv-boards-place { height: calc(var(--left) - var(--video-w) * 9 / 16 - 12px); margin: 12px 0 0; }
+  }
+  /* On a phone held sideways, or a very low window, they would be too small to read: the video keeps its size instead. */
+  @media not all and (min-height: 560px) { .game.tv.tv-answer .tv-boards-place { display: none; } }
   .game.tv.tv-answer .tv-recap { position: static; height: 100%; }
   .game.tv.tv-answer .fun-fact a { display: none; }
   .game.tv.tv-answer .verdict { font-size: 1.6rem; }

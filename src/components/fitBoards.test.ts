@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitBoards, fitRecap, fitStrips, maxRow, RECAP_EDGE, stripColumns, TEAM_GAP, TEAM_HEAD } from './fitBoards';
+import { fitBoards, fitRecap, fitStrips, maxRecapLine, maxRow, RECAP_EDGE, stripColumns, TEAM_GAP, TEAM_HEAD } from './fitBoards';
 
 describe('fitBoards', () => {
   it('fits every team and card in the box, for any number of teams', () => {
@@ -62,6 +62,19 @@ describe('fitRecap', () => {
           expect(columns * (name + Math.ceil(cards / lines) * card) + (columns - 1) * TEAM_GAP).toBeLessThanOrEqual(width);
           expect(Math.ceil(teams / columns) * (lines * line + RECAP_EDGE)).toBeLessThanOrEqual(height + 0.01);
         }
+  });
+
+  it('stays small when there are few cards', () => {
+    for (let teams = 1; teams <= 3; teams++) {
+      const { card, line } = fitRecap(919, 372, teams, 2);
+      expect(line).toBeLessThanOrEqual(maxRecapLine(372));
+      expect(card).toBeLessThan(170);
+    }
+  });
+
+  it('keeps the years readable for eight teams with long timelines on a small computer', () => {
+    const { card, line } = fitRecap(500, 200, 8, 15);
+    expect(Math.min(line * 0.68, card * 0.31)).toBeGreaterThan(7.5);
   });
 
   it('keeps short timelines on one line and breaks long ones', () => {
