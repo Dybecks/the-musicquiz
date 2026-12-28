@@ -1293,7 +1293,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => scrollToReveal(box.current), [song.id]);
   return (
-    <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'} ${ownTeamId ? 'personal' : ''}`}>
+    <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'} ${own ? 'personal' : ''}`}>
       {own && (
         <div className={`own-result ${own.correct ? 'right' : 'wrong'}`} role="status">
           <span className="own-mark" aria-hidden>
@@ -1302,10 +1302,11 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
           <span className="own-text">
             <span className="own-team">{nameOf(ownTeamId!)}</span>
             <strong>{own.correct ? tm.ownRight : own.slot < 0 && !buzz ? tm.ownNoAnswer : tm.ownWrong}</strong>
-            {own.correct ? <span>{buzz ? tm.ownPoint : tm.ownCard}</span> : ownSpan && <span>{tm.ownGuessed(ownSpan)}</span>}
+            {own.correct ? <span>{buzz ? tm.ownPoint : guess.steal ? tm.stolen : tm.ownCard}</span> : ownSpan && <span>{tm.ownGuessed(ownSpan)}</span>}
           </span>
         </div>
       )}
+      {own && guess.steal && !correct && <p className="mode-note out">{tm.stealMissed}</p>}
       {/* The banner already says it, unless there are other teams' results to tell. */}
       {(!own || shared) && <p className="verdict">
         {buzz
@@ -1321,9 +1322,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
               ? tm.sharedAllRight
               : tm.sharedSomeRight(right.length, shared.length)
           : othersTurn
-            ? correct
-              ? tm.otherRight(nameOf(guess.playerId))
-              : tm.otherWrong(nameOf(guess.playerId))
+            ? (guess.steal ? (correct ? tm.otherStole : tm.otherStealMissed) : correct ? tm.otherRight : tm.otherWrong)(nameOf(guess.playerId))
           : guess.steal
             ? correct
               ? tm.stolen

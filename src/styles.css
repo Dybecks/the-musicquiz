@@ -140,7 +140,7 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .own-text { display: grid; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .own-text strong { font-size: 1.7rem; font-weight: 900; line-height: 1.15; }
 .reveal.personal .verdict { color: var(--text); font-size: 1rem; }
-.reveal.personal .own-result ~ .verdict ~ .mode-note { font-size: 0.92rem; }
+.reveal.personal .verdict ~ .mode-note { font-size: 0.92rem; }
 .reveal-art { display: block; margin: 12px auto 10px; max-width: min(200px, 60vw); max-height: 220px; width: auto; height: auto; border-radius: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); animation: pop 0.4s ease-out; }
 .reveal-art.album { aspect-ratio: 1; object-fit: cover; }
 .fun-fact { max-width: 360px; margin: 14px auto 0; text-align: left; font-size: 0.92rem; line-height: 1.45; animation: pop 0.3s ease-out; }

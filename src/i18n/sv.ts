@@ -378,6 +378,8 @@ export const sv: Messages = {
     ownGuessed: (span) => `Ni trodde ${span}.`,
     otherRight: (team) => `${team} hade rätt.`,
     otherWrong: (team) => `${team} hade fel.`,
+    otherStole: (team) => `🕵️ ${team} stal kortet!`,
+    otherStealMissed: (team) => `${team} missade stölden. Ingen får kortet.`,
     sharedAllRight: '🎶 Alla lag hade rätt!',
     sharedSomeRight: (right, total) => `🎶 ${right} av ${total} lag hade rätt.`,
     sharedNobody: 'Ingen hade rätt. Ingen får kortet.',

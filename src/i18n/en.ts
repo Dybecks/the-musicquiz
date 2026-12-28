@@ -383,6 +383,8 @@ export const en = {
     ownGuessed: (span: string) => `You guessed ${span}.`,
     otherRight: (team: string) => `${team} got it right.`,
     otherWrong: (team: string) => `${team} got it wrong.`,
+    otherStole: (team: string) => `🕵️ ${team} stole the card!`,
+    otherStealMissed: (team: string) => `${team} missed the steal. Nobody gets the card.`,
     sharedAllRight: '🎶 Every team got it right!',
     sharedSomeRight: (right: number, total: number) => `🎶 ${right} of ${total} teams got it right.`,
     sharedNobody: 'Nobody got it right. Nobody gets the card.',
