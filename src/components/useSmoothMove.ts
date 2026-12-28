@@ -5,7 +5,7 @@ const FADE: KeyframeAnimationOptions = { duration: 300, easing: 'ease-out' };
 
 /** What moves on the TV screen when the answer comes, and when the next song starts. */
 const PARTS = { video: '.tv-screen', turn: '.board-main', boards: '.tv-boards-place' } as const;
-type Rects = Partial<Record<keyof typeof PARTS, DOMRect>>;
+type Rects = Partial<Record<keyof typeof PARTS, DOMRect>> & { boardsStayed?: boolean };
 
 function measure(game: HTMLElement | null): Rects {
   const rects: Rects = {};
@@ -13,6 +13,8 @@ function measure(game: HTMLElement | null): Rects {
     const rect = game?.querySelector(selector)?.getBoundingClientRect();
     if (rect?.width && rect.height) rects[name] = rect;
   }
+  const boards = game?.querySelector(PARTS.boards);
+  rects.boardsStayed = !!boards && getComputedStyle(boards).visibility !== 'hidden';
   return rects;
 }
 
@@ -51,8 +53,10 @@ export function useSmoothMove(main: RefObject<HTMLElement | null>, on: boolean, 
     }
     if (from.turn && to.turn)
       play(PARTS.turn, [{ opacity: 0, transform: `translate(${from.turn.left - to.turn.left}px, ${from.turn.top - to.turn.top}px)` }, { opacity: 1, offset: 0.35 }, { opacity: 1, transform: 'none' }], MOVE);
-    if (answer) play(PARTS.boards, [{ opacity: 1, visibility: 'visible' }, { opacity: 0, visibility: 'visible' }], FADE);
-    else play(PARTS.boards, [{ opacity: 0 }, { opacity: 1 }], MOVE);
+    // On a narrow screen the timelines stay where they are, below the answer.
+    const gone = !!boards && getComputedStyle(boards).visibility === 'hidden';
+    if (answer && gone) play(PARTS.boards, [{ opacity: 1, visibility: 'visible' }, { opacity: 0, visibility: 'visible' }], FADE);
+    else if (!answer && !from.boardsStayed) play(PARTS.boards, [{ opacity: 0 }, { opacity: 1 }], MOVE);
     return () => running.forEach((a) => a.cancel());
   }, [main, on, answer]);
 }

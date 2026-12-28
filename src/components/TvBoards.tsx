@@ -84,7 +84,10 @@ export function useFitTurn(main: RefObject<HTMLElement | null>, on: boolean) {
     const content = new MutationObserver(fit);
     content.observe(game, { childList: true, subtree: true, characterData: true });
     window.addEventListener('resize', fit);
+    // A picture takes its room first when it has loaded (load events don't bubble).
+    game.addEventListener('load', fit, true);
     return () => {
+      game.removeEventListener('load', fit, true);
       size?.disconnect();
       content.disconnect();
       window.removeEventListener('resize', fit);
