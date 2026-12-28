@@ -286,7 +286,7 @@ export const en = {
     /** A few words on each mode in the picker; the full rules (…Detail) show for the chosen one. */
     short: {
       classic: 'Place songs on your timeline',
-      shared: 'Everyone places at once',
+      shared: 'Everyone places every song',
       bonus: 'Answer a question too',
       decades: 'Guess the decade too',
       betting: 'Bet on how sure you are',
@@ -372,7 +372,7 @@ export const en = {
     points: (cards: number, stars: number) => `(${cards} ${cards === 1 ? 'card' : 'cards'} + ${stars} ⭐)`,
     shared: 'Same song',
     sharedDetail:
-      'Every team places the same song at the same time, each on its own timeline. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
+      'Every team places the same song, each on its own timeline. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
     sharedBanner: (locked: number, total: number) =>
       `🎶 Same song for every team: ${locked} of ${total} locked in. The spots stay hidden until everyone has.`,
     sharedAllRight: '🎶 Every team got it right!',
@@ -386,6 +386,13 @@ export const en = {
     sharedPlaceFor: (team: string) => `Place for ${team}`,
     sharedPass: (team: string) => `Don’t wait for ${team}`,
     sharedConfirmPass: (team: string) => `Go on without ${team}? The team misses this song.`,
+    sharedWaiting: 'Waiting for its turn',
+    sharedWaitTurn: (team: string) => `${team} is placing the song. Your team gets its turn before the reveal.`,
+    orderTitle: 'Who places when',
+    orderAtOnce: 'All at once',
+    orderAtOnceDetail: 'The teams place the song at the same time and lock in when they are ready.',
+    orderTurns: 'Take turns',
+    orderTurnsDetail: 'The teams place the song one after another. A new team starts each song.',
     cardTitle: 'Starting card',
     cardSame: 'Same for everyone',
     cardSameDetail: 'Every team begins with the same card on its timeline.',

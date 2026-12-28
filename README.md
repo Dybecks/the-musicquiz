@@ -43,8 +43,9 @@ On the **Players & play** screen the host picks a game mode, in four groups:
 ### Start here
 
 - **Classic**: the game as described above.
-- **Same song**: every team places the same song at the same time, each on its own timeline. A team
-  locks in whenever it is ready, in any order, and all timelines are on the host's screen together.
+- **Same song**: every team places the same song, each on its own timeline. **Who places when**
+  picks whether they do it all at once (the default), locking in whenever they are ready, or take turns,
+  with a new team starting each song. All timelines are on the host's screen together.
   Until every team has locked in, votes show only on the phones of the team itself: the host's screen
   (often a TV) and the other phones just see who has locked in. A team that nobody has joined with a
   phone places on the host's screen. If a phone stops answering, the host can choose not to wait for that

@@ -36,6 +36,8 @@ export interface SetupValues {
   songStart: SongStart;
   /** Mode 'shared': every team begins with the same card. */
   sameCard: boolean;
+  /** Mode 'shared': the teams place one after another, instead of all at once. */
+  takeTurns: boolean;
   mode: PlaybackKind;
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
@@ -75,6 +77,7 @@ const PLAYERS_KEY = 'mq.players';
 const GAME_MODE_KEY = 'mq.gameMode';
 const SONG_START_KEY = 'mq.songStart';
 const SAME_CARD_KEY = 'mq.sameCard';
+const TAKE_TURNS_KEY = 'mq.takeTurns';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -128,6 +131,7 @@ export function Setup(props: Props) {
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
   const [songStart, setSongStart] = useState<SongStart>(() => loadJson<SongStart>(SONG_START_KEY, 'beginning', (v) => SONG_STARTS.includes(v as SongStart)));
   const [sameCard, setSameCard] = useState<boolean>(() => loadJson<boolean>(SAME_CARD_KEY, true, (v) => typeof v === 'boolean'));
+  const [takeTurns, setTakeTurns] = useState<boolean>(() => loadJson<boolean>(TAKE_TURNS_KEY, false, (v) => typeof v === 'boolean'));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
@@ -183,6 +187,7 @@ export function Setup(props: Props) {
   useEffect(() => saveJson(GAME_MODE_KEY, gameMode), [gameMode]);
   useEffect(() => saveJson(SONG_START_KEY, songStart), [songStart]);
   useEffect(() => saveJson(SAME_CARD_KEY, sameCard), [sameCard]);
+  useEffect(() => saveJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -419,6 +424,7 @@ export function Setup(props: Props) {
       gameMode,
       songStart,
       sameCard,
+      takeTurns,
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
@@ -983,6 +989,15 @@ export function Setup(props: Props) {
         <ModePicker mode={gameMode} onSelect={setGameMode} />
         {gameMode === 'shared' && (
           <>
+            <h3 className="start-title">{t.modes.orderTitle}</h3>
+            <div className="chips" role="radiogroup" aria-label={t.modes.orderTitle}>
+              {[false, true].map((turns) => (
+                <button key={String(turns)} role="radio" aria-checked={turns === takeTurns} className={`chip ${turns === takeTurns ? 'selected' : ''}`} onClick={() => setTakeTurns(turns)}>
+                  {turns ? t.modes.orderTurns : t.modes.orderAtOnce}
+                </button>
+              ))}
+            </div>
+            <p className="hint start-detail">{takeTurns ? t.modes.orderTurnsDetail : t.modes.orderAtOnceDetail}</p>
             <h3 className="start-title">{t.modes.cardTitle}</h3>
             <div className="chips" role="radiogroup" aria-label={t.modes.cardTitle}>
               {[true, false].map((same) => (
