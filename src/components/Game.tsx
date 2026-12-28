@@ -20,6 +20,7 @@ import { betterYear } from '../facts/yearCheck';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
+import { VerdictButtons } from './VerdictButtons';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
@@ -806,12 +807,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 state.buzzer ? (
                   hostJudges && (
                     <div className="buzz-buttons">
-                      <button className="primary big" onClick={() => onChange(judgeBuzz(state, true))}>
-                        {t.modes.buzzRight}
-                      </button>
-                      <button className="ghost big" onClick={() => onChange(judgeBuzz(state, false))}>
-                        {t.modes.buzzWrong}
-                      </button>
+                      <VerdictButtons onJudge={(right) => onChange(judgeBuzz(state, right))} />
                     </div>
                   )
                 ) : (

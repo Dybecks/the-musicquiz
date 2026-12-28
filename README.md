@@ -82,8 +82,10 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
   host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
   and the other teams judge the answer on their phones, where they see the right one (playing alone,
-  the team judges itself). A right answer gives the team the song as a point; a wrong one gives nobody
-  anything, and **Nobody knows it** on the host's screen shows the answer. First to the target wins.
+  the team judges itself). **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
+  so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
+  as a point; a wrong one gives nobody anything, and **Nobody knows it** on the host's screen shows the
+  answer. First to the target wins.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
   of the card. The host can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
 - **Speed round**: 30 seconds to lock in from when the song starts. When the time runs out
