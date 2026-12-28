@@ -43,8 +43,9 @@ On the **Players & play** screen the host picks a game mode, in four groups:
 ### Start here
 
 - **Classic**: the game as described above.
-- **Same song**: every team places the same song at the same time, each on its own timeline. A team
-  locks in whenever it is ready, in any order, and all timelines are on the host's screen together.
+- **Same song**: every team places the same song, each on its own timeline. **Who places when**
+  picks whether they do it all at once (the default), locking in whenever they are ready, or take turns,
+  with a new team starting each song. All timelines are on the host's screen together.
   Until every team has locked in, votes show only on the phones of the team itself: the host's screen
   (often a TV) and the other phones just see who has locked in. A team that nobody has joined with a
   phone places on the host's screen. If a phone stops answering, the host can choose not to wait for that
@@ -169,7 +170,10 @@ For a host who leads the game without playing: tap **📺 TV screen** at the bot
 connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
 song's music video big, every team's timeline side by side (the team whose turn it is outlined, with its
 votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. All the timelines are in view at once: the cards
-shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). There are no buttons to
+shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines**
+puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
+video. When every team has answered, the result and the song take the timelines' place beside the
+video in all three, gliding there (`src/components/useSmoothMove.ts`). There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;

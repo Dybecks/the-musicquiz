@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
-import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, skipSong, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -22,6 +22,7 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
 import { TV_LAYOUTS, TvBoards, useFitTurn, useTvTop, type TvLayout } from './TvBoards';
 import { stripColumns } from './fitBoards';
+import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
@@ -170,9 +171,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const tv = tvSetting === 'on';
   const [tvLayout, setTvLayout] = useStored<TvLayout>(TV_LAYOUT_KEY, 'side', TV_LAYOUTS);
   const main = useTvTop(tv);
-  useFitTurn(main, tv && tvLayout !== 'side');
+  /** The TV screen's answer: it takes the timelines' place beside the video, in every layout. */
+  const tvAnswer = tv && state.phase === 'revealed';
+  useFitTurn(main, tv && (tvAnswer || tvLayout !== 'side'));
+  useSmoothMove(main, tv, tvAnswer);
   /** Mode 'shared': the team picked here to place for. */
   const [placingFor, setPlacingFor] = useState<string | null>(null);
+  /** Mode 'shared' with turns: the team placing now. */
+  const turnTeam = state.players.find((p) => p.id === sharedTurn(state));
   const focus = sharedMode && !tv ? sharedFocus(state, host.room, placingFor) : null;
   /** The team this screen is about: the one whose turn it is, or in mode 'shared' the one that places here. */
   const player = focus ?? currentPlayer(state);
@@ -667,14 +673,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             </h2>
             {state.phase === 'guessing' && (
               <p className="hint team-status">
-                {canPlace(state, p.id) ? t.modes.sharedThinking : t.modes.sharedLocked}
+                {canPlace(state, p.id) ? t.modes.sharedThinking : lockedTeams(state).includes(p.id) ? t.modes.sharedLocked : t.modes.sharedWaiting}
                 {(p.id === hostMember?.teamId ? canPlace(state, p.id) : placesHere(state, host.room, p.id)) && (
                   <button className="link" onClick={() => setPlacingFor(p.id)}>
                     {t.modes.sharedPlaceFor(p.name)}
                   </button>
                 )}
                 {/* The others are waiting for a team that can't be placed for here: a phone that stopped answering. */}
-                {lockedTeams(state).length > 0 && canPlace(state, p.id) && (tv || (p.id !== hostMember?.teamId && !placesHere(state, host.room, p.id))) && (
+                {(turnTeam || lockedTeams(state).length > 0) && canPlace(state, p.id) && p.id !== hostMember?.teamId && !placesHere(state, host.room, p.id) && (
                   <button className="link" onClick={() => giveUpOn(p)}>
                     {t.modes.sharedPass(p.name)}
                   </button>
@@ -690,7 +696,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   return (
     <main
       ref={main}
-      className={tv ? `game tv tv-${tvLayout}` : videoMode ? 'game videos' : 'game'}
+      className={tv ? `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}` : videoMode ? 'game videos' : 'game'}
       style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)) } as CSSProperties) : undefined}
     >
       <Scoreboard state={state} />
@@ -733,6 +739,18 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 ))}
               </div>
             )}
+            {/* The others are waiting for a team whose phones stopped answering. */}
+            {tv && sharedMode && state.phase === 'guessing' && (turnTeam || lockedTeams(state).length > 0) && (
+              <div className="tv-layouts">
+                {state.players
+                  .filter((p) => canPlace(state, p.id))
+                  .map((p) => (
+                    <button key={p.id} className="link" onClick={() => giveUpOn(p)}>
+                      {t.modes.sharedPass(p.name)}
+                    </button>
+                  ))}
+              </div>
+            )}
             <span>{t.tv.videoWhen}</span>
             {(['always', 'countdown'] as const).map((when) => (
               <button key={when} className={`chip ${videoWhen === when && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === when} onClick={() => setVideoWhen(when)}>
@@ -756,12 +774,12 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         <div className="board">
           <div className="board-main">
             <section className="panel turn">
-              {buzzMode || sharedMode ? (
+              {buzzMode || (sharedMode && !turnTeam) ? (
                 <h1>{buzzMode ? t.modes.buzzHeading : t.modes.sharedHeading}</h1>
               ) : (
                 <h1>
-                  {player.name}
-                  <span className="muted">{tg.turnSuffix(player.name)}</span>
+                  {(turnTeam ?? player).name}
+                  <span className="muted">{tg.turnSuffix((turnTeam ?? player).name)}</span>
                 </h1>
               )}
 
@@ -942,11 +960,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 layout={tvLayout}
                 targetCards={state.targetCards}
                 teams={state.players.map((p, i) => {
-                  const active = !buzzMode && !sharedMode && i === state.currentPlayerIndex;
+                  const active = sharedMode ? p.id === turnTeam?.id : !buzzMode && i === state.currentPlayerIndex;
                   return {
                     player: p,
                     active,
-                    locked: sharedMode && state.phase === 'guessing' && !canPlace(state, p.id),
+                    locked: sharedMode && state.phase === 'guessing' && lockedTeams(state).includes(p.id),
                     votes: active ? votes : undefined,
                     ...(buzzMode ? { highlightId: outcome(p.id).highlightId } : active || sharedMode ? outcome(p.id) : {}),
                   };
@@ -990,7 +1008,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               {state.phase === 'guessing' && decision.kind === 'split' && (
                 <p className="warn vote-status">{question ? t.modes.split : tg.split}</p>
               )}
-              {sharedMode && state.phase === 'guessing' && !placing && <p className="hint">{t.modes.sharedWaitOthers}</p>}
+              {sharedMode && state.phase === 'guessing' && !placing && (
+                <p className="hint">{turnTeam && !lockedTeams(state).includes(player.id) ? t.modes.sharedWaitTurn(turnTeam.name) : t.modes.sharedWaitOthers}</p>
+              )}
               {activeTimeline}
               {sharedBoards}
             </section>
@@ -1093,16 +1113,16 @@ function sharedFocus(state: GameState, room: HostRoom['room'], pickedId: string 
   return state.players.find((p) => canPlace(state, p.id) && !room?.members.some((m) => m.teamId === p.id)) ?? byId(own);
 }
 
-export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[] } }) {
+export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
   const t = useT();
-  // Modes 'buzz' and 'shared' have no turns: nobody is highlighted.
-  const turns = modeOf(state) !== 'buzz' && modeOf(state) !== 'shared';
+  // Mode 'buzz' has no turns, and 'shared' only when the host chose it: otherwise nobody is highlighted.
+  const turnId = modeOf(state) === 'buzz' ? null : modeOf(state) === 'shared' ? (state.sharedTurn ?? sharedTurn(state)) : state.players[state.currentPlayerIndex]?.id;
   // Phones get only who has locked in, not where.
   const locked = state.picked ?? lockedTeams(state);
   return (
     <ol className="scoreboard">
-      {state.players.map((p, i) => (
-        <li key={p.id} className={`${turns && i === state.currentPlayerIndex && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''}`}>
+      {state.players.map((p) => (
+        <li key={p.id} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''}`}>
           <span className="name">
             {p.name}
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}

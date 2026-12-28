@@ -58,11 +58,12 @@ export function useTvTop(on: boolean) {
 }
 
 /** Steps of `data-fit` in styles.css, from full size to smallest. */
-const FITS = 5;
+const FITS = 6;
 
 /**
  * Beside a bigger video there is little room for the turn and the answer, and nobody can
- * scroll on a TV: their text is made smaller until it fits (`data-fit`), the fun fact going last.
+ * scroll on a TV: their text is made smaller until it fits (`data-fit`), leaving out the
+ * fun fact and then the picture when that isn't enough.
  */
 export function useFitTurn(main: RefObject<HTMLElement | null>, on: boolean) {
   useLayoutEffect(() => {

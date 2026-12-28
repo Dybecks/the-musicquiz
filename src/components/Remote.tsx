@@ -441,7 +441,9 @@ function Joined({
   const buzz = game.mode === 'buzz';
   /** Mode 'shared': no turns either; every team places the song at the same time. */
   const shared = game.mode === 'shared';
-  const myTurn = !buzz && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) : myTeam.id === active.id);
+  /** Unless they take turns: then this is the team placing now. */
+  const turnTeam = shared ? game.players.find((p) => p.id === game.sharedTurn) : undefined;
+  const myTurn = !buzz && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) && (!game.sharedTurn || game.sharedTurn === myTeam.id) : myTeam.id === active.id);
   const host = view.members.find((m) => m.id === HOST_ID);
   const question = game.phase === 'guessing' ? game.question ?? null : null;
   const speedDeadline = game.timeLeftMs !== undefined ? viewAt + game.timeLeftMs : null;
@@ -464,12 +466,12 @@ function Joined({
       <div className="board">
         <div className="board-main">
           <section className="panel turn">
-            {buzz || shared ? (
+            {buzz || (shared && !turnTeam) ? (
               <h1>{buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : (
               <h1>
-                {active.name}
-                <span className="muted">{tt.game.turnSuffix(active.name)}</span>
+                {(turnTeam ?? active).name}
+                <span className="muted">{tt.game.turnSuffix((turnTeam ?? active).name)}</span>
               </h1>
             )}
             {game.phase === 'revealed' && game.lastGuess ? (
@@ -495,7 +497,7 @@ function Joined({
                 ) : myTurn ? (
                   <p>{t.voteHint}</p>
                 ) : shared ? (
-                  <p className="hint">{tt.modes.sharedWaitOthers}</p>
+                  <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : tt.modes.sharedWaitOthers}</p>
                 ) : (
                   <p className="hint">{t.otherVoting(active.name)}</p>
                 )}
@@ -518,7 +520,7 @@ function Joined({
                     votes={votesByAnswer(teamMembers)}
                   />
                 )}
-                {!buzz && (
+                {!buzz && (!shared || myTurn || game.picked?.includes(myTeam.id)) && (
                   <ul className="voters">
                     {teamMembers.map((m) => (
                       <li key={m.id} className={m.locked ? 'locked' : m.vote !== null ? 'voted' : ''}>

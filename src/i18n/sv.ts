@@ -281,7 +281,7 @@ export const sv: Messages = {
     groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron' },
     short: {
       classic: 'Placera låtar på er tidslinje',
-      shared: 'Alla placerar samtidigt',
+      shared: 'Alla placerar varje låt',
       bonus: 'Svara på en fråga också',
       decades: 'Gissa årtiondet också',
       betting: 'Satsa på hur säkra ni är',
@@ -367,7 +367,7 @@ export const sv: Messages = {
     points: (cards, stars) => `(${cards} kort + ${stars} ⭐)`,
     shared: 'Samma låt',
     sharedDetail:
-      'Alla lag placerar samma låt samtidigt, var och en på sin egen tidslinje. Ingen ser de andras placering förrän alla har låst, och varje lag som har rätt får kortet.',
+      'Alla lag placerar samma låt, var och en på sin egen tidslinje. Ingen ser de andras placering förrän alla har låst, och varje lag som har rätt får kortet.',
     sharedBanner: (locked, total) =>
       `🎶 Samma låt för alla lag: ${locked} av ${total} har låst. Placeringarna syns först när alla är klara.`,
     sharedAllRight: '🎶 Alla lag hade rätt!',
@@ -381,6 +381,13 @@ export const sv: Messages = {
     sharedPlaceFor: (team) => `Placera åt ${team}`,
     sharedPass: (team) => `Vänta inte på ${team}`,
     sharedConfirmPass: (team) => `Gå vidare utan ${team}? Laget missar den här låten.`,
+    sharedWaiting: 'Väntar på sin tur',
+    sharedWaitTurn: (team) => `${team} placerar låten. Ert lag får sin tur innan svaret visas.`,
+    orderTitle: 'När lagen placerar',
+    orderAtOnce: 'Alla samtidigt',
+    orderAtOnceDetail: 'Lagen placerar låten samtidigt och låser när de är klara.',
+    orderTurns: 'I tur och ordning',
+    orderTurnsDetail: 'Lagen placerar låten ett i taget. Ett nytt lag börjar för varje låt.',
     cardTitle: 'Startkort',
     cardSame: 'Samma för alla',
     cardSameDetail: 'Alla lag börjar med samma kort på tidslinjen.',

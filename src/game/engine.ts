@@ -49,7 +49,8 @@ export interface Player {
  *  - 'betting': before locking in, bet 0–3 points: won with a right placement, lost with a wrong one.
  *  - 'speed': 30 seconds to lock in from when the song starts; right with half the time left gives a star.
  *  - 'intro': only the first 2 seconds play; a right placement gives 2 stars, or fewer after asking for a longer clip.
- *  - 'shared': every team places the same song on its own timeline, all at the same time. Nobody
+ *  - 'shared': every team places the same song on its own timeline, all at the same time or (with
+ *    `takeTurns`) one after another, starting with a new team each song. Nobody
  *    sees the others' spots until all have locked in, and every team that is right gets the card.
  *  - 'buzz': no timelines to place on. Everyone listens, and the first to buzz in says the
  *    artist and title (or the film, show or game) out loud. The others judge whether it was
@@ -247,6 +248,8 @@ export interface GameState {
   deadline?: number;
   /** Which clip length (index into CLIPS_MS) is playing (mode 'intro'). */
   clip?: number;
+  /** Mode 'shared': the teams place the song one after another, instead of all at once. */
+  takeTurns?: boolean;
   /** The spots the teams locked in for the current song, by player id (mode 'shared'). Never sent to phones. */
   picks?: Record<string, number>;
   /** The team that buzzed in first and now gives its answer, waiting for the others' verdict (mode 'buzz'). */
@@ -401,6 +404,8 @@ export interface NewGameOptions {
   start?: SongStart;
   /** Mode 'shared': every team begins with the same card, instead of one each. */
   sameCard?: boolean;
+  /** Mode 'shared': the teams place the song one after another, instead of all at once. */
+  takeTurns?: boolean;
   targetCards: number;
   songs: readonly Song[];
   /** 'decades' spreads the songs evenly over the decades; 'random' (default) is a plain shuffle. */
@@ -408,7 +413,7 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -440,6 +445,7 @@ export function createGame({ playerNames, targetCards, songs, mode = 'classic', 
   const current = deck.shift() ?? null;
   return withQuestion({
     mode,
+    ...(takeTurns && mode === 'shared' ? { takeTurns } : {}),
     ...(start !== 'beginning' && mode !== 'intro' ? { start } : {}),
     players,
     currentPlayerIndex: 0,
@@ -570,16 +576,33 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
   };
 }
 
-/** The team may place the current song now: its turn, or in mode 'shared' until it has locked in. */
+/**
+ * Mode 'shared' with turns: the team whose turn it is to place the song. The first that hasn't
+ * locked in, counted from the team that starts this song (a new one each round). Null without turns.
+ */
+export function sharedTurn(state: Pick<GameState, 'mode' | 'phase' | 'takeTurns' | 'round' | 'players' | 'picks'>): string | null {
+  if (modeOf(state) !== 'shared' || !state.takeTurns || state.phase !== 'guessing') return null;
+  const n = state.players.length;
+  for (let k = 0; k < n; k++) {
+    const { id } = state.players[(state.round - 1 + k) % n];
+    if (state.picks?.[id] === undefined) return id;
+  }
+  return null;
+}
+
+/** The team may place the current song now: its turn, or in mode 'shared' without turns until it has locked in. */
 export function canPlace(state: GameState, playerId: string | null | undefined): boolean {
   if (state.phase !== 'guessing' || !state.current || !playerId) return false;
-  if (modeOf(state) === 'shared') return state.players.some((p) => p.id === playerId) && state.picks?.[playerId] === undefined;
+  if (modeOf(state) === 'shared') {
+    if (state.takeTurns) return sharedTurn(state) === playerId;
+    return state.players.some((p) => p.id === playerId) && state.picks?.[playerId] === undefined;
+  }
   return modeOf(state) !== 'buzz' && currentPlayer(state).id === playerId;
 }
 
 /**
  * Mode 'shared': records one team's spot. The teams lock in whenever they are
- * ready, in any order. When the last one does, every placement is revealed and
+ * ready, in any order, unless they take turns (`takeTurns`). When the last one does, every placement is revealed and
  * every team that was right gets the card.
  */
 export function placeFor(state: GameState, playerId: string, slot: number): GameState {

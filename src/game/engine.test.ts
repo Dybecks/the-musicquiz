@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, scoreOf, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -554,6 +554,26 @@ describe('shared', () => {
     g = nextTurn(g);
     expect(g).toMatchObject({ phase: 'guessing', round: 2 });
     expect(lockedTeams(g)).toEqual([]);
+  });
+
+  it('can take turns, with a new team starting each song', () => {
+    let g = createGame({ playerNames: ['A', 'B', 'C'], targetCards: 9, songs: many, mode: 'shared', takeTurns: true });
+    const canNow = () => g.players.filter((p) => canPlace(g, p.id)).map((p) => p.id);
+    expect(sharedTurn(g)).toBe('p1');
+    expect(place(g, 'p2')).toBe(g);
+    g = place(g, 'p1');
+    expect(canNow()).toEqual(['p2']);
+    g = nextTurn(place(place(g, 'p2'), 'p3'));
+    expect(canNow()).toEqual(['p2']);
+    g = place(g, 'p2');
+    // A skipped song starts over with the team that started.
+    expect(sharedTurn(skipSong(g))).toBe('p2');
+    g = place(g, 'p3');
+    expect(canNow()).toEqual(['p1']);
+    g = place(g, 'p1');
+    expect(g.phase).toBe('revealed');
+    expect(sharedTurn(g)).toBeNull();
+    expect(sharedTurn(start(2))).toBeNull();
   });
 
   it('gives every team the same starting card, or one each', () => {

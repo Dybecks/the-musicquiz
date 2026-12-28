@@ -492,6 +492,17 @@ describe('same song: every team votes at the same time', () => {
     expect(sharedPlacements(vote(room, after, 'ann', 0), after)).toEqual([{ playerId: 'p1', slot: 0 }]);
   });
 
+  it('takes votes only from the team whose turn it is, when they take turns', () => {
+    const g = createGame({ playerNames: ['Red', 'Blue'], targetCards: 5, songs, mode: 'shared', takeTurns: true });
+    const room = roomWith(g, ['ann', 'p1'], ['bob', 'p2']);
+    expect(gameView(g)!.sharedTurn).toBe('p1');
+    expect(vote(room, g, 'bob', 1)).toEqual(room);
+    expect(sharedPlacements(vote(room, g, 'ann', 1), g)).toEqual([{ playerId: 'p1', slot: 1 }]);
+    const after = placeFor(g, 'p1', 1);
+    expect(gameView(after)!.sharedTurn).toBe('p2');
+    expect(sharedPlacements(vote(room, after, 'bob', 0), after)).toEqual([{ playerId: 'p2', slot: 0 }]);
+  });
+
   it('says which team is split', () => {
     const g = start();
     let room = roomWith(g, ['ann', 'p1'], ['bob', 'p2'], ['cia', 'p2']);
