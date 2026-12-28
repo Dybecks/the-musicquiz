@@ -48,3 +48,33 @@ export function fitStrips(width: number, columns: number, cards: number): { name
   const card = Math.max(0, Math.min(MAX_CARD_WIDTH, (line - name) / Math.max(1, cards)));
   return { name, card: Math.floor(card * 10) / 10 };
 }
+
+/** What a team's row takes besides its cards: padding and border (.tv-strips .tv-team in styles.css). */
+export const RECAP_EDGE = 8;
+/** However few cards there are, the small timelines stay small: the answer beside them is what counts. */
+export const maxRecapLine = (height: number) => Math.max(44, height * 0.2);
+
+/**
+ * The small timelines under the video at the answer, where there is half the screen's
+ * width and little height: `columns` teams side by side, and each timeline on `lines`
+ * lines of `perLine` cards. Picks what gives the biggest years; `line` is the height
+ * of one line and `titles` says whether it has room for the song's title too.
+ */
+export function fitRecap(width: number, height: number, teams: number, cards: number) {
+  const maxLine = maxRecapLine(height);
+  let best = { columns: 1, name: 0, card: 0, line: 0, lines: 1, titles: false, score: -1 };
+  for (let columns = 1; columns <= Math.min(3, Math.max(1, teams)); columns++)
+    for (let lines = 1; lines <= 4; lines++) {
+      const team = Math.max(0, (width - (columns - 1) * TEAM_GAP) / columns - 6);
+      const name = Math.round(Math.min(150, Math.max(64, team * 0.16)));
+      const card = Math.max(0, Math.min(maxLine * 2.2, (team - name) / Math.ceil(Math.max(1, cards) / lines)));
+      const line = Math.min(maxLine, Math.max(0, height / Math.ceil(teams / columns) - RECAP_EDGE) / lines);
+      const titles = line >= 36 && card >= 60;
+      const year = Math.min(line * (titles ? 0.46 : 0.68), card * 0.31);
+      // Between about equal years: with titles, and on fewer lines.
+      const score = year + (titles ? 4 : 0) - lines / 2;
+      if (score > best.score) best = { columns, name, card, line, lines, titles, score };
+    }
+  const { columns, name, card, line, lines, titles } = best;
+  return { columns, name, card: Math.floor(card * 10) / 10, line: Math.floor(line * 10) / 10, lines, titles };
+}

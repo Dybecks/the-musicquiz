@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitBoards, fitStrips, maxRow, stripColumns, TEAM_GAP, TEAM_HEAD } from './fitBoards';
+import { fitBoards, fitRecap, fitStrips, maxRecapLine, maxRow, RECAP_EDGE, stripColumns, TEAM_GAP, TEAM_HEAD } from './fitBoards';
 
 describe('fitBoards', () => {
   it('fits every team and card in the box, for any number of teams', () => {
@@ -49,5 +49,36 @@ describe('fitStrips', () => {
     expect(stripColumns(4, 10)).toBe(1);
     expect(stripColumns(5, 10)).toBe(2);
     expect(stripColumns(5, 15)).toBe(1);
+  });
+});
+
+describe('fitRecap', () => {
+  it('fits every team and card in the box', () => {
+    for (const [width, height] of [[390, 100], [600, 150], [670, 260], [930, 390]])
+      for (let teams = 1; teams <= 8; teams++)
+        for (let cards = 1; cards <= 21; cards++) {
+          const { columns, name, card, line, lines } = fitRecap(width, height, teams, cards);
+          expect(card).toBeGreaterThan(0);
+          expect(columns * (name + Math.ceil(cards / lines) * card) + (columns - 1) * TEAM_GAP).toBeLessThanOrEqual(width);
+          expect(Math.ceil(teams / columns) * (lines * line + RECAP_EDGE)).toBeLessThanOrEqual(height + 0.01);
+        }
+  });
+
+  it('stays small when there are few cards', () => {
+    for (let teams = 1; teams <= 3; teams++) {
+      const { card, line } = fitRecap(919, 372, teams, 2);
+      expect(line).toBeLessThanOrEqual(maxRecapLine(372));
+      expect(card).toBeLessThan(170);
+    }
+  });
+
+  it('keeps the years readable for eight teams with long timelines on a small computer', () => {
+    const { card, line } = fitRecap(500, 200, 8, 15);
+    expect(Math.min(line * 0.68, card * 0.31)).toBeGreaterThan(7.5);
+  });
+
+  it('keeps short timelines on one line and breaks long ones', () => {
+    expect(fitRecap(670, 260, 3, 5).lines).toBe(1);
+    expect(fitRecap(670, 260, 3, 15).lines).toBeGreaterThan(1);
   });
 });

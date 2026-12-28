@@ -178,7 +178,8 @@ votes on the gaps; with **Same song** only who has locked in), the scores, and t
 shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines**
 puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
 video. When every team has answered, the result and the song take the timelines' place beside the
-video in all three, gliding there (`src/components/useSmoothMove.ts`). There are no buttons to
+video in all three, gliding there (`src/components/useSmoothMove.ts`),
+and unless hidden the timelines are small under the video meanwhile. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;

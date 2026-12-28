@@ -812,7 +812,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     <main
       ref={main}
       className={tv ? `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}` : videoMode ? 'game videos' : 'game'}
-      style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)) } as CSSProperties) : undefined}
+      style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)), '--teams': state.players.length } as CSSProperties) : undefined}
     >
       <Scoreboard state={state} />
 
@@ -1068,7 +1068,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           {tv ? (
             tvLayout !== 'hidden' && (
               <TvBoards
-                layout={tvLayout}
+                layout={tvAnswer ? 'recap' : tvLayout}
                 targetCards={state.targetCards}
                 teams={state.players.map((p, i) => {
                   const active = sharedMode ? p.id === turnTeam?.id : !buzzMode && i === state.currentPlayerIndex;
