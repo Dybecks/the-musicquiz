@@ -25,6 +25,7 @@ import { Rich } from '../i18n/Rich';
 import { Choice } from './Choice';
 import { ModePicker } from './ModePicker';
 import { PasteLinks } from './PasteLinks';
+import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
 
 export interface SetupValues {
@@ -123,6 +124,8 @@ export function Setup(props: Props) {
   const t = useT();
   const ts = t.setup;
   const { profile, authMessage, personal, onLogout } = props;
+  const [videos, setVideos] = useState(savedVideos);
+  const videoMode = showsVideos(videos, localStorage.getItem('mq.tv') === 'on');
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
   const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'account'));
@@ -1053,6 +1056,27 @@ export function Setup(props: Props) {
           <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(gameMode) ? t.modes.pointsToWin : ts.cardsToWin}</span>
           <input type="number" min={3} max={30} value={target} onChange={(e) => setTarget(Math.max(3, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
+        <h3 className="start-title">{t.sound.title}</h3>
+        <div className="chips" role="radiogroup" aria-label={t.sound.title}>
+          {([false, true] as const).map((on) => (
+            <button
+              key={String(on)}
+              role="radio"
+              aria-checked={on === videoMode}
+              className={`chip ${on === videoMode ? 'selected' : ''}`}
+              onClick={() => {
+                const next = on ? 'on' : 'off';
+                saveVideos(next);
+                setVideos(next);
+              }}
+            >
+              {on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify}
+            </button>
+          ))}
+        </div>
+        <p className="hint start-detail">
+          {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {t.sound.changeLater}
+        </p>
         <p className="hint">
           {mode === 'youtube'
             ? ts.playsYouTube

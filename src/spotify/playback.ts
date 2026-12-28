@@ -67,7 +67,11 @@ export function loadScript(src: string): Promise<void> {
     s.src = src;
     s.async = true;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error(msg().errors.couldNotLoad(src)));
+    s.onerror = () => {
+      // Out of the way, so that trying again loads it again.
+      s.remove();
+      reject(new Error(msg().errors.couldNotLoad(src)));
+    };
     document.body.appendChild(s);
   });
 }
@@ -286,6 +290,14 @@ async function connectPlayer(): Promise<Playback> {
     return false;
   };
 
+  /** The song was let go of while it was starting (the host switched to YouTube, say): stop it once it is heard. */
+  const hushLate = async () => {
+    for (let waited = 0; !uri && waited < START_WAIT_MS; waited += 250) {
+      if (await playingHere()) return void player.pause().catch(() => {});
+      await wait(250);
+    }
+  };
+
   /**
    * Plays the song in this browser. Just after the player started, Spotify can
    * answer "Device not found" for some seconds, or say yes and play nothing.
@@ -303,7 +315,7 @@ async function connectPlayer(): Promise<Playback> {
           everPlayed = true;
           return;
         }
-        if (uri !== song) return;
+        if (uri !== song) return void hushLate();
         if (soundBlocked) throw new Error(msg().errors.soundBlocked);
         if (last) throw didNotStart();
       } catch (e) {
@@ -474,6 +486,9 @@ const LENGTH_WAIT_MS = 1500;
 
 export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> {
   const api = await loadIframeApi();
+  // Its own place: another player may be in the host already when this one is closed.
+  const place = document.createElement('div');
+  host.append(place);
   let mount: HTMLElement | null = null;
   let controller: EmbedController | null = null;
   let listener: (playing: boolean) => void = () => {};
@@ -506,7 +521,7 @@ export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> 
       // Each try gets its own place, so a slow one can't end up in the next one's.
       const el = document.createElement('div');
       mount = el;
-      host.replaceChildren(el);
+      place.replaceChildren(el);
       api.createController(el, { uri, width: '100%', height: 152 }, (c) => {
         // Too late: a new try has its own player.
         if (el !== mount) return c.destroy();
@@ -610,7 +625,10 @@ export async function createEmbedPlayback(host: HTMLElement): Promise<Playback> 
     },
     destroy() {
       controller?.destroy();
-      host.replaceChildren();
+      // A player still on its way is closed when it arrives.
+      mount = null;
+      controller = null;
+      place.remove();
     },
   };
 }

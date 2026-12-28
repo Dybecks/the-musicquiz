@@ -97,6 +97,9 @@ On the **Players & play** screen the host picks a game mode, in four groups:
 
 ### In every mode
 
+When the answer shows, a song that had stopped (after a buzz, the intro clip or a tap on pause) goes on by
+itself. A pause after that stays.
+
 In the modes with ⭐, cards plus stars count toward the target.
 
 Under the modes, **Where songs start** picks where each song starts playing: from the beginning
@@ -170,7 +173,7 @@ shows anything about it unless it stays away for more than eight seconds.
 
 For a host who leads the game without playing: tap **📺 TV screen** at the bottom of the game and
 connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
-song's music video big, every team's timeline side by side (the team whose turn it is outlined, with its
+song's music video big (or, without videos, the record and at the answer the cover), every team's timeline side by side (the team whose turn it is outlined, with its
 votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. All the timelines are in view at once: the cards
 shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines**
 puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
@@ -181,18 +184,25 @@ phones start the next song. Only when the host has chosen **Only me** under **Wh
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
 the choice is kept in that browser.
 
-The TV screen plays only music videos, with their own sound: Spotify isn't used at all. Songs without a
-video (`"youtube"` in `songs.json`, see [docs/song-catalogue.md](docs/song-catalogue.md#finding-music-videos)),
-or whose video won't play here, are skipped by themselves. **Show the video: All the time / After a
+**Sound from** picks where the music comes from, on the TV screen, at the bottom of the normal game screen
+and on the last page of setup. It can be switched in the middle of a song, which then starts again from the
+new place (`src/components/sound.ts`). When that song can't be played from there, the game asks before it
+skips it:
+
+- **Spotify**: the browser player or the hidden player, as chosen in setup, without videos.
+- **YouTube, sound only**: YouTube's hidden player. Songs without a video are skipped.
+- **🎬 Music videos**: the TV screen plays only songs with a video (`"youtube"` in `songs.json`, see
+  [docs/song-catalogue.md](docs/song-catalogue.md#finding-music-videos)), with its own sound, and skips the
+  others. The normal screen plays the others as usual, so nothing is skipped (`src/youtube/videoFirst.ts`).
+
+Until the host has picked, the TV screen shows music videos and the normal screen doesn't. The choice is kept
+in that browser. With music videos, **Show the video: All the time / After a
 countdown / Only at the answer** decides when the video shows (all the time by default); until then a vinyl
 covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
 answer. The code: `tv` in `Game.tsx`.
 
-**🎬 Music videos** at the bottom of the normal game screen shows the videos there too (kept in that browser):
-a song with a video plays as the video, with its own sound, and any other song plays as usual, so nothing is
-skipped (`src/youtube/videoFirst.ts`). On both screens, so the video doesn't give the song away before the
-answer with **After a countdown** (`src/youtube/videoCover.ts`; the record counts down to the video, and
-the cover says why it is covered):
+On both screens, so the video doesn't give the song away before the answer with **After a countdown**
+(`src/youtube/videoCover.ts`; the record counts down to the video, and the cover says why it is covered):
 
 - the vinyl covers it while it isn't playing (YouTube then shows the title and other videos), in its first
   12 seconds (many videos show the artist and the song's name in a corner then) and its last 20 (credits and

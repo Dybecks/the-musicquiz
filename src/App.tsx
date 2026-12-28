@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { createGame, type GameState } from './game/engine';
-import { getProfile, RateLimitError, type SpotifyProfile } from './spotify/api';
+import { getProfile, premiumStatus, RateLimitError, spotifyBlockedUntil, type SpotifyProfile } from './spotify/api';
 import { handleRedirect, isLoggedIn, login, LoginRenewalError, logout, takeAfterLogin } from './spotify/auth';
 import { loadPersonalDeck } from './spotify/listening';
 import type { PersonalDeck } from './spotify/personalDeck';
@@ -202,6 +202,7 @@ export function App() {
             localStorage.setItem(MODE_KEY, JSON.stringify(m));
             setMode(m);
           }}
+          spotifyMode={isLoggedIn() && !spotifyBlockedUntil() && premiumStatus(profile) !== 'no' ? 'premium' : 'embed'}
           onChange={setGame}
           onQuit={() => {
             setHosting(false);
