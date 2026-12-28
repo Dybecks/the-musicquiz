@@ -145,7 +145,7 @@ export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targ
         <div ref={grid} className={`tv-grid ${className}`} style={style as CSSProperties}>
           {teams.map(({ player, active, locked, votes, highlightId, wrongCard }) => (
             <div key={player.id} className={`tv-team ${active ? 'active' : ''} ${player.out ? 'out' : ''}`}>
-              <h2>
+              <h2 className={locked ? 'locked' : undefined}>
                 <span className="tv-team-name">{player.name}</span>
                 <span className="muted tv-team-score">
                   {scoreOf(player)}/{targetCards}

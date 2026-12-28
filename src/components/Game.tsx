@@ -738,7 +738,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
               </span>
             </h2>
             {state.phase === 'guessing' && (
-              <p className="hint team-status">
+              <p className={`hint team-status ${lockedTeams(state).includes(p.id) ? 'locked' : ''}`}>
                 {canPlace(state, p.id) ? t.modes.sharedThinking : lockedTeams(state).includes(p.id) ? t.modes.sharedLocked : t.modes.sharedWaiting}
                 {(p.id === hostMember?.teamId ? canPlace(state, p.id) : placesHere(state, host.room, p.id)) && (
                   <button className="link" onClick={() => setPlacingFor(p.id)}>
@@ -1238,7 +1238,7 @@ export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'curr
   return (
     <ol className="scoreboard">
       {state.players.map((p) => (
-        <li key={p.id} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''}`}>
+        <li key={p.id} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''}`}>
           <span className="name">
             {p.name}
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}

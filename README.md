@@ -47,7 +47,7 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   picks whether they do it all at once (the default), locking in whenever they are ready, or take turns,
   with a new team starting each song. All timelines are on the host's screen together.
   Until every team has locked in, votes show only on the phones of the team itself: the host's screen
-  (often a TV) and the other phones just see who has locked in. A team that nobody has joined with a
+  (often a TV) and the other phones just see who has locked in, with the name box of that team turned green. A team that nobody has joined with a
   phone places on the host's screen. If a phone stops answering, the host can choose not to wait for that
   team, which then misses the song, or to lock in for the host's own team. Then every team that placed the song right gets the card, so
   several teams can reach the target on the same song and win together. A song nobody got right goes
