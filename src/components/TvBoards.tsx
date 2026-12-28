@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { scoreOf, type Player, type Song } from '../game/engine';
 import { useT } from '../i18n';
-import { fitBoards } from './fitBoards';
+import { fitBoards, fitStrips, stripColumns } from './fitBoards';
 import { Timeline } from './Timeline';
 
 /** One team on the TV screen. */
@@ -18,55 +18,116 @@ export interface TvTeam {
   wrongCard?: Song;
 }
 
-/** Space kept free under the boards. */
-const BOTTOM = 12;
+/**
+ * Where the timelines go on the TV screen: beside the video, as one row per team under a
+ * bigger video, or nowhere, for the biggest video (they are on the phones too).
+ */
+export type TvLayout = 'side' | 'under' | 'hidden';
+export const TV_LAYOUTS: readonly TvLayout[] = ['side', 'under', 'hidden'];
+
 /** Cards lower than this have room for one line of text, and from TALL a title can take two. */
 const LOW = 30;
 const TALL = 54;
-/** Never lower than this, so a very low window scrolls instead. */
-const MIN_HEIGHT = 240;
 
 /**
- * Every team's timeline on the TV screen, all in view at once: nobody can scroll
- * there. The cards shrink with the number of teams and the longest timeline (fitBoards.ts).
+ * Tells styles.css how much of the TV screen's height is left under the header and the
+ * scores (`--tv-top`), so the video and the timelines can share the rest.
  */
-export function TvBoards({ teams, targetCards }: { teams: TvTeam[]; targetCards: number }) {
-  const t = useT();
-  const place = useRef<HTMLDivElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ height: 0, innerWidth: 0, innerHeight: 0 });
-
+export function useTvTop(on: boolean) {
+  const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
+    const game = main.current;
+    const scores = game?.querySelector<HTMLElement>(':scope > .scoreboard');
+    if (!on || !game || !scores) return;
     const measure = () => {
-      if (!place.current || !grid.current) return;
-      // From where the boards start on the unscrolled page down to the bottom of the window.
-      const top = place.current.getBoundingClientRect().top + window.scrollY;
-      const height = Math.max(MIN_HEIGHT, Math.floor(window.innerHeight - top - BOTTOM));
-      const box = getComputedStyle(grid.current.parentElement!);
-      const innerWidth = grid.current.clientWidth;
-      const innerHeight = height - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom);
-      setSize((s) => (s.height === height && s.innerWidth === innerWidth && s.innerHeight === innerHeight ? s : { height, innerWidth, innerHeight }));
+      const bottom = scores.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(scores).marginBottom);
+      game.style.setProperty('--tv-top', `${Math.ceil(bottom)}px`);
     };
     measure();
     window.addEventListener('resize', measure);
-    // The scores above can take more or less room, which moves the boards.
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    watch?.observe(place.current!);
+    watch?.observe(scores);
+    // The header above the scores can change height too, which moves them.
     watch?.observe(document.body);
     return () => {
       window.removeEventListener('resize', measure);
       watch?.disconnect();
     };
+  }, [on]);
+  return main;
+}
+
+/** Steps of `data-fit` in styles.css, from full size to smallest. */
+const FITS = 5;
+
+/**
+ * Beside a bigger video there is little room for the turn and the answer, and nobody can
+ * scroll on a TV: their text is made smaller until it fits (`data-fit`), the fun fact going last.
+ */
+export function useFitTurn(main: RefObject<HTMLElement | null>, on: boolean) {
+  useLayoutEffect(() => {
+    const game = main.current;
+    if (!on || !game) return;
+    const fit = () => {
+      const turn = game.querySelector<HTMLElement>('.turn');
+      if (!turn) return;
+      for (let step = 0; step < FITS; step++) {
+        turn.dataset.fit = String(step);
+        if (turn.scrollHeight <= turn.clientHeight + 1) break;
+      }
+    };
+    fit();
+    const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    size?.observe(game);
+    // The fun fact and other texts come and go.
+    const content = new MutationObserver(fit);
+    content.observe(game, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('resize', fit);
+    return () => {
+      size?.disconnect();
+      content.disconnect();
+      window.removeEventListener('resize', fit);
+      delete game.querySelector<HTMLElement>('.turn')?.dataset.fit;
+    };
+  }, [main, on]);
+}
+
+/**
+ * Every team's timeline on the TV screen, all in view at once: nobody can scroll
+ * there. The cards shrink with the number of teams and the longest timeline (fitBoards.ts).
+ */
+export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targetCards: number; layout: 'side' | 'under' }) {
+  const t = useT();
+  const grid = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useLayoutEffect(() => {
+    const box = grid.current!;
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = box;
+      setSize((s) => (s.width === width && s.height === height ? s : { width, height }));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    return () => watch.disconnect();
   }, []);
 
   // Room for one more card on every timeline, so nothing changes size when the answer comes.
-  const rows = Math.max(...teams.map(({ player: { timeline }, highlightId }) => timeline.length + (timeline.some((c) => c.id === highlightId) ? 0 : 1)));
-  const { columns, row } = fitBoards(size.innerWidth, size.innerHeight, teams.length, rows);
+  const cards = Math.max(...teams.map(({ player: { timeline }, highlightId }) => timeline.length + (timeline.some((c) => c.id === highlightId) ? 0 : 1)));
+  const under = layout === 'under';
+  const { columns, row } = fitBoards(size.width, size.height, teams.length, cards);
+  const perLine = stripColumns(teams.length, targetCards);
+  const strips = fitStrips(size.width, perLine, cards);
+  const style = under
+    ? { '--columns': perLine, '--name': `${strips.name}px`, '--card-w': `${strips.card}px` }
+    : { '--columns': columns, '--row': `${row}px` };
 
   return (
-    <div className="tv-boards-place" ref={place}>
-      <section className="panel board-timeline tv-wall" style={{ '--boards-h': `${size.height}px` } as CSSProperties}>
-        <div ref={grid} className={`tv-grid ${row < LOW ? 'low' : row >= TALL ? 'tall' : ''}`} style={{ '--columns': columns, '--row': `${row}px` } as CSSProperties}>
+    <div className="tv-boards-place">
+      <section className={`panel board-timeline tv-wall ${under ? 'tv-strips' : 'tv-columns'}`}>
+        <div ref={grid} className={`tv-grid ${under ? '' : row < LOW ? 'low' : row >= TALL ? 'tall' : ''}`} style={style as CSSProperties}>
           {teams.map(({ player, active, locked, votes, highlightId, wrongCard }) => (
             <div key={player.id} className={`tv-team ${active ? 'active' : ''} ${player.out ? 'out' : ''}`}>
               <h2>

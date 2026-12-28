@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitBoards, maxRow, TEAM_GAP, TEAM_HEAD } from './fitBoards';
+import { fitBoards, fitStrips, maxRow, stripColumns, TEAM_GAP, TEAM_HEAD } from './fitBoards';
 
 describe('fitBoards', () => {
   it('fits every team and card in the box, for any number of teams', () => {
@@ -31,5 +31,23 @@ describe('fitBoards', () => {
 
   it('copes with a box that is not measured yet', () => {
     expect(fitBoards(0, 0, 3, 5)).toEqual({ columns: 3, row: 0 });
+  });
+});
+
+describe('fitStrips', () => {
+  it('fits the name and every card on the line', () => {
+    for (const width of [800, 1360, 1870])
+      for (const columns of [1, 2])
+        for (let cards = 1; cards <= 21; cards++) {
+          const { name, card } = fitStrips(width, columns, cards);
+          expect(card).toBeGreaterThan(0);
+          expect(columns * (name + cards * card) + (columns - 1) * TEAM_GAP).toBeLessThanOrEqual(width);
+        }
+  });
+
+  it('puts many teams two on a line, unless their timelines get long', () => {
+    expect(stripColumns(4, 10)).toBe(1);
+    expect(stripColumns(5, 10)).toBe(2);
+    expect(stripColumns(5, 15)).toBe(1);
   });
 });

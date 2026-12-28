@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, skipSong, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
@@ -20,7 +20,8 @@ import { betterYear } from '../facts/yearCheck';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
-import { TvBoards } from './TvBoards';
+import { TV_LAYOUTS, TvBoards, useFitTurn, useTvTop, type TvLayout } from './TvBoards';
+import { stripColumns } from './fitBoards';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
@@ -54,6 +55,7 @@ type SongStatus = 'loading' | 'ready' | 'error';
 /** When the TV screen shows the music video: right away, or once the song is revealed. */
 type VideoWhen = 'always' | 'countdown' | 'answer';
 const TV_KEY = 'mq.tv';
+const TV_LAYOUT_KEY = 'mq.tvLayout';
 const VIDEO_WHEN_KEY = 'mq.videoWhen';
 /** Music videos on the normal game screen (on the TV screen they always show). */
 const VIDEOS_KEY = 'mq.videos';
@@ -166,6 +168,9 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   /** The TV screen: the music video big, and every team's timeline. For a host who isn't playing. */
   const [tvSetting, setTvSetting] = useStored<'on' | 'off'>(TV_KEY, 'off', ['on', 'off']);
   const tv = tvSetting === 'on';
+  const [tvLayout, setTvLayout] = useStored<TvLayout>(TV_LAYOUT_KEY, 'side', TV_LAYOUTS);
+  const main = useTvTop(tv);
+  useFitTurn(main, tv && tvLayout !== 'side');
   /** Mode 'shared': the team picked here to place for. */
   const [placingFor, setPlacingFor] = useState<string | null>(null);
   const focus = sharedMode && !tv ? sharedFocus(state, host.room, placingFor) : null;
@@ -683,7 +688,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   );
 
   return (
-    <main className={tv ? 'game tv' : videoMode ? 'game videos' : 'game'}>
+    <main
+      ref={main}
+      className={tv ? `game tv tv-${tvLayout}` : videoMode ? 'game videos' : 'game'}
+      style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)) } as CSSProperties) : undefined}
+    >
       <Scoreboard state={state} />
 
       {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
@@ -714,6 +723,16 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             {video && !videoHidden && state.phase === 'guessing' && <div className="tv-title-cover" />}
           </div>
           <div className="tv-options">
+            {tv && (
+              <div className="tv-layouts">
+                <span>{t.tv.layout}</span>
+                {TV_LAYOUTS.map((l) => (
+                  <button key={l} className={`chip ${tvLayout === l ? 'selected' : ''}`} aria-pressed={tvLayout === l} onClick={() => setTvLayout(l)}>
+                    {l === 'side' ? t.tv.layoutSide : l === 'under' ? t.tv.layoutUnder : t.tv.layoutHidden}
+                  </button>
+                ))}
+              </div>
+            )}
             <span>{t.tv.videoWhen}</span>
             {(['always', 'countdown'] as const).map((when) => (
               <button key={when} className={`chip ${videoWhen === when && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === when} onClick={() => setVideoWhen(when)}>
@@ -918,19 +937,22 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           </div>
 
           {tv ? (
-            <TvBoards
-              targetCards={state.targetCards}
-              teams={state.players.map((p, i) => {
-                const active = !buzzMode && !sharedMode && i === state.currentPlayerIndex;
-                return {
-                  player: p,
-                  active,
-                  locked: sharedMode && state.phase === 'guessing' && !canPlace(state, p.id),
-                  votes: active ? votes : undefined,
-                  ...(buzzMode ? { highlightId: outcome(p.id).highlightId } : active || sharedMode ? outcome(p.id) : {}),
-                };
-              })}
-            />
+            tvLayout !== 'hidden' && (
+              <TvBoards
+                layout={tvLayout}
+                targetCards={state.targetCards}
+                teams={state.players.map((p, i) => {
+                  const active = !buzzMode && !sharedMode && i === state.currentPlayerIndex;
+                  return {
+                    player: p,
+                    active,
+                    locked: sharedMode && state.phase === 'guessing' && !canPlace(state, p.id),
+                    votes: active ? votes : undefined,
+                    ...(buzzMode ? { highlightId: outcome(p.id).highlightId } : active || sharedMode ? outcome(p.id) : {}),
+                  };
+                })}
+              />
+            )
           ) : buzzMode ? (
             <BuzzBoard
               players={state.players}

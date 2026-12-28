@@ -29,3 +29,22 @@ export function fitBoards(width: number, height: number, teams: number, rows: nu
   }
   return { columns: best.columns, row: Math.max(0, Math.min(maxRow(height), Math.floor(best.row * 10) / 10)) };
 }
+
+/**
+ * How many teams share a line when each timeline is a row under the video. Goes by the
+ * target rather than the cards so far, so the layout stays the same the whole game.
+ */
+export const stripColumns = (teams: number, targetCards: number) => (teams > 4 && targetCards <= 12 ? 2 : 1);
+/** Cards in a row don't get wider than this. */
+const MAX_CARD_WIDTH = 230;
+
+/**
+ * Timelines as rows under the video, `columns` teams per line: the width of the
+ * team's name before its cards, and of one card (with the gap after it).
+ */
+export function fitStrips(width: number, columns: number, cards: number): { name: number; card: number } {
+  const line = Math.max(0, (width - (columns - 1) * TEAM_GAP) / columns - 6);
+  const name = Math.round(Math.min(220, Math.max(70, line * 0.12)));
+  const card = Math.max(0, Math.min(MAX_CARD_WIDTH, (line - name) / Math.max(1, cards)));
+  return { name, card: Math.floor(card * 10) / 10 };
+}
