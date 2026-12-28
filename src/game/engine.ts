@@ -180,6 +180,17 @@ export interface LastGuess {
   buzz?: BuzzResult;
 }
 
+/**
+ * How one team did on the revealed song. Null when it had no go at it: another
+ * team's turn, or another team (or nobody) buzzed in. `slot` is -1 without a spot.
+ */
+export function resultFor(guess: LastGuess, teamId: string | null | undefined): { correct: boolean; slot: number } | null {
+  if (!teamId) return null;
+  if (guess.shared) return guess.shared.find((r) => r.playerId === teamId) ?? null;
+  if (guess.buzz && guess.buzz.playerId === null) return null;
+  return guess.playerId === teamId ? { correct: guess.correct, slot: guess.slot } : null;
+}
+
 /** The team that buzzed in first on the current song (mode 'buzz'). */
 export interface Buzzer {
   playerId: string;

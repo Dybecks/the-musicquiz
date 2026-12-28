@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
-import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -1012,7 +1012,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   )}
                 </div>
               ) : (
-                state.lastGuess && <Reveal guess={state.lastGuess} players={state.players} />
+                state.lastGuess && <Reveal guess={state.lastGuess} players={state.players} ownTeamId={tv ? null : hostMember?.teamId} />
               )}
             </section>
 
@@ -1269,23 +1269,46 @@ export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'curr
   );
 }
 
-export function Reveal({ guess, players }: { guess: LastGuess; players: readonly Player[] }) {
+/**
+ * The answer, and how it went. With `ownTeamId` (a phone, or a host who is on a team)
+ * it opens with a big banner on whether that team was right or wrong.
+ */
+export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; players: readonly Player[]; ownTeamId?: string | null }) {
   const t = useT();
   const tm = t.modes;
   const { correct, song, bonus, shared, buzz } = guess;
   const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '';
   const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
   const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
-  // Where each wrong team thought the song belonged, as a span of years on its timeline.
+  const own = resultFor(guess, ownTeamId);
+  /** Another team's turn: say whose result it is, so nobody takes it for their own. */
+  const othersTurn = !!ownTeamId && !own && !shared && !buzz;
+  const spanOf = (id: string, slot: number) => guessedSpan(players.find((p) => p.id === id)?.timeline ?? [], slot, t.game);
+  const ownSpan = own && !own.correct ? spanOf(ownTeamId!, own.slot) : null;
+  // Where each (other) wrong team thought the song belonged, as a span of years on its timeline.
   const misses = (shared ?? [{ playerId: guess.playerId, slot: guess.slot, correct }])
-    .filter((r) => !r.correct)
-    .map((r) => ({ playerId: r.playerId, span: guessedSpan(players.find((p) => p.id === r.playerId)?.timeline ?? [], r.slot, t.game) }))
+    .filter((r) => !r.correct && !(own && r.playerId === ownTeamId))
+    .map((r) => ({ playerId: r.playerId, span: spanOf(r.playerId, r.slot) }))
     .filter((m): m is { playerId: string; span: string } => m.span !== null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => scrollToReveal(box.current), [song.id]);
   return (
-    <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'}`}>
-      <p className="verdict">
+    <div ref={box} className={`reveal ${(shared ? right.length > 0 : correct) ? 'right' : 'wrong'} ${own ? 'personal' : ''}`}>
+      {own && (
+        <div className={`own-result ${own.correct ? 'right' : 'wrong'}`} role="status">
+          <span className="own-mark" aria-hidden>
+            {own.correct ? '✓' : '✗'}
+          </span>
+          <span className="own-text">
+            <span className="own-team">{nameOf(ownTeamId!)}</span>
+            <strong>{own.correct ? tm.ownRight : own.slot < 0 && !buzz ? tm.ownNoAnswer : tm.ownWrong}</strong>
+            {own.correct ? <span>{buzz ? tm.ownPoint : guess.steal ? tm.stolen : tm.ownCard}</span> : ownSpan && <span>{tm.ownGuessed(ownSpan)}</span>}
+          </span>
+        </div>
+      )}
+      {own && guess.steal && !correct && <p className="mode-note out">{tm.stealMissed}</p>}
+      {/* The banner already says it, unless there are other teams' results to tell. */}
+      {(!own || shared) && <p className="verdict">
         {buzz
           ? buzz.playerId === null
             ? tm.buzzVerdictNobody
@@ -1298,6 +1321,8 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
             : !wrong.length
               ? tm.sharedAllRight
               : tm.sharedSomeRight(right.length, shared.length)
+          : othersTurn
+            ? (guess.steal ? (correct ? tm.otherStole : tm.otherStealMissed) : correct ? tm.otherRight : tm.otherWrong)(nameOf(guess.playerId))
           : guess.steal
             ? correct
               ? tm.stolen
@@ -1305,7 +1330,7 @@ export function Reveal({ guess, players }: { guess: LastGuess; players: readonly
             : correct
               ? t.game.correct
               : t.game.wrong}
-      </p>
+      </p>}
       {shared && right.length > 0 && wrong.length > 0 && (
         <>
           <p className="mode-note">{tm.sharedRight(right)}</p>
