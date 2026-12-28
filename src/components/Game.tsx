@@ -35,6 +35,8 @@ import { msg, useLang, useT, type Messages } from '../i18n';
 import { SongNotFoundError } from '../spotify/playback';
 import { PlayerBar, type Clock } from './PlayerBar';
 import { Rich } from '../i18n/Rich';
+import { isLoggedIn } from '../spotify/auth';
+import { SOUNDS, playsFrom, saveVideos, savedVideos, showsVideos, soundOf, type Sound } from './sound';
 
 /**
  * Sets the game. With a function when phones may change it at the same moment (every team places at
@@ -46,6 +48,8 @@ interface Props {
   state: GameState;
   mode: PlaybackKind;
   onModeChange: (mode: PlaybackKind) => void;
+  /** How Spotify plays for this host, for a game that switches to it. */
+  spotifyMode: 'premium' | 'embed';
   onChange: Change;
   onQuit: () => void;
   /** Phones following the game (see useHostRoom). */
@@ -59,8 +63,6 @@ type VideoWhen = 'always' | 'countdown' | 'answer';
 const TV_KEY = 'mq.tv';
 const TV_LAYOUT_KEY = 'mq.tvLayout';
 const VIDEO_WHEN_KEY = 'mq.videoWhen';
-/** Music videos on the normal game screen (on the TV screen they always show). */
-const VIDEOS_KEY = 'mq.videos';
 
 /** A choice kept in this browser. */
 function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (v: T) => void] {
@@ -76,6 +78,9 @@ function useStored<T extends string>(key: string, fallback: T, allowed: readonly
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** The song this screen is about: the one playing, or the one just revealed. */
+const songShown = (s: GameState): Song | null => (s.phase === 'guessing' ? s.current : s.phase === 'revealed' ? (s.lastGuess?.song ?? null) : null);
 
 /** Fetch more songs when this few are left in the deck. */
 const REFILL_AT = 6;
@@ -155,7 +160,7 @@ function useYearCheck(state: GameState, onChange: Change): void {
   }, [key]);
 }
 
-export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Props) {
+export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit, host }: Props) {
   const t = useT();
   const tg = t.game;
   const refillNote = useRefill(state, onChange);
@@ -190,13 +195,31 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const answerVotes = voters ? votesByAnswer(voters) : undefined;
   const decision = sharedMode && host.room ? (focus ? teamDecision(host.room, state, focus.id) : ({ kind: 'none' } as const)) : host.decision;
   const embedHost = useRef<HTMLDivElement>(null);
-  const [videosSetting, setVideosSetting] = useStored<'on' | 'off'>(VIDEOS_KEY, 'off', ['on', 'off']);
-  /** Songs with a music video show it: on the TV screen, or with Music videos switched on. */
-  const videoMode = tv || videosSetting === 'on';
+  const [videosSetting, setVideosSetting] = useState(savedVideos);
+  /** Songs with a music video show it. */
+  const videoMode = showsVideos(videosSetting, tv);
+  const sound = soundOf(mode, videoMode);
+  /** The TV screen with music videos plays nothing else. */
+  const videosOnly = tv && videoMode;
+  /** How Spotify last played in this game: it may have had to change to the hidden player. */
+  const lastSpotify = useRef<PlaybackKind | null>(null);
+  if (mode === 'premium' || mode === 'embed') lastSpotify.current = mode;
+  const pickSound = (to: Sound) => {
+    const videos = to === 'video' ? 'on' : 'off';
+    saveVideos(videos);
+    setVideosSetting(videos);
+    if (to === 'youtube') onModeChange('youtube');
+    if (to === 'spotify') onModeChange(lastSpotify.current ?? spotifyMode);
+    // Songs without a video play from Spotify, in a game that has used it.
+    if (to === 'video' && lastSpotify.current) onModeChange(lastSpotify.current);
+  };
   const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'always', ['always', 'countdown', 'answer']);
   const videoHost = useRef<HTMLDivElement>(null);
-  const tvRef = useRef(tv);
-  tvRef.current = tv;
+  /** Songs that can't be played are skipped: there is no Skip on the TV screen, and many songs have no video. */
+  const skipsMissing = useRef(false);
+  skipsMissing.current = tv || mode === 'youtube';
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [songStatus, setSongStatus] = useState<SongStatus>('loading');
@@ -227,11 +250,13 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     return true;
   };
 
-  /** The song can't be played. Where only videos play, a song without a working one is skipped. */
+  /** The song can't be played: skipped where that is the only way on, if a later one can be. */
   const cannotPlay = (e: unknown) => {
     const missing = e instanceof SongNotFoundError;
-    if (missing && (tvRef.current || mode === 'youtube') && latestState.current.deck.some((s) => s.youtubeId)) {
-      onChange(skipSong(latestState.current));
+    const now = latestState.current;
+    const loggedIn = isLoggedIn();
+    if (missing && skipsMissing.current && now.phase === 'guessing' && now.deck.some((s) => playsFrom(soundRef.current, s, loggedIn))) {
+      onChange(skipSong(now));
       return;
     }
     setSongStatus('error');
@@ -245,6 +270,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     let created: Playback | null = null;
     setPlayback(null);
     setPlaybackError(null);
+    setPlaying(false);
+    setSongError(null);
     const usual = () =>
       mode === 'premium'
         ? createPremiumPlayback()
@@ -262,8 +289,8 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
         return fallback;
       }
     };
-    // The TV screen plays only music videos, with their own sound: no Spotify.
-    const make = tv ? createYouTubePlayback(videoHost.current!, { video: true }) : videoMode ? withVideos() : usual();
+    // With music videos, the TV screen plays only those, with their own sound: no Spotify.
+    const make = videosOnly ? createYouTubePlayback(videoHost.current!, { video: true }) : videoMode ? withVideos() : usual();
     make
       .then((p) => {
         if (cancelled) return p.destroy();
@@ -283,13 +310,19 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       created?.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, tv, videoMode]);
+  }, [mode, videosOnly, videoMode]);
 
   // Load each new song as it is drawn.
   const songId = state.phase === 'guessing' ? state.current?.id : undefined;
 
+  /** The player that has a song loaded. */
+  const loadedIn = useRef<Playback | null>(null);
+
   useEffect(() => {
-    if (!playback || !songId || !state.current) return;
+    // At the answer the song plays on, and is loaded only when the host switched to another player.
+    const song = songShown(state);
+    if (!playback || !song || (!songId && loadedIn.current === playback)) return;
+    loadedIn.current = playback;
     let cancelled = false;
     setSongStatus('loading');
     setSongError(null);
@@ -298,7 +331,6 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     setShowPlayer(false);
     setProgress({ positionMs: 0, durationMs: 0, at: performance.now() });
     setSource(null);
-    const song = state.current;
     // Where the song starts: the player starts it right there, so nothing of the beginning is heard.
     const songStart = startOf(state);
     const roll = Math.random();
@@ -331,7 +363,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   // the song is hidden; their play/pause buttons still control the real song.
   const playbackRef = useRef<Playback | null>(null);
   playbackRef.current = playback;
-  /** No sound: the game was started without music (the TV screen always plays the videos). */
+  /** No sound: the game was started without music (music videos still play). */
   const silent = playback ? playback.kind === 'none' : mode === 'none';
   const hidden = state.phase === 'guessing' && !silent && !!playback && songStatus === 'ready';
   useEffect(() => {
@@ -355,9 +387,13 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   /** The song's music video is loaded, to show. */
   const video = videoMode && songStatus === 'ready' && !!playback?.video;
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
-  const embedded = (mode === 'embed' || (mode === 'youtube' && !tv)) && !video;
+  const embedded = (mode === 'embed' || mode === 'youtube') && !videosOnly && !video;
   /** Songs left with a music video, for the TV screen. */
-  const videosLeft = [state.current, ...state.deck].some((s) => s?.youtubeId);
+  const songsLeft = [state.current, ...state.deck];
+  const videosLeft = songsLeft.some((s) => s?.youtubeId);
+  /** Songs left that can be played from there. */
+  const loggedIn = isLoggedIn();
+  const canPick = (from: Sound) => from === sound || songsLeft.some((s) => s && playsFrom(from, s, loggedIn));
   // The video gives the title away: in the modes that ask for it, it waits for the answer.
   const videoForced = buzzMode || modeOf(state) === 'bonus' || modeOf(state) === 'intro';
   const videoCover = coverReason({
@@ -398,17 +434,20 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const autoStart = async (p: Playback, id: string) => {
     if (p.kind === 'none') return;
     const tapped = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
-    if (!tapped) return;
+    // Not over a team that is answering (the host switched players meanwhile).
+    if (!tapped || latestState.current.buzzer) return;
     setStarting(true);
     try {
       await p.play();
     } catch (e) {
+      // The host switched to another player meanwhile.
+      if (playbackRef.current !== p) return;
       // The Play button is still there. Say why it didn't start, unless the song was skipped meanwhile.
       const now = latestState.current;
       if (now.phase === 'guessing' && now.current?.id === id && !switchPlayer(e)) setSongError(message(e));
     } finally {
       // A skipped song's start ends late: the next song has its own.
-      if (latestState.current.current?.id === id) setStarting(false);
+      if (songShown(latestState.current)?.id === id) setStarting(false);
     }
   };
 
@@ -430,7 +469,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       setSongError(null);
     } catch (e) {
       if (priming) unprimeNowPlaying();
-      if (!switchPlayer(e)) setSongError(message(e));
+      if (playbackRef.current === playback && !switchPlayer(e)) setSongError(message(e));
     } finally {
       setStarting(false);
     }
@@ -460,10 +499,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     if (gameMode !== 'speed' || state.phase !== 'guessing' || state.deadline === undefined) return;
     const timer = setTimeout(() => {
       const late = timeUp(latestState.current);
-      if (late !== latestState.current) {
-        void playback?.pause().catch(() => {});
-        onChange(late);
-      }
+      if (late !== latestState.current) onChange(late);
     }, Math.max(0, state.deadline - Date.now()) + 50);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -503,6 +539,14 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     await seek(0);
     if (!playing) await togglePlay();
   };
+
+  // At the answer the song goes on by itself: a buzz, the end of the intro clip or someone's tap had paused it.
+  useEffect(() => {
+    const song = songShown(state);
+    if (state.phase === 'revealed' && song && playback && songStatus === 'ready' && !playing && !starting) void autoStart(playback, song.id);
+    // Only when the answer comes: a pause after that stays.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase]);
 
   // Tell the phones what happens here: the song playing, and the spot tapped.
   const { setLive } = host;
@@ -699,6 +743,44 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     </div>
   );
 
+  /** Where the music comes from, to switch during the game. */
+  const soundPicker = (
+    <div className="sound-pick" role="group" aria-label={t.sound.title}>
+      <span>{t.sound.title}</span>
+      {SOUNDS.map((s) => (
+        <button key={s} className={`chip ${sound === s ? 'selected' : ''}`} aria-pressed={sound === s} disabled={!canPick(s)} title={canPick(s) ? undefined : t.sound.noSongs} onClick={() => sound !== s && pickSound(s)}>
+          {t.sound[s]}
+        </button>
+      ))}
+    </div>
+  );
+  /** Why the music doesn't play, and what helps. */
+  const trouble = (
+    <>
+      {playbackError && (
+        <div className="warn">
+          <p>{playbackError}</p>
+          {mode === 'premium' && (
+            <button className="link" onClick={() => onModeChange('embed')}>
+              {tg.useHiddenPlayer}
+            </button>
+          )}
+        </div>
+      )}
+      {clipsNote && mode === 'embed' && <p className="warn">{clipsNote}</p>}
+      {songError && (
+        <div className="warn">
+          <p>{songError}</p>
+          {mode === 'premium' && !playbackError && !songMissing && !video && (
+            <button className="link" onClick={() => onModeChange('embed')}>
+              {tg.useHiddenPlayer}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <main
       ref={main}
@@ -708,7 +790,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
       <Scoreboard state={state} />
 
       {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
-      {videoMode && (
+      {(videoMode || tv) && (
         <section className={`tv-stage ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''} ${!video && (songStatus === 'ready' || !state.current?.youtubeId) ? 'no-video' : ''}`}>
           <div className="tv-screen">
             {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
@@ -718,7 +800,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 {state.phase === 'revealed' && state.lastGuess ? (
                   <>
                     <SongArt song={state.lastGuess.song} className="tv-art" />
-                    {!video && <p className="hint">{t.tv.noVideo}</p>}
+                    {!video && videoMode && !state.lastGuess.song.youtubeId && <p className="hint">{t.tv.noVideo}</p>}
                   </>
                 ) : (
                   <>
@@ -757,18 +839,24 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                   ))}
               </div>
             )}
-            <span>{t.tv.videoWhen}</span>
-            {(['always', 'countdown'] as const).map((when) => (
-              <button key={when} className={`chip ${videoWhen === when && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === when} onClick={() => setVideoWhen(when)}>
-                {when === 'always' ? t.tv.videoAlways : t.tv.videoCountdown}
-              </button>
-            ))}
-            <button className={`chip ${videoWhen === 'answer' || videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'answer'} onClick={() => setVideoWhen('answer')}>
-              {t.tv.videoAtAnswer}
-            </button>
+            {tv && soundPicker}
+            {videoMode && (
+              <>
+                <span>{t.tv.videoWhen}</span>
+                {(['always', 'countdown'] as const).map((when) => (
+                  <button key={when} className={`chip ${videoWhen === when && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === when} onClick={() => setVideoWhen(when)}>
+                    {when === 'always' ? t.tv.videoAlways : t.tv.videoCountdown}
+                  </button>
+                ))}
+                <button className={`chip ${videoWhen === 'answer' || videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'answer'} onClick={() => setVideoWhen('answer')}>
+                  {t.tv.videoAtAnswer}
+                </button>
+              </>
+            )}
             <span className="hint">
-              {videoForced ? t.tv.videoForced : videoWhen === 'always' ? t.tv.whenAlways : videoWhen === 'countdown' ? t.tv.whenCountdown : t.tv.whenAnswer}
+              {!videoMode ? '' : videoForced ? t.tv.videoForced : videoWhen === 'always' ? t.tv.whenAlways : videoWhen === 'countdown' ? t.tv.whenCountdown : t.tv.whenAnswer}
               {tv && ` ${t.tv.hint}`}
+              {videosOnly && ` ${t.tv.onlyVideos}`}
             </span>
           </div>
         </section>
@@ -802,37 +890,32 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
                   )}
                   {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
-                  {!videosLeft ? (
-                    <p className="warn">{t.tv.noVideos}</p>
+                  {videoMode && !videosLeft ? (
+                    <p className="warn">
+                      <Rich text={t.tv.noVideos} />
+                    </p>
                   ) : (
                     <p className="hint">
                       <Rich text={phones ? t.tv.answerOnPhones : t.tv.joinWithCode(host.room?.code ?? '')} />
                     </p>
                   )}
+                  {(!videoMode || videosLeft) && trouble}
+                  {songStatus === 'error' ? (
+                    <button className="link" onClick={() => setAttempt((n) => n + 1)}>
+                      {tg.tryAgain}
+                    </button>
+                  ) : (
+                    songError &&
+                    !playing && (
+                      <button className="link" disabled={starting} onClick={() => void togglePlay()}>
+                        {t.game.play}
+                      </button>
+                    )
+                  )}
                 </div>
               ) : state.phase === 'guessing' ? (
                 <div className="mystery">
-                  {playbackError && (
-                    <div className="warn">
-                      <p>{playbackError}</p>
-                      {mode === 'premium' && (
-                        <button className="link" onClick={() => onModeChange('embed')}>
-                          {tg.useHiddenPlayer}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {clipsNote && mode === 'embed' && <p className="warn">{clipsNote}</p>}
-                  {songError && (
-                    <div className="warn">
-                      <p>{songError}</p>
-                      {mode === 'premium' && !playbackError && !songMissing && !video && (
-                        <button className="link" onClick={() => onModeChange('embed')}>
-                          {tg.useHiddenPlayer}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  {trouble}
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
                   {buzzMode &&
                     (state.buzzer && state.current ? (
@@ -1089,11 +1172,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
           {tg.round(state.round)} · {state.refill ? tg.moreOnTheWay : tg.songsLeft(state.deck.length)}
         </span>
         <span className="footer-actions">
-          {!tv && (
-            <button className="link" aria-pressed={videoMode} onClick={() => setVideosSetting(videoMode ? 'off' : 'on')}>
-              {videoMode ? t.tv.videosOff : t.tv.videosOn}
-            </button>
-          )}
+          {!tv && soundPicker}
           <button className="link" onClick={() => setTvSetting(tv ? 'off' : 'on')}>
             {tv ? t.tv.leave : t.tv.enter}
           </button>

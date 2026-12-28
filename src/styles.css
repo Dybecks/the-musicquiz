@@ -218,7 +218,7 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .buzz-pad button { min-height: 96px; border-radius: 28px; font-size: clamp(1.4rem, 6vw, 2.4rem); }
 .action-bar:has(.buzz-pad) { position: static; }
 .action-bar:has(.buzz-pad) button { box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
-.game-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+.game-footer { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; font-size: 0.9rem; }
 
 /* My Spotify music */
 .my-music .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
@@ -523,7 +523,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .hear-toggle button.selected { border-color: var(--accent); background: #35284f; }
 
 /* TV screen: the music video big, and every team's timeline (Game.tsx, "📺 TV screen") */
-.footer-actions { display: flex; gap: 16px; align-items: center; }
+.footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; align-items: center; margin-left: auto; }
+.sound-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.game-footer .sound-pick .chip { padding: 5px 11px; font-size: 0.85rem; }
+.tv-options .sound-pick { flex: 1 0 100%; }
 .tv-stage { margin-bottom: 14px; }
 .tv-stage.hidden { display: none; }
 /* Music videos on the normal game screen: smaller than on the TV screen. */

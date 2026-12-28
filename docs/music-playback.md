@@ -9,6 +9,9 @@ Step 1 of setup decides how the music plays:
 | Play without login | A covered-up [Spotify Embed](https://developer.spotify.com/documentation/embeds) player. Uses the songs that have a known Spotify id. Full songs if the browser is signed in to Spotify, otherwise 30-second previews. |
 | Play from YouTube | A covered-up [YouTube player](https://developers.google.com/youtube/iframe_api_reference) playing full songs. No Spotify and no login needed. Ready-made lists and **By genre** use the songs with a saved video (`"youtube"` in `songs.json`, see [Finding music videos](song-catalogue.md#finding-music-videos)), so they ask YouTube's API nothing and need no key. A video that was removed or is blocked here is skipped by itself. A YouTube playlist needs a key, see "YouTube playlists" below. |
 
+The last page of setup and the game itself (also on the TV screen) can switch between Spotify, YouTube's
+sound and music videos with **Sound from**, see "The TV screen" in the README.
+
 ## YouTube playlists
 
 The host pastes a link to a public or unlisted YouTube playlist (up to 500 videos):
