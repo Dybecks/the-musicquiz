@@ -380,6 +380,7 @@ export const sv: Messages = {
     sharedThinking: 'Funderar…',
     sharedPlaceFor: (team) => `Placera åt ${team}`,
     sharedPass: (team) => `Vänta inte på ${team}`,
+    sharedDecide: 'Lås för hela laget',
     sharedConfirmPass: (team) => `Gå vidare utan ${team}? Laget missar den här låten.`,
     sharedWaiting: 'Väntar på sin tur',
     sharedWaitTurn: (team) => `${team} placerar låten. Ert lag får sin tur innan svaret visas.`,
