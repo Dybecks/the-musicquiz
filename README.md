@@ -169,7 +169,11 @@ shows anything about it unless it stays away for more than eight seconds.
 For a host who leads the game without playing: tap **📺 TV screen** at the bottom of the game and
 connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
 song's music video big, every team's timeline side by side (the team whose turn it is outlined, with its
-votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. There are no buttons to
+votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. All the timelines are in view at once: the cards
+shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines**
+puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
+video. When every team has answered, the result and the song take the timelines' place beside the
+video in all three, gliding there (`src/components/useSmoothMove.ts`). There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
