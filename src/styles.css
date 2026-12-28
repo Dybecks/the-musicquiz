@@ -62,6 +62,8 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
 /* The gear in the header, and the box it opens on top of the game (SettingsGear.tsx). */
 .settings-place:empty { display: none; }
 .settings { position: relative; z-index: 11; }
+/* The sticky header is a layer of its own: above the opened player and the player bar while the box is open. */
+.brand:has(.settings-box) { z-index: 11 !important; }
 .settings-gear { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--panel); font-size: 1.15rem; line-height: 1; }
 .settings-gear.selected { border-color: var(--accent); background: #35284f; }
 .settings-box { position: absolute; top: calc(100% + 8px); right: 0; --below: calc(var(--player-h) + var(--player-bottom)); width: min(27rem, 100vw - 2 * var(--gutter)); max-height: calc(100vh - 72px - var(--below)); max-height: calc(100dvh - 72px - var(--below)); overflow-y: auto; overscroll-behavior: contain;
