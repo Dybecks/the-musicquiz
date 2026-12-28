@@ -186,7 +186,8 @@ the choice is kept in that browser.
 
 **Sound from** picks where the music comes from, on the TV screen, at the bottom of the normal game screen
 and on the last page of setup. It can be switched in the middle of a song, which then starts again from the
-new place (`src/components/sound.ts`):
+new place (`src/components/sound.ts`). When that song can't be played from there, the game asks before it
+skips it:
 
 - **Spotify**: the browser player or the hidden player, as chosen in setup, without videos.
 - **YouTube, sound only**: YouTube's hidden player. Songs without a video are skipped.

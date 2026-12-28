@@ -434,6 +434,7 @@ export const sv: Messages = {
     spotify: 'Spotify',
     youtube: 'YouTube, bara ljud',
     video: '🎬 Musikvideor',
+    confirmSkip: 'Den här låten går inte att spela därifrån, så den hoppas över och det lagen hunnit svara försvinner. Byta ändå?',
     noSongs: 'Ingen av låtarna som är kvar går att spela därifrån.',
     spotifyDetail: 'Låtarna spelas från Spotify, utan video.',
     youtubeDetail: 'Låtarna spelas från YouTube, utan att videon visas.',

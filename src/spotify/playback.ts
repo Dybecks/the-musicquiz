@@ -67,7 +67,11 @@ export function loadScript(src: string): Promise<void> {
     s.src = src;
     s.async = true;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error(msg().errors.couldNotLoad(src)));
+    s.onerror = () => {
+      // Out of the way, so that trying again loads it again.
+      s.remove();
+      reject(new Error(msg().errors.couldNotLoad(src)));
+    };
     document.body.appendChild(s);
   });
 }

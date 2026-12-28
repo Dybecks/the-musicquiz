@@ -440,6 +440,7 @@ export const en = {
     spotify: 'Spotify',
     youtube: 'YouTube, sound only',
     video: '🎬 Music videos',
+    confirmSkip: 'This song can’t be played from there, so it will be skipped, and what the teams have answered so far is lost. Switch anyway?',
     noSongs: 'None of the songs left can be played from there.',
     spotifyDetail: 'The songs play from Spotify, without video.',
     youtubeDetail: 'The songs play from YouTube, without showing the video.',

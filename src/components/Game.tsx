@@ -204,14 +204,21 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   /** How Spotify last played in this game: it may have had to change to the hidden player. */
   const lastSpotify = useRef<PlaybackKind | null>(null);
   if (mode === 'premium' || mode === 'embed') lastSpotify.current = mode;
+  const songsLeft = [state.current, ...state.deck].filter((s): s is Song => !!s);
+  const loggedIn = isLoggedIn();
   const pickSound = (to: Sound) => {
+    const spotify = lastSpotify.current ?? spotifyMode;
+    // With music videos, songs without one play from Spotify, unless the whole game is from YouTube.
+    const fillsIn = to === 'video' && (!!lastSpotify.current || songsLeft.some((s) => !s.youtubeId));
+    const song = state.phase === 'guessing' ? state.current : null;
+    const plays = !song || playsFrom(to, song, loggedIn) || (fillsIn && !tv && playsFrom('spotify', song, loggedIn));
+    // The song would be skipped, and with it what the teams have answered so far.
+    if (!plays && !window.confirm(t.sound.confirmSkip)) return;
     const videos = to === 'video' ? 'on' : 'off';
     saveVideos(videos);
     setVideosSetting(videos);
     if (to === 'youtube') onModeChange('youtube');
-    if (to === 'spotify') onModeChange(lastSpotify.current ?? spotifyMode);
-    // Songs without a video play from Spotify, in a game that has used it.
-    if (to === 'video' && lastSpotify.current) onModeChange(lastSpotify.current);
+    if (to === 'spotify' || fillsIn) onModeChange(spotify);
   };
   const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'always', ['always', 'countdown', 'answer']);
   const videoHost = useRef<HTMLDivElement>(null);
@@ -237,6 +244,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const [starting, setStarting] = useState(false);
   /** Bumped by "Try again" to load the song again. */
   const [attempt, setAttempt] = useState(0);
+  /** Bumped to start the player again, when it didn't start. */
+  const [playerTry, setPlayerTry] = useState(0);
   /** The loaded song's Spotify track or YouTube video, for phones that play the music themselves. */
   const [source, setSource] = useState<{ spotifyId?: string; youtubeId?: string } | null>(null);
 
@@ -252,9 +261,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
   /** The song can't be played: skipped where that is the only way on, if a later one can be. */
   const cannotPlay = (e: unknown) => {
-    const missing = e instanceof SongNotFoundError;
     const now = latestState.current;
     const loggedIn = isLoggedIn();
+    // Without a login, looking up a song fails in another way than a song Spotify doesn't have.
+    const missing = e instanceof SongNotFoundError || (soundRef.current === 'spotify' && !!now.current && !playsFrom('spotify', now.current, loggedIn));
     if (missing && skipsMissing.current && now.phase === 'guessing' && now.deck.some((s) => playsFrom(soundRef.current, s, loggedIn))) {
       onChange(skipSong(now));
       return;
@@ -310,7 +320,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       created?.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, videosOnly, videoMode]);
+  }, [mode, videosOnly, videoMode, playerTry]);
 
   // Load each new song as it is drawn.
   const songId = state.phase === 'guessing' ? state.current?.id : undefined;
@@ -319,10 +329,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const loadedIn = useRef<Playback | null>(null);
 
   useEffect(() => {
-    // At the answer the song plays on, and is loaded only when the host switched to another player.
+    // At the answer the song plays on. It is loaded then only if it wasn't yet, as when the host just switched player.
     const song = songShown(state);
     if (!playback || !song || (!songId && loadedIn.current === playback)) return;
-    loadedIn.current = playback;
+    loadedIn.current = null;
     let cancelled = false;
     setSongStatus('loading');
     setSongError(null);
@@ -338,6 +348,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       .prepare(song, songStart === 'beginning' ? undefined : (durationMs) => startPositionMs(songStart, durationMs, roll))
       .then(() => {
         if (cancelled) return;
+        loadedIn.current = playback;
         setSongStatus('ready');
         void autoStart(playback, song.id);
         // Already looked up by prepare, so this costs no request.
@@ -389,11 +400,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
   const embedded = (mode === 'embed' || mode === 'youtube') && !videosOnly && !video;
   /** Songs left with a music video, for the TV screen. */
-  const songsLeft = [state.current, ...state.deck];
-  const videosLeft = songsLeft.some((s) => s?.youtubeId);
+  const videosLeft = songsLeft.some((s) => s.youtubeId);
   /** Songs left that can be played from there. */
-  const loggedIn = isLoggedIn();
-  const canPick = (from: Sound) => from === sound || songsLeft.some((s) => s && playsFrom(from, s, loggedIn));
+  const canPick = (from: Sound) => from === sound || songsLeft.some((s) => playsFrom(from, s, loggedIn));
   // The video gives the title away: in the modes that ask for it, it waits for the answer.
   const videoForced = buzzMode || modeOf(state) === 'bonus' || modeOf(state) === 'intro';
   const videoCover = coverReason({
@@ -541,12 +550,19 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   };
 
   // At the answer the song goes on by itself: a buzz, the end of the intro clip or someone's tap had paused it.
+  const resumes = useRef(false);
+  useEffect(() => {
+    resumes.current = state.phase === 'revealed';
+  }, [state.phase]);
   useEffect(() => {
     const song = songShown(state);
-    if (state.phase === 'revealed' && song && playback && songStatus === 'ready' && !playing && !starting) void autoStart(playback, song.id);
-    // Only when the answer comes: a pause after that stays.
+    // A play or pause still under way is waited for.
+    if (!resumes.current || !song || !playback || songStatus !== 'ready' || starting) return;
+    // Only once: a pause after that stays.
+    resumes.current = false;
+    if (!playing) void autoStart(playback, song.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase]);
+  }, [state.phase, playback, songStatus, starting]);
 
   // Tell the phones what happens here: the song playing, and the spot tapped.
   const { setLive } = host;
@@ -743,6 +759,11 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     </div>
   );
 
+  const toggleTv = () => {
+    // Opened, the hidden player shows the title, and only the player bar can close it.
+    setShowPlayer(false);
+    setTvSetting(tv ? 'off' : 'on');
+  };
   /** Where the music comes from, to switch during the game. */
   const soundPicker = (
     <div className="sound-pick" role="group" aria-label={t.sound.title}>
@@ -760,10 +781,16 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       {playbackError && (
         <div className="warn">
           <p>{playbackError}</p>
-          {mode === 'premium' && (
-            <button className="link" onClick={() => onModeChange('embed')}>
-              {tg.useHiddenPlayer}
+          {videosOnly ? (
+            <button className="link" onClick={() => setPlayerTry((n) => n + 1)}>
+              {tg.tryAgain}
             </button>
+          ) : (
+            mode === 'premium' && (
+              <button className="link" onClick={() => onModeChange('embed')}>
+                {tg.useHiddenPlayer}
+              </button>
+            )
           )}
         </div>
       )}
@@ -771,7 +798,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       {songError && (
         <div className="warn">
           <p>{songError}</p>
-          {mode === 'premium' && !playbackError && !songMissing && !video && (
+          {mode === 'premium' && !videosOnly && !playbackError && !songMissing && !video && (
             <button className="link" onClick={() => onModeChange('embed')}>
               {tg.useHiddenPlayer}
             </button>
@@ -1173,7 +1200,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         </span>
         <span className="footer-actions">
           {!tv && soundPicker}
-          <button className="link" onClick={() => setTvSetting(tv ? 'off' : 'on')}>
+          <button className="link" onClick={toggleTv}>
             {tv ? t.tv.leave : t.tv.enter}
           </button>
           <button className="link" onClick={quit}>
