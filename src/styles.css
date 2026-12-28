@@ -896,3 +896,12 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .game:not(.tv) .shared-boards .tv-boards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .shared-boards .tv-team { container-type: inline-size; }
 .team-status { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; }
+
+/* Same song: a team that has locked in gets its whole name box green, to see at a glance who is left.
+   Only while the teams place: at the answer green means right. */
+.scoreboard li.locked { background: var(--good); border-color: var(--good); }
+.scoreboard li.locked :is(.name, .count, .muted) { color: #062b14; }
+.scoreboard li.locked .badge { font-size: 1rem; font-weight: 900; line-height: 1; }
+.tv-team h2.locked { background: var(--good); color: #062b14; border-radius: 8px; }
+.tv-team h2.locked :is(.muted, .tv-team-locked) { color: #062b14; }
+.team-status.locked { color: var(--good); font-weight: 700; }

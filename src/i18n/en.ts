@@ -397,6 +397,8 @@ export const en = {
     sharedPass: (team: string) => `Don’t wait for ${team}`,
     sharedDecide: 'Lock in for the whole team',
     sharedConfirmPass: (team: string) => `Go on without ${team}? The team misses this song.`,
+    sharedPassed: 'Sits this song out',
+    sharedPassedYou: 'The host didn’t wait for your team on this song. You’re back in on the next one.',
     sharedWaiting: 'Waiting for its turn',
     sharedWaitTurn: (team: string) => `${team} is placing the song. Your team gets its turn before the reveal.`,
     orderTitle: 'Who places when',

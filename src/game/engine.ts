@@ -956,6 +956,10 @@ const clipOf = (state: Pick<GameState, 'clip'>) => Math.max(0, Math.min(CLIPS_MS
 export const lockedTeams = (state: Pick<GameState, 'mode' | 'phase' | 'picks'>): string[] =>
   modeOf(state) === 'shared' && state.phase === 'guessing' ? Object.keys(state.picks ?? {}) : [];
 
+/** Of those, the teams the host didn't wait for: they miss the song without having answered (mode 'shared'). */
+export const passedTeams = (state: Pick<GameState, 'mode' | 'phase' | 'picks'>): string[] =>
+  lockedTeams(state).filter((id) => state.picks?.[id] === -1);
+
 /** How long the clip plays now, in mode 'intro'. */
 export const clipMs = (state: Pick<GameState, 'clip'>) => CLIPS_MS[clipOf(state)];
 

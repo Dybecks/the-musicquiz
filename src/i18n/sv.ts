@@ -392,6 +392,8 @@ export const sv: Messages = {
     sharedPass: (team) => `Vänta inte på ${team}`,
     sharedDecide: 'Lås för hela laget',
     sharedConfirmPass: (team) => `Gå vidare utan ${team}? Laget missar den här låten.`,
+    sharedPassed: 'Står över den här låten',
+    sharedPassedYou: 'Värden väntade inte på ert lag den här gången. Ni är med igen på nästa låt.',
     sharedWaiting: 'Väntar på sin tur',
     sharedWaitTurn: (team) => `${team} placerar låten. Ert lag får sin tur innan svaret visas.`,
     orderTitle: 'När lagen placerar',

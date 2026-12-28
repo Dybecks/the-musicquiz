@@ -543,6 +543,12 @@ describe('shared', () => {
     expect(placeCurrent(g, 1)).toBe(g);
   });
 
+  it('tells a team the host did not wait for from the ones that locked in', () => {
+    const g = placeFor(place(start(3), 'p1'), 'p2', -1);
+    expect(lockedTeams(g)).toEqual(['p1', 'p2']);
+    expect(gameView(g)).toMatchObject({ picked: ['p1', 'p2'], passed: ['p2'] });
+  });
+
   it('goes on without a team that does not answer', () => {
     const g = placeFor(place(start(2), 'p1'), 'p2', -1);
     expect(g.phase).toBe('revealed');
