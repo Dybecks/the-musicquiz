@@ -452,7 +452,10 @@ export const sv: Messages = {
     youtubeDetail: 'Låtarna spelas från YouTube, utan att videon visas.',
     videoDetail: 'Låtar med musikvideo spelas från YouTube, med video och ljud. Övriga låtar spelas från Spotify, men hoppas över i TV-läget.',
     videoDetailYouTube: 'Låtarna spelas från YouTube, med video.',
-    changeLater: 'Det går att byta under spelets gång.',
+    changeLater: 'Det går att byta under spelets gång, med kugghjulet ⚙️ högst upp.',
+  },
+  settings: {
+    title: 'Inställningar',
   },
   tv: {
     enter: '📺 TV-läge',
@@ -473,7 +476,7 @@ export const sv: Messages = {
     videoForced: 'I det här spelläget visas videon först vid svaret, eftersom den avslöjar låten.',
     answerOnPhones: 'Svara på mobilen.',
     joinWithCode: (code: string) => `Gå med på mobilen med koden **${code}** för att svara.`,
-    noVideos: 'Vi har inte hittat någon musikvideo till låtarna som är kvar än. Välj Spotify under **Ljud från** för att spela dem.',
+    noVideos: 'Vi har inte hittat någon musikvideo till låtarna som är kvar än. Välj Spotify under **Ljud från**, bakom kugghjulet ⚙️ högst upp, för att spela dem.',
     noVideo: 'Vi har inte hittat någon musikvideo till den här låten än.',
     noVideoPlaysAsUsual: 'Vi har inte hittat någon musikvideo till den här låten än, så den spelas som vanligt.',
     coverAtAnswer: 'Videon visas vid svaret.',

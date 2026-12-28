@@ -59,6 +59,23 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
 .lang-picker button { min-height: 32px; padding: 4px 10px; font-size: 0.8rem; background: transparent; color: var(--muted); }
 .lang-picker button.selected { background: var(--panel-2); color: inherit; }
 
+/* The gear in the header, and the box it opens on top of the game (SettingsGear.tsx). */
+.settings-place:empty { display: none; }
+.settings { position: relative; z-index: 11; }
+/* The sticky header is a layer of its own: above the opened player and the player bar while the box is open. */
+.brand:has(.settings-box) { z-index: 11 !important; }
+.settings-gear { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--panel); font-size: 1.15rem; line-height: 1; }
+.settings-gear.selected { border-color: var(--accent); background: #35284f; }
+.settings-box { position: absolute; top: calc(100% + 8px); right: 0; --below: calc(var(--player-h) + var(--player-bottom)); width: min(27rem, 100vw - 2 * var(--gutter)); max-height: calc(100vh - 72px - var(--below)); max-height: calc(100dvh - 72px - var(--below)); overflow-y: auto; overscroll-behavior: contain;
+  display: grid; gap: 16px; padding: 16px; border: 1px solid #4a4466; border-radius: var(--radius); background: var(--panel); box-shadow: 0 12px 40px rgb(0 0 0 / 0.55); font-size: 1rem; font-weight: 400; letter-spacing: 0; }
+/* No player bar there. */
+.app:has(.game.tv) .settings-box { --below: 0px; }
+.settings-box :is(h2, h3, p) { margin: 0; }
+.settings-box h3 { margin-bottom: 8px; font-size: 0.95rem; }
+.setting .hint { margin-top: 8px; }
+.setting-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.setting-chips .chip { padding: 6px 11px; font-size: 0.85rem; }
+
 /* Room for the sticky header when the page scrolls to a panel (as it does to the reveal). */
 .panel { scroll-margin-top: 72px; }
 .panel { background: var(--panel); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25); }
@@ -535,9 +552,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
 /* TV screen: the music video big, and every team's timeline (Game.tsx, "📺 TV screen") */
 .footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; align-items: center; margin-left: auto; }
-.sound-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.game-footer .sound-pick .chip { padding: 5px 11px; font-size: 0.85rem; }
-.tv-options .sound-pick { flex: 1 0 100%; }
+.give-up { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .tv-stage { margin-bottom: 14px; }
 .tv-stage.hidden { display: none; }
 /* Music videos on the normal game screen: smaller than on the TV screen. */
@@ -556,9 +571,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-art { max-height: 75%; max-width: 75%; border-radius: 12px; box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); justify-self: center; }
 .tv-art.album { aspect-ratio: 1; object-fit: cover; }
 .tv-title-cover { position: absolute; left: 0; right: 0; top: 0; height: max(12%, 40px); background: linear-gradient(#000 70%, transparent); }
-.tv-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
-.tv-layouts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 0 100%; }
-.tv-options .hint { flex: 1 1 260px; margin: 0; }
 .tv-boards, .tv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
 .tv-team { border: 2px solid transparent; border-radius: 12px; padding: 8px; min-width: 0; }
 .tv-team.active { border-color: var(--accent); background: rgb(255 255 255 / 0.03); }
@@ -577,15 +589,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv { --vh: 100vh; }
   @supports (height: 100dvh) { .game.tv { --vh: 100dvh; } }
   .game.tv { --boards: 9fr; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, var(--boards)); column-gap: 18px; align-items: start;
-    grid-template-areas: "score score" "stage boards" "turn boards" "opts boards" "rest rest"; grid-template-rows: auto auto auto 1fr auto; }
+    grid-template-areas: "score score" "stage boards" "turn boards" ". boards" "rest rest"; grid-template-rows: auto auto auto 1fr auto; }
   .game.tv:has(.tv-team:nth-child(3)) { --boards: 11fr; }
   .game.tv:has(.tv-team:nth-child(5)) { --boards: 15fr; }
   .game.tv > * { grid-column: 1 / -1; }
   .game.tv > .scoreboard { grid-area: score; }
   .game.tv > .tv-stage:not(.hidden) { display: contents; }
   .game.tv .tv-screen { grid-area: stage; }
-  /* The choices are for the host: below the turn, which the TV should show. */
-  .game.tv .tv-options { grid-area: opts; margin: 0 0 14px; }
   .game.tv > .board { display: contents; }
   .game.tv .board-main { grid-area: turn; position: static; display: block; margin: 14px 0; }
   /* One line per team, so the timelines below get the height. */
@@ -643,13 +653,12 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv .board-main .action-bar { position: static; margin: 14px 0 0; }
 
   /* The other two layouts: a bigger video with the turn beside it, and the timelines under it as
-     one row per team (or not at all). The choices go below what the TV shows. */
+     one row per team (or not at all). */
   .game.tv:is(.tv-under, .tv-hidden) { --left: calc(var(--vh) - var(--tv-top, 110px) - 12px); --strips: 0px;
     --video-h: max(160px, var(--left) - var(--strips));
     grid-template-columns: min(var(--video-h) * 16 / 9, 100% - 298px) minmax(0, 1fr);
-    grid-template-areas: "score score" "stage turn" "boards boards" "opts opts"; grid-template-rows: auto; }
+    grid-template-areas: "score score" "stage turn" "boards boards"; grid-template-rows: auto; }
   .game.tv.tv-under { --strips: calc(min(var(--lines) * max(52px, 7vh), var(--left) * 0.45) + 12px); }
-  .game.tv:is(.tv-under, .tv-hidden) .tv-options { margin: 14px 0; }
   .game.tv:is(.tv-under, .tv-hidden) .board-main { margin: 0; display: flex; flex-direction: column; min-height: 0; max-height: var(--video-h); }
   .game.tv:is(.tv-under, .tv-hidden) .turn { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 14px 16px; }
   .game.tv:is(.tv-under, .tv-hidden) .board-main .action-bar { flex: none; margin: 10px 0 0; }
@@ -665,19 +674,16 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
      They are small under the video meanwhile (unless hidden), and big again with the next song. */
   .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - 12px); --video-h: var(--left);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "score score" "stage turn" "opts turn" "rest rest"; grid-template-rows: auto auto 1fr auto; }
-  .game.tv.tv-answer .tv-options { margin: 10px 0 0; }
+    grid-template-areas: "score score" "stage turn" ". turn" "rest rest"; grid-template-rows: auto auto 1fr auto; }
   .game.tv.tv-answer .board-main { z-index: 1; margin: 0; display: flex; flex-direction: column; height: var(--left); max-height: none; }
   .game.tv.tv-answer .turn { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
-  /* The timelines get what is left under the video, which gives up some width when that is too little.
-     The choices go below what the TV shows. */
+  /* The timelines get what is left under the video, which gives up some width when that is too little. */
   @media (min-height: 560px) {
     .game.tv.tv-answer:not(.tv-hidden) { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
       --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
       grid-template-columns: var(--video-w) minmax(0, 1fr);
-      grid-template-areas: "score score" "stage turn" "boards turn" "opts opts" "rest rest"; grid-template-rows: auto; }
-    .game.tv.tv-answer:not(.tv-hidden) .tv-options { margin: 14px 0; }
+      grid-template-areas: "score score" "stage turn" "boards turn" "rest rest"; grid-template-rows: auto; }
     .game.tv.tv-answer .tv-boards-place { height: calc(var(--left) - var(--video-w) * 9 / 16 - 12px); margin: 12px 0 0; }
   }
   /* On a phone held sideways, or a very low window, they would be too small to read: the video keeps its size instead. */
@@ -700,7 +706,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .turn[data-fit='3'] > * { zoom: 0.8; }
   .turn[data-fit='4'] > * { zoom: 0.8; }
   .turn[data-fit='5'] > * { zoom: 0.62; }
-  .game.tv:is(.tv-under, .tv-hidden) > .game-footer { grid-row: 6; }
+  .game.tv:is(.tv-under, .tv-hidden) > .game-footer { grid-row: 6; margin-top: 12px; }
 
   .tv-under .tv-boards-place { margin-top: 12px; }
   .tv-strips { height: calc(var(--strips) - 12px); margin: 0; padding: 4px 8px; overflow: hidden; }
@@ -849,29 +855,27 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .setup.flow > button.big { width: 100%; max-width: 460px; margin: 4px auto 0; justify-self: center; }
 
   /* Music videos on the normal screen: the video as big as it can be with the timeline still on the
-     screen below it. The scores, the turn and the choice of when it shows go in a column beside it.
+     screen below it. The scores and the turn go in a column beside it.
      Name that song keeps its own layout, with the video on top. */
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) {
     /* The height left when the header, the timeline and the player bar have theirs, as a width. */
     --stage: clamp(40%, (100vh - 26rem) * 16 / 9, 66%);
     display: grid; grid-template-columns: var(--stage) minmax(0, 1fr); column-gap: 14px; align-items: start;
-    grid-template-areas: "stage score" "stage turn" "stage opts" "boards boards"; grid-template-rows: auto auto 1fr auto; }
+    grid-template-areas: "stage score" "stage turn" "stage ." "boards boards"; grid-template-rows: auto auto 1fr auto; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > * { grid-column: 1 / -1; }
   /* No video to show for this song: a small stage is enough. */
   .game.videos:has(> .tv-stage.no-video:not(.hidden)):not(:has(.buzz-list)) { --stage: min(40%, 52vh); }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .scoreboard { grid-area: score; flex-wrap: wrap; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .tv-stage { display: contents; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-screen { grid-area: stage; margin-bottom: 14px; }
-  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-options { grid-area: opts; align-self: end; margin: 0 0 14px; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .board { display: contents; }
   /* The next button goes under the turn: beside it there is no width left. */
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-main { grid-area: turn; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; margin-bottom: 14px; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-main > * { grid-column: 1; grid-row: auto; }
   /* On short screens it stays in sight while the answer scrolls. */
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .action-bar { position: sticky; }
-  /* The answer is taller than the video: the choice of when it shows fits under the video. */
-  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)):has(.reveal) { grid-template-areas: "stage score" "stage turn" "opts turn" "boards boards"; grid-template-rows: auto auto 1fr auto; }
-  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)):has(.reveal) .tv-options { align-self: start; }
+  /* The answer can be taller than the video. */
+  .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)):has(.reveal) { grid-template-areas: "stage score" "stage turn" ". turn" "boards boards"; grid-template-rows: auto auto 1fr auto; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .board-timeline { grid-area: boards; }
   /* The timeline under the video: lower pictures but years as big as before, and its heading and hints on one line. */
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .timeline:not(.missed-list) { --max: clamp(120px, 16vh, 220px); }

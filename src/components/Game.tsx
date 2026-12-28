@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
@@ -30,6 +31,7 @@ import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVo
 import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
+import { SettingsGear } from './SettingsGear';
 import { SharePanel } from './SharePanel';
 import { msg, useLang, useT, type Messages } from '../i18n';
 import { SongNotFoundError } from '../spotify/playback';
@@ -54,12 +56,15 @@ interface Props {
   onQuit: () => void;
   /** Phones following the game (see useHostRoom). */
   host: HostRoom;
+  /** The place in the header for the gear with the settings. */
+  settingsPlace: HTMLElement | null;
 }
 
 type SongStatus = 'loading' | 'ready' | 'error';
 
 /** When the TV screen shows the music video: right away, or once the song is revealed. */
 type VideoWhen = 'always' | 'countdown' | 'answer';
+const VIDEO_WHENS: readonly VideoWhen[] = ['always', 'countdown', 'answer'];
 const TV_KEY = 'mq.tv';
 const TV_LAYOUT_KEY = 'mq.tvLayout';
 const VIDEO_WHEN_KEY = 'mq.videoWhen';
@@ -160,7 +165,7 @@ function useYearCheck(state: GameState, onChange: Change): void {
   }, [key]);
 }
 
-export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit, host }: Props) {
+export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit, host, settingsPlace }: Props) {
   const t = useT();
   const tg = t.game;
   const refillNote = useRefill(state, onChange);
@@ -220,7 +225,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     if (to === 'youtube') onModeChange('youtube');
     if (to === 'spotify' || fillsIn) onModeChange(spotify);
   };
-  const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'always', ['always', 'countdown', 'answer']);
+  const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'always', VIDEO_WHENS);
   const videoHost = useRef<HTMLDivElement>(null);
   /** Songs that can't be played are skipped: there is no Skip on the TV screen, and many songs have no video. */
   const skipsMissing = useRef(false);
@@ -764,16 +769,51 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     setShowPlayer(false);
     setTvSetting(tv ? 'off' : 'on');
   };
-  /** Where the music comes from, to switch during the game. */
-  const soundPicker = (
-    <div className="sound-pick" role="group" aria-label={t.sound.title}>
-      <span>{t.sound.title}</span>
-      {SOUNDS.map((s) => (
-        <button key={s} className={`chip ${sound === s ? 'selected' : ''}`} aria-pressed={sound === s} disabled={!canPick(s)} title={canPick(s) ? undefined : t.sound.noSongs} onClick={() => sound !== s && pickSound(s)}>
-          {t.sound[s]}
-        </button>
-      ))}
-    </div>
+  /** What the host can change during the game, behind the gear in the header. */
+  const settings = (
+    <SettingsGear>
+      <div className="setting" role="group" aria-label={t.sound.title}>
+        <h3>{t.sound.title}</h3>
+        <div className="setting-chips">
+          {SOUNDS.map((s) => (
+            <button key={s} className={`chip ${sound === s ? 'selected' : ''}`} aria-pressed={sound === s} disabled={!canPick(s)} title={canPick(s) ? undefined : t.sound.noSongs} onClick={() => sound !== s && pickSound(s)}>
+              {t.sound[s]}
+            </button>
+          ))}
+        </div>
+        {videosOnly && <p className="hint">{t.tv.onlyVideos}</p>}
+      </div>
+      {videoMode && (
+        <div className="setting" role="group" aria-label={t.tv.videoWhen}>
+          <h3>{t.tv.videoWhen}</h3>
+          <div className="setting-chips">
+            {VIDEO_WHENS.map((when) => {
+              // Some game modes always wait for the answer.
+              const on = (videoForced ? 'answer' : videoWhen) === when;
+              return (
+                <button key={when} className={`chip ${on ? 'selected' : ''}`} disabled={videoForced} aria-pressed={on} onClick={() => setVideoWhen(when)}>
+                  {when === 'always' ? t.tv.videoAlways : when === 'countdown' ? t.tv.videoCountdown : t.tv.videoAtAnswer}
+                </button>
+              );
+            })}
+          </div>
+          <p className="hint">{videoForced ? t.tv.videoForced : videoWhen === 'always' ? t.tv.whenAlways : videoWhen === 'countdown' ? t.tv.whenCountdown : t.tv.whenAnswer}</p>
+        </div>
+      )}
+      {tv && (
+        <div className="setting" role="group" aria-label={t.tv.layout}>
+          <h3>{t.tv.layout}</h3>
+          <div className="setting-chips">
+            {TV_LAYOUTS.map((l) => (
+              <button key={l} className={`chip ${tvLayout === l ? 'selected' : ''}`} aria-pressed={tvLayout === l} onClick={() => setTvLayout(l)}>
+                {l === 'side' ? t.tv.layoutSide : l === 'under' ? t.tv.layoutUnder : t.tv.layoutHidden}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {tv && <p className="hint">{t.tv.hint}</p>}
+    </SettingsGear>
   );
   /** Why the music doesn't play, and what helps. */
   const trouble = (
@@ -814,6 +854,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       className={tv ? `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}` : videoMode ? 'game videos' : 'game'}
       style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)), '--teams': state.players.length } as CSSProperties) : undefined}
     >
+      {settingsPlace && state.phase !== 'finished' && createPortal(settings, settingsPlace)}
       <Scoreboard state={state} />
 
       {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
@@ -842,49 +883,6 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
             )}
             {/* YouTube shows the video's title at the top now and then: covered until the answer. */}
             {video && !videoHidden && state.phase === 'guessing' && <div className="tv-title-cover" />}
-          </div>
-          <div className="tv-options">
-            {tv && (
-              <div className="tv-layouts">
-                <span>{t.tv.layout}</span>
-                {TV_LAYOUTS.map((l) => (
-                  <button key={l} className={`chip ${tvLayout === l ? 'selected' : ''}`} aria-pressed={tvLayout === l} onClick={() => setTvLayout(l)}>
-                    {l === 'side' ? t.tv.layoutSide : l === 'under' ? t.tv.layoutUnder : t.tv.layoutHidden}
-                  </button>
-                ))}
-              </div>
-            )}
-            {/* The others are waiting for a team whose phones stopped answering. */}
-            {tv && sharedMode && state.phase === 'guessing' && (turnTeam || lockedTeams(state).length > 0) && (
-              <div className="tv-layouts">
-                {state.players
-                  .filter((p) => canPlace(state, p.id))
-                  .map((p) => (
-                    <button key={p.id} className="link" onClick={() => giveUpOn(p)}>
-                      {t.modes.sharedPass(p.name)}
-                    </button>
-                  ))}
-              </div>
-            )}
-            {tv && soundPicker}
-            {videoMode && (
-              <>
-                <span>{t.tv.videoWhen}</span>
-                {(['always', 'countdown'] as const).map((when) => (
-                  <button key={when} className={`chip ${videoWhen === when && !videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === when} onClick={() => setVideoWhen(when)}>
-                    {when === 'always' ? t.tv.videoAlways : t.tv.videoCountdown}
-                  </button>
-                ))}
-                <button className={`chip ${videoWhen === 'answer' || videoForced ? 'selected' : ''}`} disabled={videoForced} aria-pressed={videoWhen === 'answer'} onClick={() => setVideoWhen('answer')}>
-                  {t.tv.videoAtAnswer}
-                </button>
-              </>
-            )}
-            <span className="hint">
-              {!videoMode ? '' : videoForced ? t.tv.videoForced : videoWhen === 'always' ? t.tv.whenAlways : videoWhen === 'countdown' ? t.tv.whenCountdown : t.tv.whenAnswer}
-              {tv && ` ${t.tv.hint}`}
-              {videosOnly && ` ${t.tv.onlyVideos}`}
-            </span>
           </div>
         </section>
       )}
@@ -915,6 +913,18 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   )}
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
+                  )}
+                  {/* The others are waiting for a team whose phones stopped answering. */}
+                  {sharedMode && (turnTeam || lockedTeams(state).length > 0) && (
+                    <p className="give-up">
+                      {state.players
+                        .filter((p) => canPlace(state, p.id))
+                        .map((p) => (
+                          <button key={p.id} className="link" onClick={() => giveUpOn(p)}>
+                            {t.modes.sharedPass(p.name)}
+                          </button>
+                        ))}
+                    </p>
                   )}
                   {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
                   {videoMode && !videosLeft ? (
@@ -1199,7 +1209,6 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           {tg.round(state.round)} · {state.refill ? tg.moreOnTheWay : tg.songsLeft(state.deck.length)}
         </span>
         <span className="footer-actions">
-          {!tv && soundPicker}
           <button className="link" onClick={toggleTv}>
             {tv ? t.tv.leave : t.tv.enter}
           </button>
