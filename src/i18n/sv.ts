@@ -281,7 +281,7 @@ export const sv: Messages = {
     groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron' },
     short: {
       classic: 'Placera låtar på er tidslinje',
-      shared: 'Alla placerar varje låt',
+      shared: 'Alla placerar samtidigt',
       bonus: 'Svara på en fråga också',
       decades: 'Gissa årtiondet också',
       betting: 'Satsa på hur säkra ni är',
@@ -367,7 +367,7 @@ export const sv: Messages = {
     points: (cards, stars) => `(${cards} kort + ${stars} ⭐)`,
     shared: 'Samma låt',
     sharedDetail:
-      'Alla lag placerar samma låt på sin egen tidslinje och låser i tur och ordning medan den spelas. Ingen ser de andras placering förrän alla har låst, och varje lag som har rätt får kortet.',
+      'Alla lag placerar samma låt samtidigt, var och en på sin egen tidslinje. Ingen ser de andras placering förrän alla har låst, och varje lag som har rätt får kortet.',
     sharedBanner: (locked, total) =>
       `🎶 Samma låt för alla lag: ${locked} av ${total} har låst. Placeringarna syns först när alla är klara.`,
     sharedAllRight: '🎶 Alla lag hade rätt!',
@@ -375,7 +375,15 @@ export const sv: Messages = {
     sharedNobody: 'Ingen hade rätt. Ingen får kortet.',
     sharedRight: (teams) => `✓ Rätt: ${teams.join(', ')}`,
     sharedWrong: (teams) => `✗ Fel: ${teams.join(', ')}`,
-    sharedWaitTurn: (team) => `${team} placerar den på sin tidslinje. Ert lag får sin tur med samma låt innan svaret visas, så fundera på var den hör hemma hos er.`,
+    sharedHeading: 'Var hör låten hemma?',
+    sharedLocked: 'Har låst ✓',
+    sharedThinking: 'Funderar…',
+    sharedPlaceFor: (team) => `Placera åt ${team}`,
+    cardTitle: 'Startkort',
+    cardSame: 'Samma för alla',
+    cardSameDetail: 'Alla lag börjar med samma kort på tidslinjen.',
+    cardOwn: 'Olika',
+    cardOwnDetail: 'Varje lag börjar med ett eget kort.',
     sharedWaitOthers: 'Ert lag har låst. Placeringen hålls hemlig tills alla lag är klara.',
     buzz: 'Gissa låten',
     buzzDetail:

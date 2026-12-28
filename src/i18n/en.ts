@@ -286,7 +286,7 @@ export const en = {
     /** A few words on each mode in the picker; the full rules (…Detail) show for the chosen one. */
     short: {
       classic: 'Place songs on your timeline',
-      shared: 'Everyone places every song',
+      shared: 'Everyone places at once',
       bonus: 'Answer a question too',
       decades: 'Guess the decade too',
       betting: 'Bet on how sure you are',
@@ -372,7 +372,7 @@ export const en = {
     points: (cards: number, stars: number) => `(${cards} ${cards === 1 ? 'card' : 'cards'} + ${stars} ⭐)`,
     shared: 'Same song',
     sharedDetail:
-      'Every team places the same song on its own timeline, locking in one after another while it plays. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
+      'Every team places the same song at the same time, each on its own timeline. The spots stay hidden until all have locked in, and every team that’s right gets the card.',
     sharedBanner: (locked: number, total: number) =>
       `🎶 Same song for every team: ${locked} of ${total} locked in. The spots stay hidden until everyone has.`,
     sharedAllRight: '🎶 Every team got it right!',
@@ -380,7 +380,15 @@ export const en = {
     sharedNobody: 'Nobody got it right. Nobody gets the card.',
     sharedRight: (teams: string[]) => `✓ Right: ${teams.join(', ')}`,
     sharedWrong: (teams: string[]) => `✗ Wrong: ${teams.join(', ')}`,
-    sharedWaitTurn: (team: string) => `${team} is placing it on their timeline. Your team gets its turn on the same song before the reveal, so think about where it goes on yours.`,
+    sharedHeading: 'Where does the song belong?',
+    sharedLocked: 'Locked in ✓',
+    sharedThinking: 'Thinking…',
+    sharedPlaceFor: (team: string) => `Place for ${team}`,
+    cardTitle: 'Starting card',
+    cardSame: 'Same for everyone',
+    cardSameDetail: 'Every team begins with the same card on its timeline.',
+    cardOwn: 'One each',
+    cardOwnDetail: 'Every team begins with a card of its own.',
     sharedWaitOthers: 'Your team has locked in. The spot stays secret until every team has.',
     buzz: 'Name that song',
     buzzDetail:

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { addSongs, applyPower, buzzIn, judgeBuzz, placeCurrent, setBet, type GameState, type Song } from '../game/engine';
+import { addSongs, applyPower, buzzIn, judgeBuzz, modeOf, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
 import { mergeSongs } from '../spotify/personalDeck';
 import { isLoggedIn } from '../spotify/auth';
 import { spotifyBlockedUntil } from '../spotify/api';
@@ -26,9 +26,11 @@ import {
   newRoomCode,
   pickAvatar,
   roomView,
+  viewFor,
   setConnected,
   cleanTeamName,
   teamDecision,
+  sharedPlacements,
   powerRequest,
   betRequest,
   buzzRequest,
@@ -260,9 +262,12 @@ export function useHostRoom(
     ? `${game.round}:${game.currentPlayerIndex}:${game.phase}:${game.current?.id ?? ''}:${game.powers?.missedSlot ?? ''}`
     : 'lobby';
   const lastTurn = useRef(turnKey);
+  /** The turn the votes in the room are for: behind `turnKey` until they have been cleared. */
+  const [votesFor, setVotesFor] = useState(turnKey);
   useEffect(() => {
     if (lastTurn.current === turnKey) return;
     lastTurn.current = turnKey;
+    setVotesFor(turnKey);
     setRoom((r) => (r ? clearVotes(r) : r));
   }, [turnKey]);
 
@@ -273,7 +278,7 @@ export function useHostRoom(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextNow]);
 
-  const decision: Decision = room && game ? teamDecision(room, game) : { kind: 'none' };
+  const decision: Decision = room && game && modeOf(game) !== 'shared' ? teamDecision(room, game) : { kind: 'none' };
 
   // The whole team locked in: that's the guess. Only when the decision changes, not when the
   // turn does: votes from before a second try (power-up 'retry') must not be placed again.
@@ -284,9 +289,20 @@ export function useHostRoom(
     setGame((g) => (g && g.phase === 'guessing' ? placeCurrent(g, placeSlot, placeAnswer) : g));
   }, [placeSlot, placeAnswer, setGame]);
 
+  // Same song for every team: each team's guess goes in as soon as that team has locked in,
+  // whatever the others do. Never with votes left from the song before.
+  const placements = room && game && votesFor === turnKey ? sharedPlacements(room, game) : [];
+  const placementsKey = placements.map((p) => `${p.playerId}:${p.slot}`).join(',');
+  useEffect(() => {
+    if (placements.length) setGame((g) => g && placements.reduce((s, p) => placeFor(s, p.playerId, p.slot), g));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placementsKey, turnKey, setGame]);
+
   // Every change goes to every phone right away.
   useEffect(() => {
-    if (room && status?.kind === 'open') link.current?.broadcast({ type: 'state', view: roomView(room, game, teams, live) });
+    if (!room || status?.kind !== 'open') return;
+    const view = roomView(room, game, teams, live);
+    link.current?.broadcast((memberId) => ({ type: 'state', view: viewFor(view, memberId) }));
   }, [room, game, teams, live, status]);
 
   // The song goes only to the phones that play the music themselves: the others

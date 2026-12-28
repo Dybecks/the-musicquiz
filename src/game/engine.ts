@@ -49,9 +49,8 @@ export interface Player {
  *  - 'betting': before locking in, bet 0–3 points: won with a right placement, lost with a wrong one.
  *  - 'speed': 30 seconds to lock in from when the song starts; right with half the time left gives a star.
  *  - 'intro': only the first 2 seconds play; a right placement gives 2 stars, or fewer after asking for a longer clip.
- *  - 'shared': every team places the same song on its own timeline. The teams lock in one after
- *    another while it plays, nobody sees the others' spots until all have locked in, and every team
- *    that is right gets the card. The next song starts with the next team.
+ *  - 'shared': every team places the same song on its own timeline, all at the same time. Nobody
+ *    sees the others' spots until all have locked in, and every team that is right gets the card.
  *  - 'buzz': no timelines to place on. Everyone listens, and the first to buzz in says the
  *    artist and title (or the film, show or game) out loud. The others judge whether it was
  *    right; a right answer gives the team the song as a point. See buzzIn and judgeBuzz.
@@ -250,8 +249,6 @@ export interface GameState {
   clip?: number;
   /** The spots the teams locked in for the current song, by player id (mode 'shared'). Never sent to phones. */
   picks?: Record<string, number>;
-  /** The team that locked in first on the current song (mode 'shared'); the next song starts with the one after it. */
-  opener?: number;
   /** The team that buzzed in first and now gives its answer, waiting for the others' verdict (mode 'buzz'). */
   buzzer?: Buzzer;
 }
@@ -402,6 +399,8 @@ export interface NewGameOptions {
   mode?: GameMode;
   /** Where songs start playing. Missing: 'beginning'. */
   start?: SongStart;
+  /** Mode 'shared': every team begins with the same card, instead of one each. */
+  sameCard?: boolean;
   targetCards: number;
   songs: readonly Song[];
   /** 'decades' spreads the songs evenly over the decades; 'random' (default) is a plain shuffle. */
@@ -409,7 +408,7 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, targetCards, songs, mode = 'classic', start = 'beginning', order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -424,8 +423,13 @@ export function createGame({ playerNames, targetCards, songs, mode = 'classic', 
     timeline: [],
     ...(mode === 'powerups' ? { coins: START_COINS } : {}),
   }));
+  const together = mode === 'shared' && sameCard;
+  if (together) {
+    const first = deck.shift()!;
+    for (const player of players) player.timeline = [first];
+  }
   // Mode 'buzz' has no timelines to place on: every card is a song the team knew.
-  for (const player of mode === 'buzz' ? [] : players) {
+  for (const player of mode === 'buzz' || together ? [] : players) {
     const usedYears = new Set(players.flatMap((p) => p.timeline.map((s) => s.year)));
     let idx = deck.findIndex((s) => !usedYears.has(s.year));
     if (idx === -1) idx = 0;
@@ -498,8 +502,8 @@ export function currentPlayer(state: GameState): Player {
  */
 export function placeCurrent(state: GameState, slot: number, pick: number | null = null, now: number = Date.now()): GameState {
   if (state.phase !== 'guessing' || !state.current) return state;
-  if (modeOf(state) === 'shared') return placeShared(state, slot);
-  if (modeOf(state) === 'buzz') return state;
+  // No turns in these: see placeFor and buzzIn.
+  if (modeOf(state) === 'shared' || modeOf(state) === 'buzz') return state;
   const player = currentPlayer(state);
   // An out-of-range slot is a miss (time ran out); the same-year gap can't be picked.
   if (isSameYearGap(player.timeline, slot)) return state;
@@ -566,20 +570,25 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
   };
 }
 
+/** The team may place the current song now: its turn, or in mode 'shared' until it has locked in. */
+export function canPlace(state: GameState, playerId: string | null | undefined): boolean {
+  if (state.phase !== 'guessing' || !state.current || !playerId) return false;
+  if (modeOf(state) === 'shared') return state.players.some((p) => p.id === playerId) && state.picks?.[playerId] === undefined;
+  return modeOf(state) !== 'buzz' && currentPlayer(state).id === playerId;
+}
+
 /**
- * Mode 'shared': records the current team's spot and hands the song to the
- * next team that hasn't locked in. When the last team locks in, every
- * placement is revealed and every team that was right gets the card.
+ * Mode 'shared': records one team's spot. The teams lock in whenever they are
+ * ready, in any order. When the last one does, every placement is revealed and
+ * every team that was right gets the card.
  */
-function placeShared(state: GameState, slot: number): GameState {
+export function placeFor(state: GameState, playerId: string, slot: number): GameState {
+  if (modeOf(state) !== 'shared' || !canPlace(state, playerId)) return state;
   const song = state.current!;
-  const me = currentPlayer(state);
+  const me = state.players.find((p) => p.id === playerId)!;
+  if (isSameYearGap(me.timeline, slot)) return state;
   const picks = { ...state.picks, [me.id]: slot };
-  const n = state.players.length;
-  for (let k = 1; k < n; k++) {
-    const index = (state.currentPlayerIndex + k) % n;
-    if (picks[state.players[index].id] === undefined) return { ...state, picks, currentPlayerIndex: index };
-  }
+  if (state.players.some((p) => picks[p.id] === undefined)) return { ...state, picks };
   const results: SharedResult[] = state.players.map((p) => {
     const at = picks[p.id] ?? -1;
     return { playerId: p.id, slot: at, correct: isCorrectPlacement(p.timeline, at, song.year) };
@@ -646,9 +655,6 @@ function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): Ga
     winnerIds: winnersOf(state, players),
   };
 }
-
-/** Mode 'shared': the team that starts the next song, one on from the team that started this one. */
-const nextOpener = (state: Pick<GameState, 'opener' | 'players'>) => ((state.opener ?? 0) + 1) % state.players.length;
 
 /** Who has won after a placement: the target reached, or (mode 'sudden') the last team left. */
 function winnersOf(state: GameState, players: Player[]): string[] {
@@ -737,10 +743,8 @@ function drawFor(from: GameState, advance: boolean): GameState {
   const deck = state.deck.slice();
   const current = deck.shift() ?? null;
   if (!current) return finishByMostCards(state);
-  const shared = modeOf(state) === 'shared';
-  const next = shared
-    ? { index: nextOpener(state), round: state.round + 1, players: state.players }
-    : modeOf(state) === 'buzz'
+  const next =
+    modeOf(state) === 'buzz' || modeOf(state) === 'shared'
       ? // Everyone plays every song: no turns, just the next song.
         { index: state.currentPlayerIndex, round: state.round + 1, players: state.players }
       : advance
@@ -758,7 +762,6 @@ function drawFor(from: GameState, advance: boolean): GameState {
     lastGuess: null,
     stealing: false,
     ...FRESH_TURN,
-    ...(shared ? { opener: next.index } : {}),
   });
 }
 
@@ -832,10 +835,8 @@ export function skipSong(from: GameState): GameState {
   const deck = state.deck.slice();
   const current = deck.shift() ?? null;
   if (!current) return finishByMostCards(state);
-  // A new song in mode 'shared': every team places it again, from the team that started.
-  const shared = modeOf(state) === 'shared' ? { picks: undefined, currentPlayerIndex: state.opener ?? 0 } : {};
   // Skipping a song that was up for stealing ends the steal: the team plays its own turn.
-  return withQuestion({ ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, powers: state.stealing ? undefined : state.powers, deadline: undefined, clip: undefined, buzzer: undefined, ...shared });
+  return withQuestion({ ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, powers: state.stealing ? undefined : state.powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined });
 }
 
 /**
@@ -908,8 +909,7 @@ function finishByMostCards(state: GameState): GameState {
 }
 
 /** Who plays after this reveal: the team that may steal the song, or else the next team whose turn it is. */
-export function upNext(state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'round' | 'lastGuess' | 'stealing' | 'mode' | 'opener'>): Player {
-  if (modeOf(state) === 'shared') return state.players[nextOpener(state)];
+export function upNext(state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'round' | 'lastGuess' | 'stealing'>): Player {
   const steal = state.lastGuess?.stealNext;
   if (steal) return state.players.find((p) => p.id === steal) ?? state.players[0];
   if (state.stealing) return state.players[state.currentPlayerIndex];

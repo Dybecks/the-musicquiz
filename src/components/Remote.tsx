@@ -434,23 +434,23 @@ function Joined({
     );
   }
 
-  const active = game.players[game.currentPlayerIndex];
+  // With the same song for every team, each phone shows its own team.
+  const active = (game.mode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
   const teamMembers = view.members.filter((m) => m.teamId === active.id && m.connected);
   /** Mode 'buzz': no turns; anyone buzzes in, and the others judge. */
   const buzz = game.mode === 'buzz';
-  const myTurn = !buzz && myTeam.id === active.id && game.phase === 'guessing';
+  /** Mode 'shared': no turns either; every team places the song at the same time. */
+  const shared = game.mode === 'shared';
+  const myTurn = !buzz && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) : myTeam.id === active.id);
   const host = view.members.find((m) => m.id === HOST_ID);
   const question = game.phase === 'guessing' ? game.question ?? null : null;
   const speedDeadline = game.timeLeftMs !== undefined ? viewAt + game.timeLeftMs : null;
 
   // The votes, plus the spot the host has tapped (when the host isn't voting on this team).
-  // Same song for every team: the waiting teams don't see where the others vote.
-  const shared = game.mode === 'shared';
-  // With the same song for every team, each phone shows its own team's timeline.
-  const shown = (shared && game.players.find((p) => p.id === myTeam.id)) || active;
-  const shownRight = shared ? !!game.lastGuess?.shared?.find((r) => r.playerId === shown.id)?.correct : !!game.lastGuess?.correct;
-  const votes = game.phase === 'guessing' && (!shared || myTurn) ? votesBySlot(teamMembers) : undefined;
-  if (votes && view.live.hostPick !== null && host?.teamId !== active.id) {
+  const shownRight = shared ? !!game.lastGuess?.shared?.find((r) => r.playerId === active.id)?.correct : !!game.lastGuess?.correct;
+  const split = shared ? !!view.splitTeams?.includes(myTeam.id) : view.split;
+  const votes = game.phase === 'guessing' ? votesBySlot(teamMembers) : undefined;
+  if (votes && !shared && view.live.hostPick !== null && host?.teamId !== active.id) {
     const tag = t.hostTag(host ? label(host) : tt.app.defaultHost);
     votes.set(view.live.hostPick, [...(votes.get(view.live.hostPick) ?? []), tag]);
   }
@@ -464,8 +464,8 @@ function Joined({
       <div className="board">
         <div className="board-main">
           <section className="panel turn">
-            {buzz ? (
-              <h1>{tt.modes.buzzHeading}</h1>
+            {buzz || shared ? (
+              <h1>{buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : (
               <h1>
                 {active.name}
@@ -495,7 +495,7 @@ function Joined({
                 ) : myTurn ? (
                   <p>{t.voteHint}</p>
                 ) : shared ? (
-                  <p className="hint">{game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitOthers : tt.modes.sharedWaitTurn(active.name)}</p>
+                  <p className="hint">{tt.modes.sharedWaitOthers}</p>
                 ) : (
                   <p className="hint">{t.otherVoting(active.name)}</p>
                 )}
@@ -528,7 +528,7 @@ function Joined({
                     ))}
                   </ul>
                 )}
-                {view.split && <p className="warn">{question ? tt.modes.split : tt.game.split}</p>}
+                {split && <p className="warn">{question ? tt.modes.split : tt.game.split}</p>}
               </>
             )}
           </section>
@@ -545,13 +545,13 @@ function Joined({
         ) : (
           <section className="panel board-timeline">
             <h2>
-              {tt.game.timeline(shown.name)}{' '}
+              {tt.game.timeline(active.name)}{' '}
               <span className="muted">
-                ({scoreOf(shown)}/{game.targetCards})
+                ({scoreOf(active)}/{game.targetCards})
               </span>
             </h2>
             <Timeline
-              cards={shown.timeline}
+              cards={active.timeline}
               selectable={myTurn}
               selectedSlot={myTurn ? mine.vote : null}
               onSelect={(slot) => send({ type: 'vote', slot: slot === mine.vote ? null : slot })}
@@ -656,7 +656,7 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
   const nextTeam = upNext(game);
   const label = game.winnerIds.length
     ? tt.game.seeWinner
-    : game.mode === 'buzz'
+    : game.mode === 'buzz' || game.mode === 'shared'
       ? tt.modes.buzzNext
       : game.lastGuess?.stealNext
       ? tt.modes.nextSteal(nextTeam.name)

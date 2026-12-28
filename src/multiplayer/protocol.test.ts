@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPower, buzzIn, createGame, placeCurrent, type GameState, type Song } from '../game/engine';
+import { applyPower, buzzIn, createGame, placeCurrent, placeFor, type GameState, type Song } from '../game/engine';
 import {
   AVATARS,
   HOST_ID,
@@ -26,6 +26,8 @@ import {
   roomView,
   setConnected,
   teamDecision,
+  sharedPlacements,
+  viewFor,
   powerRequest,
   betRequest,
   buzzRequest,
@@ -468,5 +470,42 @@ describe('a phone without a proper name', () => {
   it('still joins, as "Player"', () => {
     const bad = { type: 'hello', memberId: 'x' } as unknown as Parameters<typeof applyMessage>[3];
     expect(applyMessage({ code: 'ABCD', members: [] }, null, 'x', bad).members[0].name).toBe('Player');
+  });
+});
+
+describe('same song: every team votes at the same time', () => {
+  const start = () => createGame({ playerNames: ['Red', 'Blue'], targetCards: 5, songs, mode: 'shared', sameCard: true });
+  const vote = (room: Room, g: GameState, id: string, slot: number) =>
+    applyMessage(applyMessage(room, g, id, { type: 'vote', slot }), g, id, { type: 'lock', locked: true });
+
+  it('places a team as soon as everyone on it has locked in, whichever team it is', () => {
+    const g = start();
+    let room = roomWith(g, ['ann', 'p1'], ['bob', 'p2'], ['cia', 'p2']);
+    room = vote(room, g, 'bob', 1);
+    expect(sharedPlacements(room, g)).toEqual([]);
+    room = vote(room, g, 'cia', 1);
+    expect(sharedPlacements(room, g)).toEqual([{ playerId: 'p2', slot: 1 }]);
+    const after = placeFor(g, 'p2', 1);
+    expect(sharedPlacements(room, after)).toEqual([]);
+    // Locked in: no more changes, while the other team can still vote.
+    expect(applyMessage(room, after, 'bob', { type: 'vote', slot: 0 })).toBe(room);
+    expect(sharedPlacements(vote(room, after, 'ann', 0), after)).toEqual([{ playerId: 'p1', slot: 0 }]);
+  });
+
+  it('says which team is split', () => {
+    const g = start();
+    let room = roomWith(g, ['ann', 'p1'], ['bob', 'p2'], ['cia', 'p2']);
+    room = vote(vote(room, g, 'bob', 0), g, 'cia', 1);
+    expect(roomView(room, g).splitTeams).toEqual(['p2']);
+  });
+
+  it('sends a phone only its own team\'s votes', () => {
+    const g = start();
+    let room = roomWith(g, ['ann', 'p1'], ['bob', 'p2'], ['cia', 'p2'], ['dan', null]);
+    room = vote(vote(room, g, 'ann', 0), g, 'bob', 1);
+    const seen = (id: string) => viewFor(roomView(room, g), id).members.map((m) => m.vote);
+    expect(seen('ann')).toEqual([0, null, null, null]);
+    expect(seen('cia')).toEqual([null, 1, null, null]);
+    expect(seen('dan')).toEqual([null, null, null, null]);
   });
 });

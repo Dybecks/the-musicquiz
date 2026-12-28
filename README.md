@@ -43,12 +43,14 @@ On the **Players & play** screen the host picks a game mode, in four groups:
 ### Start here
 
 - **Classic**: the game as described above.
-- **Same song**: every team places the same song on its own timeline. The teams lock in one
-  after another while the song plays (with phones, only the team whose turn it is sees its own
-  votes), and nobody sees where the others put it until all have locked in. Then every team that
-  placed it right gets the card, so several teams can reach the target on the same song and win
-  together. A song nobody got right goes back in the pile for later. Each new song starts with
-  the next team, so everyone gets to go first in turn.
+- **Same song**: every team places the same song at the same time, each on its own timeline. A team
+  locks in whenever it is ready, in any order, and all timelines are on the host's screen together.
+  Until every team has locked in, votes show only on the phones of the team itself: the host's screen
+  (often a TV) and the other phones just see who has locked in. A team that nobody has joined with a
+  phone places on the host's screen. Then every team that placed the song right gets the card, so
+  several teams can reach the target on the same song and win together. A song nobody got right goes
+  back in the pile for later. **Starting card** picks whether every team begins with the same card
+  (the default) or one each.
 
 ### Extra points
 
@@ -165,7 +167,7 @@ shows anything about it unless it stays away for more than eight seconds.
 For a host who leads the game without playing: tap **📺 TV screen** at the bottom of the game and
 connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
 song's music video big, every team's timeline side by side (the team whose turn it is outlined, with its
-votes on the gaps), the scores, and the answer and fun fact under the video. There are no buttons to
+votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;

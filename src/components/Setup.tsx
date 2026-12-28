@@ -34,6 +34,8 @@ export interface SetupValues {
   gameMode: GameMode;
   /** Where songs start playing (not used in mode 'intro'). */
   songStart: SongStart;
+  /** Mode 'shared': every team begins with the same card. */
+  sameCard: boolean;
   mode: PlaybackKind;
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
@@ -72,6 +74,7 @@ type Step = 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'l
 const PLAYERS_KEY = 'mq.players';
 const GAME_MODE_KEY = 'mq.gameMode';
 const SONG_START_KEY = 'mq.songStart';
+const SAME_CARD_KEY = 'mq.sameCard';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -124,6 +127,7 @@ export function Setup(props: Props) {
   const [target, setTarget] = useState<number>(savedTarget);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
   const [songStart, setSongStart] = useState<SongStart>(() => loadJson<SongStart>(SONG_START_KEY, 'beginning', (v) => SONG_STARTS.includes(v as SongStart)));
+  const [sameCard, setSameCard] = useState<boolean>(() => loadJson<boolean>(SAME_CARD_KEY, true, (v) => typeof v === 'boolean'));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
@@ -178,6 +182,7 @@ export function Setup(props: Props) {
   useEffect(() => localStorage.setItem(TARGET_KEY, String(target)), [target]);
   useEffect(() => saveJson(GAME_MODE_KEY, gameMode), [gameMode]);
   useEffect(() => saveJson(SONG_START_KEY, songStart), [songStart]);
+  useEffect(() => saveJson(SAME_CARD_KEY, sameCard), [sameCard]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -413,6 +418,7 @@ export function Setup(props: Props) {
       targetCards: target,
       gameMode,
       songStart,
+      sameCard,
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
@@ -975,6 +981,19 @@ export function Setup(props: Props) {
       <section className="panel">
         <h2>{t.modes.title}</h2>
         <ModePicker mode={gameMode} onSelect={setGameMode} />
+        {gameMode === 'shared' && (
+          <>
+            <h3 className="start-title">{t.modes.cardTitle}</h3>
+            <div className="chips" role="radiogroup" aria-label={t.modes.cardTitle}>
+              {[true, false].map((same) => (
+                <button key={String(same)} role="radio" aria-checked={same === sameCard} className={`chip ${same === sameCard ? 'selected' : ''}`} onClick={() => setSameCard(same)}>
+                  {same ? t.modes.cardSame : t.modes.cardOwn}
+                </button>
+              ))}
+            </div>
+            <p className="hint start-detail">{sameCard ? t.modes.cardSameDetail : t.modes.cardOwnDetail}</p>
+          </>
+        )}
         {gameMode !== 'intro' && (
           <>
             <h3 className="start-title">{t.modes.startTitle}</h3>
