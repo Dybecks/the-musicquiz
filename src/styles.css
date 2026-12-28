@@ -557,7 +557,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-wall .song-card { padding: 6px 12px; }
 .tv-wall .song-card .year { font-size: 1.1rem; }
 .board .tv-boards-place { order: 2; }
-.app:has(.game.tv) { max-width: none; }
+.app:has(.game.tv) { max-width: none; overflow-x: clip; }
 
 /* Also a phone held sideways, mirrored to the TV. */
 @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
@@ -651,7 +651,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:is(.tv-under, .tv-hidden) .fun-fact a { display: none; }
 
   /* The answer, in every layout: beside the video, half the screen each, where the timelines were.
-     They fade out where they stood (useSmoothMove.ts) and are back with the next song. */
+     They are small under the video meanwhile (unless hidden), and big again with the next song. */
   .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - 12px); --video-h: var(--left);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "score score" "stage turn" "opts turn" "rest rest"; grid-template-rows: auto auto 1fr auto; }
@@ -659,8 +659,15 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv.tv-answer .board-main { z-index: 1; margin: 0; display: flex; flex-direction: column; height: var(--left); max-height: none; }
   .game.tv.tv-answer .turn { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
-  .game.tv.tv-answer .tv-boards-place { position: fixed; left: var(--was-left, 0); top: var(--was-top, 0); width: var(--was-width, 100%); height: var(--was-height, auto); margin: 0; visibility: hidden; pointer-events: none; }
-  .game.tv.tv-answer .tv-wall { position: static; }
+  /* The timelines get what is left under the video, which gives up some width when that is too little.
+     The choices go below what the TV shows. */
+  .game.tv.tv-answer:not(.tv-hidden) { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
+    --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
+    grid-template-columns: var(--video-w) minmax(0, 1fr);
+    grid-template-areas: "score score" "stage turn" "boards turn" "opts opts" "rest rest"; grid-template-rows: auto; }
+  .game.tv.tv-answer:not(.tv-hidden) .tv-options { margin: 14px 0; }
+  .game.tv.tv-answer .tv-boards-place { height: calc(var(--left) - var(--video-w) * 9 / 16 - 12px); margin: 12px 0 0; }
+  .game.tv.tv-answer .tv-recap { position: static; height: 100%; }
   .game.tv.tv-answer .fun-fact a { display: none; }
   .game.tv.tv-answer .verdict { font-size: 1.6rem; }
   .game.tv.tv-answer .reveal > p:not(.verdict) { font-size: 1.1rem; }
@@ -699,6 +706,17 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   /* Low rows: the year, and the title while there is room for it. */
   @container (max-height: 56px) { .tv-strips .song-card .artist { display: none; } }
   @container (max-height: 32px) { .tv-strips .song-card .title { display: none; } }
+  /* Small under the video at the answer: a long timeline goes on to the next line (fitRecap in fitBoards.ts). */
+  .tv-recap .timeline { flex: 1; flex-wrap: wrap; align-content: center; }
+  .tv-strips.tv-recap .song-card { height: calc(var(--line) - 3px); margin-bottom: 3px; border-radius: 6px; }
+  .tv-strips.tv-recap .song-card .year { font-size: max(9px, min(var(--line) * 0.46, var(--card-w) * 0.31)); }
+  .tv-strips.tv-recap .song-card .title { font-size: max(9px, min(var(--line) * 0.24, var(--card-w) * 0.14)); }
+  .tv-strips.tv-recap .song-card .artist, .tv-strips.tv-recap .years .song-card .title { display: none; }
+  .tv-strips.tv-recap .years .song-card .year { font-size: max(9px, min(var(--line) * 0.68, var(--card-w) * 0.31)); }
+  .tv-strips.tv-recap .years .song-card { padding: 0; }
+  /* One line for the name; the points are at the top of the screen. */
+  .tv-recap .years .tv-team h2 { flex-wrap: nowrap; align-items: center; font-size: max(10px, min(17px, 32cqh)); }
+  .tv-recap .years .tv-team-score { display: none; }
   /* Votes sit on the line between two cards, as in the columns. */
   .tv-strips .slot-cell { width: 0; z-index: 1; }
   .tv-strips .slot { position: absolute; left: -2px; top: 50%; transform: translate(-50%, -50%); width: max-content; min-height: 0; padding: 0; border: 0; background: none; }

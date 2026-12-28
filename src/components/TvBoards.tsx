@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { scoreOf, type Player, type Song } from '../game/engine';
 import { useT } from '../i18n';
-import { fitBoards, fitStrips, stripColumns } from './fitBoards';
+import { fitBoards, fitRecap, fitStrips, stripColumns } from './fitBoards';
 import { Timeline } from './Timeline';
 
 /** One team on the TV screen. */
@@ -31,7 +31,7 @@ const TALL = 54;
 
 /**
  * Tells styles.css how much of the TV screen's height is left under the header and the
- * scores (`--tv-top`), so the video and the timelines can share the rest.
+ * scores (`--tv-top`), and its width (`--tv-width`), so the video and the timelines can share the rest.
  */
 export function useTvTop(on: boolean) {
   const main = useRef<HTMLElement>(null);
@@ -42,6 +42,7 @@ export function useTvTop(on: boolean) {
     const measure = () => {
       const bottom = scores.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(scores).marginBottom);
       game.style.setProperty('--tv-top', `${Math.ceil(bottom)}px`);
+      game.style.setProperty('--tv-width', `${game.clientWidth}px`);
     };
     measure();
     window.addEventListener('resize', measure);
@@ -99,8 +100,9 @@ export function useFitTurn(main: RefObject<HTMLElement | null>, on: boolean) {
 /**
  * Every team's timeline on the TV screen, all in view at once: nobody can scroll
  * there. The cards shrink with the number of teams and the longest timeline (fitBoards.ts).
+ * Layout 'recap' is the small one under the video while the answer shows.
  */
-export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targetCards: number; layout: 'side' | 'under' }) {
+export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targetCards: number; layout: 'side' | 'under' | 'recap' }) {
   const t = useT();
   const grid = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -108,7 +110,9 @@ export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targ
   useLayoutEffect(() => {
     const box = grid.current!;
     const measure = () => {
-      const { clientWidth: width, clientHeight: height } = box;
+      // Rounded down: clientWidth can be up to half a pixel more than there is.
+      const width = Math.floor(box.getBoundingClientRect().width);
+      const height = box.clientHeight;
       setSize((s) => (s.width === width && s.height === height ? s : { width, height }));
     };
     measure();
@@ -116,22 +120,29 @@ export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targ
     const watch = new ResizeObserver(measure);
     watch.observe(box);
     return () => watch.disconnect();
-  }, []);
+  }, [layout]);
 
   // Room for one more card on every timeline, so nothing changes size when the answer comes.
   const cards = Math.max(...teams.map(({ player: { timeline }, highlightId }) => timeline.length + (timeline.some((c) => c.id === highlightId) ? 0 : 1)));
-  const under = layout === 'under';
-  const { columns, row } = fitBoards(size.width, size.height, teams.length, cards);
-  const perLine = stripColumns(teams.length, targetCards);
-  const strips = fitStrips(size.width, perLine, cards);
-  const style = under
-    ? { '--columns': perLine, '--name': `${strips.name}px`, '--card-w': `${strips.card}px` }
-    : { '--columns': columns, '--row': `${row}px` };
+  const fitted = (): { className: string; style: Record<string, string | number> } => {
+    if (layout === 'under') {
+      const columns = stripColumns(teams.length, targetCards);
+      const { name, card } = fitStrips(size.width, columns, cards);
+      return { className: '', style: { '--columns': columns, '--name': `${name}px`, '--card-w': `${card}px` } };
+    }
+    if (layout === 'recap') {
+      const { columns, name, card, line, titles } = fitRecap(size.width, size.height, teams.length, cards);
+      return { className: titles ? '' : 'years', style: { '--columns': columns, '--name': `${name}px`, '--card-w': `${card}px`, '--line': `${line}px` } };
+    }
+    const { columns, row } = fitBoards(size.width, size.height, teams.length, cards);
+    return { className: row < LOW ? 'low' : row >= TALL ? 'tall' : '', style: { '--columns': columns, '--row': `${row}px` } };
+  };
+  const { className, style } = fitted();
 
   return (
     <div className="tv-boards-place">
-      <section className={`panel board-timeline tv-wall ${under ? 'tv-strips' : 'tv-columns'}`}>
-        <div ref={grid} className={`tv-grid ${under ? '' : row < LOW ? 'low' : row >= TALL ? 'tall' : ''}`} style={style as CSSProperties}>
+      <section className={`panel board-timeline tv-wall ${layout === 'side' ? 'tv-columns' : layout === 'under' ? 'tv-strips' : 'tv-strips tv-recap'}`}>
+        <div ref={grid} className={`tv-grid ${className}`} style={style as CSSProperties}>
           {teams.map(({ player, active, locked, votes, highlightId, wrongCard }) => (
             <div key={player.id} className={`tv-team ${active ? 'active' : ''} ${player.out ? 'out' : ''}`}>
               <h2>
