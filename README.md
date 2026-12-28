@@ -47,7 +47,8 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   locks in whenever it is ready, in any order, and all timelines are on the host's screen together.
   Until every team has locked in, votes show only on the phones of the team itself: the host's screen
   (often a TV) and the other phones just see who has locked in. A team that nobody has joined with a
-  phone places on the host's screen. Then every team that placed the song right gets the card, so
+  phone places on the host's screen. If a phone stops answering, the host can choose not to wait for that
+  team, which then misses the song. Then every team that placed the song right gets the card, so
   several teams can reach the target on the same song and win together. A song nobody got right goes
   back in the pile for later. **Starting card** picks whether every team begins with the same card
   (the default) or one each.
@@ -156,7 +157,7 @@ changes, the reveal, whether the song is playing, and the spot the host has tapp
 deciding for a team they aren't on. Phones never receive the song that is playing, only the
 timelines, votes and the reveal, except the phones that chose to play the music themselves: they
 get its Spotify track or YouTube video id (sent to them alone, never in what every phone sees). The host can still tap a spot and lock in for a team, for
-example when someone's phone stops responding, and a team with nobody on a phone plays on the
+example when someone's phone stops responding (not in **Same song**), and a team with nobody on a phone plays on the
 host's screen as before. Phones reconnect by themselves after a reload or a dropped
 connection, and so does the room after the host's page reloads. A phone that drops out for
 a few seconds is still counted as in the game, with its vote and lock kept, and no screen

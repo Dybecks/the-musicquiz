@@ -384,6 +384,8 @@ export const en = {
     sharedLocked: 'Locked in ✓',
     sharedThinking: 'Thinking…',
     sharedPlaceFor: (team: string) => `Place for ${team}`,
+    sharedPass: (team: string) => `Don’t wait for ${team}`,
+    sharedConfirmPass: (team: string) => `Go on without ${team}? The team misses this song.`,
     cardTitle: 'Starting card',
     cardSame: 'Same for everyone',
     cardSameDetail: 'Every team begins with the same card on its timeline.',

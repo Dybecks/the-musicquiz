@@ -543,6 +543,12 @@ describe('shared', () => {
     expect(placeCurrent(g, 1)).toBe(g);
   });
 
+  it('goes on without a team that does not answer', () => {
+    const g = placeFor(place(start(2), 'p1'), 'p2', -1);
+    expect(g.phase).toBe('revealed');
+    expect(g.lastGuess?.shared?.map((r) => r.correct)).toEqual([true, false]);
+  });
+
   it('counts one round per song', () => {
     let g = place(place(start(2), 'p2'), 'p1');
     g = nextTurn(g);
