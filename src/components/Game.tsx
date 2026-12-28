@@ -17,6 +17,7 @@ import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } fr
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
 import { betterYear } from '../facts/yearCheck';
+import { VerdictButtons } from './VerdictButtons';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
@@ -912,12 +913,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
                 state.buzzer ? (
                   hostJudges && (
                     <div className="buzz-buttons">
-                      <button className="primary big" onClick={() => onChange(judgeBuzz(state, true))}>
-                        {t.modes.buzzRight}
-                      </button>
-                      <button className="ghost big" onClick={() => onChange(judgeBuzz(state, false))}>
-                        {t.modes.buzzWrong}
-                      </button>
+                      <VerdictButtons onJudge={(right) => onChange(judgeBuzz(state, right))} />
                     </div>
                   )
                 ) : (

@@ -25,6 +25,7 @@ import { ListenHere } from './ListenHere';
 import { AnswerCard, BuzzBoard, Finished, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
+import { VerdictButtons } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
 import { scoreOf, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
@@ -737,12 +738,7 @@ function BuzzPhone({ view, me, myTeamId, send }: { view: RoomView; me: string; m
             <AnswerCard song={buzzer.song} />
           )}
           <div className="action-bar buzz-buttons">
-            <button className="primary big" onClick={() => send({ type: 'judge', right: true })}>
-              {tm.buzzRight}
-            </button>
-            <button className="ghost big" onClick={() => send({ type: 'judge', right: false })}>
-              {tm.buzzWrong}
-            </button>
+            <VerdictButtons onJudge={(right) => send({ type: 'judge', right })} />
           </div>
         </>
       )}
