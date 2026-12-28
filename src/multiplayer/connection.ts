@@ -99,7 +99,8 @@ export interface HostHandlers {
 }
 
 export interface HostLink {
-  broadcast: (msg: HostMessage) => void;
+  /** To every phone: the same message, or one made for each member. */
+  broadcast: (msg: HostMessage | ((memberId: string) => HostMessage)) => void;
   sendTo: (memberId: string, msg: HostMessage) => void;
   /** Tells one phone it is out (it stops reconnecting) and drops its connection. */
   dismiss: (memberId: string, reason: string) => void;
@@ -200,7 +201,7 @@ export function openHost(code: string, handlers: HostHandlers): HostLink {
 
   return {
     broadcast(msg) {
-      for (const conn of conns.values()) if (conn.open) conn.send(msg);
+      for (const [memberId, conn] of conns) if (conn.open) conn.send(typeof msg === 'function' ? msg(memberId) : msg);
     },
     sendTo(memberId, msg) {
       const conn = conns.get(memberId);

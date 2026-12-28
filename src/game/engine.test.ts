@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, buzzIn, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, upNext, makeQuestion, nextTurn, placeCurrent, scoreOf, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -124,6 +124,8 @@ describe('game flow', () => {
           const slot = right ? p.timeline.filter((s) => s.year < g.current!.year).length : 99;
           // Name that song has no turns: A knows every second song, B buzzes in wrong on the rest.
           if (mode === 'buzz') g = judgeBuzz(buzzIn(g, turn % 4 === 0 ? 'p1' : 'p2'), turn % 4 === 0);
+          // Same song: both place every song.
+          else if (mode === 'shared') g = placeFor(placeFor(g, 'p2', 99), 'p1', turn % 4 === 0 ? slot : 99);
           else g = placeCurrent(g, slot);
         } else g = nextTurn(g);
       }
@@ -508,24 +510,26 @@ describe('decades, betting, speed and intro', () => {
 
 describe('shared', () => {
   const many = Array.from({ length: 20 }, (_, i): Song => ({ id: `u${i}`, title: `U${i}`, artist: `B${i}`, year: 1950 + i * 3 }));
-  const slotFor = (g: GameState, right: boolean) => {
-    const tl = currentPlayer(g).timeline;
+  const slotFor = (g: GameState, id: string, right: boolean) => {
+    const tl = g.players.find((p) => p.id === id)!.timeline;
     for (let i = 0; i <= tl.length; i++) if (isCorrectPlacement(tl, i, g.current!.year) === right) return i;
     return right ? 0 : 99;
   };
+  const place = (g: GameState, id: string, right = true) => placeFor(g, id, slotFor(g, id, right));
+  const start = (n: number, targetCards = 9, sameCard = false) =>
+    createGame({ playerNames: ['A', 'B', 'C'].slice(0, n), targetCards, songs: many, mode: 'shared', sameCard });
 
-  it('lets every team place the same song, and reveals only when all have locked in', () => {
-    let g = createGame({ playerNames: ['A', 'B', 'C'], targetCards: 9, songs: many, mode: 'shared' });
+  it('lets the teams lock in in any order, and reveals only when all have', () => {
+    let g = start(3);
     const song = g.current!;
-    g = placeCurrent(g, slotFor(g, true));
+    expect(g.players.map((p) => canPlace(g, p.id))).toEqual([true, true, true]);
+    g = place(g, 'p3');
     expect(g.phase).toBe('guessing');
-    expect(g.currentPlayerIndex).toBe(1);
+    expect(lockedTeams(g)).toEqual(['p3']);
+    expect(g.players.map((p) => canPlace(g, p.id))).toEqual([true, true, false]);
+    g = place(g, 'p1');
     expect(g.current).toBe(song);
-    expect(lockedTeams(g)).toEqual(['p1']);
-    g = placeCurrent(g, slotFor(g, false));
-    expect(g.phase).toBe('guessing');
-    expect(g.currentPlayerIndex).toBe(2);
-    g = placeCurrent(g, slotFor(g, true));
+    g = place(g, 'p2', false);
     expect(g.phase).toBe('revealed');
     expect(g.lastGuess?.shared?.map((r) => r.correct)).toEqual([true, false, true]);
     expect(g.players.map((p) => p.timeline.includes(song))).toEqual([true, false, true]);
@@ -533,46 +537,68 @@ describe('shared', () => {
     expect(g.misses).toEqual([{ song, playerIds: ['p2'] }]);
   });
 
-  it('starts the next song with the next team, one round per song', () => {
-    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
-    g = placeCurrent(placeCurrent(g, 0), 0);
-    expect(upNext(g).id).toBe('p2');
+  it('keeps the first spot a team locked in', () => {
+    const g = placeFor(start(2), 'p1', 0);
+    expect(placeFor(g, 'p1', 1)).toBe(g);
+    expect(placeCurrent(g, 1)).toBe(g);
+  });
+
+  it('goes on without a team that does not answer', () => {
+    const g = placeFor(place(start(2), 'p1'), 'p2', -1);
+    expect(g.phase).toBe('revealed');
+    expect(g.lastGuess?.shared?.map((r) => r.correct)).toEqual([true, false]);
+  });
+
+  it('counts one round per song', () => {
+    let g = place(place(start(2), 'p2'), 'p1');
     g = nextTurn(g);
-    expect(g).toMatchObject({ phase: 'guessing', currentPlayerIndex: 1, round: 2, opener: 1 });
+    expect(g).toMatchObject({ phase: 'guessing', round: 2 });
     expect(lockedTeams(g)).toEqual([]);
-    g = placeCurrent(g, 0);
-    expect(g.currentPlayerIndex).toBe(0);
-    g = nextTurn(placeCurrent(g, 0));
-    expect(g).toMatchObject({ currentPlayerIndex: 0, round: 3 });
+  });
+
+  it('can take turns, with a new team starting each song', () => {
+    let g = createGame({ playerNames: ['A', 'B', 'C'], targetCards: 9, songs: many, mode: 'shared', takeTurns: true });
+    const canNow = () => g.players.filter((p) => canPlace(g, p.id)).map((p) => p.id);
+    expect(sharedTurn(g)).toBe('p1');
+    expect(place(g, 'p2')).toBe(g);
+    g = place(g, 'p1');
+    expect(canNow()).toEqual(['p2']);
+    g = nextTurn(place(place(g, 'p2'), 'p3'));
+    expect(canNow()).toEqual(['p2']);
+    g = place(g, 'p2');
+    // A skipped song starts over with the team that started.
+    expect(sharedTurn(skipSong(g))).toBe('p2');
+    g = place(g, 'p3');
+    expect(canNow()).toEqual(['p1']);
+    g = place(g, 'p1');
+    expect(g.phase).toBe('revealed');
+    expect(sharedTurn(g)).toBeNull();
+    expect(sharedTurn(start(2))).toBeNull();
+  });
+
+  it('gives every team the same starting card, or one each', () => {
+    const same = start(3, 9, true);
+    expect(new Set(same.players.map((p) => p.timeline[0].id)).size).toBe(1);
+    expect(same.deck).toHaveLength(many.length - 2);
+    expect([same.current, ...same.deck]).not.toContain(same.players[0].timeline[0]);
+    expect(new Set(start(3).players.map((p) => p.timeline[0].id)).size).toBe(3);
   });
 
   it('keeps a song nobody placed right for later', () => {
-    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
-    const song = g.current!;
-    g = placeCurrent(g, slotFor(g, false));
-    g = placeCurrent(g, slotFor(g, false));
-    expect(g.missed).toContain(song);
+    const g = start(2);
+    expect(place(place(g, 'p1', false), 'p2', false).missed).toContain(g.current);
   });
 
   it('can have several winners on the same song', () => {
-    let g = createGame({ playerNames: ['A', 'B'], targetCards: 2, songs: many, mode: 'shared' });
-    g = placeCurrent(g, slotFor(g, true));
-    g = placeCurrent(g, slotFor(g, true));
-    expect(g.winnerIds).toEqual(['p1', 'p2']);
+    expect(place(place(start(2, 2), 'p1'), 'p2').winnerIds).toEqual(['p1', 'p2']);
   });
 
-  it('starts a skipped song over with the team that started', () => {
-    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
-    g = placeCurrent(g, 0);
-    g = skipSong(g);
-    expect(g.currentPlayerIndex).toBe(0);
-    expect(lockedTeams(g)).toEqual([]);
+  it('starts a skipped song over for every team', () => {
+    expect(lockedTeams(skipSong(place(start(2), 'p1')))).toEqual([]);
   });
 
   it('never shows phones the locked spots before the reveal', () => {
-    let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'shared' });
-    g = placeCurrent(g, 1);
-    const view = gameView(g)!;
+    const view = gameView(place(start(2), 'p1'))!;
     expect(view.picked).toEqual(['p1']);
     expect(JSON.stringify(view)).not.toContain('picks');
   });

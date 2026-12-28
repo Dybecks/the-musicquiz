@@ -714,3 +714,9 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 @media (min-width: 1600px) and (min-height: 850px) {
   html:not(:has(.game.tv)) { font-size: 20px; }
 }
+
+/* Same song for every team: all timelines on one board, the one being placed on first. */
+.shared-boards > .timeline + .tv-boards { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.1); }
+.game:not(.tv) .shared-boards .tv-boards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.shared-boards .tv-team { container-type: inline-size; }
+.team-status { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; }

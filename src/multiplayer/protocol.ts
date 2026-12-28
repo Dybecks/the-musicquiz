@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, canPlace, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 import { msg } from '../i18n';
 
 /**
@@ -137,8 +137,8 @@ export interface GameView {
   clipMs?: number;
   /** The teams that have locked in on the song so far, without their spots (mode 'shared'). */
   picked?: string[];
-  /** The team that started the current song (mode 'shared'). */
-  opener?: number;
+  /** The team whose turn it is to place the song (mode 'shared' with turns); missing when all place at once. */
+  sharedTurn?: string;
   /** Songs placed wrong so far. Missing from older hosts. */
   misses?: Miss[];
   /**
@@ -172,6 +172,8 @@ export interface RoomView {
   game: GameView | null;
   /** Set when the team's votes are split and no spot has the most. */
   split: boolean;
+  /** The teams whose votes are split, when all teams place at once (mode 'shared'). */
+  splitTeams?: string[];
   live: Live;
   /** Songs sent by phones waiting for the game to start. */
   pendingSongs: number;
@@ -294,7 +296,8 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
     ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
-    ...(mode === 'shared' ? { picked: lockedTeams(game), opener: game.opener ?? 0 } : {}),
+    ...(mode === 'shared' ? { picked: lockedTeams(game) } : {}),
+    ...(sharedTurn(game) ? { sharedTurn: sharedTurn(game)! } : {}),
     ...(game.misses?.length ? { misses: game.misses } : {}),
     ...(mode === 'buzz' && guessing && game.buzzer && game.current ? { buzzer: { ...game.buzzer, song: game.current } } : {}),
   };
@@ -365,15 +368,34 @@ export function roomView(room: Room, game: GameState | null, lobby: readonly Tea
     teams: teamsOf(game, lobby),
     game: gameView(game),
     split: decision?.kind === 'split',
+    ...(game && modeOf(game) === 'shared'
+      ? { splitTeams: game.players.filter((p) => teamDecision(room, game, p.id).kind === 'split').map((p) => p.id) }
+      : {}),
     live,
     pendingSongs: room.pending?.length ?? 0,
     nextRule: nextRuleOf(room),
   };
 }
 
-/** The connected members of the team whose turn it is. */
-export function activeVoters(room: Room, game: Pick<GameState, 'players' | 'currentPlayerIndex'>): Member[] {
-  const teamId = game.players[game.currentPlayerIndex]?.id;
+/**
+ * The view as one member may see it. In mode 'shared' every team places the same song at the
+ * same time, so a phone gets only its own team's votes; of the others, just who has locked in.
+ */
+export function viewFor(view: RoomView, memberId: string): RoomView {
+  if (view.game?.mode !== 'shared') return view;
+  const teamId = view.members.find((m) => m.id === memberId)?.teamId;
+  return {
+    ...view,
+    members: view.members.map((m) => (m.id === memberId || (teamId && m.teamId === teamId) ? m : { ...m, vote: null, answer: null })),
+  };
+}
+
+/** The connected members of a team: the one whose turn it is, unless another is asked for. */
+export function activeVoters(
+  room: Room,
+  game: Pick<GameState, 'players' | 'currentPlayerIndex'>,
+  teamId = game.players[game.currentPlayerIndex]?.id,
+): Member[] {
   return room.members.filter((m) => m.connected && m.teamId === teamId);
 }
 
@@ -428,9 +450,10 @@ export type Decision =
   /** Everyone locked in: this is the team's guess, and its answer to the bonus question (null if none). */
   | { kind: 'place'; slot: number; answer: number | null };
 
-export function teamDecision(room: Room, game: GameState): Decision {
-  if (game.phase !== 'guessing') return { kind: 'none' };
-  const voters = activeVoters(room, game);
+/** What a team has decided: the one whose turn it is, or in mode 'shared' (where all place at once) any team. */
+export function teamDecision(room: Room, game: GameState, teamId = game.players[game.currentPlayerIndex]?.id): Decision {
+  if (!canPlace(game, teamId)) return { kind: 'none' };
+  const voters = activeVoters(room, game, teamId);
   if (voters.length === 0) return { kind: 'none' };
   const question = hasQuestion(game);
   const locked = voters.filter((m) => m.locked && readyToLock(m, question)).length;
@@ -439,6 +462,15 @@ export function teamDecision(room: Room, game: GameState): Decision {
   const answer = question ? mostVoted(votesByAnswer(voters)) : null;
   if (slot === null || (question && answer === null)) return { kind: 'split' };
   return { kind: 'place', slot, answer };
+}
+
+/** Mode 'shared': the spots of the teams where everyone has locked in, not placed in the game yet. */
+export function sharedPlacements(room: Room, game: GameState): { playerId: string; slot: number }[] {
+  if (modeOf(game) !== 'shared') return [];
+  return game.players.flatMap((p) => {
+    const d = teamDecision(room, game, p.id);
+    return d.kind === 'place' ? [{ playerId: p.id, slot: d.slot }] : [];
+  });
 }
 
 /** Everyone's votes cleared, for a new song or turn. */
@@ -529,7 +561,8 @@ export function cleanSongs(input: unknown): Song[] {
 
 /**
  * Applies a phone's (or the host's own) message to the room. Votes only
- * count from the team whose turn it is. Songs are handled by the caller.
+ * count from the team whose turn it is (in mode 'shared', from every team that
+ * hasn't placed the song yet). Songs are handled by the caller.
  */
 export function applyMessage(
   room: Room,
@@ -565,11 +598,9 @@ export function applyMessage(
     if (!valid) return room;
     members[i] = { ...m, teamId: msg.teamId, vote: null, answer: null, locked: false };
   } else {
-    const canVote =
-      !!game && game.phase === 'guessing' && m.teamId === game.players[game.currentPlayerIndex]?.id;
-    if (!canVote) return room;
+    if (!game || !canPlace(game, m.teamId)) return room;
     if (msg.type === 'vote') {
-      const timeline = game.players[game.currentPlayerIndex].timeline;
+      const timeline = game.players.find((p) => p.id === m.teamId)!.timeline;
       const slot = msg.slot === null ? null : Math.trunc(msg.slot);
       if (slot !== null && !isOpenSlot(timeline, slot)) return room;
       // A changed vote has to be locked in again.
