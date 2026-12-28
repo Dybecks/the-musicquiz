@@ -20,6 +20,7 @@ import { betterYear } from '../facts/yearCheck';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
+import { TvBoards } from './TvBoards';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
@@ -636,7 +637,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
     />
   );
   /** Mode 'shared': the timelines of the teams that don't place on this screen right now. */
-  const sharedBoards = sharedMode && (
+  const sharedBoards = sharedMode && !tv && (
     <div className="tv-boards">
       {state.players
         .filter((p) => p.id !== focus?.id)
@@ -651,7 +652,7 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             {state.phase === 'guessing' && (
               <p className="hint team-status">
                 {canPlace(state, p.id) ? t.modes.sharedThinking : t.modes.sharedLocked}
-                {!tv && (p.id === hostMember?.teamId ? canPlace(state, p.id) : placesHere(state, host.room, p.id)) && (
+                {(p.id === hostMember?.teamId ? canPlace(state, p.id) : placesHere(state, host.room, p.id)) && (
                   <button className="link" onClick={() => setPlacingFor(p.id)}>
                     {t.modes.sharedPlaceFor(p.name)}
                   </button>
@@ -899,7 +900,21 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             {!tv && <MissedSongs misses={state.misses} players={state.players} />}
           </div>
 
-          {buzzMode ? (
+          {tv ? (
+            <TvBoards
+              targetCards={state.targetCards}
+              teams={state.players.map((p, i) => {
+                const active = !buzzMode && !sharedMode && i === state.currentPlayerIndex;
+                return {
+                  player: p,
+                  active,
+                  locked: sharedMode && state.phase === 'guessing' && !canPlace(state, p.id),
+                  votes: active ? votes : undefined,
+                  ...(buzzMode ? { highlightId: outcome(p.id).highlightId } : active || sharedMode ? outcome(p.id) : {}),
+                };
+              })}
+            />
+          ) : buzzMode ? (
             <BuzzBoard
               players={state.players}
               targetCards={state.targetCards}
@@ -907,24 +922,6 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
             />
           ) : sharedMode && !focus ? (
             <section className="panel board-timeline shared-boards">{sharedBoards}</section>
-          ) : tv ? (
-            <section className="panel board-timeline tv-boards">
-              {state.players.map((p, i) => (
-                <div key={p.id} className={`tv-team ${i === state.currentPlayerIndex ? 'active' : ''} ${p.out ? 'out' : ''}`}>
-                  <h2>
-                    {p.name}{' '}
-                    <span className="muted">
-                      ({scoreOf(p)}/{state.targetCards})
-                    </span>
-                  </h2>
-                  {i === state.currentPlayerIndex ? (
-                    activeTimeline
-                  ) : (
-                    <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} compact />
-                  )}
-                </div>
-              ))}
-            </section>
           ) : (
             <section className={`panel board-timeline ${sharedMode ? 'shared-boards' : ''}`}>
               <h2>
