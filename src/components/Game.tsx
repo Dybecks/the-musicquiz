@@ -624,6 +624,11 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
   const giveUpOn = (p: Player) => {
     if (window.confirm(t.modes.sharedConfirmPass(p.name))) onChange((g) => (g && g.current?.id === songId ? placeFor(g, p.id, -1) : g));
   };
+  /** Mode 'shared': the host's own locked-in vote becomes the team's guess, without waiting for the rest of the team. */
+  const decideForTeam = () => {
+    const slot = hostMember?.vote ?? null;
+    if (slot !== null) onChange((g) => (g && g.current?.id === songId ? placeFor(g, player.id, slot) : g));
+  };
   /** This screen can place the song on the timeline it shows. */
   const placing = !tv && canPlace(state, player.id) && (!sharedMode || !!focus);
   /** The team had the song right. */
@@ -968,6 +973,15 @@ export function Game({ state, mode, onModeChange, onChange, onQuit, host }: Prop
               {state.phase === 'guessing' && decision.kind === 'waiting' && (
                 <p className="hint vote-status">
                   {(hostVoting ? tg.teamLocked : tg.phonesLocked)(decision.locked, decision.total)}
+                  {/* A teammate's phone may have stopped answering, and every other team is waiting. */}
+                  {sharedMode && hostVoting && hostMember.locked && (
+                    <>
+                      {' '}
+                      <button className="link" onClick={decideForTeam}>
+                        {t.modes.sharedDecide}
+                      </button>
+                    </>
+                  )}
                 </p>
               )}
               {state.phase === 'guessing' && decision.kind === 'split' && (

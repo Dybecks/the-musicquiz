@@ -385,6 +385,7 @@ export const en = {
     sharedThinking: 'Thinking…',
     sharedPlaceFor: (team: string) => `Place for ${team}`,
     sharedPass: (team: string) => `Don’t wait for ${team}`,
+    sharedDecide: 'Lock in for the whole team',
     sharedConfirmPass: (team: string) => `Go on without ${team}? The team misses this song.`,
     sharedWaiting: 'Waiting for its turn',
     sharedWaitTurn: (team: string) => `${team} is placing the song. Your team gets its turn before the reveal.`,
