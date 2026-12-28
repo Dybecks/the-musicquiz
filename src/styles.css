@@ -550,9 +550,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-team.out { opacity: 0.55; }
 .tv-team h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .tv-wall .tv-team h2 { display: flex; align-items: baseline; gap: 6px; }
+.tv-wall .song-card { padding: 6px 12px; }
+.tv-wall .song-card .year { font-size: 1.1rem; }
+.board .tv-boards-place { order: 2; }
 .app:has(.game.tv) { max-width: none; }
 
-@media (min-width: 900px) {
+/* Also a phone held sideways, mirrored to the TV. */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
   html:has(.game.tv) { font-size: clamp(16px, 0.55vw + 8px, 22px); }
   /* The more teams, the more of the width their timelines get. */
   .game.tv { --boards: 9fr; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, var(--boards)); column-gap: 18px; align-items: start;
@@ -566,7 +570,9 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv .board-main { grid-area: turn; position: static; display: block; }
   /* One line per team, so the timelines below get the height. */
   .game.tv > .scoreboard { margin-bottom: 10px; }
-  .game.tv > .scoreboard li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 12px; }
+  .game.tv > .scoreboard li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 12px; flex: 1 1 0; min-width: 0; }
+  .game.tv > .scoreboard .name { max-width: none; min-width: 0; }
+  .game.tv > .scoreboard .count { flex: none; }
 
   /* Every team's timeline in view at once: --row is the height of one card with its gap (TvBoards.tsx). */
   .tv-boards-place { grid-area: boards; align-self: stretch; }
@@ -593,6 +599,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .tv-wall .tv-grid.low .artist { display: none; }
   .tv-wall .tv-grid.low .year { grid-row: 1; font-size: min(calc(var(--card) * 0.8), 15cqw); }
   .tv-wall .tv-grid.low .card-art { grid-row: 1; }
+  .tv-wall .tv-grid.low .title { align-self: center; }
   /* Narrow teams: the words get the picture's room. */
   @container (max-width: 170px) {
     .tv-wall .song-card .card-art { display: none; }
@@ -609,10 +616,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .tv-wall .slot-cell { height: 0; z-index: 1; }
   .tv-wall .slot { position: absolute; right: 4px; top: -2px; transform: translateY(-50%); width: auto; max-width: 75%; min-height: 0; padding: 0; border: 0; background: none; }
   .tv-wall .slot > span:first-child, .tv-wall .slot:not(.voted) { display: none; }
-  .tv-wall .slot .votes { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
-  .tv-wall .slot .vote-chip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 0.5); }
-  .tv-wall .slot-cell:first-child .slot { top: -4px; }
-  .tv-wall .slot-cell:last-child .slot { top: 6px; }
+  .tv-wall .slot .votes { justify-content: flex-end; min-width: 0; gap: 2px; }
+  .tv-wall .slot .vote-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 0.5); }
+  .tv-wall .slot-cell:first-child .slot { top: -13px; transform: none; }
+  .tv-wall .slot-cell:last-child .slot { top: -4px; transform: none; }
   .game.tv .board-main .action-bar { position: static; margin: 14px 0 0; }
 }
 

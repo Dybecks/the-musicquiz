@@ -21,6 +21,10 @@ describe('fitBoards', () => {
     expect(fitBoards(680, 620, 6, 3).columns).toBeLessThan(6);
   });
 
+  it('splits eight teams evenly rather than six and two', () => {
+    expect([4, 8]).toContain(fitBoards(675, 587, 8, 11).columns);
+  });
+
   it('does not blow up the cards when there are few', () => {
     expect(fitBoards(900, 860, 2, 2).row).toBeCloseTo(maxRow(860), 0);
   });

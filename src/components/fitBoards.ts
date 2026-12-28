@@ -21,7 +21,10 @@ export function fitBoards(width: number, height: number, teams: number, rows: nu
     const cardWidth = (width - (columns - 1) * TEAM_GAP) / columns;
     const row = ((height - (lines - 1) * TEAM_GAP) / lines - TEAM_HEAD) / Math.max(1, rows);
     // Past comfortable, more size doesn't help: then the most teams side by side wins.
-    const score = Math.min(1, row / GOOD_ROW, cardWidth / GOOD_WIDTH);
+    const tall = Math.min(1, row / GOOD_ROW);
+    const wide = Math.min(1, cardWidth / GOOD_WIDTH);
+    // The tighter side decides; between equals, the roomier other side.
+    const score = Math.min(tall, wide) + (tall + wide) / 10;
     if (score > best.score) best = { columns, row, score };
   }
   return { columns: best.columns, row: Math.max(0, Math.min(maxRow(height), Math.floor(best.row * 10) / 10)) };
