@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, canPlace, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, canPlace, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 import { msg } from '../i18n';
 
 /**
@@ -137,6 +137,8 @@ export interface GameView {
   clipMs?: number;
   /** The teams that have locked in on the song so far, without their spots (mode 'shared'). */
   picked?: string[];
+  /** Those of them the host didn't wait for: they never answered. */
+  passed?: string[];
   /** The team whose turn it is to place the song (mode 'shared' with turns); missing when all place at once. */
   sharedTurn?: string;
   /** Songs placed wrong so far. Missing from older hosts. */
@@ -296,7 +298,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
     ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
-    ...(mode === 'shared' ? { picked: lockedTeams(game) } : {}),
+    ...(mode === 'shared' ? { picked: lockedTeams(game), passed: passedTeams(game) } : {}),
     ...(sharedTurn(game) ? { sharedTurn: sharedTurn(game)! } : {}),
     ...(game.misses?.length ? { misses: game.misses } : {}),
     ...(mode === 'buzz' && guessing && game.buzzer && game.current ? { buzzer: { ...game.buzzer, song: game.current } } : {}),

@@ -498,7 +498,7 @@ function Joined({
                 ) : myTurn ? (
                   <p>{t.voteHint}</p>
                 ) : shared ? (
-                  <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : tt.modes.sharedWaitOthers}</p>
+                  <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : game.passed?.includes(myTeam.id) ? tt.modes.sharedPassedYou : tt.modes.sharedWaitOthers}</p>
                 ) : (
                   <p className="hint">{t.otherVoting(active.name)}</p>
                 )}

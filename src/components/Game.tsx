@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
-import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -738,8 +738,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
               </span>
             </h2>
             {state.phase === 'guessing' && (
-              <p className={`hint team-status ${lockedTeams(state).includes(p.id) ? 'locked' : ''}`}>
-                {canPlace(state, p.id) ? t.modes.sharedThinking : lockedTeams(state).includes(p.id) ? t.modes.sharedLocked : t.modes.sharedWaiting}
+              <p className={`hint team-status ${lockedTeams(state).includes(p.id) && !passedTeams(state).includes(p.id) ? 'locked' : ''}`}>
+                {canPlace(state, p.id) ? t.modes.sharedThinking : passedTeams(state).includes(p.id) ? t.modes.sharedPassed : lockedTeams(state).includes(p.id) ? t.modes.sharedLocked : t.modes.sharedWaiting}
                 {(p.id === hostMember?.teamId ? canPlace(state, p.id) : placesHere(state, host.room, p.id)) && (
                   <button className="link" onClick={() => setPlacingFor(p.id)}>
                     {t.modes.sharedPlaceFor(p.name)}
@@ -1075,7 +1075,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   return {
                     player: p,
                     active,
-                    locked: sharedMode && state.phase === 'guessing' && lockedTeams(state).includes(p.id),
+                    locked: sharedMode && state.phase === 'guessing' && lockedTeams(state).includes(p.id) && !passedTeams(state).includes(p.id),
                     votes: active ? votes : undefined,
                     ...(buzzMode ? { highlightId: outcome(p.id).highlightId } : active || sharedMode ? outcome(p.id) : {}),
                   };
@@ -1229,12 +1229,13 @@ function sharedFocus(state: GameState, room: HostRoom['room'], pickedId: string 
   return state.players.find((p) => canPlace(state, p.id) && !room?.members.some((m) => m.teamId === p.id)) ?? byId(own);
 }
 
-export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
+export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; passed?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
   const t = useT();
   // Mode 'buzz' has no turns, and 'shared' only when the host chose it: otherwise nobody is highlighted.
   const turnId = modeOf(state) === 'buzz' ? null : modeOf(state) === 'shared' ? (state.sharedTurn ?? sharedTurn(state)) : state.players[state.currentPlayerIndex]?.id;
   // Phones get only who has locked in, not where.
-  const locked = state.picked ?? lockedTeams(state);
+  const passed = state.passed ?? passedTeams(state);
+  const locked = (state.picked ?? lockedTeams(state)).filter((id) => !passed.includes(id));
   return (
     <ol className="scoreboard">
       {state.players.map((p) => (
