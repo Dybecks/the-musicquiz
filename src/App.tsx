@@ -129,6 +129,7 @@ export function App() {
   }, []);
   // The game code shows in the header only while choosing players and during the game.
   const [onPlayersStep, setOnPlayersStep] = useState(false);
+  const [settingsPlace, setSettingsPlace] = useState<HTMLElement | null>(null);
   const host = useHostRoom(game, setGame, lobby, renameTeam, !remote);
 
   const refreshProfile = useCallback(async () => {
@@ -191,6 +192,8 @@ export function App() {
             </button>
           ))}
         <LanguagePicker />
+        {/* The game puts its settings here (Game.tsx). */}
+        <span className="settings-place" ref={setSettingsPlace} />
       </header>
       {remote ? (
         <Remote initialCode={remote.code} onLeave={() => setRemote(null)} profile={profile} />
@@ -209,6 +212,7 @@ export function App() {
             setGame(null);
           }}
           host={host}
+          settingsPlace={settingsPlace}
         />
       ) : !hosting ? (
         <StartPage onHost={() => setHosting(true)} onJoin={() => setRemote({})} />

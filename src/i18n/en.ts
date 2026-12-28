@@ -458,7 +458,10 @@ export const en = {
     youtubeDetail: 'The songs play from YouTube, without showing the video.',
     videoDetail: 'Songs with a music video play from YouTube, video and all. The others play from Spotify, but are skipped on the TV screen.',
     videoDetailYouTube: 'The songs play from YouTube, with the video.',
-    changeLater: 'You can switch during the game.',
+    changeLater: 'You can switch during the game, with the gear ⚙️ at the top.',
+  },
+  settings: {
+    title: 'Settings',
   },
   tv: {
     enter: '📺 TV screen',
@@ -479,7 +482,7 @@ export const en = {
     videoForced: 'In this game mode the video waits for the answer, since it gives the song away.',
     answerOnPhones: 'Answer on your phones.',
     joinWithCode: (code: string) => `Join on your phone with the code **${code}** to answer.`,
-    noVideos: 'We haven’t found a music video for any of the songs left yet. Pick Spotify under **Sound from** to play them.',
+    noVideos: 'We haven’t found a music video for any of the songs left yet. Pick Spotify under **Sound from**, behind the gear ⚙️ at the top, to play them.',
     noVideo: 'We haven’t found a music video for this song yet.',
     noVideoPlaysAsUsual: 'We haven’t found a music video for this song yet, so it plays as usual.',
     coverAtAnswer: 'The video shows at the answer.',

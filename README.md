@@ -175,7 +175,7 @@ For a host who leads the game without playing: tap **📺 TV screen** at the bot
 connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
 song's music video big (or, without videos, the record and at the answer the cover), every team's timeline side by side (the team whose turn it is outlined, with its
 votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. All the timelines are in view at once: the cards
-shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines**
+shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines** (in the settings)
 puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
 video. When every team has answered, the result and the song take the timelines' place beside the
 video in all three, gliding there (`src/components/useSmoothMove.ts`),
@@ -185,8 +185,10 @@ phones start the next song. Only when the host has chosen **Only me** under **Wh
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
 the choice is kept in that browser.
 
-**Sound from** picks where the music comes from, on the TV screen, at the bottom of the normal game screen
-and on the last page of setup. It can be switched in the middle of a song, which then starts again from the
+The host's settings are behind the **⚙️ gear** in the header, on both screens, in a small box on top of the
+game (`src/components/SettingsGear.tsx`): **Sound from**, **Show the video** and, on the TV screen, **Timelines**.
+
+**Sound from** picks where the music comes from, there and on the last page of setup. It can be switched in the middle of a song, which then starts again from the
 new place (`src/components/sound.ts`). When that song can't be played from there, the game asks before it
 skips it:
 
