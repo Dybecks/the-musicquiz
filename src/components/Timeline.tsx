@@ -46,12 +46,12 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
   }
 
   // No gap between two cards of the same year.
-  const hasSlot = (i: number) => (selectable || !!votes) && isOpenSlot(cards, i);
+  // Only watching: a gap nobody has picked would look like something to tap.
+  const hasSlot = (i: number) => (selectable || !!votes?.get(i)) && isOpenSlot(cards, i);
 
   const slot = (i: number) => {
     const voters = votes?.get(i);
-    // Only watching: a gap nobody has picked would look like something to tap.
-    if (!hasSlot(i) || (!selectable && !voters)) return null;
+    if (!hasSlot(i)) return null;
     return (
       <li key={`slot-${i}`} className={`slot-cell ${lock && selectedSlot === i ? 'picked' : ''}`}>
         <button

@@ -653,8 +653,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         if (cmd.type === 'next') {
           if (c.state.phase === 'revealed' && cmd.turn === turnOf(c.state)) c.next();
         } else if (cmd.type === 'intro') {
-          if (c.state.phase !== 'guessing' || c.silent || !c.ready) return;
-          if (cmd.longer) c.playLonger(true);
+          if (c.state.phase !== 'guessing' || c.silent || !c.ready || cmd.turn !== turnOf(c.state) || cmd.clipMs !== clipMs(c.state)) return;
+          if (cmd.longer === true) c.playLonger(true);
           else void c.replayIntro(true);
         } else if (c.state.phase === 'guessing' && !c.silent && c.ready && cmd.playing !== c.playing) {
           void c.togglePlay(true);
@@ -1201,7 +1201,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
       {/* During the game the code stays in the header; players, teams and sharing open on a tap. */}
       {state.phase !== 'finished' && !tv && (
-        <details className="share-more" onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
+        <details className="share-more" onToggle={(e) => e.target === e.currentTarget && e.currentTarget.open && e.currentTarget.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
           <summary>{host.room ? t.share.playersAndTeams(phones) : t.share.playTogether}</summary>
           <SharePanel host={host} />
         </details>

@@ -30,6 +30,7 @@ import {
   viewFor,
   powerRequest,
   betRequest,
+  mayReplayIntro,
   buzzRequest,
   canJudge,
   judgeRequest,
@@ -342,6 +343,15 @@ describe('betting, speed and intro on phones', () => {
     expect(betRequest(room, g, 'bob', { type: 'bet', amount: 2 })).toBeNull();
     expect(betRequest(room, g, 'ann', { type: 'bet', amount: 'lots' })).toBeNull();
     expect(gameView(g)!.bet).toBe(0);
+  });
+
+  it('lets only the team on turn play the intro again', () => {
+    const g = createGame({ playerNames: ['Red', 'Blue'], targetCards: 5, songs, mode: 'intro' });
+    const room = roomWith(g, ['ann', 'p1'], ['bob', 'p2']);
+    expect(mayReplayIntro(room, g, 'ann')).toBe(true);
+    expect(mayReplayIntro(room, g, 'bob')).toBe(false);
+    expect(mayReplayIntro(room, { ...g, mode: 'classic' }, 'ann')).toBe(false);
+    expect(mayReplayIntro(room, { ...g, phase: 'revealed' }, 'ann')).toBe(false);
   });
 
   it('sends the time left rather than the host clock', () => {

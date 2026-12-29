@@ -211,8 +211,11 @@ export type ClientMessage =
   | { type: 'next'; turn: string; want?: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
-  /** Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer stars. */
-  | { type: 'intro'; longer: boolean }
+  /**
+   * Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer
+   * stars. `turn` and `clipMs` are what the phone saw, so two taps don't cost two steps.
+   */
+  | { type: 'intro'; longer: boolean; turn: string; clipMs: number }
   /** Buzz in for the sender's team: they know the song (mode 'buzz'). */
   | { type: 'buzz' }
   /** The verdict on the answer of the team that buzzed in (mode 'buzz'). */

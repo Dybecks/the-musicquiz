@@ -551,7 +551,7 @@ function Joined({
                   <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
                 )}
                 {game.mode === 'speed' && <SpeedClock deadline={speedDeadline} />}
-                {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} onReplay={myTurn ? () => send({ type: 'intro', longer: false }) : undefined} onLonger={myTurn ? () => send({ type: 'intro', longer: true }) : undefined} />}
+                {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} onReplay={myTurn ? () => send({ type: 'intro', longer: false, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} onLonger={myTurn ? () => send({ type: 'intro', longer: true, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} />}
                 {game.mode === 'powerups' && (
                   <PowerUps game={game} onUse={myTurn ? (power, target) => send({ type: 'power', power, ...(target ? { target } : {}) }) : undefined} />
                 )}

@@ -214,7 +214,7 @@ export function useHostRoom(
         }
         if (msg.type === 'intro') {
           const r = latest.current.room;
-          if (r && mayReplayIntro(r, latest.current.game, memberId)) commandHandler.current?.({ type: 'intro', longer: msg.longer === true }, memberId);
+          if (r && mayReplayIntro(r, latest.current.game, memberId)) commandHandler.current?.(msg, memberId);
           return;
         }
         if (msg.type === 'power') {

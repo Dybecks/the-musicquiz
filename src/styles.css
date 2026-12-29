@@ -358,6 +358,11 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
   .scoreboard { margin-bottom: 10px; }
   .scoreboard li { padding: 4px 10px; flex-direction: row; align-items: baseline; gap: 8px; }
   .scoreboard .count { font-size: 1.05rem; }
+  /* Five teams or more would leave no room for their names in one row. */
+  .game:not(.tv) > .scoreboard:has(li:nth-child(5)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .game:not(.tv) > .scoreboard .name { display: flex; flex: 1; min-width: 0; }
+  .game:not(.tv) > .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .game:not(.tv) > .scoreboard .badge, .game:not(.tv) > .scoreboard .count { flex: none; }
   h1 { font-size: 1.25rem; }
   .vinyl { width: 84px; font-size: 1.8rem; }
   .mystery { gap: 10px; }
@@ -1025,4 +1030,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .share-more > summary, .own-app > summary { padding-block: 12px; }
 }
 /* Narrow phones in a game: the code, the language and the settings need the room more than half a name does. */
-@media (max-width: 430px) { .brand:has(.settings-place > *) .brand-name { display: none; } }
+@media (max-width: 430px) { .brand:has(.settings-place > *) .brand-name { visibility: hidden; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .app:has(.remote.game) .brand { display: none; }
+  .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
+}

@@ -91,7 +91,7 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   as a point; a wrong one gives nobody anything, and **Nobody knows it** on the host's screen shows the
   answer. First to the target wins.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
-  of the card. The host can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
+  of the card. The host, or the team on turn from a phone, can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
 - **Speed round**: 30 seconds to lock in from when the song starts. When the time runs out
   the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
 
@@ -185,7 +185,7 @@ video. When every team has answered, the result and the song take the timelines'
 video in all three, gliding there (`src/components/useSmoothMove.ts`),
 and unless hidden the timelines are small under the video meanwhile. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
-phones start the next song. Only when the host has chosen **Only me** under **Who starts the next song**,
+phones start the next song. When no phone is connected in the team whose turn it is, the screen says so and offers to answer there instead. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
 the choice is kept in that browser.
 

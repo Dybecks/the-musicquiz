@@ -144,7 +144,11 @@ function loadSdk(): Promise<void> {
   sdkReady ??= new Promise<void>((resolve, reject) => {
     if (window.Spotify) return resolve();
     window.onSpotifyWebPlaybackSDKReady = () => resolve();
-    loadScript('https://sdk.scdn.co/spotify-player.js').catch(reject);
+    loadScript('https://sdk.scdn.co/spotify-player.js').catch((e) => {
+      // Asked for again by "Try again".
+      sdkReady = null;
+      reject(e);
+    });
   });
   return sdkReady;
 }
