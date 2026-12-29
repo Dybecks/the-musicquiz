@@ -527,7 +527,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .power:disabled { opacity: 0.45; }
 .scoreboard li.out { opacity: 0.55; }
 .scoreboard .badge { margin-left: 6px; font-size: 0.75rem; }
-@media (max-width: 380px) { .power-grid { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .power-grid { gap: 6px; } .power { padding: 7px 10px; } .power span { font-size: 0.8rem; line-height: 1.25; } }
 
 /* Betting, speed round and intro challenge */
 .turn-extra { margin: 12px 0 4px; text-align: left; }
@@ -848,7 +848,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game:not(.tv) .timeline:not(.missed-list) {
     --gap: clamp(4px, 0.5cqw, 8px);
     --min: 76px;
-    --max: clamp(150px, 24vh, 300px);
+    /* A card is about 1.7 times as tall as wide, and the rest of the game takes some 520px. */
+    --max: clamp(112px, (100vh - 520px) * 0.5, 300px);
     --room: calc(100cqw - (var(--cards) + var(--slots) - 1) * var(--gap) - 1px);
     --slot: clamp(36px, var(--room) / (var(--cards) * 2.4 + var(--slots)), 200px);
     --card: clamp(var(--min), (var(--room) - var(--slots) * var(--slot)) / var(--cards), var(--max));
@@ -856,6 +857,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
     /* A short row sits in the middle; one that wraps keeps its last row to the left. */
     width: fit-content; margin-inline: auto;
   }
+  /* The heading and the hints share a line, which leaves more of the screen to the cards. */
+  .game:not(.tv) .board-timeline > :is(h2, p) { display: inline-block; margin: 0 18px 0 0; }
+  .game:not(.tv) .board-timeline > .hint-stack { display: inline-grid; }
+  .game:not(.tv) .board-timeline > .timeline { margin-top: 10px; }
   /* Smaller under the answer, so both fit on the screen. */
   .game:not(.tv) .board:has(.reveal) .timeline:not(.missed-list) { --max: clamp(110px, 17vh, 220px); }
   .game:not(.tv) .timeline.compact { --max: clamp(120px, 16vh, 180px); }
@@ -970,7 +975,16 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .app:has(.remote.game) .brand { display: none; }
   .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
   .remote.game .remote-head { margin-bottom: 8px; }
-  .remote.game .scoreboard { margin-bottom: 10px; }
+  /* Every team in view, three to a row. */
+  .remote.game .scoreboard { margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .remote.game .scoreboard:not(:has(li:nth-child(3))), .remote.game .scoreboard:has(li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .remote.game .scoreboard li { min-width: 0; padding: 5px 8px; }
+  .remote.game .scoreboard .name { display: flex; align-items: center; max-width: none; }
+  .remote.game .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .remote.game .scoreboard .badge { flex: none; }
+  .remote.game .scoreboard .count { font-size: 1.15rem; line-height: 1.25; }
+  .hear-toggle { flex-wrap: wrap; }
+  .hear-toggle > .muted { flex-basis: 100%; text-align: center; }
   .remote.game .panel { padding: 14px; margin-bottom: 10px; }
   .remote.game .now-playing { margin: 0 0 8px; flex-wrap: nowrap; }
   .remote.game .now-playing .ghost { margin-left: auto; flex: none; }

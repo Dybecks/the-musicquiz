@@ -50,7 +50,8 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
 
   const slot = (i: number) => {
     const voters = votes?.get(i);
-    if (!hasSlot(i)) return null;
+    // Only watching: a gap nobody has picked would look like something to tap.
+    if (!hasSlot(i) || (!selectable && !voters)) return null;
     return (
       <li key={`slot-${i}`} className={`slot-cell ${lock && selectedSlot === i ? 'picked' : ''}`}>
         <button

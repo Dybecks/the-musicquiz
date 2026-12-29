@@ -75,6 +75,10 @@ export function fitRecap(width: number, height: number, teams: number, cards: nu
       const score = year + (titles ? 4 : 0) - lines / 2;
       if (score > best.score) best = { columns, name, card, line, lines, titles, score };
     }
-  const { columns, name, card, line, lines, titles } = best;
+  const { columns, card, line, lines, titles } = best;
+  // Few cards yet: the names get the width they leave.
+  const team = Math.max(0, (width - (columns - 1) * TEAM_GAP) / columns - 6);
+  const spare = Math.floor(team - best.name - card * Math.ceil(Math.max(1, cards) / lines));
+  const name = Math.max(best.name, Math.min(150, best.name + spare));
   return { columns, name, card: Math.floor(card * 10) / 10, line: Math.floor(line * 10) / 10, lines, titles };
 }

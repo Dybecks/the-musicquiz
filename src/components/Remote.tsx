@@ -285,6 +285,13 @@ function Joined({
 
   const mine = view?.members.find((m) => m.id === me);
 
+  /** The turn whose song has been playing: silence after that is a pause, not a wait for the start. */
+  const turnKey = view?.game ? turnOf(view.game) : null;
+  const [heard, setHeard] = useState<string | null>(null);
+  useEffect(() => {
+    if (view?.live.playing) setHeard(turnKey);
+  }, [view?.live.playing, turnKey]);
+
   // Tell the host where this phone hears the music (again after the host's page reloads).
   const hostKnows = mine ? !!mine.listen === listenHere : true;
   useEffect(() => {
@@ -470,6 +477,10 @@ function Joined({
     votes.set(view.live.hostPick, [...(votes.get(view.live.hostPick) ?? []), tag]);
   }
 
+  const paused = game.buzzer ? t.songPaused : heard !== turnKey ? t.waitingSong : game.mode === 'intro' ? t.introOver : t.songPaused;
+  /** The team on turn has the intro's own buttons, and nobody plays over a team that is answering. */
+  const ownIntro = game.mode === 'intro' && myTurn;
+
   return (
     <main className="remote game">
       {header}
@@ -481,6 +492,10 @@ function Joined({
           <section className="panel turn">
             {buzz || (shared && !turnTeam) ? (
               <h1>{game.phase === 'revealed' ? tt.game.answerHeading : buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
+            ) : game.phase === 'revealed' ? (
+              <h1>{tt.game.answerHeading}</h1>
+            ) : myTurn ? (
+              <h1>{t.yourTurn}</h1>
             ) : (
               <h1>
                 {(turnTeam ?? active).name}
@@ -498,8 +513,8 @@ function Joined({
                   <div className={`vinyl mini ${view.live.playing ? 'spinning' : ''}`} aria-hidden>
                     ?
                   </div>
-                  <span className="hint">{view.live.playing ? t.playing : t.waitingSong}</span>
-                  {view.nextRule !== 'host' && (
+                  <span className="hint">{view.live.playing ? t.playing : paused}</span>
+                  {view.nextRule !== 'host' && !ownIntro && !game.buzzer && (
                     <button className="ghost" onClick={() => send({ type: 'play', playing: !view.live.playing })}>
                       {view.live.playing ? tt.game.pause : t.playShort}
                     </button>
@@ -520,7 +535,7 @@ function Joined({
                   <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
                 )}
                 {game.mode === 'speed' && <SpeedClock deadline={speedDeadline} />}
-                {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} />}
+                {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} onReplay={myTurn ? () => send({ type: 'intro', longer: false }) : undefined} onLonger={myTurn ? () => send({ type: 'intro', longer: true }) : undefined} />}
                 {game.mode === 'powerups' && (
                   <PowerUps game={game} onUse={myTurn ? (power, target) => send({ type: 'power', power, ...(target ? { target } : {}) }) : undefined} />
                 )}

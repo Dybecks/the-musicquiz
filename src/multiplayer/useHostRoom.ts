@@ -33,6 +33,7 @@ import {
   sharedPlacements,
   powerRequest,
   betRequest,
+  mayReplayIntro,
   buzzRequest,
   judgeRequest,
   teamRename,
@@ -208,6 +209,11 @@ export function useHostRoom(
           const r = latest.current.room;
           const amount = r ? betRequest(r, latest.current.game, memberId, msg) : null;
           if (amount !== null) setGame((g) => (g ? setBet(g, amount) : g));
+          return;
+        }
+        if (msg.type === 'intro') {
+          const r = latest.current.room;
+          if (r && mayReplayIntro(r, latest.current.game, memberId)) commandHandler.current?.({ type: 'intro', longer: msg.longer === true }, memberId);
           return;
         }
         if (msg.type === 'power') {

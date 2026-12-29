@@ -556,10 +556,14 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     const timer = setTimeout(() => void playback.pause().catch(() => {}), left);
     return () => clearTimeout(timer);
   }, [intro, playing, playback, clip, progress.positionMs]);
-  const replayIntro = async () => {
+  const replayIntro = async (fromPhone = false) => {
     if (!playback) return;
     await seek(0);
-    if (!playing) await togglePlay();
+    if (!playing) await togglePlay(fromPhone);
+  };
+  const playLonger = (fromPhone = false) => {
+    onChange(longerClip(state));
+    void replayIntro(fromPhone);
   };
 
   // At the answer the song goes on by itself: a buzz, the end of the intro clip or someone's tap had paused it.
@@ -639,8 +643,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   }, [awaitingSongs, state.deck.length, state.refill]);
 
   // What the phones ask for: the next song after the reveal, play and pause.
-  const commands = useRef({ state, playing, silent, ready: false, next, togglePlay });
-  commands.current = { state, playing, silent, ready: !!playback && songStatus === 'ready' && !starting, next, togglePlay };
+  const commands = useRef({ state, playing, silent, ready: false, next, togglePlay, replayIntro, playLonger });
+  commands.current = { state, playing, silent, ready: !!playback && songStatus === 'ready' && !starting, next, togglePlay, replayIntro, playLonger };
   const { onCommand } = host;
   useEffect(
     () =>
@@ -648,6 +652,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         const c = commands.current;
         if (cmd.type === 'next') {
           if (c.state.phase === 'revealed' && cmd.turn === turnOf(c.state)) c.next();
+        } else if (cmd.type === 'intro') {
+          if (c.state.phase !== 'guessing' || c.silent || !c.ready) return;
+          if (cmd.longer) c.playLonger(true);
+          else void c.replayIntro(true);
         } else if (c.state.phase === 'guessing' && !c.silent && c.ready && cmd.playing !== c.playing) {
           void c.togglePlay(true);
         }
@@ -838,10 +846,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       onReplay={songStatus === 'ready' ? () => void replayIntro() : undefined}
       onLonger={
         songStatus === 'ready'
-          ? () => {
-              onChange(longerClip(state));
-              void replayIntro();
-            }
+          ? () => playLonger()
           : undefined
       }
     />
@@ -961,6 +966,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   {/* What the turn asks for, for the whole room to follow. It is answered on the phones. */}
                   {introInfo}
                   {gameMode === 'betting' && <BetPicker bet={state.bet ?? 0} />}
+                  {gameMode === 'powerups' && <PowerUps game={gameView(state)!} />}
                   {question && <BonusQuestion kind={question.kind} choices={question.choices} selected={null} votes={answerVotes} />}
                   {videoMode && !videosLeft ? (
                     <p className="warn">
@@ -1289,8 +1295,7 @@ export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pi
       {state.players.map((p) => (
         <li key={p.id} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''}`}>
           <span className="name">
-            {p.name}
-            {p.id === ownTeamId && <span className="badge own">{t.remote.yourTeamTag}</span>}
+            <span className="team">{p.name}</span>
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}
             {locked.includes(p.id) && (
               <span className="badge" title={t.modes.sharedLocked} aria-label={t.modes.sharedLocked}>
@@ -1302,6 +1307,7 @@ export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pi
           <span className="count">
             {scoreOf(p)}
             <span className="muted">/{state.targetCards}</span>
+            {p.id === ownTeamId && <span className="badge own">{t.remote.yourTeamTag}</span>}
             {!!p.stars && (
               <span className="stars" title={t.modes.stars(p.stars)} aria-label={t.modes.stars(p.stars)}>
                 {' '}⭐{p.stars}
@@ -1331,8 +1337,8 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
   const right = shared?.filter((r) => r.correct).map((r) => nameOf(r.playerId)) ?? [];
   const wrong = shared?.filter((r) => !r.correct).map((r) => nameOf(r.playerId)) ?? [];
   const own = resultFor(guess, ownTeamId);
-  /** Another team's turn: say whose result it is, so nobody takes it for their own. */
-  const othersTurn = !!ownTeamId && !own && !shared && !buzz;
+  /** Not this device's own result (another team's turn, or a screen for the whole room): say whose it is. */
+  const who = !own && !shared && !buzz ? nameOf(guess.playerId) : null;
   const spanOf = (id: string, slot: number) => guessedSpan(players.find((p) => p.id === id)?.timeline ?? [], slot, t.game);
   const ownSpan = own && !own.correct ? spanOf(ownTeamId!, own.slot) : null;
   // Where each (other) wrong team thought the song belonged, as a span of years on its timeline.
@@ -1371,15 +1377,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
             : !wrong.length
               ? tm.sharedAllRight
               : tm.sharedSomeRight(right.length, shared.length)
-          : othersTurn
-            ? (guess.steal ? (correct ? tm.otherStole : tm.otherStealMissed) : correct ? tm.otherRight : tm.otherWrong)(nameOf(guess.playerId))
-          : guess.steal
-            ? correct
-              ? tm.stolen
-              : tm.stealMissed
-            : correct
-              ? t.game.correct
-              : t.game.wrong}
+          : (guess.steal ? (correct ? tm.otherStole : tm.otherStealMissed) : correct ? tm.otherRight : tm.otherWrong)(nameOf(guess.playerId))}
       </p>}
       {shared && right.length > 0 && wrong.length > 0 && (
         <>
@@ -1393,11 +1391,11 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
         </p>
       ))}
       {bonus && <BonusOutcome result={bonus} />}
-      {guess.coin && <p className="mode-note">{tm.coinEarned}</p>}
+      {guess.coin && <p className="mode-note">{tm.coinEarned(who)}</p>}
       {guess.timeout && <p className="mode-note out">{tm.timeout}</p>}
       {guess.fast && <p className="mode-note">{tm.fast}</p>}
       {!!guess.bet && (
-        <p className={`mode-note ${correct ? '' : 'out'}`}>{correct ? tm.starsWon(guess.bet) : tm.starsLost(guess.bet)}</p>
+        <p className={`mode-note ${correct ? '' : 'out'}`}>{correct ? tm.starsWon(guess.bet, who) : tm.starsLost(guess.bet, who)}</p>
       )}
       {guess.bet === undefined && !guess.fast && !!guess.stars && guess.stars > 0 && <p className="mode-note">{tm.introStars(guess.stars)}</p>}
       {guess.stealNext && <p className="mode-note">{tm.stealNext(nameOf(guess.stealNext))}</p>}
@@ -1540,7 +1538,7 @@ export function Finished({
           </span>
         </div>
       )}
-      <h1>{t.game.wins(winners.map((w) => w.name))}</h1>
+      <h1>{winners.length > 1 && winners.length === state.players.length ? t.game.allWin : t.game.wins(winners.map((w) => w.name))}</h1>
       {onPlayAgain && (
         <div className="again">
           <button className="primary big" onClick={onPlayAgain}>

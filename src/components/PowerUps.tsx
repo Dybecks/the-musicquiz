@@ -7,7 +7,7 @@ const ICON: Record<Power, string> = { hint: '💡', retry: '🔁', freeze: '🧊
 
 /**
  * The power-ups the team whose turn it is can buy (mode 'powerups'), and what
- * is already in use this turn. Without `onUse` it is only shown.
+ * is already in use this turn. Without `onUse` (everyone else) only what is in use shows.
  */
 export function PowerUps({
   game,
@@ -34,11 +34,12 @@ export function PowerUps({
     if (power === 'retry') return !used.retry;
     return !used.attacked && attackTargets(game, power).length > 0;
   };
+  if (!onUse && used.hintDecade === undefined && !used.retry) return null;
   const targets: Player[] = aiming ? attackTargets(game, aiming) : [];
 
   return (
     <section className="powerups" aria-label={tm.powersTitle(coins)}>
-      <p className="bonus-label">{tm.powersTitle(coins)}</p>
+      {onUse && <p className="bonus-label">{tm.powersTitle(coins)}</p>}
       {used.hintDecade !== undefined && <p className="power-note">{tm.hintShown(used.hintDecade)}</p>}
       {used.retry && <p className="power-note">{used.missedSlot !== undefined ? tm.retryNow : tm.retryActive}</p>}
       {aiming ? (
