@@ -86,6 +86,8 @@ export interface Room {
   members: Member[];
   /** Songs phones sent before the game started; they join the deck at the start. */
   pending?: Song[];
+  /** Every song the phones have sent while this room was open, for "Play again". */
+  sent?: Song[];
   /** Members the host removed: they can't join this room again unless let back in. */
   kicked?: { id: string; name: string }[];
   /** Who moves the game on after a reveal (and plays or pauses) besides the host. Missing: 'majority'. */

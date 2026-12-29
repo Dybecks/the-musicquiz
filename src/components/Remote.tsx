@@ -427,8 +427,9 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
-        {teamPicker}
+        {/* In the same place as in the game below, so a phone playing the music keeps its player when a team is picked. */}
         {listenPanel}
+        {teamPicker}
         {addMusic}
       </main>
     );

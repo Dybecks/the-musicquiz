@@ -976,7 +976,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .option .field span { color: var(--text); font-size: 1rem; font-weight: 700; }
 .panel .option h3.start-title { margin-top: 0; }
 .start-bar { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); background: rgb(20 18 31 / 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.start-bar .hint { margin: 0; }
+.start-bar :is(.hint, .warn) { margin: 0; }
+.start-bar .warn { width: 100%; }
 .start-bar button.big { max-width: 420px; }
 
 /* The answer on the TV: how many phones are ready to go on. */

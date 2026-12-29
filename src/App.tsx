@@ -219,6 +219,7 @@ export function App() {
           }}
           onPlayAgain={() => {
             setAgain(true);
+            host.repeatSongs();
             setHosting(true);
             setGame(null);
           }}

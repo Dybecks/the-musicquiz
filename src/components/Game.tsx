@@ -775,8 +775,6 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const toggleTv = () => {
     // Opened, the hidden player shows the title, and only the player bar can close it.
     setShowPlayer(false);
-    // The button that leaves full screen is only on the TV screen.
-    if (tv && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     setTvSetting(tv ? 'off' : 'on');
   };
   /** What the host can change during the game, behind the gear in the header. */
@@ -971,9 +969,15 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   ) : (
                     <div className="tv-join">
                       {!phones && host.room && <JoinQr code={host.room.code} />}
+                      {!host.room ? (
+                        <button className="ghost" onClick={host.share}>
+                          {t.share.shareCode}
+                        </button>
+                      ) : (
                       <p className="hint">
-                        <Rich text={phones ? t.tv.answerOnPhones : codeHidden ? t.tv.joinHidden : t.tv.joinWithCode(host.room?.code ?? '')} />
+                        <Rich text={phones ? t.tv.answerOnPhones : codeHidden ? t.tv.joinHidden : t.tv.joinWithCode(host.room.code)} />
                       </p>
+                      )}
                     </div>
                   )}
                   {(!videoMode || videosLeft) && trouble}

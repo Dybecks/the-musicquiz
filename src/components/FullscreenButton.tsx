@@ -8,7 +8,11 @@ export function FullscreenButton() {
   useEffect(() => {
     const follow = () => setOn(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', follow);
-    return () => document.removeEventListener('fullscreenchange', follow);
+    return () => {
+      document.removeEventListener('fullscreenchange', follow);
+      // Without this button there may be no way out: a touch screen has no Esc key.
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    };
   }, []);
   if (!document.fullscreenEnabled) return null;
   const toggle = () => void (on ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});

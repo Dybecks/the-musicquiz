@@ -1154,8 +1154,9 @@ export function Setup(props: Props) {
         </div>
       </section>
 
-      {errorLine}
       <div className="start-bar">
+        {/* In the bar, as the button is in reach far from the end of the page. */}
+        {errorLine}
         <p className="hint">{ts.ready(t.modes[gameMode], names.length, props.phones)}</p>
         <button className="primary big" onClick={start}>
           {ts.startGame}
