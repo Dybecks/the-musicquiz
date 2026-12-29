@@ -128,9 +128,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
 /* Scoreboard */
 .scoreboard { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 14px; overflow-x: auto; }
-.scoreboard li { flex: 1 0 auto; min-width: 90px; background: var(--panel); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; border: 2px solid transparent; }
+.scoreboard li { flex: 1 1 110px; min-width: 90px; background: var(--panel); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; border: 2px solid transparent; }
 .scoreboard li.active { border-color: var(--accent); }
-.scoreboard .name { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.scoreboard .name { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scoreboard .count { font-size: 1.3rem; font-weight: 800; }
 
 /* Mystery song */
@@ -977,13 +977,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
   .remote.game .remote-head { margin-bottom: 8px; }
   /* Every team in view, three to a row. */
-  .remote.game .scoreboard { margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .remote.game .scoreboard:not(:has(li:nth-child(3))), .remote.game .scoreboard:has(li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .remote.game .scoreboard li { min-width: 0; padding: 5px 8px; }
-  .remote.game .scoreboard .name { display: flex; align-items: center; max-width: none; }
-  .remote.game .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .remote.game .scoreboard .badge { flex: none; }
-  .remote.game .scoreboard .count { font-size: 1.15rem; line-height: 1.25; }
+  .game:not(.tv) > .scoreboard { margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .game:not(.tv) > .scoreboard:not(:has(li:nth-child(3))), .game:not(.tv) > .scoreboard:has(li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game:not(.tv) > .scoreboard li { min-width: 0; padding: 5px 8px; }
+  .game:not(.tv) > .scoreboard .name { display: flex; align-items: center; max-width: none; }
+  .game:not(.tv) > .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .game:not(.tv) > .scoreboard .badge { flex: none; }
+  .game:not(.tv) > .scoreboard .count { font-size: 1.15rem; line-height: 1.25; }
   .hear-toggle { flex-wrap: wrap; }
   .hear-toggle > .muted { flex-basis: 100%; text-align: center; }
   .remote.game .panel { padding: 14px; margin-bottom: 10px; }
@@ -1017,3 +1017,12 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .pick-first > .hear-toggle, .pick-first > .panel { order: 1; }
 .pick-first > .hear-toggle { margin-top: 14px; }
 .share-more { scroll-margin-top: 64px; }
+
+/* Text links are low: on a touch screen the area around them counts too. */
+@media (pointer: coarse) {
+  button.link { position: relative; }
+  button.link::after { content: ''; position: absolute; inset: -9px -6px; }
+  .share-more > summary, .own-app > summary { padding-block: 12px; }
+}
+/* Narrow phones in a game: the code, the language and the settings need the room more than half a name does. */
+@media (max-width: 430px) { .brand:has(.settings-place > *) .brand-name { display: none; } }
