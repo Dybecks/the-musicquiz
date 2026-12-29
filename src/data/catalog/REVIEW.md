@@ -2120,7 +2120,7 @@ The catalogue year was kept. Spotify is often wrong (it dates songs by album), b
 - Sun Is Shining – Bob Marley & The Wailers (catalogue): the catalogue says 1971; the recording used is from 1978 (found via ListenBrainz).
 - Butterfly – Danyel Gérard (catalogue): the catalogue says 1970; the recording used is from 1975 (found via ListenBrainz).
 - Candida – Dawn (catalogue): the catalogue says 1970; the recording used is from 2013 (found via ListenBrainz).
-- Chirpy Chirpy Cheep Cheep – Middle of the Road (catalogue): the catalogue says 1971; the recording used is from 1989 (found via ListenBrainz).
+- Chirpy Chirpy Cheep Cheep – Middle of the Road (catalogue): the catalogue says 1970; the recording used is from 1989 (found via ListenBrainz).
 - Mamy Blue – Pop-Tops (catalogue): the catalogue says 1971; the recording used is from 2015 (found via ListenBrainz).
 - Use Me – Bill Withers (catalogue): the catalogue says 1972; the recording used is from 1994 (found via ListenBrainz).
 - Beautiful Sunday – Daniel Boone (catalogue): the catalogue says 1972; the recording used is from 2013 (found via ListenBrainz).
