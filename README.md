@@ -287,7 +287,7 @@ shuffled together, and a song that appears in two decks is only used once.
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
 | Eurovision winners | 72 | Lys Assia (1956) to Dara (2026); only 2001's "Everybody" is missing, since Spotify doesn't have the original |
 | Party anthems | 125 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
-| Summer hits | 53 | Sunny songs, from Pérez Prado (1949) to Shaboozey (2024) |
+| Summer hits | 53 | Sunny songs, from Pérez Prado (1950) to Shaboozey (2024) |
 | Love songs | 53 | Ballads and love songs, Ella & Louis (1950) to Lady Gaga & Bruno Mars (2024) |
 | Movie songs | 144 | The Wizard of Oz (1939) to KPop Demon Hunters (2025) |
 | Musicals | 107 | Porgy and Bess (1935) to Beetlejuice (2019) |
