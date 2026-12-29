@@ -112,6 +112,18 @@ answer the whole time (a record cover with the names on it), `opening` in the fi
 play from their beginning), and `clear` doesn't show it, whatever `youtubeShowsTitle` says. The daily job can't see the
 pictures, so a new ordinary music video that opens with its title shows until its id is added to `opening`.
 
+### Checking how videos start
+
+This needs a computer with a browser, since YouTube doesn't let the cloud see the videos.
+
+1. `npm ci`, then `npm run dev`, and open `/scripts/check-videos.html` at the address it prints. It lists every
+   ordinary music video that nobody has looked at, the daily job's included.
+2. Nine videos play their first 5 seconds without sound. Press **Shows the answer** under those where the picture shows
+   the song's name, the artist, the year, or the film or game it is from. YouTube's own title bar at the top doesn't count: the
+   game covers it. Press **Didn't play** if a video never started. Then **Next 9**, which saves the page in this browser.
+3. Stop whenever you like: the page opens where you were. **Download videoAnswers.json** gives the file with everything
+   so far. Put it in `src/data/catalog/`, run `npm test`, and commit it.
+
 Without a key, only the Wikidata step runs, and its videos are checked with YouTube's public oEmbed
 endpoint instead (free): whether the video exists and may be shown on other sites, and its title and
 channel, but not its length, age limit or countries. The TV screen skips a video that won't play.
