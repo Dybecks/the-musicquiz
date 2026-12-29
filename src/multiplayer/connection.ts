@@ -1,6 +1,7 @@
 import type { DataConnection, Peer, PeerOptions } from 'peerjs';
 import { cleanAudio, peerIdFor, type Audio, type ClientMessage, type HostMessage, type RoomView } from './protocol';
 import { msg } from '../i18n';
+import { inParts, joinParts } from './parts';
 import { relayHost, relayPhone, type PhoneRelay } from './relay';
 
 /** What the game needs of a connection: a PeerJS DataConnection or a RelayLink. */
@@ -11,7 +12,27 @@ interface Link {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   on(event: 'open' | 'data' | 'close' | 'error', fn: (...args: any[]) => void): unknown;
 }
-const asLink = (c: DataConnection) => c as unknown as Link;
+/** PeerJS's connection, with messages too big for it sent in parts (parts.ts). */
+function asLink(c: DataConnection): Link {
+  const whole = joinParts();
+  return {
+    get open() {
+      return c.open;
+    },
+    send(data) {
+      for (const part of inParts(data)) void c.send(part);
+    },
+    close: () => c.close(),
+    on(event, fn) {
+      const conn = c as unknown as Link;
+      if (event !== 'data') return conn.on(event, fn);
+      return conn.on('data', (data) => {
+        const message = whole(data);
+        if (message !== undefined) fn(message);
+      });
+    },
+  };
+}
 
 /**
  * The connections between the host device and the phones. They are direct
@@ -62,6 +83,9 @@ function peerOptions(): PeerOptions {
   };
 }
 
+/** Fetches PeerJS ahead, while someone types their name to join. */
+export const warmUp = () => void import('peerjs').catch(() => {});
+
 /** PeerJS is only loaded when a room is opened or joined. */
 export async function makePeer(id?: string): Promise<Peer> {
   const { Peer } = await import('peerjs');
@@ -75,6 +99,12 @@ const RETRY_MS = 3000;
  * The same goes for reaching the PeerJS server.
  */
 export const OPEN_TIMEOUT_MS = 12000;
+/**
+ * A phone that is joining and has no direct link after this long tries the relay
+ * too, without giving up on the direct one. A direct link that works is there
+ * well before this, and is better: it is faster.
+ */
+export const RELAY_AFTER_MS = 3000;
 /** Tries that never got through, before a phone that hasn't joined yet says why it is waiting. */
 const STUCK_TRIES = 2;
 /**
@@ -153,7 +183,11 @@ export function openHost(code: string, handlers: HostHandlers): HostLink {
       );
     };
     conn.on('close', gone);
-    conn.on('error', gone);
+    conn.on('error', () => {
+      gone();
+      // Not left half open: the phone would think it is in the game, and never hear from it again.
+      conn.close();
+    });
   };
   // The way in for phones whose direct link can't get through.
   const relay = relayHost(code, accept);
@@ -258,7 +292,8 @@ export interface ClientHandlers {
 }
 
 export interface ClientLink {
-  send: (msg: ClientMessage) => void;
+  /** False when there is no connection right now: the message is lost. */
+  send: (msg: ClientMessage) => boolean;
   close: () => void;
 }
 
@@ -285,6 +320,8 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
   let graceTimer: ReturnType<typeof setTimeout> | undefined;
   /** Gives up on a connection or a PeerJS server that doesn't open in time. */
   let openTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Starts the relay while the direct link is still being tried. */
+  let relayTimer: ReturnType<typeof setTimeout> | undefined;
   /** Tries that timed out or failed before the phone ever joined. */
   let failed = 0;
   /** The PeerJS server answered at least once (shown when the phone is stuck). */
@@ -293,6 +330,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
   const connected = () => {
     clearTimeout(graceTimer);
     clearTimeout(openTimer);
+    clearTimeout(relayTimer);
     graceTimer = undefined;
     attempts = 0;
     failed = 0;
@@ -325,6 +363,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
       else if (msg?.type === 'closed') {
         closed = true;
         clearTimeout(graceTimer);
+        clearTimeout(relayTimer);
         handlers.onStatus({ kind: 'closed', reason: msg.reason });
         peer?.destroy();
         relay?.close();
@@ -371,6 +410,13 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     });
   };
 
+  /** Joining takes long: don't wait for the direct link to give up before trying the relay. */
+  const relaySoon = () => {
+    if (joined) return;
+    clearTimeout(relayTimer);
+    relayTimer = setTimeout(startRelay, RELAY_AFTER_MS);
+  };
+
   const retry = () => {
     if (closed || relayed) return;
     clearTimeout(timer);
@@ -403,6 +449,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     old?.close();
     const c = asLink(peer.connect(peerIdFor(code), { reliable: true, serialization: 'json' }));
     conn = c;
+    relaySoon();
     clearTimeout(openTimer);
     openTimer = setTimeout(() => {
       if (closed || conn !== c || c.open) return;
@@ -435,6 +482,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     }
     if (closed || relayed) return p.destroy();
     peer = p;
+    relaySoon();
     // Couldn't reach the PeerJS server: start over with a new peer.
     clearTimeout(openTimer);
     openTimer = setTimeout(() => {
@@ -454,10 +502,14 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
       if (closed || peer !== p) return;
       if (err.type === 'peer-unavailable' && !joined) {
         closed = true;
+        clearTimeout(relayTimer);
+        relay?.close();
         handlers.onStatus({ kind: 'not-found' });
         p.destroy();
       } else if (err.type === 'browser-incompatible') {
         closed = true;
+        clearTimeout(relayTimer);
+        relay?.close();
         handlers.onStatus({ kind: 'error', message: msg().errors.noWebRtcJoin });
       } else if (p.destroyed) {
         // This peer is gone for good: start over with a new one.
@@ -477,7 +529,9 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
 
   return {
     send(msg) {
-      if (conn?.open) conn.send(msg);
+      if (!conn?.open) return false;
+      conn.send(msg);
+      return true;
     },
     close() {
       closed = true;
@@ -485,6 +539,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
       clearTimeout(serverTimer);
       clearTimeout(graceTimer);
       clearTimeout(openTimer);
+      clearTimeout(relayTimer);
       conn?.close();
       relay?.close();
       peer?.destroy();

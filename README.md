@@ -246,8 +246,8 @@ the same Wi-Fi works best. To use your own PeerJS server, set `VITE_PEER_HOST`
 (and optionally `VITE_PEER_PORT`, `VITE_PEER_PATH`, `VITE_PEER_SECURE=false`).
 
 When a direct link can't be made (some Wi-Fi routers, carriers and company networks won't
-let one through), a phone that hasn't got through after one try (about 12 seconds) falls
-back to a relay: the messages then go over a WebSocket through a free public MQTT broker.
+let one through), a phone that hasn't got through after 3 seconds also tries
+a relay: the messages then go over a WebSocket through a free public MQTT broker.
 There are three (`broker.hivemq.com`, `broker.emqx.io` and `test.mosquitto.org`), because
 any one of them can be down, or its port blocked on a network: the host listens on all of
 them from the moment it shares the game, and a phone knocks on all of them and stays with

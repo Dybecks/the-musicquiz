@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTopOfPage } from './useTopOfPage';
 import { LanguagePicker } from '../i18n/LanguagePicker';
 import { useWakeLock } from './useWakeLock';
-import { joinRoom, type ClientLink, type ClientStatus } from '../multiplayer/connection';
+import { joinRoom, warmUp, type ClientLink, type ClientStatus } from '../multiplayer/connection';
 import {
   cleanTeamName,
   HOST_ID,
@@ -22,6 +22,7 @@ import {
   type Member,
   type RoomView,
 } from '../multiplayer/protocol';
+import { agrees, answerAhead, voteTurn, withAhead, type Ahead } from '../multiplayer/ahead';
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { ListenHere } from './ListenHere';
@@ -51,6 +52,9 @@ function savedListen(): boolean | null {
 function saveListen(on: boolean) {
   localStorage.setItem(LISTEN_KEY, on ? '1' : '0');
 }
+
+/** A tap the host hasn't confirmed in this long is taken back on this phone. */
+const AHEAD_MS = 3000;
 
 interface Session {
   code: string;
@@ -141,6 +145,7 @@ function JoinForm({
   const [code, setCode] = useState(initialCode ?? '');
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
   const [listen, setListen] = useState<boolean>(() => savedListen() ?? false);
+  useEffect(warmUp, []);
   const ok = isValidCode(code) && name.trim().length > 0;
   return (
     <main className="setup flow remote">
@@ -242,7 +247,9 @@ function Joined({
   const tt = useT();
   const t = tt.remote;
   const [status, setStatus] = useState<ClientStatus>({ kind: 'connecting' });
-  const [view, setView] = useState<RoomView | null>(null);
+  const [hostView, setView] = useState<RoomView | null>(null);
+  /** This phone's latest tap, shown right away while it is on its way to the host and back. */
+  const [ahead, setAhead] = useState<Ahead | null>(null);
   /** When the last view arrived here, to count down the speed round's clock on this device. */
   const [viewAt, setViewAt] = useState(0);
   const [added, setAdded] = useState<SongsAdded | null>(null);
@@ -276,9 +283,25 @@ function Joined({
   // Playing: the screen stays on. Waiting for the start too, so the phone is ready when it comes.
   useWakeLock(status.kind !== 'closed');
   // The lobby, the game and the result each start at their top.
-  useTopOfPage(!view?.game ? 'lobby' : view.game.phase === 'finished' ? 'finished' : 'game');
+  useTopOfPage(!hostView?.game ? 'lobby' : hostView.game.phase === 'finished' ? 'finished' : 'game');
 
-  const send = (msg: ClientMessage) => link.current?.send(msg);
+  const hostMine = hostView?.members.find((m) => m.id === me);
+  const turnNow = hostView?.game ? voteTurn(hostView.game) : null;
+  // The host has it, or the turn is over: from here on it is the host's word that counts.
+  const aheadDone = !!ahead && (ahead.turn !== turnNow || !hostMine || agrees(hostMine, ahead));
+  useEffect(() => {
+    if (!ahead) return;
+    if (aheadDone) return setAhead(null);
+    // The host said no, or never got it.
+    const timer = setTimeout(() => setAhead(null), AHEAD_MS);
+    return () => clearTimeout(timer);
+  }, [ahead, aheadDone]);
+  const view = useMemo(() => (hostView && ahead && !aheadDone ? withAhead(hostView, me, ahead) : hostView), [hostView, ahead, aheadDone, me]);
+
+  const send = (msg: ClientMessage) => {
+    if (!link.current?.send(msg) || turnNow === null) return;
+    setAhead((cur) => answerAhead(cur, msg, turnNow));
+  };
   const leave = () => {
     send({ type: 'team', teamId: null });
     onLeave();

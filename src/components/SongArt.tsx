@@ -8,7 +8,7 @@ export function useArtwork(song: Song): Artwork | null {
   const [art, setArt] = useState<{ id: string; art: Artwork | null } | null>(null);
   useEffect(() => {
     let live = true;
-    loadArtwork(song).then((a) => live && setArt({ id: song.id, art: a }));
+    loadArtwork(song).then((a) => live && setArt((cur) => (cur?.id === song.id && cur.art === a ? cur : { id: song.id, art: a })));
     return () => {
       live = false;
     };
