@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTopOfPage } from './useTopOfPage';
+import { LanguagePicker } from '../i18n/LanguagePicker';
+import { useWakeLock } from './useWakeLock';
 import { joinRoom, type ClientLink, type ClientStatus } from '../multiplayer/connection';
 import {
   cleanTeamName,
@@ -137,8 +140,8 @@ function JoinForm({
   const t = useT().remote;
   const [code, setCode] = useState(initialCode ?? '');
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
-  const [listen, setListen] = useState<boolean | null>(savedListen);
-  const ok = isValidCode(code) && name.trim().length > 0 && listen !== null;
+  const [listen, setListen] = useState<boolean>(() => savedListen() ?? false);
+  const ok = isValidCode(code) && name.trim().length > 0;
   return (
     <main className="setup flow remote">
       <p>
@@ -172,7 +175,7 @@ function JoinForm({
         </label>
         <label className="field">
           <span>{t.yourName}</span>
-          <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="nickname" placeholder={t.namePlaceholder} />
+          <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="nickname" autoFocus={!!initialCode && !name} placeholder={t.namePlaceholder} />
         </label>
         <fieldset className="field hear">
           <legend>{t.hearWhere}</legend>
@@ -268,6 +271,11 @@ function Joined({
     return () => l.close();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.code, session.name, me]);
+
+  // Playing: the screen stays on. Waiting for the start too, so the phone is ready when it comes.
+  useWakeLock(status.kind !== 'closed');
+  // The lobby, the game and the result each start at their top.
+  useTopOfPage(!view?.game ? 'lobby' : view.game.phase === 'finished' ? 'finished' : 'game');
 
   const send = (msg: ClientMessage) => link.current?.send(msg);
   const leave = () => {
@@ -367,7 +375,8 @@ function Joined({
 
   const teamPicker = (
     <>
-      <h2 className="screen-title">{myTeam ? t.switchTeam : t.whichTeam}</h2>
+      {/* Without a team, the lobby's own heading asks already. */}
+      {(myTeam || game) && <h2 className="screen-title">{myTeam ? t.switchTeam : t.whichTeam}</h2>}
       <div className="choices">
         {view.teams.map((t) => {
           const members = view.members.filter((m) => m.teamId === t.id);
@@ -393,7 +402,7 @@ function Joined({
         {header}
         {noteLine}
         <section className="panel lobby">
-          <h1>{t.waitingStart}</h1>
+          <h1>{myTeam ? t.waitingStart : t.whichTeam}</h1>
           <p className="hint">
             {myTeam ? (
               <>
@@ -406,8 +415,8 @@ function Joined({
           {myTeam && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
           {view.pendingSongs > 0 && <p className="hint">{t.pendingSongs(view.pendingSongs)}</p>}
         </section>
-        {listenPanel}
         {teamPicker}
+        {listenPanel}
         {addMusic}
       </main>
     );
@@ -418,6 +427,7 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
+        {/* In the same place as in the game below, so a phone playing the music keeps its player when a team is picked. */}
         {listenPanel}
         {teamPicker}
         {addMusic}
@@ -429,7 +439,7 @@ function Joined({
     return (
       <main className="remote game">
         {header}
-        <Finished state={game} />
+        <Finished state={game} ownTeamId={myTeam.id} />
         <p className="hint center">{t.stayHere}</p>
       </main>
     );
@@ -438,6 +448,8 @@ function Joined({
   // With the same song for every team, each phone shows its own team.
   const active = (game.mode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
   const teamMembers = view.members.filter((m) => m.teamId === active.id && m.connected);
+  /** Nobody else on the team to agree with: the guess is theirs alone. */
+  const solo = teamMembers.length === 1 && teamMembers[0].id === me;
   /** Mode 'buzz': no turns; anyone buzzes in, and the others judge. */
   const buzz = game.mode === 'buzz';
   /** Mode 'shared': no turns either; every team places the song at the same time. */
@@ -462,13 +474,13 @@ function Joined({
     <main className="remote game">
       {header}
       {noteLine}
-      {listenPanel}
-      <Scoreboard state={game} />
+      {(listenHere || !asked) && listenPanel}
+      <Scoreboard state={game} ownTeamId={myTeam.id} />
       <div className="board">
         <div className="board-main">
           <section className="panel turn">
             {buzz || (shared && !turnTeam) ? (
-              <h1>{buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
+              <h1>{game.phase === 'revealed' ? tt.game.answerHeading : buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : (
               <h1>
                 {(turnTeam ?? active).name}
@@ -496,13 +508,13 @@ function Joined({
                 {buzz ? (
                   <BuzzPhone view={view} me={me} myTeamId={myTeam.id} send={send} />
                 ) : myTurn ? (
-                  <p>{t.voteHint}</p>
+                  <p>{solo ? t.soloHint : t.voteHint}</p>
                 ) : shared ? (
                   <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : game.passed?.includes(myTeam.id) ? tt.modes.sharedPassedYou : tt.modes.sharedWaitOthers}</p>
                 ) : (
                   <p className="hint">{t.otherVoting(active.name)}</p>
                 )}
-                {shared && <p className="steal-banner">{tt.modes.sharedBanner(game.picked?.length ?? 0, game.players.length)}</p>}
+                {shared && <p className="steal-banner">{tt.modes.sharedCount(game.picked?.length ?? 0, game.players.length)}</p>}
                 {game.stealing && <p className="steal-banner">{tt.modes.stealBanner}</p>}
                 {game.mode === 'betting' && game.bet !== undefined && (
                   <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
@@ -521,7 +533,8 @@ function Joined({
                     votes={votesByAnswer(teamMembers)}
                   />
                 )}
-                {!buzz && (!shared || myTurn || game.picked?.includes(myTeam.id)) && (
+                {/* Alone on the team: the lock at the spot already says it. */}
+                {!buzz && !solo && (!shared || myTurn || game.picked?.includes(myTeam.id)) && (
                   <ul className="voters">
                     {teamMembers.map((m) => (
                       <li key={m.id} className={m.locked ? 'locked' : m.vote !== null ? 'voted' : ''}>
@@ -548,7 +561,7 @@ function Joined({
         ) : (
           <section className="panel board-timeline">
             <h2>
-              {tt.game.timeline(active.name)}{' '}
+              {active.id === myTeam.id ? tt.game.yourTimeline : tt.game.timeline(active.name)}{' '}
               <span className="muted">
                 ({scoreOf(active)}/{game.targetCards})
               </span>
@@ -564,7 +577,7 @@ function Joined({
                   ? {
                       locked: mine.locked,
                       disabled: !mine.locked && !readyToLock(mine, !!question),
-                      label: mine.locked ? tt.game.lockedTapToChange : readyToLock(mine, !!question) ? tt.game.lockMyVote : tt.modes.answerToo,
+                      label: mine.locked ? tt.game.lockedTapToChange : readyToLock(mine, !!question) ? solo ? tt.game.lockGuess : tt.game.lockMyVote : tt.modes.answerToo,
                       onPress: () => send({ type: 'lock', locked: !mine.locked }),
                     }
                   : undefined
@@ -582,7 +595,12 @@ function Joined({
         </button>
       </p>
       <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />
+      {asked && !listenHere && listenPanel}
       {addMusic}
+      {/* On phones the header makes room for the game (styles.css). */}
+      <div className="remote-lang">
+        <LanguagePicker />
+      </div>
     </main>
   );
 }

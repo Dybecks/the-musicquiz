@@ -98,6 +98,8 @@ export interface HostRoom {
   setLive: (live: Live) => void;
   /** Takes the songs phones sent before the start, to put in the new game's deck. */
   takePending: () => Song[];
+  /** Another game with the same players: the songs their phones sent join that one too. */
+  repeatSongs: () => void;
   /** Removes a member (not the host); they can't join again until let back in. */
   kick: (memberId: string) => void;
   letBackIn: (memberId: string) => void;
@@ -161,7 +163,7 @@ export function useHostRoom(
         added = mergeSongs(pending, songs).length - pending.length;
         setRoom((r) => (r ? { ...r, pending: mergeSongs(r.pending ?? [], songs) } : r));
       }
-      setRoom((r) => (r ? countSongs(r, memberId, added) : r));
+      setRoom((r) => (r ? { ...countSongs(r, memberId, added), sent: mergeSongs(r.sent ?? [], songs) } : r));
       link.current?.sendTo(memberId, { type: 'songs-added', added, ...(skipped ? { skipped } : {}) });
     },
     [setGame],
@@ -384,6 +386,8 @@ export function useHostRoom(
     return songs;
   }, [room]);
 
+  const repeatSongs = useCallback(() => setRoom((r) => (r?.sent?.length ? { ...r, pending: r.sent } : r)), []);
+
   const kick = useCallback((memberId: string) => {
     if (memberId === HOST_ID) return;
     link.current?.dismiss(memberId, KICKED_REASON);
@@ -411,5 +415,5 @@ export function useHostRoom(
     };
   }, []);
 
-  return { room, status, decision, teams, share, stop, act, setLive, takePending, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
+  return { room, status, decision, teams, share, stop, act, setLive, takePending, repeatSongs, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
 }

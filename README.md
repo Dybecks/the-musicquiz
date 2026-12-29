@@ -119,10 +119,11 @@ and the groups in `MODE_GROUPS`.
 The host's device plays the music, and everyone else can follow along on their own phone or computer.
 Playing over a video call? Each phone can play the music too (see step 2).
 
-1. A four-letter code shows on the **Players & play** screen and during the game, and
-   **Share link** sends a `?join=CODE` link. (After **Stop sharing**, **Share a game code**
+1. A QR code and a four-letter code show on the **Players & play** screen. Point a phone's camera at the
+   QR code to join; the 📺 TV screen shows it too, until the first phone is there. **Share link** sends the same `?join=CODE` link.
+   The screens of the host and the phones stay on for as long as they are in the game, where the browser allows it. (After **Stop sharing**, **Share a game code**
    brings a new one.) The room stays open from game to game
-   (**Play again**) until **Stop sharing** or **End game**, which sends every phone
+   (**Play again** goes straight to the players step, with the same music, teams and code) until **Stop sharing** or **End game**, which sends every phone
    out of the game right away.
 2. On a phone, open the game, tap **Join a game**, type the code and a name,
    or just open the link. Everyone gets a random emoji as a profile picture (tap it for
@@ -131,7 +132,7 @@ Playing over a video call? Each phone can play the music too (see step 2).
    (for example on a video call). On this device the phone plays the same song in a hidden
    Spotify or YouTube player and follows the host's player: play, pause, and where in the
    song it is (the host sends its position on every change and every 10 seconds; a phone
-   more than 2 seconds off jumps there). It can be switched any time on the phone with the **Music: Host’s device / This device** buttons at the top of its screen, and the
+   more than 2 seconds off jumps there). It can be switched any time on the phone with the **Music: Host’s device / This device** buttons (under the timeline during the game), and the
    host's share panel marks those phones with 🎧. A browser that isn't logged in to Spotify
    only plays a 30-second clip from the Spotify embed, which can't follow the host's spot;
    the phone says so. Some phones won't start sound by themselves: then a **Start the sound
@@ -170,6 +171,9 @@ a few seconds is still counted as in the game, with its vote and lock kept, and 
 shows anything about it unless it stays away for more than eight seconds.
 
 ### The TV screen
+
+Everything fits without scrolling, the final result too. **⛶ Full screen** at the bottom hides the browser around the game,
+the gear has the QR code for anyone who joins late, and the answer shows how many phones are ready for the next song.
 
 For a host who leads the game without playing: tap **📺 TV screen** at the bottom of the game and
 connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then shows only the game: the
@@ -312,8 +316,10 @@ Setup asks one thing per screen, in three steps:
    - **Make your own:** **By genre**, **From my playlists** (needs the login), **Paste song links**, or
      **Use my last list** to play the list built last time again. With YouTube: **By genre**,
      **From a YouTube playlist** (paste its link and check the years; needs an API key) or the last list.
-3. **Players & play:** the game mode, players or teams, cards needed to win, the code for phones, and
-   **Start game**.
+3. **Players & play:** players or teams, the code for phones, the game mode, and then the rules, the sound and
+   whether this screen opens as the 📺 TV screen. **Start game** stays in reach at the bottom.
+
+A host who has played before can tap **Same music as last time** on the first step and go straight to the third.
 
 **By genre:** pick 1 to 4 genres and a year span. The list is every song in the catalogue with one of
 the genres (about 5,000 songs have one), from those years. It makes no Spotify requests and works

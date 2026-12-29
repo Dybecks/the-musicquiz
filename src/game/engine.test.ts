@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -785,5 +785,19 @@ describe('resultFor', () => {
     expect(resultFor(buzz('p1', true), 'p2')).toBeNull();
     // Nobody buzzed: the guess still names the team in turn, but it is nobody's result.
     expect(resultFor(buzz(null, false), 'p1')).toBeNull();
+  });
+});
+
+describe('standings', () => {
+  const card = (id: string) => ({ id, title: id, artist: 'A', year: 2000 });
+  const team = (id: string, cards: number, stars?: number) => ({ id, timeline: Array.from({ length: cards }, (_, i) => card(`${id}${i}`)), stars });
+  const places = (list: ReturnType<typeof standings>) => list.map((s) => `${s.place}${s.player.id}`);
+
+  it('puts the winners first and the rest by score, sharing places', () => {
+    expect(places(standings([team('a', 4), team('b', 10), team('c', 6), team('d', 3, 3), team('e', 10)], ['b', 'e']))).toEqual(['1b', '1e', '3c', '3d', '5a']);
+  });
+
+  it('puts the last team left first, also with fewer cards', () => {
+    expect(places(standings([team('a', 6), team('b', 2)], ['b']))).toEqual(['1b', '2a']);
   });
 });

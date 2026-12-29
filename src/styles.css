@@ -297,7 +297,27 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .missed-songs .missed-list { margin-top: 10px; text-align: left; }
 
 .finished { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 18px; }
-.finished h1, .finished > button { grid-column: 1 / -1; }
+.finished h1, .finished > :is(.again, .own-result) { grid-column: 1 / -1; }
+.again { max-width: 460px; width: 100%; margin: 0 auto 18px; text-align: center; }
+.again .hint { margin: 8px 0 0; }
+.own-result.placed { background: var(--panel-2); color: var(--text); }
+.finished .own-result { margin-bottom: 18px; }
+.final-timeline.first h2 { color: var(--accent-2); }
+/* On the TV: every team side by side, with cards low enough for the longest timeline to fit without scrolling. */
+@media (min-width: 900px) {
+  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 16rem) / var(--cards), 58px); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); padding-bottom: 8px; }
+  .tv .finished h1 { font-size: 2rem; margin-bottom: 10px; }
+  .tv .finished .again { margin-bottom: 12px; }
+  .tv .final-timeline { container-type: inline-size; margin: 0; }
+  .tv .final-timeline h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
+  .tv .final-timeline .timeline { gap: 0; }
+  .tv .final-timeline .song-card { --card: calc(var(--row) - 4px); grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; height: var(--card); margin-bottom: 4px; padding: 0 10px; border-radius: 8px; overflow: hidden; line-height: 1.15; }
+  .tv .final-timeline .song-card .card-art { display: none; }
+  .tv .final-timeline .song-card .year { font-size: min(calc(var(--card) * 0.6), 1.5rem, 15cqw); }
+  .tv .final-timeline .song-card :is(.title, .artist) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: min(calc(var(--card) * 0.38), 1.05rem); }
+  .tv .final-timeline .song-card .title { align-self: end; }
+  .tv .final-timeline .song-card .artist { align-self: start; font-size: min(calc(var(--card) * 0.33), 0.9rem); }
+}
 
 /* Small phones */
 @media (max-width: 360px) {
@@ -378,7 +398,7 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .choice:hover:not(:disabled) { border-color: #4a4466; }
 .choice.selected:hover { border-color: var(--accent); }
 .tag { justify-self: start; margin-top: 4px; font-size: 0.78rem; border-radius: 999px; padding: 2px 8px; }
-.tag.ok { color: var(--good); background: #173328; }
+.tag.ok, .mode .tag.ok { color: var(--good); background: #173328; }
 .tag.warn { color: var(--accent-2); background: #3a2f17; }
 
 /* Checking the years of a YouTube playlist */
@@ -415,6 +435,11 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .share-more[open] > summary { margin-bottom: 8px; }
 .share-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .share-head .hint { margin: 0; }
+/* White all the way out to its edge, or phone cameras can't read it. */
+.join-qr { display: block; flex: none; width: clamp(130px, 22vw, 190px); height: auto; border-radius: 12px; }
+.tv-join { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.tv-join .join-qr { width: clamp(110px, 17vh, 200px); }
+.tv-join .join-qr + .hint { margin: 0; max-width: 24ch; text-align: left; font-size: 1.05rem; color: var(--text); }
 .room-code { display: block; background: none; padding: 0; min-height: 0; border-radius: 8px; font-size: 2.4rem; font-weight: 900; letter-spacing: 0.18em; color: var(--accent-2); margin: 0 0 6px; font-variant-numeric: tabular-nums; text-align: left; }
 .room-code.concealed .room-code-value { color: var(--muted); }
 .room-code.small { display: inline-flex; align-items: baseline; gap: 6px; margin: 0; padding: 4px 10px; min-height: 32px; border-radius: 999px; background: var(--panel); font-size: 0.9rem; letter-spacing: 0.12em; }
@@ -586,7 +611,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
   html:has(.game.tv) { font-size: clamp(16px, 0.55vw + 8px, 22px); }
   /* The more teams, the more of the width their timelines get. */
-  .game.tv { --vh: 100vh; }
+  /* What goes under the video and the timelines: the footer and the edge of the page. The whole TV screen fits without scrolling. */
+  .game.tv { --vh: 100vh; --tv-foot: calc(1.5rem + 20px); }
+  .app:has(.game.tv) { padding-bottom: 8px; }
+  .game.tv > .game-footer { min-height: 1.5rem; margin-top: 8px; }
   @supports (height: 100dvh) { .game.tv { --vh: 100dvh; } }
   .game.tv { --boards: 9fr; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, var(--boards)); column-gap: 18px; align-items: start;
     grid-template-areas: "score score" "stage boards" "turn boards" ". boards" "rest rest"; grid-template-rows: auto auto auto 1fr auto; }
@@ -597,7 +625,23 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv > .tv-stage:not(.hidden) { display: contents; }
   .game.tv .tv-screen { grid-area: stage; }
   .game.tv > .board { display: contents; }
-  .game.tv .board-main { grid-area: turn; position: static; display: block; margin: 14px 0; }
+  .game.tv .board-main { grid-area: turn; position: static; display: block; margin: 12px 0 0; }
+  /* On a low window the video gives up some width, so the turn under it still fits on the screen. */
+  .game.tv.tv-side:not(.tv-answer) .tv-screen { width: 100%; justify-self: center;
+    max-width: max(240px, (var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 7.5rem - var(--qr-room, 0px) - var(--ask-room, 0px) - var(--note-room, 0px)) * 16 / 9); }
+  .game.tv:has(.turn .join-qr) { --qr-room: 6rem; }
+  .game.tv:has(.turn .turn-extra) { --ask-room: 5.5rem; }
+  .game.tv:has(.turn .bonus-question) { --ask-room: 7.5rem; }
+  .game.tv:has(.turn .steal-banner) { --note-room: 5.5rem; }
+  .game.tv .mystery > :is(.bonus-question, .turn-extra) { width: 100%; }
+  .game.tv .bonus-question .bonus-label { display: none; }
+  .game.tv .bonus-choice { padding: 6px 12px; min-height: 0; }
+  .game.tv .tv-screen { container-type: size; }
+  .game.tv .tv-cover .vinyl { width: min(clamp(120px, 18vw, 260px), 60cqh); }
+  .game.tv .turn { padding: 14px 18px; }
+  .game.tv .mystery { gap: 8px; }
+  .game.tv .mystery > * { margin: 0; }
+  .game.tv.tv-side:not(.tv-answer) .turn h1 { font-size: 1.3rem; }
   /* One line per team, so the timelines below get the height. */
   .game.tv > .scoreboard { margin-bottom: 10px; }
   .game.tv > .scoreboard li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 12px; flex: 1 1 0; min-width: 0; }
@@ -606,7 +650,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
   /* Every team's timeline in view at once: --row is the height of one card with its gap (TvBoards.tsx). */
   .tv-boards-place { grid-area: boards; align-self: stretch; }
-  .tv-columns { position: sticky; top: 64px; height: max(240px, var(--vh) - var(--tv-top, 110px) - 12px); margin: 0; padding: 8px; overflow: hidden; }
+  .tv-columns { position: sticky; top: 64px; height: max(240px, var(--vh) - var(--tv-top, 110px) - var(--tv-foot)); margin: 0; padding: 8px; overflow: hidden; }
   .tv-columns .tv-grid { height: 100%; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px; align-content: start; }
   .tv-columns .tv-team { container-type: inline-size; padding: 4px 1px; }
   .tv-columns .tv-team h2 { height: 30px; margin: 0; padding: 0 4px; font-size: 17px; line-height: 30px; white-space: nowrap; }
@@ -654,7 +698,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
   /* The other two layouts: a bigger video with the turn beside it, and the timelines under it as
      one row per team (or not at all). */
-  .game.tv:is(.tv-under, .tv-hidden) { --left: calc(var(--vh) - var(--tv-top, 110px) - 12px); --strips: 0px;
+  .game.tv:is(.tv-under, .tv-hidden) { --left: calc(var(--vh) - var(--tv-top, 110px) - var(--tv-foot)); --strips: 0px;
     --video-h: max(160px, var(--left) - var(--strips));
     grid-template-columns: min(var(--video-h) * 16 / 9, 100% - 298px) minmax(0, 1fr);
     grid-template-areas: "score score" "stage turn" "boards boards"; grid-template-rows: auto; }
@@ -662,6 +706,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:is(.tv-under, .tv-hidden) .board-main { margin: 0; display: flex; flex-direction: column; min-height: 0; max-height: var(--video-h); }
   .game.tv:is(.tv-under, .tv-hidden) .turn { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 14px 16px; }
   .game.tv:is(.tv-under, .tv-hidden) .board-main .action-bar { flex: none; margin: 10px 0 0; }
+  /* Beside the biggest video the turn is a narrow column: the code goes above its text. */
+  .game.tv:is(.tv-under, .tv-hidden) .turn { container: turn / inline-size; }
+  @container turn (max-width: 400px) {
+    .tv-join { flex-direction: column; gap: 10px; }
+    .tv-join .join-qr { width: clamp(130px, 24vh, 240px); }
+    .tv-join .join-qr + .hint { text-align: center; }
+  }
   /* The answer beside the video, which is its picture: small enough to fit there. */
   .game.tv:is(.tv-under, .tv-hidden) .reveal-art { display: none; }
   .game.tv:is(.tv-under, .tv-hidden) .turn h1 { font-size: 1.2rem; }
@@ -672,9 +723,11 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
   /* The answer, in every layout: beside the video, half the screen each, where the timelines were.
      They are small under the video meanwhile (unless hidden), and big again with the next song. */
-  .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - 12px); --video-h: var(--left);
+  .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - var(--tv-foot)); --video-h: var(--left);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "score score" "stage turn" ". turn" "rest rest"; grid-template-rows: auto auto 1fr auto; }
+    grid-template-areas: "score score" "stage turn" "rest rest"; grid-template-rows: auto; }
+  /* Without timelines under it, the video keeps more of the width: that is what this layout is for. */
+  .game.tv.tv-answer.tv-hidden { grid-template-columns: min(var(--video-h) * 16 / 9, 62%) minmax(0, 1fr); }
   .game.tv.tv-answer .board-main { z-index: 1; margin: 0; display: flex; flex-direction: column; height: var(--left); max-height: none; }
   .game.tv.tv-answer .turn { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
@@ -706,7 +759,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .turn[data-fit='3'] > * { zoom: 0.8; }
   .turn[data-fit='4'] > * { zoom: 0.8; }
   .turn[data-fit='5'] > * { zoom: 0.62; }
-  .game.tv:is(.tv-under, .tv-hidden) > .game-footer { grid-row: 6; margin-top: 12px; }
+  .game.tv:is(.tv-under, .tv-hidden) > .game-footer { grid-row: 6; }
 
   .tv-under .tv-boards-place { margin-top: 12px; }
   .tv-strips { height: calc(var(--strips) - 12px); margin: 0; padding: 4px 8px; overflow: hidden; }
@@ -837,7 +890,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game:not(.tv) .finished { grid-template-columns: minmax(0, 1fr); }
   .game:not(.tv) .finished .timeline { margin-inline: 0; }
   .game:not(.tv) .buzz-list .timeline { margin-inline: 0; }
-  .game:not(.tv) .finished > button.big { max-width: 460px; justify-self: center; }
   .game:not(.tv) .mystery > .powerups { width: 100%; }
   .game:not(.tv) .power-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 
@@ -846,12 +898,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .setup.flow.players-step { max-width: 1500px; }
   .setup.flow .choices, .setup.flow .mode-options { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .setup.flow .mode { align-content: start; }
-  .mode-picker { grid-template-columns: 1fr 1fr; column-gap: 28px; }
   .mode-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .players-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .players-step > * { grid-column: 1 / -1; }
   .players-step > .players { grid-column: 1; }
-  .players-step > .share { grid-column: 2; }
+  /* The code and who has joined beside the teams and the game modes. */
+  .players-step > .share { grid-column: 2; grid-row: span 2; }
+  .players-step > .modes { grid-column: 1; }
   .setup.flow > button.big { width: 100%; max-width: 460px; margin: 4px auto 0; justify-self: center; }
 
   /* Music videos on the normal screen: the video as big as it can be with the timeline still on the
@@ -905,7 +958,36 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
    Only while the teams place: at the answer green means right. */
 .scoreboard li.locked { background: var(--good); border-color: var(--good); }
 .scoreboard li.locked :is(.name, .count, .muted) { color: #062b14; }
-.scoreboard li.locked .badge { font-size: 1rem; font-weight: 900; line-height: 1; }
+.scoreboard li.locked .badge:not(.own) { font-size: 1rem; font-weight: 900; line-height: 1; }
 .tv-team h2.locked { background: var(--good); color: #062b14; border-radius: 8px; }
 .tv-team h2.locked :is(.muted, .tv-team-locked) { color: #062b14; }
 .team-status.locked { color: var(--good); font-weight: 700; }
+
+/* A guest's phone during the game: the timeline should be in view without scrolling. */
+.scoreboard .badge.own { padding: 1px 7px; border-radius: 999px; background: var(--accent-2); color: #1b1030; font-weight: 800; }
+.remote-lang { display: none; }
+@media (max-width: 639px) {
+  .app:has(.remote.game) .brand { display: none; }
+  .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
+  .remote.game .remote-head { margin-bottom: 8px; }
+  .remote.game .scoreboard { margin-bottom: 10px; }
+  .remote.game .panel { padding: 14px; margin-bottom: 10px; }
+  .remote.game .now-playing { margin: 0 0 8px; flex-wrap: nowrap; }
+  .remote.game .now-playing .ghost { margin-left: auto; flex: none; }
+  .remote.game .steal-banner { margin: 8px 0; padding: 7px 12px; }
+}
+
+/* The players step: the choices side by side where there is room, and the start button always in reach. */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px 28px; }
+.option { min-width: 0; }
+.option .chips { margin-bottom: 8px; }
+.option .field { margin: 0; }
+.option .field span { color: var(--text); font-size: 1rem; font-weight: 700; }
+.panel .option h3.start-title { margin-top: 0; }
+.start-bar { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); background: rgb(20 18 31 / 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.start-bar :is(.hint, .warn) { margin: 0; }
+.start-bar .warn { width: 100%; }
+.start-bar button.big { max-width: 420px; }
+
+/* The answer on the TV: how many phones are ready to go on. */
+.tv-next { order: 2; flex: none; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); text-align: center; font-weight: 700; }
