@@ -216,6 +216,10 @@ async function connectPlayer(): Promise<Playback> {
     player.addListener('authentication_error', ({ message }) => reject(new Error(message)));
     player.addListener('account_error', () => reject(new PremiumNeededError()));
     void player.connect();
+  }).catch((e) => {
+    // Not left behind: "Try again" makes a new one.
+    player.disconnect();
+    throw e;
   });
   // The SDK drops its device when the connection is lost (a sleeping computer,
   // a tab left in the background): connect again so Spotify lists it again.

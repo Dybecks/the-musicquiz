@@ -42,7 +42,7 @@ import { SongNotFoundError } from '../spotify/playback';
 import { PlayerBar, type Clock } from './PlayerBar';
 import { Rich } from '../i18n/Rich';
 import { isLoggedIn } from '../spotify/auth';
-import { SOUNDS, playsFrom, saveVideos, savedVideos, showsVideos, soundOf, type Sound } from './sound';
+import { SOUNDS, playsFrom, saveVideos, savedVideos, showsVideos, skipToPlayable, soundOf, type Sound } from './sound';
 
 /**
  * Sets the game. With a function when phones may change it at the same moment (every team places at
@@ -279,7 +279,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     // Without a login, looking up a song fails in another way than a song Spotify doesn't have.
     const missing = e instanceof SongNotFoundError || (soundRef.current === 'spotify' && !!now.current && !playsFrom('spotify', now.current, loggedIn));
     if (missing && skipsMissing.current && now.phase === 'guessing' && now.deck.some((s) => playsFrom(soundRef.current, s, loggedIn))) {
-      onChange(skipSong(now));
+      onChange(skipToPlayable(now, (s) => playsFrom(soundRef.current, s, loggedIn)));
       return;
     }
     setSongStatus('error');

@@ -8,12 +8,14 @@ const yt = {
   duration: 0,
   seeks: [] as number[],
   played: 0,
+  dead: false,
+  destroyed: 0,
   events: {} as { onReady?: () => void; onStateChange?: (e: { data: number }) => void },
 };
 class Player {
   constructor(_el: unknown, opts: { events: typeof yt.events }) {
     yt.events = opts.events;
-    setTimeout(() => yt.events.onReady?.(), 0);
+    setTimeout(() => yt.dead || yt.events.onReady?.(), 0);
   }
   cueVideoById() {
     setTimeout(() => yt.events.onStateChange?.({ data: 5 }), 0);
@@ -39,7 +41,9 @@ class Player {
   unMute() {
     yt.muted = false;
   }
-  destroy() {}
+  destroy() {
+    yt.destroyed++;
+  }
 }
 
 const song: Song = { id: 'a', title: 'A', artist: 'X', year: 1990, youtubeId: 'abcdefghijk' };
@@ -52,7 +56,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.stubGlobal('window', { YT: { Player } });
   vi.stubGlobal('document', { createElement: () => ({ remove() {} }), documentElement: {}, querySelector: () => null });
-  Object.assign(yt, { muted: false, time: 0, duration: 0, seeks: [], played: 0 });
+  Object.assign(yt, { muted: false, time: 0, duration: 0, seeks: [], played: 0, dead: false, destroyed: 0 });
   ({ createYouTubePlayback } = await import('./playback'));
 });
 afterEach(() => {
@@ -118,5 +122,15 @@ describe('where a video starts', () => {
     await p.play();
     expect(yt.seeks).toEqual([]);
     expect(yt.muted).toBe(false);
+  });
+});
+
+describe('a player that never gets ready', () => {
+  it('is taken away, so trying again does not pile them up', async () => {
+    yt.dead = true;
+    const failed = createYouTubePlayback(host).then(() => null, (e: Error) => e);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await failed).toBeInstanceOf(Error);
+    expect(yt.destroyed).toBe(1);
   });
 });

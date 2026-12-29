@@ -19,7 +19,7 @@ let createPremiumPlayback: typeof import('./playback').createPremiumPlayback;
 let hasSpotifyDrm: typeof import('./playback').hasSpotifyDrm;
 
 /** Spotify's player: `playing` is what the browser really does, `used` that Spotify still has it as its device. */
-const sdk = { playing: false, used: false, players: 0, disconnected: 0, listeners: {} as Record<string, (arg?: unknown) => void> };
+const sdk = { playing: false, used: false, noPremium: false, players: 0, disconnected: 0, listeners: {} as Record<string, (arg?: unknown) => void> };
 class Player {
   constructor() {
     sdk.players++;
@@ -28,7 +28,8 @@ class Player {
     sdk.listeners[event] = cb;
   }
   async connect() {
-    sdk.listeners.ready({ device_id: 'here' });
+    if (sdk.noPremium) sdk.listeners.account_error();
+    else sdk.listeners.ready({ device_id: 'here' });
     return true;
   }
   disconnect() {
@@ -53,7 +54,7 @@ beforeEach(async () => {
   sdk.players = sdk.disconnected = 0;
   vi.useFakeTimers();
   vi.stubGlobal('window', { Spotify: { Player } });
-  sdk.playing = sdk.used = false;
+  sdk.playing = sdk.used = sdk.noPremium = false;
   api.playOnDevice.mockReset();
   api.transferPlayback.mockClear();
 });
@@ -174,6 +175,12 @@ describe('one player per page', () => {
     first.p.destroy();
     await vi.advanceTimersByTimeAsync(100);
     expect(sdk.playing).toBe(true);
+  });
+
+  it('is disconnected when it did not work, so trying again leaves none behind', async () => {
+    sdk.noPremium = true;
+    await expect(createPremiumPlayback()).rejects.toThrow();
+    expect(sdk).toMatchObject({ players: 1, disconnected: 1 });
   });
 });
 

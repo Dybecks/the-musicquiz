@@ -53,7 +53,8 @@ async function connectBroker(url: string): Promise<MqttClient> {
   library ??= import('mqtt');
   const mqtt = await library;
   const connect = mqtt.connect ?? (mqtt as unknown as { default: typeof mqtt }).default.connect;
-  return connect(url, { clientId: `mq-${randomId()}`, reconnectPeriod: 3000, connectTimeout: 10000, clean: true });
+  // Without `writeCache` the library doesn't keep 65,536 small buffers (7 MB) for sending a little faster.
+  return connect(url, { writeCache: false, clientId: `mq-${randomId()}`, reconnectPeriod: 3000, connectTimeout: 10000, clean: true });
 }
 
 /** A connection to one phone or to the host, shaped like the PeerJS one where the game uses it. */
