@@ -128,9 +128,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
 /* Scoreboard */
 .scoreboard { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 14px; overflow-x: auto; }
-.scoreboard li { flex: 1 0 auto; min-width: 90px; background: var(--panel); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; border: 2px solid transparent; }
+.scoreboard li { flex: 1 1 110px; min-width: 90px; background: var(--panel); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; border: 2px solid transparent; }
 .scoreboard li.active { border-color: var(--accent); }
-.scoreboard .name { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.scoreboard .name { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scoreboard .count { font-size: 1.3rem; font-weight: 800; }
 
 /* Mystery song */
@@ -358,6 +358,11 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
   .scoreboard { margin-bottom: 10px; }
   .scoreboard li { padding: 4px 10px; flex-direction: row; align-items: baseline; gap: 8px; }
   .scoreboard .count { font-size: 1.05rem; }
+  /* Five teams or more would leave no room for their names in one row. */
+  .game:not(.tv) > .scoreboard:has(li:nth-child(5)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .game:not(.tv) > .scoreboard .name { display: flex; flex: 1; min-width: 0; }
+  .game:not(.tv) > .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .game:not(.tv) > .scoreboard .badge, .game:not(.tv) > .scoreboard .count { flex: none; }
   h1 { font-size: 1.25rem; }
   .vinyl { width: 84px; font-size: 1.8rem; }
   .mystery { gap: 10px; }
@@ -527,7 +532,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .power:disabled { opacity: 0.45; }
 .scoreboard li.out { opacity: 0.55; }
 .scoreboard .badge { margin-left: 6px; font-size: 0.75rem; }
-@media (max-width: 380px) { .power-grid { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .power-grid { gap: 6px; } .power { padding: 7px 10px; } .power span { font-size: 0.8rem; line-height: 1.25; } }
 
 /* Betting, speed round and intro challenge */
 .turn-extra { margin: 12px 0 4px; text-align: left; }
@@ -629,7 +634,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   /* On a low window the video gives up some width, so the turn under it still fits on the screen. */
   .game.tv.tv-side:not(.tv-answer) .tv-screen { width: 100%; justify-self: center;
     max-width: max(240px, (var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 7.5rem - var(--qr-room, 0px) - var(--ask-room, 0px) - var(--note-room, 0px)) * 16 / 9); }
-  .game.tv:has(.turn .join-qr) { --qr-room: 6rem; }
+  .game.tv:has(.turn .join-qr) { --qr-room: 8rem; }
+  .game.tv:has(.turn .warn) { --note-room: 5.5rem; }
   .game.tv:has(.turn .turn-extra) { --ask-room: 5.5rem; }
   .game.tv:has(.turn .bonus-question) { --ask-room: 7.5rem; }
   .game.tv:has(.turn .steal-banner) { --note-room: 5.5rem; }
@@ -848,7 +854,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game:not(.tv) .timeline:not(.missed-list) {
     --gap: clamp(4px, 0.5cqw, 8px);
     --min: 76px;
-    --max: clamp(150px, 24vh, 300px);
+    /* A card is about 1.7 times as tall as wide, and the rest of the game takes some 520px. */
+    --max: clamp(112px, (100vh - 520px) * 0.5, 300px);
     --room: calc(100cqw - (var(--cards) + var(--slots) - 1) * var(--gap) - 1px);
     --slot: clamp(36px, var(--room) / (var(--cards) * 2.4 + var(--slots)), 200px);
     --card: clamp(var(--min), (var(--room) - var(--slots) * var(--slot)) / var(--cards), var(--max));
@@ -856,6 +863,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
     /* A short row sits in the middle; one that wraps keeps its last row to the left. */
     width: fit-content; margin-inline: auto;
   }
+  /* The heading and the hints share a line, which leaves more of the screen to the cards. */
+  .game:not(.tv) .board-timeline > :is(h2, p) { display: inline-block; margin: 0 18px 0 0; }
+  .game:not(.tv) .board-timeline > .hint-stack { display: inline-grid; }
+  .game:not(.tv) .board-timeline > .timeline { margin-top: 10px; }
   /* Smaller under the answer, so both fit on the screen. */
   .game:not(.tv) .board:has(.reveal) .timeline:not(.missed-list) { --max: clamp(110px, 17vh, 220px); }
   .game:not(.tv) .timeline.compact { --max: clamp(120px, 16vh, 180px); }
@@ -970,7 +981,16 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .app:has(.remote.game) .brand { display: none; }
   .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
   .remote.game .remote-head { margin-bottom: 8px; }
-  .remote.game .scoreboard { margin-bottom: 10px; }
+  /* Every team in view, three to a row. */
+  .game:not(.tv) > .scoreboard { margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .game:not(.tv) > .scoreboard:not(:has(li:nth-child(3))), .game:not(.tv) > .scoreboard:has(li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game:not(.tv) > .scoreboard li { min-width: 0; padding: 5px 8px; }
+  .game:not(.tv) > .scoreboard .name { display: flex; align-items: center; max-width: none; }
+  .game:not(.tv) > .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .game:not(.tv) > .scoreboard .badge { flex: none; }
+  .game:not(.tv) > .scoreboard .count { font-size: 1.15rem; line-height: 1.25; }
+  .hear-toggle { flex-wrap: wrap; }
+  .hear-toggle > .muted { flex-basis: 100%; text-align: center; }
   .remote.game .panel { padding: 14px; margin-bottom: 10px; }
   .remote.game .now-playing { margin: 0 0 8px; flex-wrap: nowrap; }
   .remote.game .now-playing .ghost { margin-left: auto; flex: none; }
@@ -991,6 +1011,30 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
 /* The answer on the TV: how many phones are ready to go on. */
 .tv-next { order: 2; flex: none; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); text-align: center; font-weight: 700; }
+
+/* A phone on its way into the game, or cut off from it. */
+.connecting { display: grid; justify-items: center; gap: 12px; padding: 28px 18px; }
+.connecting > * { margin: 0; }
+.connecting .vinyl { width: 96px; }
+.conn-note { position: sticky; top: 8px; z-index: 8; margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: #3a2f17; color: var(--accent-2); font-weight: 700; text-align: center; box-shadow: 0 4px 16px rgb(0 0 0 / 0.5); }
+/* Joining a game under way: the team first, then the music. */
+.pick-first { display: flex; flex-direction: column; }
+.pick-first > .hear-toggle, .pick-first > .panel { order: 1; }
+.pick-first > .hear-toggle { margin-top: 14px; }
+.share-more { scroll-margin-top: 64px; }
+
+/* Text links are low: on a touch screen the area around them counts too. */
+@media (pointer: coarse) {
+  button.link { position: relative; }
+  button.link::after { content: ''; position: absolute; inset: -9px -6px; }
+  .share-more > summary, .own-app > summary { padding-block: 12px; }
+}
+/* Narrow phones in a game: the code, the language and the settings need the room more than half a name does. */
+@media (max-width: 430px) { .brand:has(.settings-place > *) .brand-name { visibility: hidden; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .app:has(.remote.game) .brand { display: none; }
+  .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
+}
 
 /* A phone's connection note: the line on what got through goes on a line of its own. */
 .status-note {

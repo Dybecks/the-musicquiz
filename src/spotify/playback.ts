@@ -70,7 +70,7 @@ export function loadScript(src: string): Promise<void> {
     s.onerror = () => {
       // Out of the way, so that trying again loads it again.
       s.remove();
-      reject(new Error(msg().errors.couldNotLoad(src)));
+      reject(new Error(msg().errors.couldNotLoad(/youtube/.test(src) ? 'YouTube' : 'Spotify')));
     };
     document.body.appendChild(s);
   });
@@ -144,7 +144,11 @@ function loadSdk(): Promise<void> {
   sdkReady ??= new Promise<void>((resolve, reject) => {
     if (window.Spotify) return resolve();
     window.onSpotifyWebPlaybackSDKReady = () => resolve();
-    loadScript('https://sdk.scdn.co/spotify-player.js').catch(reject);
+    loadScript('https://sdk.scdn.co/spotify-player.js').catch((e) => {
+      // Asked for again by "Try again".
+      sdkReady = null;
+      reject(e);
+    });
   });
   return sdkReady;
 }
@@ -476,7 +480,11 @@ let iframeApi: Promise<IFrameApi> | null = null;
 function loadIframeApi(): Promise<IFrameApi> {
   iframeApi ??= new Promise<IFrameApi>((resolve, reject) => {
     window.onSpotifyIframeApiReady = (api) => resolve(api);
-    loadScript('https://open.spotify.com/embed/iframe-api/v1').catch(reject);
+    loadScript('https://open.spotify.com/embed/iframe-api/v1').catch((e) => {
+      // Asked for again by "Try again".
+      iframeApi = null;
+      reject(e);
+    });
   });
   return iframeApi;
 }

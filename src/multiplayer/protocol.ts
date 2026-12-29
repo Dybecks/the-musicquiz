@@ -211,6 +211,11 @@ export type ClientMessage =
   | { type: 'next'; turn: string; want?: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
+  /**
+   * Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer
+   * stars. `turn` and `clipMs` are what the phone saw, so two taps don't cost two steps.
+   */
+  | { type: 'intro'; longer: boolean; turn: string; clipMs: number }
   /** Buzz in for the sender's team: they know the song (mode 'buzz'). */
   | { type: 'buzz' }
   /** The verdict on the answer of the team that buzzed in (mode 'buzz'). */
@@ -219,7 +224,7 @@ export type ClientMessage =
   | { type: 'listen'; on: boolean };
 
 /** Something a phone asks the host's screen to do. */
-export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' }>;
+export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' } | { type: 'intro' }>;
 
 /** Names one turn, for `next` messages. */
 export const turnOf = (game: Pick<GameState, 'round' | 'currentPlayerIndex' | 'stealing'>) =>
@@ -349,6 +354,10 @@ export function betRequest(room: Room, game: GameState | null, memberId: string,
   const { amount } = msg as Record<string, unknown>;
   return typeof amount === 'number' && Number.isFinite(amount) ? amount : null;
 }
+
+/** Mode 'intro': whether a member may ask for the clip again (theirs is the team whose turn it is). */
+export const mayReplayIntro = (room: Room, game: GameState | null, memberId: string): boolean =>
+  !!game && modeOf(game) === 'intro' && onTurn(room, game, memberId);
 
 /** A power-up a member may use now: theirs is the team whose turn it is, and the message is well formed. */
 export function powerRequest(room: Room, game: GameState | null, memberId: string, msg: unknown): { power: Power; target?: string } | null {
@@ -586,7 +595,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };

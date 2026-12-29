@@ -33,6 +33,7 @@ import {
   sharedPlacements,
   powerRequest,
   betRequest,
+  mayReplayIntro,
   buzzRequest,
   judgeRequest,
   teamRename,
@@ -174,7 +175,8 @@ export function useHostRoom(
     if (!code) return;
     const l = openHost(code, {
       onStatus: (s) => {
-        setStatus(s);
+        // Trying again after an error: it still holds until the room is open.
+        setStatus((cur) => (s.kind === 'opening' && cur?.kind === 'error' ? cur : s));
         if (s.kind === 'taken') setRoom((r) => (r ? { ...r, code: newRoomCode() } : r));
       },
       onMessage: (memberId, msg) => {
@@ -208,6 +210,11 @@ export function useHostRoom(
           const r = latest.current.room;
           const amount = r ? betRequest(r, latest.current.game, memberId, msg) : null;
           if (amount !== null) setGame((g) => (g ? setBet(g, amount) : g));
+          return;
+        }
+        if (msg.type === 'intro') {
+          const r = latest.current.room;
+          if (r && mayReplayIntro(r, latest.current.game, memberId)) commandHandler.current?.(msg, memberId);
           return;
         }
         if (msg.type === 'power') {
