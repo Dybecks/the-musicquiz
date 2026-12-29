@@ -627,8 +627,17 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv > .board { display: contents; }
   .game.tv .board-main { grid-area: turn; position: static; display: block; margin: 12px 0 0; }
   /* On a low window the video gives up some width, so the turn under it still fits on the screen. */
-  .game.tv.tv-side:not(.tv-answer) .tv-screen { width: 100%; max-width: calc((var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 12.5rem) * 16 / 9); justify-self: center; }
-  .game.tv.tv-side:not(.tv-answer):has(.join-qr) .tv-screen { max-width: max(280px, (var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 18.5rem) * 16 / 9); }
+  .game.tv.tv-side:not(.tv-answer) .tv-screen { width: 100%; justify-self: center;
+    max-width: max(240px, (var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 7.5rem - var(--qr-room, 0px) - var(--ask-room, 0px) - var(--note-room, 0px)) * 16 / 9); }
+  .game.tv:has(.turn .join-qr) { --qr-room: 6rem; }
+  .game.tv:has(.turn .turn-extra) { --ask-room: 5.5rem; }
+  .game.tv:has(.turn .bonus-question) { --ask-room: 7.5rem; }
+  .game.tv:has(.turn .steal-banner) { --note-room: 5.5rem; }
+  .game.tv .mystery > :is(.bonus-question, .turn-extra) { width: 100%; }
+  .game.tv .bonus-question .bonus-label { display: none; }
+  .game.tv .bonus-choice { padding: 6px 12px; min-height: 0; }
+  .game.tv .tv-screen { container-type: size; }
+  .game.tv .tv-cover .vinyl { width: min(clamp(120px, 18vw, 260px), 60cqh); }
   .game.tv .turn { padding: 14px 18px; }
   .game.tv .mystery { gap: 8px; }
   .game.tv .mystery > * { margin: 0; }
@@ -971,4 +980,4 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .start-bar button.big { max-width: 420px; }
 
 /* The answer on the TV: how many phones are ready to go on. */
-.tv-next { flex: none; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); text-align: center; font-weight: 700; }
+.tv-next { order: 2; flex: none; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); text-align: center; font-weight: 700; }

@@ -175,7 +175,7 @@ function JoinForm({
         </label>
         <label className="field">
           <span>{t.yourName}</span>
-          <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="nickname" autoFocus={!!initialCode} placeholder={t.namePlaceholder} />
+          <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="nickname" autoFocus={!!initialCode && !name} placeholder={t.namePlaceholder} />
         </label>
         <fieldset className="field hear">
           <legend>{t.hearWhere}</legend>

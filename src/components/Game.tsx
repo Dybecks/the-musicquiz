@@ -775,6 +775,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const toggleTv = () => {
     // Opened, the hidden player shows the title, and only the player bar can close it.
     setShowPlayer(false);
+    // The button that leaves full screen is only on the TV screen.
+    if (tv && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     setTvSetting(tv ? 'off' : 'on');
   };
   /** What the host can change during the game, behind the gear in the header. */
@@ -831,6 +833,20 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       )}
       {tv && <p className="hint">{t.tv.hint}</p>}
     </SettingsGear>
+  );
+  const introInfo = gameMode === 'intro' && (
+    <IntroInfo
+      clipMs={clip}
+      onReplay={songStatus === 'ready' ? () => void replayIntro() : undefined}
+      onLonger={
+        songStatus === 'ready'
+          ? () => {
+              onChange(longerClip(state));
+              void replayIntro();
+            }
+          : undefined
+      }
+    />
   );
   /** Why the music doesn't play, and what helps. */
   const trouble = (
@@ -944,6 +960,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     </p>
                   )}
                   {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
+                  {/* What the turn asks for, for the whole room to follow. It is answered on the phones. */}
+                  {introInfo}
+                  {gameMode === 'betting' && <BetPicker bet={state.bet ?? 0} />}
+                  {question && <BonusQuestion kind={question.kind} choices={question.choices} selected={null} votes={answerVotes} />}
                   {videoMode && !videosLeft ? (
                     <p className="warn">
                       <Rich text={t.tv.noVideos} />
@@ -1007,20 +1027,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   )}
                   {gameMode === 'betting' && <BetPicker bet={state.bet ?? 0} onSet={(n) => onChange(setBet(state, n))} />}
                   {gameMode === 'speed' && <SpeedClock deadline={state.deadline ?? null} />}
-                  {gameMode === 'intro' && (
-                    <IntroInfo
-                      clipMs={clip}
-                      onReplay={songStatus === 'ready' ? () => void replayIntro() : undefined}
-                      onLonger={
-                        songStatus === 'ready'
-                          ? () => {
-                              onChange(longerClip(state));
-                              void replayIntro();
-                            }
-                          : undefined
-                      }
-                    />
-                  )}
+                  {introInfo}
                   {modeOf(state) === 'powerups' && (
                     <PowerUps game={gameView(state)!} onUse={(power, target) => onChange(applyPower(state, power, target))} />
                   )}
