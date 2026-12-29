@@ -3,10 +3,9 @@ import type { HostRoom } from '../multiplayer/useHostRoom';
 import { HOST_ID, nextRuleOf, type Member } from '../multiplayer/protocol';
 import { useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
-import { RoomCode } from './RoomCode';
-
-/** The link a phone opens to join this game. */
-export const joinLink = (code: string) => `${new URL(import.meta.env.BASE_URL, window.location.origin)}?join=${code}`;
+import { RoomCode, useCodeHidden } from './RoomCode';
+import { JoinQr } from './JoinQr';
+import { joinLink } from './joinLink';
 
 /**
  * Invites phones, before or during a game: the code, who has joined and
@@ -16,6 +15,7 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
   const texts = useT();
   const s = texts.share;
   const [copied, setCopied] = useState(false);
+  const [codeHidden] = useCodeHidden();
   const { room, status, teams } = host;
   const me = room?.members.find((m) => m.id === HOST_ID);
   const [name, setName] = useState(me?.name ?? '');
@@ -63,14 +63,17 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
         <div>
           <p className="hint">{s.gameCode}</p>
           <RoomCode code={room.code} />
+          <button className="ghost" onClick={shareLink}>
+            {copied ? s.linkCopied : s.shareLink}
+          </button>
         </div>
-        <button className="ghost" onClick={shareLink}>
-          {copied ? s.linkCopied : s.shareLink}
-        </button>
+        {status?.kind === 'open' && <JoinQr code={room.code} />}
       </div>
       <p className="hint">
         {status?.kind === 'open'
-          ? s.howToJoin
+          ? codeHidden
+            ? s.howToJoinHidden
+            : s.howToJoin
           : status?.kind === 'error'
             ? status.message
             : s.opening}
@@ -214,23 +217,26 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
           ))}
         </p>
       )}
-      <div className="next-rule">
-        <p className="hint">{s.nextRuleQuestion}</p>
-        <div className="chips" role="radiogroup" aria-label={s.nextRuleLabel}>
-          {(['majority', 'anyone', 'host'] as const).map((r) => (
-            <button key={r} role="radio" aria-checked={nextRuleOf(room) === r} className={`chip ${nextRuleOf(room) === r ? 'selected' : ''}`} onClick={() => host.setNextRule(r)}>
-              {s.nextRules[r]}
-            </button>
-          ))}
-        </div>
-        <p className="hint">
-          {s.nextRuleHints[nextRuleOf(room)]}
-        </p>
-      </div>
       {pending > 0 && <p className="hint">{s.pending(pending)}</p>}
-      <button className="link" onClick={() => host.stop('stopped')}>
-        {s.stop}
-      </button>
+      <details className="own-app">
+        <summary>{s.moreChoices}</summary>
+        <div className="next-rule">
+          <p className="hint">{s.nextRuleQuestion}</p>
+          <div className="chips" role="radiogroup" aria-label={s.nextRuleLabel}>
+            {(['majority', 'anyone', 'host'] as const).map((r) => (
+              <button key={r} role="radio" aria-checked={nextRuleOf(room) === r} className={`chip ${nextRuleOf(room) === r ? 'selected' : ''}`} onClick={() => host.setNextRule(r)}>
+                {s.nextRules[r]}
+              </button>
+            ))}
+          </div>
+          <p className="hint">
+            {s.nextRuleHints[nextRuleOf(room)]}
+          </p>
+        </div>
+        <button className="link" onClick={() => host.stop('stopped')}>
+          {s.stop}
+        </button>
+      </details>
     </section>
   );
 }
