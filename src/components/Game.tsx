@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { standings, addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -32,6 +32,7 @@ import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { SettingsGear } from './SettingsGear';
+import { FullscreenButton } from './FullscreenButton';
 import { SharePanel } from './SharePanel';
 import { useCodeHidden } from './RoomCode';
 import { JoinQr } from './JoinQr';
@@ -57,6 +58,8 @@ interface Props {
   spotifyMode: 'premium' | 'embed';
   onChange: Change;
   onQuit: () => void;
+  /** Another game with the same music, teams and code. */
+  onPlayAgain: () => void;
   /** Phones following the game (see useHostRoom). */
   host: HostRoom;
   /** The place in the header for the gear with the settings. */
@@ -168,7 +171,7 @@ function useYearCheck(state: GameState, onChange: Change): void {
   }, [key]);
 }
 
-export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit, host, settingsPlace }: Props) {
+export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit, onPlayAgain, host, settingsPlace }: Props) {
   const t = useT();
   const tg = t.game;
   const refillNote = useRefill(state, onChange);
@@ -817,6 +820,15 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           </div>
         </div>
       )}
+      {tv && host.room && !codeHidden && (
+        <div className="setting">
+          <h3>{t.tv.inviteTitle}</h3>
+          <div className="tv-join">
+            <JoinQr code={host.room.code} />
+            <p className="hint">{t.share.howToJoin}</p>
+          </div>
+        </div>
+      )}
       {tv && <p className="hint">{t.tv.hint}</p>}
     </SettingsGear>
   );
@@ -893,13 +905,13 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       )}
 
       {state.phase === 'finished' ? (
-        <Finished state={state} onPlayAgain={onQuit} />
+        <Finished state={state} onPlayAgain={onPlayAgain} />
       ) : (
         <div className="board">
           <div className="board-main">
             <section className="panel turn">
               {buzzMode || (sharedMode && !turnTeam) ? (
-                <h1>{buzzMode ? t.modes.buzzHeading : t.modes.sharedHeading}</h1>
+                <h1>{state.phase === 'revealed' ? tg.answerHeading : buzzMode ? t.modes.buzzHeading : t.modes.sharedHeading}</h1>
               ) : (
                 <h1>
                   {(turnTeam ?? player).name}
@@ -1033,6 +1045,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                 state.lastGuess && <Reveal guess={state.lastGuess} players={state.players} ownTeamId={tv ? null : hostMember?.teamId} />
               )}
             </section>
+
+            {/* No button there: the phones move on, and the room sees who it waits for. */}
+            {tv && state.phase === 'revealed' && phones > 0 && nextStatus && <p className="tv-next">{nextStatus}</p>}
 
             {/* Locking in a spot happens on the timeline, at the spot (see lock below). */}
             {(tv ? state.phase === 'revealed' && (rule === 'host' || !phones) : buzzMode || state.phase === 'revealed') && (
@@ -1214,9 +1229,14 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       {state.phase === 'revealed' && awaitingSongs && <p className="hint center">{tg.waitingForSongs}</p>}
       <footer className="game-footer">
         <span className="muted">
-          {tg.round(state.round)} · {state.refill ? tg.moreOnTheWay : tg.songsLeft(state.deck.length)}
+          {state.phase !== 'finished' && (
+            <>
+              {tg.round(state.round)} · {state.refill ? tg.moreOnTheWay : tg.songsLeft(state.deck.length)}
+            </>
+          )}
         </span>
         <span className="footer-actions">
+          {tv && <FullscreenButton />}
           <button className="link" onClick={toggleTv}>
             {tv ? t.tv.leave : t.tv.enter}
           </button>
@@ -1246,7 +1266,7 @@ function sharedFocus(state: GameState, room: HostRoom['room'], pickedId: string 
   return state.players.find((p) => canPlace(state, p.id) && !room?.members.some((m) => m.teamId === p.id)) ?? byId(own);
 }
 
-export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; passed?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
+export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; passed?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
   const t = useT();
   // Mode 'buzz' has no turns, and 'shared' only when the host chose it: otherwise nobody is highlighted.
   const turnId = modeOf(state) === 'buzz' ? null : modeOf(state) === 'shared' ? (state.sharedTurn ?? sharedTurn(state)) : state.players[state.currentPlayerIndex]?.id;
@@ -1259,6 +1279,7 @@ export function Scoreboard({ state }: { state: Pick<GameState, 'players' | 'curr
         <li key={p.id} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''}`}>
           <span className="name">
             {p.name}
+            {p.id === ownTeamId && <span className="badge own">{t.remote.yourTeamTag}</span>}
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}
             {locked.includes(p.id) && (
               <span className="badge" title={t.modes.sharedLocked} aria-label={t.modes.sharedLocked}>
@@ -1479,22 +1500,48 @@ function FunFact({ song }: { song: GameState['deck'][number] }) {
   );
 }
 
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 export function Finished({
   state,
   onPlayAgain,
+  ownTeamId,
 }: {
   state: Pick<GameState, 'players' | 'winnerIds' | 'mode'>;
   onPlayAgain?: () => void;
+  /** On a phone: the team it plays for, told how it went. */
+  ownTeamId?: string | null;
 }) {
   const t = useT();
   const winners = state.players.filter((p) => state.winnerIds.includes(p.id));
+  const placed = standings(state.players, state.winnerIds);
+  const own = placed.find((s) => s.player.id === ownTeamId);
   return (
-    <section className="panel finished">
+    <section className="panel finished" style={{ '--teams': state.players.length, '--cards': Math.max(...state.players.map((p) => p.timeline.length)) } as CSSProperties}>
+      {own && (
+        <div className={`own-result ${own.place === 1 ? 'right' : 'placed'}`} role="status">
+          <span className="own-mark" aria-hidden>
+            {MEDALS[own.place - 1] ?? '♪'}
+          </span>
+          <span className="own-text">
+            <span className="own-team">{own.player.name}</span>
+            <strong>{own.place === 1 ? t.remote.you1st : t.remote.youPlaced(own.place, state.players.length)}</strong>
+          </span>
+        </div>
+      )}
       <h1>{t.game.wins(winners.map((w) => w.name))}</h1>
-      {state.players.map((p) => (
-        <div key={p.id} className="final-timeline">
+      {onPlayAgain && (
+        <div className="again">
+          <button className="primary big" onClick={onPlayAgain}>
+            {t.game.playAgain}
+          </button>
+          <p className="hint">{t.game.playAgainHint}</p>
+        </div>
+      )}
+      {placed.map(({ player: p, place }) => (
+        <div key={p.id} className={`final-timeline ${place === 1 ? 'first' : ''}`}>
           <h2>
-            {p.name}{' '}
+            {MEDALS[place - 1] ?? `${place}.`} {p.name}{' '}
             <span className="muted">
               {usesStars(modeOf(state)) ? t.modes.points(p.timeline.length, p.stars ?? 0) : t.game.cards(p.timeline.length)}
             </span>
@@ -1502,11 +1549,6 @@ export function Finished({
           <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} compact />
         </div>
       ))}
-      {onPlayAgain && (
-        <button className="primary big" onClick={onPlayAgain}>
-          {t.game.playAgain}
-        </button>
-      )}
     </section>
   );
 }

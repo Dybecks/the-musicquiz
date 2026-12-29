@@ -217,23 +217,26 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
           ))}
         </p>
       )}
-      <div className="next-rule">
-        <p className="hint">{s.nextRuleQuestion}</p>
-        <div className="chips" role="radiogroup" aria-label={s.nextRuleLabel}>
-          {(['majority', 'anyone', 'host'] as const).map((r) => (
-            <button key={r} role="radio" aria-checked={nextRuleOf(room) === r} className={`chip ${nextRuleOf(room) === r ? 'selected' : ''}`} onClick={() => host.setNextRule(r)}>
-              {s.nextRules[r]}
-            </button>
-          ))}
-        </div>
-        <p className="hint">
-          {s.nextRuleHints[nextRuleOf(room)]}
-        </p>
-      </div>
       {pending > 0 && <p className="hint">{s.pending(pending)}</p>}
-      <button className="link" onClick={() => host.stop('stopped')}>
-        {s.stop}
-      </button>
+      <details className="own-app">
+        <summary>{s.moreChoices}</summary>
+        <div className="next-rule">
+          <p className="hint">{s.nextRuleQuestion}</p>
+          <div className="chips" role="radiogroup" aria-label={s.nextRuleLabel}>
+            {(['majority', 'anyone', 'host'] as const).map((r) => (
+              <button key={r} role="radio" aria-checked={nextRuleOf(room) === r} className={`chip ${nextRuleOf(room) === r ? 'selected' : ''}`} onClick={() => host.setNextRule(r)}>
+                {s.nextRules[r]}
+              </button>
+            ))}
+          </div>
+          <p className="hint">
+            {s.nextRuleHints[nextRuleOf(room)]}
+          </p>
+        </div>
+        <button className="link" onClick={() => host.stop('stopped')}>
+          {s.stop}
+        </button>
+      </details>
     </section>
   );
 }

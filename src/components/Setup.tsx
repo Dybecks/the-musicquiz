@@ -50,6 +50,8 @@ interface Props {
   profile: SpotifyProfile | null;
   authMessage: string | null;
   personal: PersonalDeck | null;
+  /** Playing again: straight to the players, when the music from last time is still there. */
+  again?: boolean;
   /** Set when the host just came back from logging in: carry on with the music. */
   returnedFromLogin: boolean;
   onReturnHandled: () => void;
@@ -65,6 +67,8 @@ interface Props {
   onPlayersChange: (names: string[]) => void;
   /** Inviting phones (the share panel), shown with the players. */
   invite: ReactNode;
+  /** How many phones have joined. */
+  phones: number;
   /** Says whether the players step is showing: the game code is only shown there (and in the game). */
   onPlayersStep?: (showing: boolean) => void;
 }
@@ -86,6 +90,9 @@ const SOURCE_KEY = 'mq.source';
 const GENRES_KEY = 'mq.ownGenres';
 const YEARS_KEY = 'mq.ownYears';
 const PLAYLISTS_KEY = 'mq.ownPlaylists';
+/** Set by App.tsx when a game starts. */
+const PLAYED_KEY = 'mq.mode';
+const TV_KEY = 'mq.tv';
 const YT_LINK_KEY = 'mq.youtubePlaylist';
 /** Who a list belongs to when it was built without a login. */
 const GUEST_ID = 'guest';
@@ -117,6 +124,15 @@ function loadAccount(): Account | null {
   return saved === 'login' || saved === 'guest' || saved === 'youtube' ? saved : null;
 }
 
+/** Whether the music chosen last time can be used right away: still logged in when it needs that, and the own list still here. */
+function canRepeat(account: Account | null, source: Source, profile: SpotifyProfile | null, personal: PersonalDeck | null): boolean {
+  if (!account || (account === 'login' && !profile)) return false;
+  if (source === 'ready') return true;
+  const owner = hostContributor(personal);
+  const ownerId = account === 'youtube' ? YOUTUBE_ID : profile && account === 'login' ? profile.id : GUEST_ID;
+  return !!owner && owner.userId === ownerId && personalSongs(personal).length > 0;
+}
+
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const clampYear = (y: number) => Math.max(FIRST_YEAR, Math.min(THIS_YEAR, Math.round(y)));
 const decadesLabel = (from: number, to: number) => (from === to ? String(from) : `${from}–${to}`);
@@ -126,10 +142,21 @@ export function Setup(props: Props) {
   const ts = t.setup;
   const { profile, authMessage, personal, onLogout } = props;
   const [videos, setVideos] = useState(savedVideos);
-  const videoMode = showsVideos(videos, localStorage.getItem('mq.tv') === 'on');
+  /** The game opens as the TV screen (Game.tsx keeps the same choice). */
+  const [tvScreen, setTvScreen] = useState(() => localStorage.getItem(TV_KEY) === 'on');
+  const pickScreen = (on: boolean) => {
+    localStorage.setItem(TV_KEY, on ? 'on' : 'off');
+    setTvScreen(on);
+  };
+  const videoMode = showsVideos(videos, tvScreen);
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
-  const [step, setStep] = useState<Step>(() => (props.returnedFromLogin && loadAccount() === 'login' ? 'source' : 'account'));
+  const [step, setStep] = useState<Step>(() => {
+    if (props.returnedFromLogin && loadAccount() === 'login') return 'source';
+    return props.again && canRepeat(loadAccount(), localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready', profile, personal) ? 'players' : 'account';
+  });
+  /** This browser has been through setup before: offer the same music again. */
+  const [playedBefore] = useState(() => localStorage.getItem(PLAYED_KEY) !== null);
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(savedTarget);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
@@ -438,6 +465,13 @@ export function Setup(props: Props) {
 
   // ---- Shared bits ----
 
+  /** What the music is, in a few words. */
+  const what = ownSource
+    ? ownList?.label ?? ts.ownList
+    : activeDecks
+        .map((id) => t.decks[id].title)
+        .filter(Boolean)
+        .join(', ');
   const steps = ts.steps;
   const stepIndex = step === 'account' ? 0 : step === 'players' ? 2 : 1;
   const stepBar = (
@@ -506,6 +540,11 @@ export function Setup(props: Props) {
             ← {ts.back}
           </button>
         </p>
+        {playedBefore && songs.length > 0 && canRepeat(account, source, profile, personal) && (
+          <div className="choices">
+            <Choice icon="↺" title={ts.sameAsLast} detail={ts.sameAsLastDetail(what, songs.length)} onSelect={() => go('players')} />
+          </div>
+        )}
         <section className="panel">
           <h2>{ts.loginQuestion}</h2>
           <div className="mode-options" role="radiogroup" aria-label={ts.loginQuestion}>
@@ -529,6 +568,7 @@ export function Setup(props: Props) {
               onSelect={setAccount}
               title={ts.youtubeTitle}
               detail={ts.youtubeDetail}
+              tag={ts.youtubeTag}
             />
           </div>
           {profile && (
@@ -958,13 +998,6 @@ export function Setup(props: Props) {
     random: { name: t.modes.startRandom, detail: t.modes.startRandomDetail },
   };
   const summary = summarize(songs);
-  const what =
-    ownSource
-      ? ownList?.label ?? ts.ownList
-      : activeDecks
-          .map((id) => t.decks[id].title)
-          .filter(Boolean)
-          .join(', ');
   return (
     <main className="setup flow players-step">
       {stepBar}
@@ -988,46 +1021,6 @@ export function Setup(props: Props) {
           ))}
         </ul>
       )}
-
-      <section className="panel">
-        <h2>{t.modes.title}</h2>
-        <ModePicker mode={gameMode} onSelect={setGameMode} />
-        {gameMode === 'shared' && (
-          <>
-            <h3 className="start-title">{t.modes.orderTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.modes.orderTitle}>
-              {[false, true].map((turns) => (
-                <button key={String(turns)} role="radio" aria-checked={turns === takeTurns} className={`chip ${turns === takeTurns ? 'selected' : ''}`} onClick={() => setTakeTurns(turns)}>
-                  {turns ? t.modes.orderTurns : t.modes.orderAtOnce}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{takeTurns ? t.modes.orderTurnsDetail : t.modes.orderAtOnceDetail}</p>
-            <h3 className="start-title">{t.modes.cardTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.modes.cardTitle}>
-              {[true, false].map((same) => (
-                <button key={String(same)} role="radio" aria-checked={same === sameCard} className={`chip ${same === sameCard ? 'selected' : ''}`} onClick={() => setSameCard(same)}>
-                  {same ? t.modes.cardSame : t.modes.cardOwn}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{sameCard ? t.modes.cardSameDetail : t.modes.cardOwnDetail}</p>
-          </>
-        )}
-        {gameMode !== 'intro' && (
-          <>
-            <h3 className="start-title">{t.modes.startTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.modes.startTitle}>
-              {SONG_STARTS.map((start) => (
-                <button key={start} role="radio" aria-checked={start === songStart} className={`chip ${start === songStart ? 'selected' : ''}`} onClick={() => setSongStart(start)}>
-                  {starts[start].name}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{starts[songStart].detail}</p>
-          </>
-        )}
-      </section>
 
       <section className="panel players">
         <h2>{ts.playersOrTeams}</h2>
@@ -1054,10 +1047,66 @@ export function Setup(props: Props) {
           </button>
         )}
 
+      </section>
+
+      {props.invite}
+
+      <section className="panel modes">
+        <h2>{t.modes.title}</h2>
+        <ModePicker mode={gameMode} onSelect={setGameMode} />
+      </section>
+
+      <section className="panel rules">
+        <h2>{ts.rulesTitle}</h2>
+        <div className="options">
+          <div className="option">
         <label className="field">
           <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(gameMode) ? t.modes.pointsToWin : ts.cardsToWin}</span>
           <input type="number" min={3} max={30} value={target} onChange={(e) => setTarget(Math.max(3, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
+          </div>
+        {gameMode === 'shared' && (
+          <>
+            <div className="option">
+            <h3 className="start-title">{t.modes.orderTitle}</h3>
+            <div className="chips" role="radiogroup" aria-label={t.modes.orderTitle}>
+              {[false, true].map((turns) => (
+                <button key={String(turns)} role="radio" aria-checked={turns === takeTurns} className={`chip ${turns === takeTurns ? 'selected' : ''}`} onClick={() => setTakeTurns(turns)}>
+                  {turns ? t.modes.orderTurns : t.modes.orderAtOnce}
+                </button>
+              ))}
+            </div>
+            <p className="hint start-detail">{takeTurns ? t.modes.orderTurnsDetail : t.modes.orderAtOnceDetail}</p>
+            </div>
+            <div className="option">
+            <h3 className="start-title">{t.modes.cardTitle}</h3>
+            <div className="chips" role="radiogroup" aria-label={t.modes.cardTitle}>
+              {[true, false].map((same) => (
+                <button key={String(same)} role="radio" aria-checked={same === sameCard} className={`chip ${same === sameCard ? 'selected' : ''}`} onClick={() => setSameCard(same)}>
+                  {same ? t.modes.cardSame : t.modes.cardOwn}
+                </button>
+              ))}
+            </div>
+            <p className="hint start-detail">{sameCard ? t.modes.cardSameDetail : t.modes.cardOwnDetail}</p>
+            </div>
+          </>
+        )}
+        {gameMode !== 'intro' && (
+          <>
+            <div className="option">
+            <h3 className="start-title">{t.modes.startTitle}</h3>
+            <div className="chips" role="radiogroup" aria-label={t.modes.startTitle}>
+              {SONG_STARTS.map((start) => (
+                <button key={start} role="radio" aria-checked={start === songStart} className={`chip ${start === songStart ? 'selected' : ''}`} onClick={() => setSongStart(start)}>
+                  {starts[start].name}
+                </button>
+              ))}
+            </div>
+            <p className="hint start-detail">{starts[songStart].detail}</p>
+            </div>
+          </>
+        )}
+          <div className="option">
         <h3 className="start-title">{t.sound.title}</h3>
         <div className="chips" role="radiogroup" aria-label={t.sound.title}>
           {([false, true] as const).map((on) => (
@@ -1090,24 +1139,39 @@ export function Setup(props: Props) {
               ? ts.playsNotPremium
               : ts.playsGuest}
         </p>
+          </div>
+          <div className="option">
+            <h3 className="start-title">{t.tv.screenTitle}</h3>
+            <div className="chips" role="radiogroup" aria-label={t.tv.screenTitle}>
+              {[false, true].map((on) => (
+                <button key={String(on)} role="radio" aria-checked={on === tvScreen} className={`chip ${on === tvScreen ? 'selected' : ''}`} onClick={() => pickScreen(on)}>
+                  {on ? t.tv.screenTv : t.tv.screenUsual}
+                </button>
+              ))}
+            </div>
+            <p className="hint start-detail">{tvScreen ? t.tv.screenTvDetail : t.tv.screenUsualDetail}</p>
+          </div>
+        </div>
       </section>
 
-      {props.invite}
-
       {errorLine}
-      <button className="primary big" onClick={start}>
-        {ts.startGame}
-      </button>
+      <div className="start-bar">
+        <p className="hint">{ts.ready(t.modes[gameMode], names.length, props.phones)}</p>
+        <button className="primary big" onClick={start}>
+          {ts.startGame}
+        </button>
+      </div>
     </main>
   );
 }
 
-function ModeOption<T extends string>(props: { value: T; current: T | null; onSelect: (v: T) => void; title: string; detail: string }) {
+function ModeOption<T extends string>(props: { value: T; current: T | null; onSelect: (v: T) => void; title: string; detail: string; tag?: string }) {
   const selected = props.value === props.current;
   return (
     <button role="radio" aria-checked={selected} className={`mode ${selected ? 'selected' : ''}`} onClick={() => props.onSelect(props.value)}>
       <strong>{props.title}</strong>
       <span>{props.detail}</span>
+      {props.tag && <span className="tag ok">{props.tag}</span>}
     </button>
   );
 }

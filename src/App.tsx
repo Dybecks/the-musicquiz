@@ -9,7 +9,7 @@ import type { SetupValues } from './components/Setup';
 import { StartPage } from './components/StartPage';
 import { Game } from './components/Game';
 import { Remote, savedRemote } from './components/Remote';
-import { isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
+import { HOST_ID, isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
 import { useHostRoom } from './multiplayer/useHostRoom';
 import { SharePanel } from './components/SharePanel';
 import { useTopOfPage } from './components/useTopOfPage';
@@ -112,6 +112,8 @@ export function App() {
   const [personal, setPersonal] = useState<PersonalDeck | null>(loadPersonalDeck);
   const [returnedFromLogin, setReturnedFromLogin] = useState(false);
   const [hosting, setHosting] = useState(returningFromSpotify);
+  /** "Play again": setup opens at the players, with the same music. */
+  const [again, setAgain] = useState(false);
   // The teams typed in setup, so phones can join a team before the game starts.
   const [teamNames, setTeamNames] = useState<string[]>(() => loadJson<string[]>('mq.players') ?? [msg().app.defaultTeam(1), msg().app.defaultTeam(2)]);
   const lobby = useMemo(() => lobbyTeams(teamNames), [teamNames]);
@@ -215,11 +217,21 @@ export function App() {
             setHosting(false);
             setGame(null);
           }}
+          onPlayAgain={() => {
+            setAgain(true);
+            setHosting(true);
+            setGame(null);
+          }}
           host={host}
           settingsPlace={settingsPlace}
         />
       ) : !hosting ? (
-        <StartPage onHost={() => setHosting(true)} onJoin={() => setRemote({})} />
+        <StartPage
+          onHost={() => {
+            setAgain(false);
+            setHosting(true);
+          }}
+          onJoin={() => setRemote({})} />
       ) : !authChecked ? (
         <p className="hint center">{t.app.checkingLogin}</p>
       ) : (
@@ -234,6 +246,7 @@ export function App() {
             profile={profile}
             authMessage={authMessage}
             personal={personal}
+            again={again}
             returnedFromLogin={returnedFromLogin}
             onReturnHandled={() => setReturnedFromLogin(false)}
             onLogin={(extraScopes) =>
@@ -248,6 +261,7 @@ export function App() {
             onBack={() => setHosting(false)}
             players={teamNames}
             onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}
+            phones={host.room?.members.filter((m) => m.id !== HOST_ID && m.connected).length ?? 0}
             invite={<SharePanel host={host} lobby />}
             onPlayersStep={setOnPlayersStep}
           />

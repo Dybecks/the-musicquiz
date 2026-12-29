@@ -53,9 +53,12 @@ export const en = {
     loginTitle: 'Log in with Spotify',
     loginDetail:
       'Use your own playlists or pick genres, and every ready-made list. With Premium the full songs play right here in the browser.',
+    sameAsLast: 'Same music as last time',
+    sameAsLastDetail: (what: string, n: number) => `${what} · ${n} songs. Straight to teams and game mode.`,
     guestTitle: 'Play without an account',
     guestDetail:
       'Pick ready-made lists or genres and years. You hear 30 seconds of each song. Want full songs? Sign in at open.spotify.com in this browser first.',
+    youtubeTag: 'Whole songs without logging in',
     youtubeTitle: 'Play from YouTube',
     youtubeDetail: 'Ready-made lists, genres and years, or a YouTube playlist. No login and no Spotify: full songs through a hidden YouTube player.',
     loggedInAs: (name: string) => `Logged in as **${name}**.`,
@@ -178,6 +181,9 @@ export const en = {
     playsGuest:
       'You hear 30 seconds of each song. Want full songs? Sign in at open.spotify.com in this browser, then reload the game.',
     playsYouTube: 'The music plays through a hidden YouTube player. If Play doesn’t start a song, open the player with the arrow in the player bar.',
+    rulesTitle: 'Rules and sound',
+    /** What the start button starts. */
+    ready: (mode: string, teams: number, phones: number) => `${mode} · ${teams} ${teams === 1 ? 'team' : 'teams'}${phones ? ` · ${phones} ${phones === 1 ? 'phone' : 'phones'}` : ''}`,
     startGame: 'Start game',
   },
 
@@ -275,8 +281,12 @@ export const en = {
     wins: (names: string[]) => `🏆 ${names.join(' & ')} ${names.length > 1 ? 'win' : 'wins'}!`,
     cards: (n: number) => `(${n} cards)`,
     playAgain: 'Play again',
+    playAgainHint: 'Same music, teams and code. You can change anything before you start.',
+    /** The heading over the revealed song, in modes without turns. */
+    answerHeading: 'The answer',
+    yourTimeline: 'Your timeline',
     refillFailed: (why: string) => `No more songs could be fetched: ${why}`,
-    phonesWantNext: (yes: number, needed: number) => `Phones: ${yes} of ${needed} needed want the next song`,
+    phonesWantNext: (yes: number, needed: number) => `📱 ${yes} of ${needed} needed are ready for the next song`,
     anyoneMovesOn: 'Any player can move on from their phone.',
   },
 
@@ -317,6 +327,8 @@ export const en = {
       'A right placement earns a 🪙 coin. Spend coins on a hint, a second chance, or attacks: freeze another team or grab one of their cards.',
     sudden: 'Sudden death',
     suddenDetail: 'One wrong placement and the team is out. The last team left wins, or the first to reach the target.',
+    /** On phones: how many teams are done. */
+    sharedCount: (locked: number, total: number) => `🎶 ${locked} of ${total} teams have locked in`,
     stealBanner: '🕵️ Steal! Place the song the previous team missed on your own timeline.',
     stealNext: (team: string) => `${team} gets a chance to steal it.`,
     stolen: '🕵️ Stolen! The card is yours.',
@@ -466,6 +478,14 @@ export const en = {
   tv: {
     enter: '📺 TV screen',
     leave: 'Leave the TV screen',
+    fullscreen: '⛶ Full screen',
+    leaveFullscreen: 'Leave full screen',
+    inviteTitle: 'More want to play?',
+    screenTitle: 'What this screen shows',
+    screenTv: '📺 TV screen',
+    screenTvDetail: 'Made for a TV: the video and every team’s timeline, big. Everyone answers on their phones.',
+    screenUsual: 'Usual screen',
+    screenUsualDetail: 'For playing on this computer or phone. Teams without a phone place their songs here.',
     hint: 'Connect this screen to the TV (HDMI, AirPlay or Chromecast). Everyone answers on their phones.',
     onlyVideos: 'Only songs with a music video are played.',
     layout: 'Timelines:',
@@ -549,6 +569,8 @@ export const en = {
     removed: 'Removed:',
     letBackIn: 'let back in',
     nextRuleQuestion: 'Who starts the next song after the reveal (besides you, on this screen)?',
+    /** Opens the seldom used choices in the share panel. */
+    moreChoices: 'More choices',
     nextRuleLabel: 'Who starts the next song',
     nextRules: { majority: 'Most players', anyone: 'Any player', host: 'Only me' },
     nextRuleHints: {
@@ -588,6 +610,11 @@ export const en = {
     hostTag: (name: string) => `${name} (host)`,
     playing: 'The song is playing…',
     waitingSong: 'Waiting for the song to play',
+    soloHint: 'Tap where the song belongs, then lock in your guess.',
+    you1st: 'You won!',
+    youPlaced: (place: number, teams: number) => `You came ${place}${place % 10 === 1 && place % 100 !== 11 ? 'st' : place % 10 === 2 && place % 100 !== 12 ? 'nd' : place % 10 === 3 && place % 100 !== 13 ? 'rd' : 'th'} of ${teams}`,
+    /** Marks the reader's own team in the scores. */
+    yourTeamTag: 'you',
     voteHint: 'Vote for where the song belongs. The guess goes in when everyone on the team has locked in.',
     otherVoting: (team: string) => `${team} is voting. Listen along and see where they put it.`,
     you: ' (you)',
@@ -607,7 +634,7 @@ export const en = {
     nextSong: (team: string) => `Next song: ${team}`,
     hostStartsNext: 'The host starts the next song.',
     readyTapToWait: 'Ready ✓ · tap to wait',
-    wantNext: (yes: number, needed: number) => `${yes} of ${needed} needed want the next song`,
+    wantNext: (yes: number, needed: number) => `${yes} of ${needed} needed are ready for the next song`,
     hearWhere: 'Where will you hear the music?',
     hearHost: 'From the host’s device',
     hearHostHint: 'You’re in the same room as the host, or near someone else who plays it.',

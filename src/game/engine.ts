@@ -953,6 +953,17 @@ export function upNext(state: Pick<GameState, 'players' | 'currentPlayerIndex' |
 const clipOf = (state: Pick<GameState, 'clip'>) => Math.max(0, Math.min(CLIPS_MS.length - 1, state.clip ?? 0));
 
 /** The teams that have locked in on the current song (mode 'shared'), by player id. */
+/**
+ * The teams as they finished: the winners first, then by score. Teams with the same score share a place.
+ */
+export function standings<P extends Pick<Player, 'id' | 'timeline' | 'stars'>>(players: readonly P[], winnerIds: readonly string[]): { player: P; place: number }[] {
+  const won = (p: P) => winnerIds.includes(p.id);
+  const ahead = (a: P, b: P) => (won(a) !== won(b) ? won(a) : !won(a) && scoreOf(a) > scoreOf(b));
+  return players
+    .map((player) => ({ player, place: 1 + players.filter((other) => ahead(other, player)).length }))
+    .sort((a, b) => a.place - b.place);
+}
+
 export const lockedTeams = (state: Pick<GameState, 'mode' | 'phase' | 'picks'>): string[] =>
   modeOf(state) === 'shared' && state.phase === 'guessing' ? Object.keys(state.picks ?? {}) : [];
 
