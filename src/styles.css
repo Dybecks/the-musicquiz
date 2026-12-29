@@ -706,6 +706,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:is(.tv-under, .tv-hidden) .board-main { margin: 0; display: flex; flex-direction: column; min-height: 0; max-height: var(--video-h); }
   .game.tv:is(.tv-under, .tv-hidden) .turn { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 14px 16px; }
   .game.tv:is(.tv-under, .tv-hidden) .board-main .action-bar { flex: none; margin: 10px 0 0; }
+  /* Beside the biggest video the turn is a narrow column: the code goes above its text. */
+  .game.tv:is(.tv-under, .tv-hidden) .turn { container: turn / inline-size; }
+  @container turn (max-width: 400px) {
+    .tv-join { flex-direction: column; gap: 10px; }
+    .tv-join .join-qr { width: clamp(130px, 24vh, 240px); }
+    .tv-join .join-qr + .hint { text-align: center; }
+  }
   /* The answer beside the video, which is its picture: small enough to fit there. */
   .game.tv:is(.tv-under, .tv-hidden) .reveal-art { display: none; }
   .game.tv:is(.tv-under, .tv-hidden) .turn h1 { font-size: 1.2rem; }
@@ -718,7 +725,9 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
      They are small under the video meanwhile (unless hidden), and big again with the next song. */
   .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - var(--tv-foot)); --video-h: var(--left);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "score score" "stage turn" ". turn" "rest rest"; grid-template-rows: auto auto 1fr auto; }
+    grid-template-areas: "score score" "stage turn" "rest rest"; grid-template-rows: auto; }
+  /* Without timelines under it, the video keeps more of the width: that is what this layout is for. */
+  .game.tv.tv-answer.tv-hidden { grid-template-columns: min(var(--video-h) * 16 / 9, 62%) minmax(0, 1fr); }
   .game.tv.tv-answer .board-main { z-index: 1; margin: 0; display: flex; flex-direction: column; height: var(--left); max-height: none; }
   .game.tv.tv-answer .turn { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
