@@ -105,7 +105,12 @@ Catalogue songs get their YouTube music video ahead of time, saved with the song
    shown in Sweden and 1–15 minutes long. The title and channel must name the song and the artist, and
    live versions, covers, remixes and karaoke are left out. The official video wins, then other uploads
    of the song, then YouTube's own audio uploads ("Artist - Topic", a still picture), and lyric videos last.
-   Those two get `"youtubeShowsTitle": true`, so the game covers them until the answer (unless videos show all the time).
+   Those two get `"youtubeShowsTitle": true`, so the game covers them until the answer.
+
+Videos that someone has looked at are listed by YouTube id in `src/data/catalog/videoAnswers.json`: `whole` shows the
+answer the whole time (a record cover with the names on it), `opening` in the first 5 seconds (covered only when songs
+play from their beginning), and `clear` doesn't show it, whatever `youtubeShowsTitle` says. The daily job can't see the
+pictures, so a new ordinary music video that opens with its title shows until its id is added to `opening`.
 
 Without a key, only the Wikidata step runs, and its videos are checked with YouTube's public oEmbed
 endpoint instead (free): whether the video exists and may be shown on other sites, and its title and

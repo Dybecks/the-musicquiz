@@ -13,6 +13,7 @@ import {
 } from '../spotify/playback';
 import { createYouTubePlayback } from '../youtube/playback';
 import { videoFirst } from '../youtube/videoFirst';
+import { givesAway } from '../youtube/videoAnswers';
 import { coverReason, secondsToVideo } from '../youtube/videoCover';
 import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } from '../spotify/nowPlaying';
 import { loadFact, type SongFact } from '../facts';
@@ -234,6 +235,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     if (to === 'spotify' || fillsIn) onModeChange(spotify);
   };
   const [videoWhen, setVideoWhen] = useStored<VideoWhen>(VIDEO_WHEN_KEY, 'always', VIDEO_WHENS);
+  /** The song whose video the host wants to see although it gives the song away. */
+  const [showAnyway, setShowAnyway] = useState<string | null>(null);
   const videoHost = useRef<HTMLDivElement>(null);
   /** Songs that can't be played are skipped: there is no Skip on the TV screen, and many songs have no video. */
   const skipsMissing = useRef(false);
@@ -422,7 +425,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     guessing: state.phase === 'guessing',
     always: videoWhen === 'always',
     atAnswer: videoWhen === 'answer' || videoForced,
-    showsTitle: state.current?.youtubeShowsTitle,
+    showsTitle: !!state.current && givesAway(state.current, startOf(state) === 'beginning'),
+    anyway: showAnyway !== null && showAnyway === state.current?.id,
     playing,
     positionMs: progress.positionMs,
     durationMs: progress.durationMs,
@@ -915,6 +919,11 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                       {video && videoCover === 'opening' ? secondsToVideo(progress.positionMs) : '?'}
                     </div>
                     {coverNote && <p className="hint tv-cover-note">{coverNote}</p>}
+                    {video && videoCover === 'title' && (
+                      <button className="link" onClick={() => setShowAnyway(state.current?.id ?? null)}>
+                        {t.tv.showAnyway}
+                      </button>
+                    )}
                   </>
                 )}
               </div>

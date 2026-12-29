@@ -214,9 +214,11 @@ On both screens, so the video doesn't give the song away before the answer with 
 - the vinyl covers it while it isn't playing (YouTube then shows the title and other videos), in its first
   12 seconds (many videos show the artist and the song's name in a corner then) and its last 20 (credits and
   YouTube's end screen);
-- videos that show the title or the cover the whole time (lyric videos, still pictures: `"youtubeShowsTitle"`
-  in `songs.json`) stay covered until the answer;
-- **All the time** covers none of that. On every setting the video is zoomed in a little so YouTube's bars
+- videos that give the answer away (the song, the artist, the year, or the film or game it is from) stay covered
+  until the answer, on **All the time** too: those looked at (`src/data/catalog/videoAnswers.json`), and lyric
+  videos and audio uploads (`"youtubeShowsTitle"` in `songs.json`). The cover says why, and the host can tap
+  **Show the video anyway** (`src/youtube/videoAnswers.ts`);
+- **All the time** covers none of the rest. On every setting the video is zoomed in a little so YouTube's bars
   fall outside the screen, and its top strip (where YouTube shows the title) stays covered until the answer.
 
 ### Adding your own songs from a phone (optional)
