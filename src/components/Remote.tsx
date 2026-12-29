@@ -340,13 +340,29 @@ function Joined({
   }
 
   const note = statusText(status);
-  const noteLine = note && <p className="warn center">{note}</p>;
+  // Stays in sight however far down the timeline the phone is: nothing tapped now reaches the host.
+  const noteLine = note && (
+    <p className="conn-note" role="status">
+      {note}
+    </p>
+  );
 
   if (!view || !mine) {
     return (
       <main className="remote">
         {header}
-        <p className="hint center">{note ?? t.joining}</p>
+        <section className="panel center connecting" role="status">
+          <div className={`vinyl ${status.kind === 'error' ? '' : 'spinning'}`} aria-hidden>
+            ♪
+          </div>
+          <h1>{status.kind === 'stuck' ? t.stuckTitle : status.kind === 'connecting' ? t.connecting : t.joining}</h1>
+          <p className="hint">{status.kind === 'connecting' ? t.connectingHint : note}</p>
+          {(status.kind === 'stuck' || status.kind === 'error') && (
+            <button className="ghost" onClick={leave}>
+              {t.back}
+            </button>
+          )}
+        </section>
       </main>
     );
   }
@@ -431,7 +447,7 @@ function Joined({
 
   if (!myTeam) {
     return (
-      <main className="remote">
+      <main className="remote pick-first">
         {header}
         {noteLine}
         {/* In the same place as in the game below, so a phone playing the music keeps its player when a team is picked. */}
@@ -527,7 +543,7 @@ function Joined({
                 ) : shared ? (
                   <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : game.passed?.includes(myTeam.id) ? tt.modes.sharedPassedYou : tt.modes.sharedWaitOthers}</p>
                 ) : (
-                  <p className="hint">{t.otherVoting(active.name)}</p>
+                  <p className="hint">{(teamMembers.length ? t.otherVoting : t.otherAway)(active.name)}</p>
                 )}
                 {shared && <p className="steal-banner">{tt.modes.sharedCount(game.picked?.length ?? 0, game.players.length)}</p>}
                 {game.stealing && <p className="steal-banner">{tt.modes.stealBanner}</p>}

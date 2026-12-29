@@ -685,6 +685,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const nextPlayer = upNext(state);
   // With phones in the room: who else can move on.
   const phones = host.room?.members.filter((m) => m.id !== HOST_ID && m.connected).length ?? 0;
+  /** On the TV screen: no phone can answer for the team whose turn it is. Any team can buzz in, and 'shared' has its own way on. */
+  const teamAway = !!phones && !buzzMode && !sharedMode && !activeVoters(host.room!, state).some((m) => m.id !== HOST_ID);
   const rule = nextRuleOf(host.room);
   const nextStatus = !phones
     ? null
@@ -857,16 +859,16 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       {playbackError && (
         <div className="warn">
           <p>{playbackError}</p>
-          {videosOnly ? (
-            <button className="link" onClick={() => setPlayerTry((n) => n + 1)}>
-              {tg.tryAgain}
-            </button>
-          ) : (
-            mode === 'premium' && (
+          <button className="link" onClick={() => setPlayerTry((n) => n + 1)}>
+            {tg.tryAgain}
+          </button>
+          {mode === 'premium' && !videosOnly && (
+            <>
+              {' · '}
               <button className="link" onClick={() => onModeChange('embed')}>
                 {tg.useHiddenPlayer}
               </button>
-            )
+            </>
           )}
         </div>
       )}
@@ -974,18 +976,27 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     </p>
                   ) : (
                     <div className="tv-join">
-                      {!phones && host.room && <JoinQr code={host.room.code} />}
+                      {(!phones || teamAway) && host.room && <JoinQr code={host.room.code} />}
                       {!host.room ? (
                         <button className="ghost" onClick={host.share}>
                           {t.share.shareCode}
                         </button>
                       ) : (
                       <p className="hint">
-                        <Rich text={phones ? t.tv.answerOnPhones : codeHidden ? t.tv.joinHidden : t.tv.joinWithCode(host.room.code)} />
+                        {teamAway && <><Rich text={t.tv.teamWithoutPhone(player.name)} />{' '}</>}
+                        <Rich text={phones && !teamAway ? t.tv.answerOnPhones : codeHidden ? t.tv.joinHidden : t.tv.joinWithCode(host.room.code)} />
                       </p>
                       )}
                     </div>
                   )}
+                  {(!phones || teamAway) && (
+                    <p>
+                      <button className="link" onClick={toggleTv}>
+                        {t.tv.placeHere}
+                      </button>
+                    </p>
+                  )}
+                  {host.status?.kind === 'error' && <p className="warn">{host.status.message}</p>}
                   {(!videoMode || videosLeft) && trouble}
                   {songStatus === 'error' ? (
                     <button className="link" onClick={() => setAttempt((n) => n + 1)}>
@@ -1190,7 +1201,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
       {/* During the game the code stays in the header; players, teams and sharing open on a tap. */}
       {state.phase !== 'finished' && !tv && (
-        <details className="share-more">
+        <details className="share-more" onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
           <summary>{host.room ? t.share.playersAndTeams(phones) : t.share.playTogether}</summary>
           <SharePanel host={host} />
         </details>

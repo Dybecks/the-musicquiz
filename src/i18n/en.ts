@@ -501,6 +501,10 @@ export const en = {
     whenAnswer: 'Only the music while you guess; the video shows with the answer.',
     videoForced: 'In this game mode the video waits for the answer, since it gives the song away.',
     answerOnPhones: 'Answer on your phones.',
+    /** The team whose turn it is can't answer. */
+    teamWithoutPhone: (team: string) => `No phone is connected in **${team}**.`,
+    /** Leaves the TV screen. */
+    placeHere: 'Answer on this screen instead',
     joinWithCode: (code: string) => `Point your phone’s camera here to join and answer, or use the code **${code}**.`,
     /** The code is hidden on this screen. */
     joinHidden: 'Join on your phone to answer. Tap the code at the top to show it.',
@@ -590,9 +594,11 @@ export const en = {
     join: 'Join',
     joinHint: 'Your phone shows the game and lets you vote. The music plays on the host’s device, or on yours if you choose.',
     connecting: 'Connecting…',
+    connectingHint: 'This usually takes a few seconds.',
+    stuckTitle: 'Can’t reach the host yet',
     reconnecting: 'Lost the connection to the host. Reconnecting…',
     stuck:
-      'Still trying to reach the host… The network may be blocking the connection. Try switching this phone between Wi-Fi and mobile data, turn off any VPN, and check that the game is still open on the host’s screen.',
+      'We keep trying. Check that the code is right and that the game is open on the host’s screen. The network may be blocking the connection: try switching this phone between Wi-Fi and mobile data, and turn off any VPN.',
     gameLabel: 'Game',
     leave: 'Leave',
     gameOver: 'Game over',
@@ -619,6 +625,7 @@ export const en = {
     /** Marks the reader's own team in the scores. */
     yourTeamTag: 'you',
     voteHint: 'Vote for where the song belongs. The guess goes in when everyone on the team has locked in.',
+    otherAway: (team: string) => `Nobody in ${team} is connected right now. The host can answer for them.`,
     otherVoting: (team: string) => `${team} is voting. Listen along and see where they put it.`,
     you: ' (you)',
     lockedIn: 'locked in ✓',
@@ -720,7 +727,7 @@ export const en = {
     readingSongs: 'Looking up the songs',
     untitledPlaylist: 'Untitled playlist',
     mysterySong: 'Mystery song',
-    couldNotLoad: (src: string) => `Could not load ${src}`,
+    couldNotLoad: (service: string) => `Can’t reach ${service}. Check the internet connection, and whether an ad blocker or the network stops ${service}.`,
     songNotFound: 'This song could not be found on Spotify. Skip it to draw another.',
     playerTimeout: 'The Spotify player did not start in time.',
     browserCantPlay: 'Spotify can’t play in this browser, so you hear short clips of the songs. Open the game in Chrome, Edge or Firefox for full songs.',

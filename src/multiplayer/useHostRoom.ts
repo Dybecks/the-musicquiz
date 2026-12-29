@@ -175,7 +175,8 @@ export function useHostRoom(
     if (!code) return;
     const l = openHost(code, {
       onStatus: (s) => {
-        setStatus(s);
+        // Trying again after an error: it still holds until the room is open.
+        setStatus((cur) => (s.kind === 'opening' && cur?.kind === 'error' ? cur : s));
         if (s.kind === 'taken') setRoom((r) => (r ? { ...r, code: newRoomCode() } : r));
       },
       onMessage: (memberId, msg) => {
