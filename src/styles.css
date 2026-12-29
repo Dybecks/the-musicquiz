@@ -1035,3 +1035,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .app:has(.remote.game) .brand { display: none; }
   .remote-lang { display: flex; justify-content: center; margin: 12px 0; }
 }
+
+/* A phone's connection note: the line on what got through goes on a line of its own. */
+.status-note {
+  white-space: pre-line;
+}

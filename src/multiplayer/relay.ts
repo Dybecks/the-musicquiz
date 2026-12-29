@@ -6,7 +6,7 @@ import type { MqttClient } from 'mqtt';
  * the free TURN relays come and go). Then the messages go through a public
  * MQTT broker over a WebSocket instead, which works on any network that can
  * open a web page. It is slower than the direct link, but the game only
- * sends small messages. VITE_RELAY_URL names another broker.
+ * sends small messages. VITE_RELAY_URL names other brokers (comma separated).
  *
  * Topics, under the game's code:
  *   up/<phone>    phone → host: {t:'hi'} (also every few seconds while open), {t:'msg', d}, {t:'bye'}
@@ -17,7 +17,14 @@ import type { MqttClient } from 'mqtt';
  * The public broker is open to anyone who knows a game's topic, like the
  * PeerJS server is to anyone who knows a game's code.
  */
-const BROKER: string = import.meta.env.VITE_RELAY_URL || 'wss://broker.hivemq.com:8884/mqtt';
+/**
+ * Several free public brokers, so the relay works when one of them is down
+ * or its port is blocked on the network. The host listens on all of them; a
+ * phone uses the first one where the host answers.
+ */
+export const BROKERS: string[] = import.meta.env.VITE_RELAY_URL
+  ? String(import.meta.env.VITE_RELAY_URL).split(',').map((u) => u.trim()).filter(Boolean)
+  : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const ROOT = 'the-musicquiz/v1';
 /** A phone says it is still there this often… */
 export const RELAY_BEAT_MS = 5000;
@@ -39,10 +46,14 @@ function parse(payload: Uint8Array | string): Frame | null {
   }
 }
 
-async function connectBroker(): Promise<MqttClient> {
-  const mqtt = await import('mqtt');
+/** The MQTT library, loaded once and only when the relay is used. */
+let library: Promise<typeof import('mqtt')> | null = null;
+
+async function connectBroker(url: string): Promise<MqttClient> {
+  library ??= import('mqtt');
+  const mqtt = await library;
   const connect = mqtt.connect ?? (mqtt as unknown as { default: typeof mqtt }).default.connect;
-  return connect(BROKER, { clientId: `mq-${randomId()}`, reconnectPeriod: 3000, connectTimeout: 10000, clean: true });
+  return connect(url, { clientId: `mq-${randomId()}`, reconnectPeriod: 3000, connectTimeout: 10000, clean: true });
 }
 
 /** A connection to one phone or to the host, shaped like the PeerJS one where the game uses it. */
@@ -78,88 +89,125 @@ export interface RelayHost {
   close: () => void;
 }
 
-/** The host's side: every phone that comes through the broker is handed to `accept`. */
+/**
+ * The host's side: it listens on every broker, and every phone that comes
+ * through one of them is handed to `accept`.
+ */
 export function relayHost(code: string, accept: (link: RelayLink) => void): RelayHost {
-  let client: MqttClient | null = null;
+  const clients: MqttClient[] = [];
   let closed = false;
+  /** By broker and phone: a phone's id is only unique on its own broker. */
   const links = new Map<string, { link: RelayLink; heard: number }>();
-  const down = (phone: string, f: Frame) => client?.publish(topic(code, `down/${phone}`), JSON.stringify(f));
 
   const sweep = setInterval(() => {
     const now = Date.now();
     for (const l of links.values()) if (now - l.heard > RELAY_SILENCE_MS) l.link.close();
   }, RELAY_BEAT_MS);
 
-  void connectBroker()
-    .then((c) => {
-      if (closed) return void c.end(true);
-      client = c;
-      c.on('connect', () => c.subscribe(topic(code, 'up/+')));
-      c.on('message', (t, payload) => {
-        const phone = t.split('/').pop();
-        const f = parse(payload);
-        if (!phone || !f) return;
-        let l = links.get(phone);
-        if (f.t === 'bye') return l?.link.close();
-        if (!l) {
-          const link = new RelayLink(
-            (frame) => down(phone, frame),
-            () => links.delete(phone),
-          );
-          l = { link, heard: Date.now() };
-          links.set(phone, l);
-          link.open = true;
-          accept(link);
-          down(phone, { t: 'hi' });
-        }
-        l.heard = Date.now();
-        if (f.t === 'msg') l.link.emit('data', f.d);
-      });
-    })
-    .catch(() => {});
+  BROKERS.forEach((url, b) => {
+    void connectBroker(url)
+      .then((c) => {
+        if (closed) return void c.end(true);
+        clients.push(c);
+        const down = (phone: string, f: Frame) => c.publish(topic(code, `down/${phone}`), JSON.stringify(f));
+        c.on('connect', () => c.subscribe(topic(code, 'up/+')));
+        c.on('message', (t, payload) => {
+          const phone = t.split('/').pop();
+          const f = parse(payload);
+          if (!phone || !f) return;
+          const key = `${b}/${phone}`;
+          let l = links.get(key);
+          if (f.t === 'bye') return l?.link.close();
+          if (!l) {
+            const link = new RelayLink(
+              (frame) => down(phone, frame),
+              () => links.delete(key),
+            );
+            l = { link, heard: Date.now() };
+            links.set(key, l);
+            link.open = true;
+            accept(link);
+            down(phone, { t: 'hi' });
+          }
+          l.heard = Date.now();
+          if (f.t === 'msg') l.link.emit('data', f.d);
+        });
+      })
+      .catch(() => {});
+  });
 
   return {
     close() {
       closed = true;
       clearInterval(sweep);
       // Let the goodbyes the host just sent go out first.
-      setTimeout(() => client?.end(), 500);
+      setTimeout(() => clients.forEach((c) => c.end()), 500);
     },
   };
 }
 
-/** A phone's side: opens (fires 'open') once the host answers, and again whenever the host has forgotten it. */
-export function relayPhone(code: string): RelayLink {
-  const me = randomId();
-  let client: MqttClient | null = null;
-  let gone = false;
-  let beat: ReturnType<typeof setInterval> | undefined;
-  const up = (f: Frame) => client?.publish(topic(code, `up/${me}`), JSON.stringify(f));
-  const link = new RelayLink(up, () => {
-    gone = true;
-    clearInterval(beat);
-    up({ t: 'bye' });
-    setTimeout(() => client?.end(), 300);
-  });
+export interface PhoneRelay extends RelayLink {
+  /** Got through to at least one broker (whether or not the host answered there). */
+  reached: () => boolean;
+}
 
-  void connectBroker()
-    .then((c) => {
-      if (gone) return void c.end(true);
-      client = c;
-      c.on('connect', () => {
-        c.subscribe(topic(code, `down/${me}`), () => up({ t: 'hi' }));
-      });
-      c.on('message', (_t, payload) => {
-        const f = parse(payload);
-        if (!f || gone) return;
-        if (f.t === 'hi') {
-          link.open = true;
-          link.emit('open');
-        } else if (f.t === 'msg' && link.open) link.emit('data', f.d);
-      });
-      beat = setInterval(() => !gone && c.connected && up({ t: 'hi' }), RELAY_BEAT_MS);
-    })
-    .catch(() => {});
+/**
+ * A phone's side. It knocks on every broker at once and stays with the
+ * first one where the host answers. It opens (fires 'open') then, and again
+ * whenever the host has forgotten it.
+ */
+export function relayPhone(code: string): PhoneRelay {
+  const me = randomId();
+  const clients: MqttClient[] = [];
+  /** The broker the host answered on. */
+  let chosen: MqttClient | null = null;
+  let gone = false;
+  let reached = false;
+  let beat: ReturnType<typeof setInterval> | undefined;
+  const up = (c: MqttClient, f: Frame) => c.connected && c.publish(topic(code, `up/${me}`), JSON.stringify(f));
+  const link = new RelayLink(
+    (f) => chosen && up(chosen, f),
+    () => {
+      gone = true;
+      clearInterval(beat);
+      for (const c of chosen ? [chosen] : clients) up(c, { t: 'bye' });
+      setTimeout(() => clients.forEach((c) => c.end()), 300);
+    },
+  ) as PhoneRelay;
+  link.reached = () => reached;
+
+  for (const url of BROKERS) {
+    void connectBroker(url)
+      .then((c) => {
+        if (gone) return void c.end(true);
+        clients.push(c);
+        c.on('connect', () => {
+          reached = true;
+          c.subscribe(topic(code, `down/${me}`), () => up(c, { t: 'hi' }));
+        });
+        c.on('message', (_t, payload) => {
+          const f = parse(payload);
+          if (!f || gone) return;
+          if (!chosen) {
+            if (f.t !== 'hi') return;
+            chosen = c;
+            // One way to the host is enough: let the other brokers go.
+            for (const other of clients) if (other !== c) other.end(true);
+          }
+          if (c !== chosen) return;
+          if (f.t === 'hi') {
+            link.open = true;
+            link.emit('open');
+          } else if (f.t === 'msg' && link.open) link.emit('data', f.d);
+        });
+      })
+      .catch(() => {});
+  }
+  // Still here: to the host once there is one, to every broker until then.
+  beat = setInterval(() => {
+    if (gone) return;
+    for (const c of chosen ? [chosen] : clients) up(c, { t: 'hi' });
+  }, RELAY_BEAT_MS);
 
   return link;
 }

@@ -219,7 +219,8 @@ function statusText(status: ClientStatus): string | null {
     case 'reconnecting':
       return msg().remote.reconnecting;
     case 'stuck':
-      return msg().remote.stuck;
+      // What got through tells the host what to try (and us what broke).
+      return `${msg().remote.stuck}\n${msg().remote.stuckDetail(status.server, status.relay)}`;
     case 'error':
       return status.message;
     default:
@@ -342,7 +343,7 @@ function Joined({
   const note = statusText(status);
   // Stays in sight however far down the timeline the phone is: nothing tapped now reaches the host.
   const noteLine = note && (
-    <p className="conn-note" role="status">
+    <p className="conn-note status-note" role="status">
       {note}
     </p>
   );
@@ -356,7 +357,7 @@ function Joined({
             ♪
           </div>
           <h1>{status.kind === 'stuck' ? t.stuckTitle : status.kind === 'connecting' ? t.connecting : t.joining}</h1>
-          <p className="hint">{status.kind === 'connecting' ? t.connectingHint : note}</p>
+          <p className="hint status-note">{status.kind === 'connecting' ? t.connectingHint : note}</p>
           {(status.kind === 'stuck' || status.kind === 'error') && (
             <button className="ghost" onClick={leave}>
               {t.back}

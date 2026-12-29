@@ -996,7 +996,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                       </button>
                     </p>
                   )}
-                  {host.status?.kind === 'error' && <p className="warn">{host.status.message}</p>}
+                  {!phones && host.status?.kind === 'error' && <p className="warn">{host.status.message}</p>}
                   {(!videoMode || videosLeft) && trouble}
                   {songStatus === 'error' ? (
                     <button className="link" onClick={() => setAttempt((n) => n + 1)}>

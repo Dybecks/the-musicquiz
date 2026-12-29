@@ -599,6 +599,8 @@ export const en = {
     reconnecting: 'Lost the connection to the host. Reconnecting…',
     stuck:
       'We keep trying. Check that the code is right and that the game is open on the host’s screen. The network may be blocking the connection: try switching this phone between Wi-Fi and mobile data, and turn off any VPN.',
+    stuckDetail: (server: boolean, relay: boolean) =>
+      `Connection server: ${server ? 'reached' : 'not reached'} · Relay: ${relay ? 'reached' : 'not reached'}`,
     gameLabel: 'Game',
     leave: 'Leave',
     gameOver: 'Game over',
