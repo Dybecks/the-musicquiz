@@ -15,18 +15,19 @@ const matches = (filter: string, topic: string) => {
 
 class FakeClient {
   connected = false;
-  ended = false;
-  subs: string[] = [];
-  handlers = new Map<string, Handler[]>();
-  constructor() {
+  /** Each broker URL is a broker of its own. */
+  constructor(public url: string) {
     clients.add(this);
     // Later, like over a network: after the caller has added its handlers.
     setTimeout(() => {
-      if (this.ended || brokerDown) return;
+      if (this.ended || down.has(this.url)) return;
       this.connected = true;
       this.emit('connect');
     }, 0);
   }
+  ended = false;
+  subs: string[] = [];
+  handlers = new Map<string, Handler[]>();
   on(event: string, fn: Handler) {
     this.handlers.set(event, [...(this.handlers.get(event) ?? []), fn]);
     return this;
@@ -43,7 +44,7 @@ class FakeClient {
     published.push({ topic, payload });
     const bytes = new TextEncoder().encode(payload);
     queueMicrotask(() => {
-      for (const c of clients) if (c.connected && c.subs.some((s) => matches(s, topic))) c.emit('message', topic, bytes);
+      for (const c of clients) if (c.url === this.url && c.connected && c.subs.some((s) => matches(s, topic))) c.emit('message', topic, bytes);
     });
   }
   end() {
@@ -53,22 +54,22 @@ class FakeClient {
   }
 }
 
-let brokerDown = false;
+/** Brokers that can't be reached. */
+let down = new Set<string>();
 export const published: { topic: string; payload: string }[] = [];
 
 export const fakeMqtt = {
-  connect: () => new FakeClient(),
+  connect: (url: string) => new FakeClient(url),
 };
 
-/** The first client still connected goes away without a word, as when its page is closed. */
-export function dropFirstClient() {
-  const first = [...clients][0];
-  first?.end();
+/** The host's clients (the ones listening to every phone) go away without a word, as when its page is closed. */
+export function dropHost() {
+  for (const c of [...clients]) if (c.subs.some((t) => t.endsWith('/up/+'))) c.end();
 }
 
-/** Clears the broker between tests; `down` makes new clients never connect. */
-export function resetFakeBroker(down = false) {
-  for (const c of clients) c.end();
+/** Clears the brokers between tests; new clients of the `unreachable` ones never connect. */
+export function resetFakeBroker(unreachable: string[] = []) {
+  for (const c of [...clients]) c.end();
   published.length = 0;
-  brokerDown = down;
+  down = new Set(unreachable);
 }

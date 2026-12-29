@@ -909,3 +909,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .tv-team h2.locked { background: var(--good); color: #062b14; border-radius: 8px; }
 .tv-team h2.locked :is(.muted, .tv-team-locked) { color: #062b14; }
 .team-status.locked { color: var(--good); font-weight: 700; }
+
+/* A phone's connection note: the line on what got through goes on a line of its own. */
+.status-note {
+  white-space: pre-line;
+}
