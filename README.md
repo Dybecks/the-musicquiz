@@ -119,8 +119,9 @@ and the groups in `MODE_GROUPS`.
 The host's device plays the music, and everyone else can follow along on their own phone or computer.
 Playing over a video call? Each phone can play the music too (see step 2).
 
-1. A four-letter code shows on the **Players & play** screen and during the game, and
-   **Share link** sends a `?join=CODE` link. (After **Stop sharing**, **Share a game code**
+1. A QR code and a four-letter code show on the **Players & play** screen. Point a phone's camera at the
+   QR code to join; the 📺 TV screen shows it too, until the first phone is there. **Share link** sends the same `?join=CODE` link.
+   The screens of the host and the phones stay on for as long as they are in the game, where the browser allows it. (After **Stop sharing**, **Share a game code**
    brings a new one.) The room stays open from game to game
    (**Play again**) until **Stop sharing** or **End game**, which sends every phone
    out of the game right away.

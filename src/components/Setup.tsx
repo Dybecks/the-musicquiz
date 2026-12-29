@@ -24,6 +24,7 @@ import { locale, msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { Choice } from './Choice';
 import { ModePicker } from './ModePicker';
+import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
@@ -209,6 +210,7 @@ export function Setup(props: Props) {
   useEffect(() => {
     onPlayersStep?.(step === 'players');
   }, [step, onPlayersStep]);
+  useTopOfPage(step);
   const go = (s: Step) => {
     setError(null);
     setStep(s);

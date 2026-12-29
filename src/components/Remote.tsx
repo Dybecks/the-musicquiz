@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTopOfPage } from './useTopOfPage';
+import { useWakeLock } from './useWakeLock';
 import { joinRoom, type ClientLink, type ClientStatus } from '../multiplayer/connection';
 import {
   cleanTeamName,
@@ -268,6 +270,11 @@ function Joined({
     return () => l.close();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.code, session.name, me]);
+
+  // Playing: the screen stays on. Waiting for the start too, so the phone is ready when it comes.
+  useWakeLock(status.kind !== 'closed');
+  // The lobby, the game and the result each start at their top.
+  useTopOfPage(!view?.game ? 'lobby' : view.game.phase === 'finished' ? 'finished' : 'game');
 
   const send = (msg: ClientMessage) => link.current?.send(msg);
   const leave = () => {

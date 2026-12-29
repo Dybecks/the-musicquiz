@@ -33,6 +33,9 @@ import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { SettingsGear } from './SettingsGear';
 import { SharePanel } from './SharePanel';
+import { useCodeHidden } from './RoomCode';
+import { JoinQr } from './JoinQr';
+import { useWakeLock } from './useWakeLock';
 import { msg, useLang, useT, type Messages } from '../i18n';
 import { SongNotFoundError } from '../spotify/playback';
 import { PlayerBar, type Clock } from './PlayerBar';
@@ -180,10 +183,12 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   /** The TV screen: the music video big, and every team's timeline. For a host who isn't playing. */
   const [tvSetting, setTvSetting] = useStored<'on' | 'off'>(TV_KEY, 'off', ['on', 'off']);
   const tv = tvSetting === 'on';
+  const [codeHidden] = useCodeHidden();
   const [tvLayout, setTvLayout] = useStored<TvLayout>(TV_LAYOUT_KEY, 'side', TV_LAYOUTS);
   const main = useTvTop(tv);
   /** The TV screen's answer: it takes the timelines' place beside the video, in every layout. */
   const tvAnswer = tv && state.phase === 'revealed';
+  useWakeLock(true);
   useFitTurn(main, tv && (tvAnswer || tvLayout !== 'side'));
   useSmoothMove(main, tv, tvAnswer);
   /** Mode 'shared': the team picked here to place for. */
@@ -932,9 +937,12 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                       <Rich text={t.tv.noVideos} />
                     </p>
                   ) : (
-                    <p className="hint">
-                      <Rich text={phones ? t.tv.answerOnPhones : t.tv.joinWithCode(host.room?.code ?? '')} />
-                    </p>
+                    <div className="tv-join">
+                      {!phones && host.room && <JoinQr code={host.room.code} />}
+                      <p className="hint">
+                        <Rich text={phones ? t.tv.answerOnPhones : codeHidden ? t.tv.joinHidden : t.tv.joinWithCode(host.room?.code ?? '')} />
+                      </p>
+                    </div>
                   )}
                   {(!videoMode || videosLeft) && trouble}
                   {songStatus === 'error' ? (

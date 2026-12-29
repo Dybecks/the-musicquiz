@@ -481,7 +481,9 @@ export const en = {
     whenAnswer: 'Only the music while you guess; the video shows with the answer.',
     videoForced: 'In this game mode the video waits for the answer, since it gives the song away.',
     answerOnPhones: 'Answer on your phones.',
-    joinWithCode: (code: string) => `Join on your phone with the code **${code}** to answer.`,
+    joinWithCode: (code: string) => `Point your phone’s camera here to join and answer, or use the code **${code}**.`,
+    /** The code is hidden on this screen. */
+    joinHidden: 'Join on your phone to answer. Tap the code at the top to show it.',
     noVideos: 'We haven’t found a music video for any of the songs left yet. Pick Spotify under **Sound from**, behind the gear ⚙️ at the top, to play them.',
     noVideo: 'We haven’t found a music video for this song yet.',
     noVideoPlaysAsUsual: 'We haven’t found a music video for this song yet, so it plays as usual.',
@@ -518,7 +520,10 @@ export const en = {
     codeHidden: 'Game code hidden',
     linkCopied: 'Link copied',
     shareLink: 'Share link',
-    howToJoin: 'On a phone or computer, open the game, choose “Join a game” and type the code, or open the link.',
+    qrLabel: 'QR code for joining the game',
+    howToJoin: 'Point your phone’s camera at the QR code. Or open the game, choose “Join a game” and type the code.',
+    /** The code is hidden, and the QR code with it. */
+    howToJoinHidden: 'The code and the QR code are hidden. Tap the dots to show them.',
     opening: 'Opening the room…',
     anotherPicture: 'Tap for another picture',
     yourName: 'Your name on this device',

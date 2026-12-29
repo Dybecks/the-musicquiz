@@ -12,6 +12,7 @@ import { Remote, savedRemote } from './components/Remote';
 import { isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
 import { useHostRoom } from './multiplayer/useHostRoom';
 import { SharePanel } from './components/SharePanel';
+import { useTopOfPage } from './components/useTopOfPage';
 import { RoomCode } from './components/RoomCode';
 import { mergeSongs } from './spotify/personalDeck';
 import { msg, useT } from './i18n';
@@ -169,6 +170,9 @@ export function App() {
     if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
     else localStorage.removeItem(GAME_KEY);
   }, [game]);
+
+  // A new page starts at its top: the game used to open scrolled past the scores, as far down as the start button was.
+  useTopOfPage(remote ? 'remote' : game ? 'game' : hosting ? 'setup' : 'start');
 
   const start = (values: SetupValues) => {
     localStorage.setItem(MODE_KEY, JSON.stringify(values.mode));
