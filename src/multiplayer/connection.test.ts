@@ -60,7 +60,7 @@ class FakePeer extends Emitter {
 let peers: FakePeer[] = [];
 vi.mock('peerjs', () => ({ Peer: FakePeer }));
 vi.mock('mqtt', async () => (await import('./fakeMqtt')).fakeMqtt);
-const { resetFakeBroker, dropFirstClient } = await import('./fakeMqtt');
+const { resetFakeBroker, dropHost } = await import('./fakeMqtt');
 
 const { joinRoom, openHost, iceServers, GRACE_MS, OPEN_TIMEOUT_MS } = await import('./connection');
 
@@ -197,6 +197,23 @@ describe('the relay, when the direct link can\'t get through', () => {
     expect(views).toHaveLength(1);
   });
 
+  it('uses another broker when the first one can\'t be reached', async () => {
+    const { BROKERS } = await import('./relay');
+    resetFakeBroker([BROKERS[0]]);
+    const got: string[] = [];
+    openHost('ABCD', { onStatus: () => {}, onMessage: (_id, m) => got.push(m.type), onLeave: () => {} });
+    await settle();
+    const statuses: string[] = [];
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: (s) => statuses.push(s.kind), onView: () => {} });
+    await phoneToo();
+    peers[1].emit('open');
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS + 100);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(got).toContain('hello');
+    expect(statuses.at(-1)).toBe('connected');
+  });
+
   it('says hello again when the host has forgotten the phone', async () => {
     const got: string[] = [];
     const handlers = { onStatus: () => {}, onMessage: (_id: string, m: { type: string }) => got.push(m.type), onLeave: () => {} };
@@ -209,7 +226,7 @@ describe('the relay, when the direct link can\'t get through', () => {
     await vi.dynamicImportSettled();
     await vi.advanceTimersByTimeAsync(100);
     expect(got.filter((t) => t === 'hello')).toHaveLength(1);
-    dropFirstClient(); // The host page reloads…
+    dropHost(); // The host page reloads…
     await vi.advanceTimersByTimeAsync(1000);
     openHost('ABCD', handlers); // …and opens the room again.
     await vi.dynamicImportSettled();

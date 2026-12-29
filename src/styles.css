@@ -991,3 +991,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
 /* The answer on the TV: how many phones are ready to go on. */
 .tv-next { order: 2; flex: none; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); text-align: center; font-weight: 700; }
+
+/* A phone's connection note: the line on what got through goes on a line of its own. */
+.status-note {
+  white-space: pre-line;
+}

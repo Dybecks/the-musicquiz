@@ -300,19 +300,21 @@ export function useHostRoom(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placementsKey, turnKey, setGame]);
 
-  // Every change goes to every phone right away.
+  // Every change goes to every phone right away. Also while the PeerJS server
+  // can't be reached: phones that came in through the relay still listen.
+  const sharing = !!status && status.kind !== 'taken';
   useEffect(() => {
-    if (!room || status?.kind !== 'open') return;
+    if (!room || !sharing) return;
     const view = roomView(room, game, teams, live);
     link.current?.broadcast((memberId) => ({ type: 'state', view: viewFor(view, memberId) }));
-  }, [room, game, teams, live, status]);
+  }, [room, game, teams, live, sharing, status]);
 
   // The song goes only to the phones that play the music themselves: the others
   // never get it before the reveal. Sent again when someone starts listening or comes back.
   const listening = room ? listeners(room.members).map((m) => m.id).join(',') : '';
   const sentAudio = useRef(new Map<string, Audio | null>());
   useEffect(() => {
-    if (status?.kind !== 'open') return sentAudio.current.clear();
+    if (!sharing) return sentAudio.current.clear();
     const now = new Set(listening ? listening.split(',') : []);
     for (const id of [...sentAudio.current.keys()]) if (!now.has(id)) sentAudio.current.delete(id);
     for (const id of now) {
@@ -320,7 +322,7 @@ export function useHostRoom(
       sentAudio.current.set(id, audio);
       link.current?.sendTo(id, { type: 'audio', audio });
     }
-  }, [audio, listening, status]);
+  }, [audio, listening, sharing, status]);
 
   const share = useCallback(() => {
     setOff(false);

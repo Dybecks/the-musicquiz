@@ -219,7 +219,8 @@ function statusText(status: ClientStatus): string | null {
     case 'reconnecting':
       return msg().remote.reconnecting;
     case 'stuck':
-      return msg().remote.stuck;
+      // What got through tells the host what to try (and us what broke).
+      return `${msg().remote.stuck}\n${msg().remote.stuckDetail(status.server, status.relay)}`;
     case 'error':
       return status.message;
     default:
@@ -333,13 +334,13 @@ function Joined({
   }
 
   const note = statusText(status);
-  const noteLine = note && <p className="warn center">{note}</p>;
+  const noteLine = note && <p className="warn center status-note">{note}</p>;
 
   if (!view || !mine) {
     return (
       <main className="remote">
         {header}
-        <p className="hint center">{note ?? t.joining}</p>
+        <p className="hint center status-note">{note ?? t.joining}</p>
       </main>
     );
   }

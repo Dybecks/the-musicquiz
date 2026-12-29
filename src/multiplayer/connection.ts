@@ -1,7 +1,7 @@
 import type { DataConnection, Peer, PeerOptions } from 'peerjs';
 import { cleanAudio, peerIdFor, type Audio, type ClientMessage, type HostMessage, type RoomView } from './protocol';
 import { msg } from '../i18n';
-import { relayHost, relayPhone, type RelayLink } from './relay';
+import { relayHost, relayPhone, type PhoneRelay } from './relay';
 
 /** What the game needs of a connection: a PeerJS DataConnection or a RelayLink. */
 interface Link {
@@ -244,7 +244,7 @@ export type ClientStatus =
   | { kind: 'reconnecting' }
   | { kind: 'not-found' }
   /** Never got through to the host yet: still trying, but probably a network that blocks it. */
-  | { kind: 'stuck' }
+  | { kind: 'stuck'; server: boolean; relay: boolean }
   | { kind: 'closed'; reason: string }
   | { kind: 'error'; message: string };
 
@@ -272,7 +272,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
   let peer: Peer | null = null;
   let conn: Link | null = null;
   /** The way through the relay, started once the direct link has failed. */
-  let relay: RelayLink | null = null;
+  let relay: PhoneRelay | null = null;
   /** Talking to the host through the relay: the direct link is given up. */
   let relayed = false;
   let closed = false;
@@ -287,6 +287,8 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
   let openTimer: ReturnType<typeof setTimeout> | undefined;
   /** Tries that timed out or failed before the phone ever joined. */
   let failed = 0;
+  /** The PeerJS server answered at least once (shown when the phone is stuck). */
+  let serverReached = false;
 
   const connected = () => {
     clearTimeout(graceTimer);
@@ -302,7 +304,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     // "connecting", and say why it takes so long once it clearly does.
     if (!joined) {
       startRelay();
-      if (++failed >= STUCK_TRIES) handlers.onStatus({ kind: 'stuck' });
+      if (++failed >= STUCK_TRIES) handlers.onStatus({ kind: 'stuck', server: serverReached, relay: !!relay?.reached() });
       return;
     }
     if (graceTimer) return;
@@ -444,6 +446,7 @@ export function joinRoom(code: string, memberId: string, name: string, handlers:
     }, OPEN_TIMEOUT_MS);
     // Back on the server: connect, unless the connection to the host never went away.
     p.on('open', () => {
+      serverReached = true;
       if (!conn?.open) connect();
     });
     p.on('disconnected', () => serverLost(p));

@@ -580,6 +580,8 @@ export const sv: Messages = {
     reconnecting: 'Tappade anslutningen till värden. Återansluter…',
     stuck:
       'Försöker fortfarande nå värden… Nätverket kanske blockerar anslutningen. Prova att byta mellan wifi och mobildata på telefonen, stäng av eventuell VPN och kolla att spelet fortfarande är öppet på värdens skärm.',
+    stuckDetail: (server: boolean, relay: boolean) =>
+      `Anslutningsserver: ${server ? 'nådd' : 'inte nådd'} · Reservväg: ${relay ? 'nådd' : 'inte nådd'}`,
     gameLabel: 'Spel',
     leave: 'Lämna',
     gameOver: 'Spelet är slut',

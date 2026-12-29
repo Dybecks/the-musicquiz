@@ -247,12 +247,17 @@ the same Wi-Fi works best. To use your own PeerJS server, set `VITE_PEER_HOST`
 
 When a direct link can't be made (some Wi-Fi routers, carriers and company networks won't
 let one through), a phone that hasn't got through after one try (about 12 seconds) falls
-back to a relay: the messages then go through the free public MQTT broker
-`wss://broker.hivemq.com:8884/mqtt` over a WebSocket, which works on any network that can
-open a web page. The host listens there from the moment it shares the game; whichever way
-reaches the host first is kept. Like the PeerJS server, the broker is open: anyone who knows
-a game's code could read its messages (names, votes, the game state). Set `VITE_RELAY_URL`
-to use another broker. The code: `src/multiplayer/relay.ts`.
+back to a relay: the messages then go over a WebSocket through a free public MQTT broker.
+There are three (`broker.hivemq.com`, `broker.emqx.io` and `test.mosquitto.org`), because
+any one of them can be down, or its port blocked on a network: the host listens on all of
+them from the moment it shares the game, and a phone knocks on all of them and stays with
+the first one where the host answers. Whichever way (direct or relay) reaches the host first
+is kept. The host keeps sending to relay phones even while the PeerJS server can't be
+reached. Like the PeerJS server, the brokers are open: anyone who knows a game's code could
+read its messages (names, votes, the game state). Set `VITE_RELAY_URL` (comma separated) to
+use other brokers. A phone that still hasn't got through says what it could reach
+("Connection server: reached · Relay: not reached"), which tells what is blocked. The code:
+`src/multiplayer/relay.ts`.
 
 A TURN relay is the other way past such networks. The game
 tries PeerJS's free relay, which is often down. For a relay that works, get TURN credentials
