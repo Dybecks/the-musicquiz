@@ -43,6 +43,8 @@ import { PlayerBar, type Clock } from './PlayerBar';
 import { Rich } from '../i18n/Rich';
 import { isLoggedIn } from '../spotify/auth';
 import { SOUNDS, playsFrom, saveVideos, savedVideos, showsVideos, skipToPlayable, soundOf, type Sound } from './sound';
+import { errorMessage } from '../lib/errors';
+import { readStored, writeStored } from '../lib/storage';
 
 /**
  * Sets the game. With a function when phones may change it at the same moment (every team places at
@@ -78,17 +80,15 @@ const VIDEO_WHEN_KEY = 'mq.videoWhen';
 /** A choice kept in this browser. */
 function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (v: T) => void] {
   const [value, setValue] = useState<T>(() => {
-    const saved = localStorage.getItem(key) as T | null;
+    const saved = readStored(key) as T | null;
     return saved && allowed.includes(saved) ? saved : fallback;
   });
   const set = (v: T) => {
-    localStorage.setItem(key, v);
+    writeStored(key, v);
     setValue(v);
   };
   return [value, set];
 }
-
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** The song this screen is about: the one playing, or the one just revealed. */
 const songShown = (s: GameState): Song | null => (s.phase === 'guessing' ? s.current : s.phase === 'revealed' ? (s.lastGuess?.song ?? null) : null);
@@ -127,7 +127,7 @@ function useRefill(state: GameState, onChange: Change): string | null {
       .then(({ songs, plan: next }) => alive.current && onChange((g) => g && addSongs(g, songs, next ?? undefined)))
       .catch((e) => {
         if (!alive.current) return;
-        setNote(msg().game.refillFailed(message(e)));
+        setNote(msg().game.refillFailed(errorMessage(e)));
         onChange((g) => g && { ...g, refill: undefined });
       })
       .finally(() => {
@@ -291,7 +291,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       return;
     }
     setSongStatus('error');
-    setSongError(message(e));
+    setSongError(errorMessage(e));
     setSongMissing(missing);
   };
 
@@ -334,7 +334,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       .catch((e) => {
         if (cancelled) return;
         // No Premium after all (Spotify only says so here), or a browser Spotify can't play in.
-        if (!switchPlayer(e)) setPlaybackError(message(e));
+        if (!switchPlayer(e)) setPlaybackError(errorMessage(e));
       });
     return () => {
       cancelled = true;
@@ -474,7 +474,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       if (playbackRef.current !== p) return;
       // The Play button is still there. Say why it didn't start, unless the song was skipped meanwhile.
       const now = latestState.current;
-      if (now.phase === 'guessing' && now.current?.id === id && !switchPlayer(e)) setSongError(message(e));
+      if (now.phase === 'guessing' && now.current?.id === id && !switchPlayer(e)) setSongError(errorMessage(e));
     } finally {
       // A skipped song's start ends late: the next song has its own.
       if (songShown(latestState.current)?.id === id) setStarting(false);
@@ -499,7 +499,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       setSongError(null);
     } catch (e) {
       if (priming) unprimeNowPlaying();
-      if (playbackRef.current === playback && !switchPlayer(e)) setSongError(message(e));
+      if (playbackRef.current === playback && !switchPlayer(e)) setSongError(errorMessage(e));
     } finally {
       setStarting(false);
     }
@@ -513,7 +513,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       await playback.seek(ms);
       setSyncTick((n) => n + 1);
     } catch (e) {
-      setSongError(message(e));
+      setSongError(errorMessage(e));
     }
   };
 

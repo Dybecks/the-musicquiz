@@ -16,9 +16,10 @@ import { CATALOG_ROWS } from '../data/catalog';
 import type { Song } from '../game/engine';
 import { spotifyGet } from '../spotify/api';
 import { isLoggedIn } from '../spotify/auth';
-import { cleanTitle, normalizeKey, releaseYear, songKey, withoutNewMix, type SpotifyTrack } from '../spotify/personalDeck';
+import { cleanTitle, firstArtist, normalizeKey, releaseYear, songKey, withoutNewMix, type SpotifyTrack } from '../spotify/personalDeck';
 import { parseVideoTitle } from './titles';
 import type { PlaylistVideo } from './api';
+import { wait } from '../lib/time';
 
 export type YearSource = 'catalogue' | 'musicbrainz' | 'spotify';
 
@@ -80,8 +81,7 @@ export interface MbRecording {
 const lucene = (text: string) => `"${text.replace(/["\\]/g, ' ')}"`;
 
 export function musicBrainzUrl(title: string, artist: string): string {
-  const firstArtist = artist.split(/\s*(?:,|&|feat\.|ft\.)\s*/i)[0];
-  const query = `recording:${lucene(withoutNewMix(title))} AND artist:${lucene(firstArtist)}`;
+  const query = `recording:${lucene(withoutNewMix(title))} AND artist:${lucene(firstArtist(artist))}`;
   return `https://musicbrainz.org/ws/2/recording?${new URLSearchParams({ query, fmt: 'json', limit: '25' })}`;
 }
 
@@ -106,7 +106,6 @@ export function earliestRecordingYear(recordings: readonly MbRecording[], title:
   return best;
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** MusicBrainz allows about one request a second. */
 const MB_GAP = 1100;
 let lastMb = 0;
@@ -141,8 +140,7 @@ export function earliestTrackYear(tracks: readonly SpotifyTrack[], title: string
 }
 
 async function spotifyYear(title: string, artist: string) {
-  const firstArtist = artist.split(/\s*(?:,|&|feat\.|ft\.)\s*/i)[0];
-  const params = new URLSearchParams({ q: `track:"${withoutNewMix(title)}" artist:"${firstArtist}"`, type: 'track', limit: '20' });
+  const params = new URLSearchParams({ q: `track:"${withoutNewMix(title)}" artist:"${firstArtist(artist)}"`, type: 'track', limit: '20' });
   const body = await spotifyGet<{ tracks?: { items?: SpotifyTrack[] } }>(`/search?${params}`);
   return earliestTrackYear(body.tracks?.items ?? [], title, artist);
 }

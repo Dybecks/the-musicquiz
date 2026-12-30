@@ -50,32 +50,20 @@ import {
   type Team,
 } from './protocol';
 import { msg as texts } from '../i18n';
+import { readJson, readStored, writeStored } from '../lib/storage';
 
 const ROOM_KEY = 'mq.room';
 const HOST_NAME_KEY = 'mq.hostName';
 /** Set when the host stopped sharing: no room is opened by itself until they share again. */
 const SHARING_OFF_KEY = 'mq.sharingOff';
 
-function sharingOff(): boolean {
-  try {
-    return localStorage.getItem(SHARING_OFF_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function setSharingOff(off: boolean) {
-  try {
-    if (off) localStorage.setItem(SHARING_OFF_KEY, '1');
-    else localStorage.removeItem(SHARING_OFF_KEY);
-  } catch {
-    /* only for this visit */
-  }
-}
+const sharingOff = () => readStored(SHARING_OFF_KEY) === '1';
+const setSharingOff = (off: boolean) => writeStored(SHARING_OFF_KEY, off ? '1' : null);
+const hostName = () => readStored(HOST_NAME_KEY) || texts().app.defaultHost;
 
 function loadRoom(): Room | null {
   try {
-    const room = JSON.parse(localStorage.getItem(ROOM_KEY) ?? 'null') as Room | null;
+    const room = readJson<Room>(ROOM_KEY);
     // After a reload nobody but the host is connected until their phone reconnects.
     return room?.code
       ? { ...room, members: room.members.map((m) => ({ ...m, connected: m.id === HOST_ID, locked: false })) }
@@ -256,8 +244,7 @@ export function useHostRoom(
   }, [code, receiveSongs]);
 
   useEffect(() => {
-    if (room) localStorage.setItem(ROOM_KEY, JSON.stringify(room));
-    else localStorage.removeItem(ROOM_KEY);
+    writeStored(ROOM_KEY, room && JSON.stringify(room));
   }, [room]);
 
   // A team removed in setup: its members choose again, and the others keep their team.
@@ -345,7 +332,7 @@ export function useHostRoom(
           members: [
             {
               id: HOST_ID,
-              name: localStorage.getItem(HOST_NAME_KEY) || texts().app.defaultHost,
+              name: hostName(),
               teamId: null,
               connected: true,
               vote: null,
@@ -377,13 +364,13 @@ export function useHostRoom(
   }, [autoOpen, off, room, share, stop]);
 
   const act = useCallback((msg: ClientMessage) => {
-    if (msg.type === 'hello') localStorage.setItem(HOST_NAME_KEY, msg.name.trim());
+    if (msg.type === 'hello') writeStored(HOST_NAME_KEY, msg.name.trim());
     setRoom((r) => {
       if (!r) return r;
       // Rooms from before the host could be a member get one.
       const withHost = r.members.some((m) => m.id === HOST_ID)
         ? r
-        : applyMessage(r, null, HOST_ID, { type: 'hello', memberId: HOST_ID, name: localStorage.getItem(HOST_NAME_KEY) || texts().app.defaultHost });
+        : applyMessage(r, null, HOST_ID, { type: 'hello', memberId: HOST_ID, name: hostName() });
       return applyMessage(withHost, latest.current.game, HOST_ID, msg, latest.current.teams);
     });
   }, []);

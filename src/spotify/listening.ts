@@ -4,7 +4,7 @@
  * playlists the host picks (one request lists them all). The result is kept
  * in this browser only.
  */
-import { shuffle, type Rng, type Song } from '../game/engine';
+import { byDecade, drawEvenly, shuffle, unseenSongs, type Rng, type Song } from '../game/engine';
 import { RateLimitError, spotifyGet } from './api';
 import { LoginRenewalError } from './auth';
 import { msg } from '../i18n';
@@ -21,6 +21,8 @@ import {
   type PersonalDeck,
   type SpotifyTrack,
 } from './personalDeck';
+import { readJson, writeJson } from '../lib/storage';
+import { wait } from '../lib/time';
 
 const DECK_KEY = 'mq.personalDeck';
 const CACHE_KEY = 'mq.spotifyCache';
@@ -79,50 +81,32 @@ export const SEARCH_GENRES: { id: string; readonly label: string }[] = SEARCH_GE
 // ---- The saved list ----
 
 export function loadPersonalDeck(): PersonalDeck | null {
-  try {
-    const deck = JSON.parse(localStorage.getItem(DECK_KEY) ?? 'null') as PersonalDeck | null;
-    return deck?.version === 1 && Array.isArray(deck.contributors) && deck.contributors.length ? deck : null;
-  } catch {
-    return null;
-  }
+  const deck = readJson<PersonalDeck>(DECK_KEY);
+  return deck?.version === 1 && Array.isArray(deck.contributors) && deck.contributors.length ? deck : null;
 }
 
 /** Saves the host's list, replacing the one built before. */
 export function savePersonalDeck(contributor: Contributor): PersonalDeck {
   const deck = withContributor(null, contributor);
-  try {
-    localStorage.setItem(DECK_KEY, JSON.stringify(deck));
-  } catch {
-    /* storage full: the list still works for this game */
-  }
+  // With the storage full, the list still works for this game.
+  writeJson(DECK_KEY, deck);
   return deck;
 }
 
 // ---- Cache of original years, by track ----
 
 function readYearCache(): Record<string, number | null> {
-  try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
-    if (c && c.version === CACHE_VERSION && typeof c.years === 'object') return c.years;
-  } catch {
-    /* ignore */
-  }
-  return {};
+  const c = readJson<{ version: number; years: Record<string, number | null> }>(CACHE_KEY);
+  return c && c.version === CACHE_VERSION && typeof c.years === 'object' ? c.years : {};
 }
 
 function writeYearCache(years: Record<string, number | null>): void {
   const entries = Object.entries(years);
   const kept = entries.length > CACHE_LIMIT ? Object.fromEntries(entries.slice(-CACHE_LIMIT)) : years;
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ version: CACHE_VERSION, years: kept }));
-  } catch {
-    /* the cache is only a speed-up */
-  }
+  writeJson(CACHE_KEY, { version: CACHE_VERSION, years: kept });
 }
 
 // ---- Helpers ----
-
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * The year the song first came out, searched for by its clean title (without
@@ -219,18 +203,8 @@ function yearWithoutSearch(t: PoolTrack, yearCache: Record<string, number | null
  * up as often as one with hundreds, until it runs out.
  */
 export function spreadPick<T extends { year: number }>(dated: readonly T[], want: number, rng: Rng = Math.random): { picked: T[]; left: T[] } {
-  const groups = new Map<number, T[]>();
-  for (const d of shuffle(dated, rng)) {
-    const decade = Math.floor(d.year / 10) * 10;
-    groups.set(decade, [...(groups.get(decade) ?? []), d]);
-  }
-  const lists = [...groups.values()];
-  const picked: T[] = [];
-  while (picked.length < want && lists.length) {
-    const i = Math.min(lists.length - 1, Math.floor(rng() * lists.length));
-    picked.push(lists[i].pop()!);
-    if (lists[i].length === 0) lists.splice(i, 1);
-  }
+  const lists = [...byDecade(shuffle(dated, rng)).values()];
+  const picked = drawEvenly(lists, want, rng);
   return { picked, left: lists.flat() };
 }
 
@@ -304,7 +278,7 @@ async function playlistBatch(plan: RefillPlan, want: number, yearChecks: number,
     const options = nextPageOptions(next);
     if (options.length === 0) break;
     const { p, offset } = options[Math.floor(rng() * options.length)];
-    if (reads > 0) await pause(PAUSE_MS);
+    if (reads > 0) await wait(PAUSE_MS);
     let tracks: PoolTrack[];
     try {
       tracks = uniqueTracks(await playlistPage(p.id, offset));
@@ -325,7 +299,7 @@ async function playlistBatch(plan: RefillPlan, want: number, yearChecks: number,
   const yearCache = readYearCache();
   let searches = 0;
   const yearOf = async (t: PoolTrack) => {
-    if (searches++ > 0) await pause(PAUSE_MS);
+    if (searches++ > 0) await wait(PAUSE_MS);
     return searchOriginalYear(t);
   };
   const { songs, rest } = await dealFromPool(next.pool!, want, yearCache, yearOf, yearChecks, rng);
@@ -397,13 +371,13 @@ export async function songsFromLinks(
     if (known !== undefined) year = known;
     else if (t) {
       // A reissue's own album year is the wrong answer, so every one is searched.
-      await pause(PAUSE_MS);
+      await wait(PAUSE_MS);
       year = await searchOriginalYear(t).catch(() => releaseYear(t.album.release_date));
       yearCache[t.id] = year;
     }
     if (t && year != null) songs.push(trackToSong(t, year));
     else skipped++;
-    if (i < toAsk.length - 1) await pause(PAUSE_MS);
+    if (i < toAsk.length - 1) await wait(PAUSE_MS);
   }
   writeYearCache(yearCache);
   onProgress({ label, done: toAsk.length, total: toAsk.length });
@@ -441,21 +415,14 @@ export async function startList(
       throw e;
     }
     tries++;
-    if (next && songs.length < want) await pause(PAUSE_MS);
+    if (next && songs.length < want) await wait(PAUSE_MS);
   }
   onProgress({ label, done: want, total: want });
   return { songs, plan: next, note: null };
 }
 
-export function mergeById(songs: Song[]): Song[] {
-  const seen = new Set<string>();
-  return songs.filter((s) => {
-    const key = `${s.title.toLowerCase()}|${s.artist.toLowerCase()}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
+/** The songs without repeats: the same title and artist. */
+export const mergeById = (songs: Song[]): Song[] => unseenSongs(songs, new Set());
 
 // ---- Listing playlists ----
 

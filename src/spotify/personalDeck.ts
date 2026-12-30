@@ -2,7 +2,7 @@
  * Pure helpers that turn tracks from someone's Spotify listening into game
  * cards. No network calls here, so the rules are easy to test.
  */
-import type { Song } from '../game/engine';
+import { decadeOf, type Song } from '../game/engine';
 
 /** The parts of a Spotify track object the game uses. */
 export interface SpotifyTrack {
@@ -77,9 +77,11 @@ export function normalizeKey(text: string): string {
     .trim();
 }
 
+/** The first of the artists a song is credited to, for searching and comparing: "ABBA feat. X" → "ABBA". */
+export const firstArtist = (artist: string) => artist.split(/\s*(?:,|&|feat\.|ft\.)\s*/i)[0];
+
 export function songKey(title: string, artist: string): string {
-  const firstArtist = artist.split(/\s*(?:,|&|feat\.|ft\.)\s*/i)[0];
-  return `${normalizeKey(cleanTitle(title))}|${normalizeKey(firstArtist)}`;
+  return `${normalizeKey(cleanTitle(title))}|${normalizeKey(firstArtist(artist))}`;
 }
 
 /** The year from a Spotify release date ("1975", "1975-10", "1975-10-31"), or null. */
@@ -205,7 +207,7 @@ export interface DeckSummary {
 export function summarize(songs: readonly Song[]): DeckSummary {
   const decades = new Map<number, number>();
   for (const s of songs) {
-    const d = Math.floor(s.year / 10) * 10;
+    const d = decadeOf(s.year);
     decades.set(d, (decades.get(d) ?? 0) + 1);
   }
   const years = songs.map((s) => s.year);

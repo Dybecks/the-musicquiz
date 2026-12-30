@@ -37,6 +37,7 @@ import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
 
 /** The game this phone joined last, so a reload carries on. */
 const REMOTE_KEY = 'mq.remote';
@@ -46,12 +47,12 @@ const NAME_KEY = 'mq.remoteName';
 const LISTEN_KEY = 'mq.listenHere';
 
 function savedListen(): boolean | null {
-  const v = localStorage.getItem(LISTEN_KEY);
+  const v = readStored(LISTEN_KEY);
   return v === '1' ? true : v === '0' ? false : null;
 }
 
 function saveListen(on: boolean) {
-  localStorage.setItem(LISTEN_KEY, on ? '1' : '0');
+  writeStored(LISTEN_KEY, on ? '1' : '0');
 }
 
 /** A tap the host hasn't confirmed in this long is taken back on this phone. */
@@ -63,19 +64,15 @@ interface Session {
 }
 
 export function savedRemote(): Session | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(REMOTE_KEY) ?? 'null') as Session | null;
-    return s && isValidCode(s.code) ? s : null;
-  } catch {
-    return null;
-  }
+  const s = readJson<Session>(REMOTE_KEY);
+  return s?.code && isValidCode(s.code) ? s : null;
 }
 
 function memberId(): string {
-  let id = localStorage.getItem(MEMBER_KEY);
+  let id = readStored(MEMBER_KEY);
   if (!id) {
     id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(MEMBER_KEY, id);
+    writeStored(MEMBER_KEY, id);
   }
   return id;
 }
@@ -97,7 +94,7 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
 
   const leave = () => {
-    localStorage.removeItem(REMOTE_KEY);
+    writeStored(REMOTE_KEY, null);
     onLeave();
   };
 
@@ -107,8 +104,8 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
         initialCode={initialCode}
         notice={notice}
         onJoin={(s) => {
-          localStorage.setItem(REMOTE_KEY, JSON.stringify(s));
-          localStorage.setItem(NAME_KEY, s.name);
+          writeJson(REMOTE_KEY, s);
+          writeStored(NAME_KEY, s.name);
           setNotice(null);
           setSession(s);
         }}
@@ -123,7 +120,7 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
       profile={profile}
       onLeave={leave}
       onNotFound={() => {
-        localStorage.removeItem(REMOTE_KEY);
+        writeStored(REMOTE_KEY, null);
         setNotice(msg().remote.notFound(session.code));
         setSession(null);
       }}
@@ -144,7 +141,7 @@ function JoinForm({
 }) {
   const t = useT().remote;
   const [code, setCode] = useState(initialCode ?? '');
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
+  const [name, setName] = useState(() => readStored(NAME_KEY) ?? '');
   const [listen, setListen] = useState<boolean>(() => savedListen() ?? false);
   useEffect(warmUp, []);
   const ok = isValidCode(code) && name.trim().length > 0;
@@ -267,7 +264,7 @@ function Joined({
       onStatus: (s) => {
         setStatus(s);
         if (s.kind === 'not-found') onNotFound();
-        if (s.kind === 'closed') localStorage.removeItem(REMOTE_KEY);
+        if (s.kind === 'closed') writeStored(REMOTE_KEY, null);
       },
       onView: (v) => {
         setView(v);

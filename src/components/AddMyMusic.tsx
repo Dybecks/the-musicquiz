@@ -14,11 +14,11 @@ import {
 import { msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { PasteLinks } from './PasteLinks';
+import { errorMessage } from '../lib/errors';
 
 /** Songs sent per tap: a few batches from the chosen playlists. */
 const SEND_AT_ONCE = 40;
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** What the host said it did with the songs a phone sent. */
 export interface SongsAdded {
@@ -59,7 +59,7 @@ export function AddMyMusic({ profile, onSend, onSendLinks, added }: Props) {
     if (!open || !canRead || playlists) return;
     fetchPlaylists()
       .then(({ playlists: p }) => setPlaylists(p.filter((x) => x.tracks > 0)))
-      .catch((e) => setError(message(e)));
+      .catch((e) => setError(errorMessage(e)));
   }, [open, canRead, playlists]);
 
   if (!open) {
@@ -120,7 +120,7 @@ export function AddMyMusic({ profile, onSend, onSendLinks, added }: Props) {
         <div className="row-actions">
           <button
             className="spotify"
-            onClick={() => login({ extraScopes: PLAYLIST_SCOPES, afterLogin: 'contribute' }).catch((e) => setError(message(e)))}
+            onClick={() => login({ extraScopes: PLAYLIST_SCOPES, afterLogin: 'contribute' }).catch((e) => setError(errorMessage(e)))}
           >
             {t.login}
           </button>
@@ -142,7 +142,7 @@ export function AddMyMusic({ profile, onSend, onSendLinks, added }: Props) {
       setSent((n) => n + songs.length);
     } catch (e) {
       setProgress(null);
-      setError(message(e));
+      setError(errorMessage(e));
     }
   };
 

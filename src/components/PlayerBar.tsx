@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Progress } from '../spotify/playback';
 import { useT } from '../i18n';
+import { minutesSeconds } from '../lib/time';
 
 /** A progress report, and when it arrived (performance.now()). */
 export type Clock = Progress & { at: number };
@@ -24,10 +25,7 @@ interface Props {
   extra?: ReactNode;
 }
 
-const time = (ms: number) => {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
+const time = (ms: number) => minutesSeconds(Math.max(0, Math.floor(ms / 1000)));
 
 /**
  * The song player, as a slim bar at the bottom of the screen: play or pause,

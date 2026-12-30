@@ -28,6 +28,9 @@ import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
+import { errorMessage } from '../lib/errors';
+import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
+import { minutesSeconds } from '../lib/time';
 
 export interface SetupValues {
   players: string[];
@@ -103,24 +106,12 @@ const THIS_YEAR = new Date().getFullYear();
 const FIRST_YEAR = 1950;
 
 function loadJson<T>(key: string, fallback: T, valid: (v: unknown) => boolean = () => true): T {
-  try {
-    const v = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (v !== null && valid(v)) return v as T;
-  } catch {
-    /* ignore */
-  }
-  return fallback;
+  const v = readJson<T>(key);
+  return v !== null && valid(v) ? v : fallback;
 }
-const saveJson = (key: string, value: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* ignore */
-  }
-};
 
 function loadAccount(): Account | null {
-  const saved = localStorage.getItem(ACCOUNT_KEY);
+  const saved = readStored(ACCOUNT_KEY);
   return saved === 'login' || saved === 'guest' || saved === 'youtube' ? saved : null;
 }
 
@@ -133,7 +124,6 @@ function canRepeat(account: Account | null, source: Source, profile: SpotifyProf
   return !!owner && owner.userId === ownerId && personalSongs(personal).length > 0;
 }
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const clampYear = (y: number) => Math.max(FIRST_YEAR, Math.min(THIS_YEAR, Math.round(y)));
 const decadesLabel = (from: number, to: number) => (from === to ? String(from) : `${from}–${to}`);
 
@@ -143,20 +133,20 @@ export function Setup(props: Props) {
   const { profile, authMessage, personal, onLogout } = props;
   const [videos, setVideos] = useState(savedVideos);
   /** The game opens as the TV screen (Game.tsx keeps the same choice). */
-  const [tvScreen, setTvScreen] = useState(() => localStorage.getItem(TV_KEY) === 'on');
+  const [tvScreen, setTvScreen] = useState(() => readStored(TV_KEY) === 'on');
   const pickScreen = (on: boolean) => {
-    localStorage.setItem(TV_KEY, on ? 'on' : 'off');
+    writeStored(TV_KEY, on ? 'on' : 'off');
     setTvScreen(on);
   };
   const videoMode = showsVideos(videos, tvScreen);
   const [account, setAccountState] = useState<Account | null>(loadAccount);
-  const [source, setSourceState] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
+  const [source, setSourceState] = useState<Source>(() => (readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
   const [step, setStep] = useState<Step>(() => {
     if (props.returnedFromLogin && loadAccount() === 'login') return 'source';
-    return props.again && canRepeat(loadAccount(), localStorage.getItem(SOURCE_KEY) === 'own' ? 'own' : 'ready', profile, personal) ? 'players' : 'account';
+    return props.again && canRepeat(loadAccount(), readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready', profile, personal) ? 'players' : 'account';
   });
   /** This browser has been through setup before: offer the same music again. */
-  const [playedBefore] = useState(() => localStorage.getItem(PLAYED_KEY) !== null);
+  const [playedBefore] = useState(() => readStored(PLAYED_KEY) !== null);
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(savedTarget);
   const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
@@ -166,7 +156,7 @@ export function Setup(props: Props) {
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
-  const [decks, setDecks] = useState<DeckId[]>(() => parseSavedDecks(localStorage.getItem(DECK_KEY)));
+  const [decks, setDecks] = useState<DeckId[]>(() => parseSavedDecks(readStored(DECK_KEY)));
   const [genres, setGenres] = useState<string[]>(() => loadJson(GENRES_KEY, ['pop', 'rock'], Array.isArray));
   const [years, setYears] = useState<[number, number]>(() => loadJson(YEARS_KEY, [1970, THIS_YEAR], (v) => Array.isArray(v) && v.length === 2));
   const [playlists, setPlaylists] = useState<PlaylistSummary[] | null>(null);
@@ -176,7 +166,7 @@ export function Setup(props: Props) {
   const [progress, setProgress] = useState<BuildProgress | null>(null);
   const [buildReturn, setBuildReturn] = useState<Step>('own');
   const buildId = useRef(0);
-  const [ytLink, setYtLink] = useState(() => localStorage.getItem(YT_LINK_KEY) ?? '');
+  const [ytLink, setYtLink] = useState(() => readStored(YT_LINK_KEY) ?? '');
   const [ytKey, setYtKey] = useState(getYouTubeKeyOverride);
   const [ytTitle, setYtTitle] = useState('');
   const [candidates, setCandidates] = useState<YouTubeCandidate[]>([]);
@@ -200,13 +190,13 @@ export function Setup(props: Props) {
       <span aria-hidden="true">⏳</span>
       <span>
         {ts.spotifyPause}{' '}
-        <strong>{secondsLeft >= 60 ? `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}` : ts.seconds(secondsLeft)}</strong>.
+        <strong>{secondsLeft >= 60 ? minutesSeconds(secondsLeft) : ts.seconds(secondsLeft)}</strong>.
       </span>
     </p>
   );
 
   useEffect(() => {
-    saveJson(PLAYERS_KEY, players);
+    writeJson(PLAYERS_KEY, players);
     props.onPlayersChange(players);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players]);
@@ -214,11 +204,11 @@ export function Setup(props: Props) {
   useEffect(() => {
     setPlayers((cur) => (cur.join('\n') === props.players.join('\n') ? cur : props.players));
   }, [props.players]);
-  useEffect(() => localStorage.setItem(TARGET_KEY, String(target)), [target]);
-  useEffect(() => saveJson(GAME_MODE_KEY, gameMode), [gameMode]);
-  useEffect(() => saveJson(SONG_START_KEY, songStart), [songStart]);
-  useEffect(() => saveJson(SAME_CARD_KEY, sameCard), [sameCard]);
-  useEffect(() => saveJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
+  useEffect(() => writeStored(TARGET_KEY, String(target)), [target]);
+  useEffect(() => writeJson(GAME_MODE_KEY, gameMode), [gameMode]);
+  useEffect(() => writeJson(SONG_START_KEY, songStart), [songStart]);
+  useEffect(() => writeJson(SAME_CARD_KEY, sameCard), [sameCard]);
+  useEffect(() => writeJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -227,11 +217,11 @@ export function Setup(props: Props) {
 
   const setAccount = (a: Account) => {
     setAccountState(a);
-    localStorage.setItem(ACCOUNT_KEY, a);
+    writeStored(ACCOUNT_KEY, a);
   };
   const setSource = (s: Source) => {
     setSourceState(s);
-    localStorage.setItem(SOURCE_KEY, s);
+    writeStored(SOURCE_KEY, s);
   };
   const { onPlayersStep } = props;
   useEffect(() => {
@@ -273,7 +263,7 @@ export function Setup(props: Props) {
   const pickDeck = (id: DeckId) => {
     const next = toggleDeck(activeDecks, id);
     setDecks(next);
-    saveJson(DECK_KEY, next);
+    writeJson(DECK_KEY, next);
   };
 
   const deckCount = (id: DeckId) => {
@@ -319,7 +309,7 @@ export function Setup(props: Props) {
   const failBuild = (id: number, e: unknown, from: Step) => {
     if (id !== buildId.current) return;
     setProgress(null);
-    setError(message(e));
+    setError(errorMessage(e));
     setStep(from);
   };
 
@@ -352,7 +342,7 @@ export function Setup(props: Props) {
     if (!ytId) return setError(ts.ytBadLink);
     const id = ++buildId.current;
     const cancelled = () => id !== buildId.current;
-    localStorage.setItem(YT_LINK_KEY, ytLink.trim());
+    writeStored(YT_LINK_KEY, ytLink.trim());
     setBuildReturn('youtube');
     go('building');
     setProgress({ label: ts.ytReadingProgress, done: 0, total: 0 });
@@ -409,7 +399,7 @@ export function Setup(props: Props) {
       setPlaylists(more ? [...(playlists ?? []), ...page.playlists] : page.playlists);
       setPlaylistTotal(page.total);
     } catch (e) {
-      setError(message(e));
+      setError(errorMessage(e));
     } finally {
       setListBusy(false);
     }
@@ -424,13 +414,13 @@ export function Setup(props: Props) {
   const togglePlaylist = (id: string) => {
     const next = picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
     setPicked(next);
-    saveJson(PLAYLISTS_KEY, next);
+    writeJson(PLAYLISTS_KEY, next);
   };
 
   const toggleGenre = (id: string) => {
     const next = genres.includes(id) ? genres.filter((g) => g !== id) : genres.length >= MAX_GENRES ? genres : [...genres, id];
     setGenres(next);
-    saveJson(GENRES_KEY, next);
+    writeJson(GENRES_KEY, next);
   };
   const setYear = (i: 0 | 1, value: number) => {
     const next: [number, number] = [...years];
@@ -441,7 +431,7 @@ export function Setup(props: Props) {
     let [from, to] = years.map(clampYear) as [number, number];
     if (from > to) [from, to] = [to, from];
     setYears([from, to]);
-    saveJson(YEARS_KEY, [from, to]);
+    writeJson(YEARS_KEY, [from, to]);
   };
 
   // ---- Start ----
@@ -759,7 +749,7 @@ export function Setup(props: Props) {
                 className={`chip ${from === d && to === Math.min(d + 9, THIS_YEAR) ? 'selected' : ''}`}
                 onClick={() => {
                   setYears([d, Math.min(d + 9, THIS_YEAR)]);
-                  saveJson(YEARS_KEY, [d, Math.min(d + 9, THIS_YEAR)]);
+                  writeJson(YEARS_KEY, [d, Math.min(d + 9, THIS_YEAR)]);
                 }}
               >
                 {ts.decade(d)}
@@ -769,7 +759,7 @@ export function Setup(props: Props) {
               className={`chip ${from === FIRST_YEAR && to === THIS_YEAR ? 'selected' : ''}`}
               onClick={() => {
                 setYears([FIRST_YEAR, THIS_YEAR]);
-                saveJson(YEARS_KEY, [FIRST_YEAR, THIS_YEAR]);
+                writeJson(YEARS_KEY, [FIRST_YEAR, THIS_YEAR]);
               }}
             >
               {ts.allYears}

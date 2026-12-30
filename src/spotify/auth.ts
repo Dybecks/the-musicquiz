@@ -1,4 +1,5 @@
 import { msg } from '../i18n';
+import { readJson, readStored, writeStored } from '../lib/storage';
 /**
  * Spotify login with the Authorization Code + PKCE flow. This needs no backend
  * and no client secret: only the app's Client ID, which is public.
@@ -44,7 +45,7 @@ export const BUILT_IN_CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID || 'a96
 
 /** A Client ID the host typed in to use their own Spotify app, if any. */
 export function getClientIdOverride(): string {
-  return localStorage.getItem(KEYS.clientId) ?? '';
+  return readStored(KEYS.clientId) ?? '';
 }
 
 export function getClientId(): string {
@@ -52,8 +53,7 @@ export function getClientId(): string {
 }
 
 export function setClientId(id: string): void {
-  if (id.trim()) localStorage.setItem(KEYS.clientId, id.trim());
-  else localStorage.removeItem(KEYS.clientId);
+  writeStored(KEYS.clientId, id.trim() || null);
 }
 
 function randomString(length: number): string {
@@ -160,14 +160,7 @@ function saveToken(body: { access_token: string; refresh_token?: string; expires
   localStorage.setItem(KEYS.token, JSON.stringify(token));
 }
 
-function readToken(): StoredToken | null {
-  try {
-    const raw = localStorage.getItem(KEYS.token);
-    return raw ? (JSON.parse(raw) as StoredToken) : null;
-  } catch {
-    return null;
-  }
-}
+const readToken = () => readJson<StoredToken>(KEYS.token);
 
 export function isLoggedIn(): boolean {
   const token = readToken();

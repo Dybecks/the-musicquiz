@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { Choice } from './Choice';
+import { readStored } from '../lib/storage';
 
 export const TARGET_KEY = 'mq.target';
 /** Cards needed to win, as chosen last time. */
-export const savedTarget = () => Number(localStorage.getItem(TARGET_KEY)) || 10;
+export const savedTarget = () => Number(readStored(TARGET_KEY)) || 10;
 
 /** The first page: host a game or join one. It loads on its own, before the setup screens and the song catalogue. */
 export function StartPage({ onHost, onJoin }: { onHost: () => void; onJoin: () => void }) {
