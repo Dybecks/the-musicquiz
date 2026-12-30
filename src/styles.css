@@ -1184,3 +1184,17 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .tv .final-timeline h2 { font-size: 1.4rem; }
   .tv .final-timeline.first { background: #43316b; }
 }
+
+/* The answer on a phone: the cover beside the year, so the fact and the next button fit without scrolling. */
+@media (max-width: 639px) {
+  .remote.game .reveal:has(> .reveal-art) { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; }
+  .remote.game .reveal:has(> .reveal-art) > * { grid-column: 1 / -1; }
+  .remote.game .reveal > .reveal-art { grid-column: 1; width: 104px; max-width: none; height: 104px; margin: 0; object-fit: cover; }
+  .remote.game .reveal > .reveal-art + .big-card { grid-column: 2; }
+  .remote.game .big-card { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; max-width: none; margin: 0; padding: 0; background: none; }
+  .remote.game .big-card .year { font-size: 2.9rem; line-height: 1; }
+  .remote.game .big-card .title { font-size: 1.15rem; line-height: 1.2; }
+  .remote.game .fun-fact { max-width: none; }
+  /* Longer answers go under the button without showing through. */
+  .remote.game .turn .action-bar:not(:has(.buzz-pad)) { bottom: 0; margin: 4px -14px -14px; padding: 18px 14px max(12px, env(safe-area-inset-bottom)); border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--panel) 16px); }
+}
