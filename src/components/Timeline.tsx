@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties } from
 import { isOpenSlot, type Song } from '../game/engine';
 import { msg, useT } from '../i18n';
 import { SongArt } from './SongArt';
+import { VoteChips } from './VoteChips';
 
 /** The button that locks in the picked spot, shown at that spot. */
 export interface Lock {
@@ -14,9 +15,10 @@ export interface Lock {
 
 interface Props {
   cards: Song[];
-  selectable: boolean;
-  selectedSlot: number | null;
-  onSelect: (slot: number) => void;
+  /** The spots can be tapped. Without it the timeline is only shown. */
+  selectable?: boolean;
+  selectedSlot?: number | null;
+  onSelect?: (slot: number) => void;
   /** Card to highlight as newly added. */
   highlightId?: string;
   /** A wrongly placed song, shown where it really belonged. */
@@ -36,7 +38,7 @@ function slotLabel(cards: Song[], slot: number): string {
   return t.between(cards[slot - 1].year, cards[slot].year);
 }
 
-export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightId, wrongCard, compact, votes, lock }: Props) {
+export function Timeline({ cards, selectable = false, selectedSlot = null, onSelect, highlightId, wrongCard, compact, votes, lock }: Props) {
   const t = useT();
   // Where the wrong card really belongs (first card with a later year).
   let wrongIndex = -1;
@@ -58,20 +60,12 @@ export function Timeline({ cards, selectable, selectedSlot, onSelect, highlightI
           className={`slot ${selectedSlot === i ? 'selected' : ''} ${voters ? 'voted' : ''}`}
           aria-pressed={selectable ? selectedSlot === i : undefined}
           disabled={!selectable}
-          onClick={() => onSelect(i)}
+          onClick={() => onSelect?.(i)}
         >
           <span>
             <span className="slot-mark">{selectedSlot === i ? '♪' : '+'}</span> <span className="slot-label">{slotLabel(cards, i)}</span>
           </span>
-          {voters && (
-            <span className="votes" aria-label={t.timeline.votes(voters)}>
-              {voters.map((name, j) => (
-                <span key={j} className="vote-chip">
-                  {name}
-                </span>
-              ))}
-            </span>
-          )}
+          {voters && <VoteChips names={voters} label={t.timeline.votes(voters)} />}
         </button>
         {lock && selectedSlot === i && <LockButton {...lock} />}
       </li>

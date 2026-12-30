@@ -1,6 +1,7 @@
 import type { BonusResult, QuestionKind } from '../game/engine';
 import { useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { VoteChips } from './VoteChips';
 
 /** The question text for each kind of bonus question. */
 function useAsk(): (kind: QuestionKind) => string {
@@ -46,15 +47,7 @@ export function BonusQuestion(props: {
               onClick={() => props.onSelect?.(props.selected === i ? null : i)}
             >
               <span>{labelOf(props.kind, choice)}</span>
-              {voters && (
-                <span className="votes" aria-label={tm.choiceVotes(voters)}>
-                  {voters.map((name, j) => (
-                    <span key={j} className="vote-chip">
-                      {name}
-                    </span>
-                  ))}
-                </span>
-              )}
+              {voters && <VoteChips names={voters} label={tm.choiceVotes(voters)} />}
             </button>
           );
         })}

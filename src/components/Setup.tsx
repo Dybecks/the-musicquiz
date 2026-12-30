@@ -31,6 +31,7 @@ import { TARGET_KEY, savedTarget } from './StartPage';
 import { errorMessage } from '../lib/errors';
 import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
 import { minutesSeconds } from '../lib/time';
+import { ChoiceChips } from './ChoiceChips';
 
 export interface SetupValues {
   players: string[];
@@ -523,8 +524,7 @@ export function Setup(props: Props) {
   if (step === 'account') {
     const needsLogin = useLogin && !canReadPlaylists;
     return (
-      <main className="setup flow">
-        {stepBar}
+      <SetupPage stepBar={stepBar}>
         <p>
           <button className="link" onClick={props.onBack}>
             ← {ts.back}
@@ -586,7 +586,7 @@ export function Setup(props: Props) {
             {ts.nextMusic}
           </button>
         )}
-      </main>
+      </SetupPage>
     );
   }
 
@@ -594,10 +594,7 @@ export function Setup(props: Props) {
 
   if (step === 'source') {
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('account', fromYouTube ? ts.playingWithYouTube : useLogin ? ts.playingWithLogin : ts.playingWithoutLogin)}
-        <h2 className="screen-title">{ts.sourceQuestion}</h2>
+      <SetupPage stepBar={stepBar} back={back('account', fromYouTube ? ts.playingWithYouTube : useLogin ? ts.playingWithLogin : ts.playingWithoutLogin)} title={ts.sourceQuestion}>
         <div className="choices" role="radiogroup" aria-label={ts.sourceQuestion}>
           <Choice
             icon="📦"
@@ -619,16 +616,13 @@ export function Setup(props: Props) {
         <button className="primary big" onClick={() => go(source === 'own' ? 'own' : 'ready')}>
           {ts.continue}
         </button>
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'ready') {
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('source')}
-        <h2 className="screen-title">{ts.pickLists}</h2>
+      <SetupPage stepBar={stepBar} back={back('source')} title={ts.pickLists}>
         <p className="hint">{ts.pickListsHint}</p>
         <div className="mode-options deck-options" role="group" aria-label={ts.pickLists}>
           {DECKS.map((d) => (
@@ -647,16 +641,13 @@ export function Setup(props: Props) {
         >
           {ts.continueWith(readySongs.length)}
         </button>
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'own') {
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('source')}
-        <h2 className="screen-title">{ts.howPick}</h2>
+      <SetupPage stepBar={stepBar} back={back('source')} title={ts.howPick}>
         {loggedIn && !fromYouTube && (
           <p className="hint">
             <Rich text={ts.loggedInAs(profile?.display_name ?? '')} />
@@ -700,17 +691,14 @@ export function Setup(props: Props) {
           )}
         </div>
         {errorLine}
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'genres') {
     const [from, to] = years;
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('own')}
-        <h2 className="screen-title">{ts.genresAndYears}</h2>
+      <SetupPage stepBar={stepBar} back={back('own')} title={ts.genresAndYears}>
         <section className="panel">
           <h2>
             {ts.genres} <span className="muted">{ts.pickGenres(MAX_GENRES)}</span>
@@ -770,17 +758,14 @@ export function Setup(props: Props) {
         <button className="primary big" disabled={genres.length === 0} onClick={buildGenres}>
           {ts.buildList}
         </button>
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'playlists') {
     const songsPicked = chosenPlaylists.reduce((n, p) => n + p.tracks, 0);
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('own')}
-        <h2 className="screen-title">{ts.yourPlaylists}</h2>
+      <SetupPage stepBar={stepBar} back={back('own')} title={ts.yourPlaylists}>
         {!canReadPlaylists ? (
           <>
             <p className="hint">{ts.needPlaylistOk}</p>
@@ -833,17 +818,14 @@ export function Setup(props: Props) {
             {chosenPlaylists.length ? ts.usePlaylists(chosenPlaylists.length, songsPicked) : ts.pickOnePlaylist}
           </button>
         )}
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'youtube') {
     const hasKey = !!youTubeKey();
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('own')}
-        <h2 className="screen-title">{ts.ytTitle}</h2>
+      <SetupPage stepBar={stepBar} back={back('own')} title={ts.ytTitle}>
         <section className="panel">
           <label className="field">
             <span>{ts.ytLinkLabel}</span>
@@ -889,7 +871,7 @@ export function Setup(props: Props) {
         <button className="primary big" disabled={!ytLink.trim() || !hasKey} onClick={readYouTube}>
           {ts.ytRead}
         </button>
-      </main>
+      </SetupPage>
     );
   }
 
@@ -902,10 +884,7 @@ export function Setup(props: Props) {
     const sourceLabel = (c: YouTubeCandidate) =>
       c.source === 'catalogue' ? ts.ytFromCatalogue : c.source === 'musicbrainz' ? ts.ytFromMusicBrainz : c.source === 'spotify' ? ts.ytFromSpotify : ts.ytNoYear;
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('youtube')}
-        <h2 className="screen-title">{ts.ytReview}</h2>
+      <SetupPage stepBar={stepBar} back={back('youtube')} title={ts.ytReview}>
         <p className="hint">{ts.ytReviewHint}</p>
         <p className="center">
           <Rich text={ts.ytCounts(withYear, kept.length - withYear)} />
@@ -940,29 +919,24 @@ export function Setup(props: Props) {
         <button className="primary big" disabled={usable === 0} onClick={useCandidates}>
           {ts.ytUse(usable)}
         </button>
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'links') {
     return (
-      <main className="setup flow">
-        {stepBar}
-        {back('own')}
-        <h2 className="screen-title">{t.links.title}</h2>
+      <SetupPage stepBar={stepBar} back={back('own')} title={t.links.title}>
         <section className="panel">
           <PasteLinks buttonLabel={t.links.use} onIds={buildLinks} />
         </section>
         {errorLine}
-      </main>
+      </SetupPage>
     );
   }
 
   if (step === 'building') {
     return (
-      <main className="setup flow">
-        {stepBar}
-        <h2 className="screen-title">{buildReturn === 'genres' ? ts.building : buildReturn === 'youtube' ? ts.ytReading : buildReturn === 'links' ? t.errors.readingSongs : ts.readingPlaylists}</h2>
+      <SetupPage stepBar={stepBar} title={buildReturn === 'genres' ? ts.building : buildReturn === 'youtube' ? ts.ytReading : buildReturn === 'links' ? t.errors.readingSongs : ts.readingPlaylists}>
         {waitNotice}
         <section className="panel">
           <p className="progress" role="status">
@@ -976,7 +950,7 @@ export function Setup(props: Props) {
         <button className="ghost big" onClick={cancelBuild}>
           {ts.cancel}
         </button>
-      </main>
+      </SetupPage>
     );
   }
 
@@ -989,8 +963,7 @@ export function Setup(props: Props) {
   };
   const summary = summarize(songs);
   return (
-    <main className="setup flow players-step">
-      {stepBar}
+    <SetupPage stepBar={stepBar} className="players-step">
       <div className="music-summary">
         <span>
           <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
@@ -1057,67 +1030,50 @@ export function Setup(props: Props) {
           </div>
         {gameMode === 'shared' && (
           <>
-            <div className="option">
-            <h3 className="start-title">{t.modes.orderTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.modes.orderTitle}>
-              {[false, true].map((turns) => (
-                <button key={String(turns)} role="radio" aria-checked={turns === takeTurns} className={`chip ${turns === takeTurns ? 'selected' : ''}`} onClick={() => setTakeTurns(turns)}>
-                  {turns ? t.modes.orderTurns : t.modes.orderAtOnce}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{takeTurns ? t.modes.orderTurnsDetail : t.modes.orderAtOnceDetail}</p>
-            </div>
-            <div className="option">
-            <h3 className="start-title">{t.modes.cardTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.modes.cardTitle}>
-              {[true, false].map((same) => (
-                <button key={String(same)} role="radio" aria-checked={same === sameCard} className={`chip ${same === sameCard ? 'selected' : ''}`} onClick={() => setSameCard(same)}>
-                  {same ? t.modes.cardSame : t.modes.cardOwn}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{sameCard ? t.modes.cardSameDetail : t.modes.cardOwnDetail}</p>
-            </div>
+            <OptionRow
+              title={t.modes.orderTitle}
+              options={[false, true]}
+              value={takeTurns}
+              onSelect={setTakeTurns}
+              nameOf={(turns) => (turns ? t.modes.orderTurns : t.modes.orderAtOnce)}
+              detail={takeTurns ? t.modes.orderTurnsDetail : t.modes.orderAtOnceDetail}
+            />
+            <OptionRow
+              title={t.modes.cardTitle}
+              options={[true, false]}
+              value={sameCard}
+              onSelect={setSameCard}
+              nameOf={(same) => (same ? t.modes.cardSame : t.modes.cardOwn)}
+              detail={sameCard ? t.modes.cardSameDetail : t.modes.cardOwnDetail}
+            />
           </>
         )}
         {gameMode !== 'intro' && (
-          <>
-            <div className="option">
-            <h3 className="start-title">{t.modes.startTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.modes.startTitle}>
-              {SONG_STARTS.map((start) => (
-                <button key={start} role="radio" aria-checked={start === songStart} className={`chip ${start === songStart ? 'selected' : ''}`} onClick={() => setSongStart(start)}>
-                  {starts[start].name}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{starts[songStart].detail}</p>
-            </div>
-          </>
+          <OptionRow
+            title={t.modes.startTitle}
+            options={SONG_STARTS}
+            value={songStart}
+            onSelect={setSongStart}
+            nameOf={(start) => starts[start].name}
+            detail={starts[songStart].detail}
+          />
         )}
-          <div className="option">
-        <h3 className="start-title">{t.sound.title}</h3>
-        <div className="chips" role="radiogroup" aria-label={t.sound.title}>
-          {([false, true] as const).map((on) => (
-            <button
-              key={String(on)}
-              role="radio"
-              aria-checked={on === videoMode}
-              className={`chip ${on === videoMode ? 'selected' : ''}`}
-              onClick={() => {
-                const next = on ? 'on' : 'off';
-                saveVideos(next);
-                setVideos(next);
-              }}
-            >
-              {on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify}
-            </button>
-          ))}
-        </div>
-        <p className="hint start-detail">
-          {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {t.sound.changeLater}
-        </p>
+          <OptionRow
+            title={t.sound.title}
+            options={[false, true]}
+            value={videoMode}
+            onSelect={(on) => {
+              const next = on ? 'on' : 'off';
+              saveVideos(next);
+              setVideos(next);
+            }}
+            nameOf={(on) => (on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify)}
+            detail={
+              <>
+                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {t.sound.changeLater}
+              </>
+            }
+          >
         <p className="hint">
           {mode === 'youtube'
             ? ts.playsYouTube
@@ -1129,18 +1085,15 @@ export function Setup(props: Props) {
               ? ts.playsNotPremium
               : ts.playsGuest}
         </p>
-          </div>
-          <div className="option">
-            <h3 className="start-title">{t.tv.screenTitle}</h3>
-            <div className="chips" role="radiogroup" aria-label={t.tv.screenTitle}>
-              {[false, true].map((on) => (
-                <button key={String(on)} role="radio" aria-checked={on === tvScreen} className={`chip ${on === tvScreen ? 'selected' : ''}`} onClick={() => pickScreen(on)}>
-                  {on ? t.tv.screenTv : t.tv.screenUsual}
-                </button>
-              ))}
-            </div>
-            <p className="hint start-detail">{tvScreen ? t.tv.screenTvDetail : t.tv.screenUsualDetail}</p>
-          </div>
+          </OptionRow>
+          <OptionRow
+            title={t.tv.screenTitle}
+            options={[false, true]}
+            value={tvScreen}
+            onSelect={pickScreen}
+            nameOf={(on) => (on ? t.tv.screenTv : t.tv.screenUsual)}
+            detail={tvScreen ? t.tv.screenTvDetail : t.tv.screenUsualDetail}
+          />
         </div>
       </section>
 
@@ -1152,7 +1105,31 @@ export function Setup(props: Props) {
           {ts.startGame}
         </button>
       </div>
+    </SetupPage>
+  );
+}
+
+/** One screen of the setup: the steps, the way back and the title, then what is asked. */
+function SetupPage(props: { stepBar: ReactNode; back?: ReactNode; title?: string; className?: string; children: ReactNode }) {
+  return (
+    <main className={`setup flow ${props.className ?? ''}`.trim()}>
+      {props.stepBar}
+      {props.back}
+      {props.title && <h2 className="screen-title">{props.title}</h2>}
+      {props.children}
     </main>
+  );
+}
+
+/** One of the rules: its title, the choices as chips, and what the chosen one means. */
+function OptionRow<T extends string | boolean>({ title, detail, children, ...chips }: { title: string; detail: ReactNode; options: readonly T[]; value: T; onSelect: (value: T) => void; nameOf: (option: T) => string; children?: ReactNode }) {
+  return (
+    <div className="option">
+      <h3 className="start-title">{title}</h3>
+      <ChoiceChips label={title} {...chips} />
+      <p className="hint start-detail">{detail}</p>
+      {children}
+    </div>
   );
 }
 

@@ -45,6 +45,7 @@ import { isLoggedIn } from '../spotify/auth';
 import { SOUNDS, playsFrom, saveVideos, savedVideos, showsVideos, skipToPlayable, soundOf, type Sound } from './sound';
 import { errorMessage } from '../lib/errors';
 import { readStored, writeStored } from '../lib/storage';
+import { Score } from './Score';
 
 /**
  * Sets the game. With a function when phones may change it at the same moment (every team places at
@@ -766,9 +767,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           <div key={p.id} className="tv-team">
             <h2>
               {p.name}{' '}
-              <span className="muted">
-                ({scoreOf(p)}/{state.targetCards})
-              </span>
+              <Score player={p} target={state.targetCards} />
             </h2>
             {state.phase === 'guessing' && (
               <p className={`hint team-status ${lockedTeams(state).includes(p.id) && !passedTeams(state).includes(p.id) ? 'locked' : ''}`}>
@@ -786,7 +785,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                 )}
               </p>
             )}
-            <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} {...outcome(p.id)} compact />
+            <Timeline cards={p.timeline} {...outcome(p.id)} compact />
           </div>
         ))}
     </div>
@@ -1128,13 +1127,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
               ) : (
                 <>
                   <button className="primary big" onClick={next}>
-                    {state.winnerIds.length
-                      ? tg.seeWinner
-                      : buzzMode || sharedMode
-                        ? t.modes.buzzNext
-                        : state.lastGuess?.stealNext
-                        ? t.modes.nextSteal(nextPlayer.name)
-                        : tg.next(nextPlayer.name)}
+                    {nextLabel(t, state, nextPlayer.name, tg.next)}
                   </button>
                   {nextStatus && <p className="hint center vote-status">{nextStatus}</p>}
                 </>
@@ -1173,9 +1166,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
             <section className={`panel board-timeline ${sharedMode ? 'shared-boards' : ''}`}>
               <h2>
                 {tg.timeline(player.name)}{' '}
-                <span className="muted">
-                  ({scoreOf(player)}/{state.targetCards})
-                </span>
+                <Score player={player} target={state.targetCards} />
               </h2>
               {placing ? (
                 hostVoting ? (
@@ -1442,6 +1433,13 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
   );
 }
 
+/** The button after the reveal: what comes next. `songFor` is the usual text, the next team's song. */
+export function nextLabel(t: Messages, game: Pick<GameState, 'winnerIds' | 'mode' | 'lastGuess'>, nextTeam: string, songFor: (team: string) => string): string {
+  if (game.winnerIds.length) return t.game.seeWinner;
+  if (game.mode === 'buzz' || game.mode === 'shared') return t.modes.buzzNext;
+  return game.lastGuess?.stealNext ? t.modes.nextSteal(nextTeam) : songFor(nextTeam);
+}
+
 /** The song's title and artist (and where it's from), for judging an answer in mode 'buzz'. */
 export function AnswerCard({ song }: { song: Song }) {
   const t = useT();
@@ -1467,11 +1465,9 @@ export function BuzzBoard({ players, targetCards, highlightId }: { players: read
         <div key={p.id} className="final-timeline">
           <h3>
             {p.name}{' '}
-            <span className="muted">
-              ({p.timeline.length}/{targetCards})
-            </span>
+            <Score player={p} target={targetCards} />
           </h3>
-          <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} highlightId={highlightId} compact />
+          <Timeline cards={p.timeline} highlightId={highlightId} compact />
         </div>
       ))}
     </section>
@@ -1583,7 +1579,7 @@ export function Finished({
               {usesStars(modeOf(state)) ? t.modes.points(p.timeline.length, p.stars ?? 0) : t.game.cards(p.timeline.length)}
             </span>
           </h2>
-          <Timeline cards={p.timeline} selectable={false} selectedSlot={null} onSelect={() => {}} compact />
+          <Timeline cards={p.timeline} compact />
         </div>
       ))}
     </section>

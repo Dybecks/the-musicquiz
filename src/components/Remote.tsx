@@ -27,17 +27,18 @@ import { agrees, answerAhead, voteTurn, withAhead, type Ahead } from '../multipl
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { ListenHere } from './ListenHere';
-import { AnswerCard, BuzzBoard, Finished, Reveal, Scoreboard } from './Game';
+import { AnswerCard, BuzzBoard, Finished, nextLabel, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { isSecret, scoreOf, upNext } from '../game/engine';
+import { isSecret, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
+import { Score } from './Score';
 
 /** The game this phone joined last, so a reload carries on. */
 const REMOTE_KEY = 'mq.remote';
@@ -615,9 +616,7 @@ function Joined({
           <section className="panel board-timeline">
             <h2>
               {active.id === myTeam.id ? tt.game.yourTimeline : tt.game.timeline(active.name)}{' '}
-              <span className="muted">
-                ({scoreOf(active)}/{game.targetCards})
-              </span>
+              <Score player={active} target={game.targetCards} />
             </h2>
             <Timeline
               cards={active.timeline}
@@ -727,14 +726,7 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
   const t = tt.remote;
   const game = view.game!;
   const turn = turnOf(game);
-  const nextTeam = upNext(game);
-  const label = game.winnerIds.length
-    ? tt.game.seeWinner
-    : game.mode === 'buzz' || game.mode === 'shared'
-      ? tt.modes.buzzNext
-      : game.lastGuess?.stealNext
-      ? tt.modes.nextSteal(nextTeam.name)
-      : t.nextSong(nextTeam.name);
+  const label = nextLabel(tt, game, upNext(game).name, t.nextSong);
   if (view.nextRule === 'host') return <p className="hint center">{t.hostStartsNext}</p>;
   if (view.nextRule === 'anyone')
     return (
