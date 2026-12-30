@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { standings, addSongs, applyPower, buzzIn, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { ANSWER_SECONDS, standings, addSongs, applyPower, buzzIn, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -24,6 +24,7 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
 import { TV_LAYOUTS, TvBoards, useFitTurn, useTvTop, type TvLayout } from './TvBoards';
 import { stripColumns } from './fitBoards';
+import { TvStandings } from './TvStandings';
 import { useTopOfPage } from './useTopOfPage';
 import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
@@ -31,7 +32,7 @@ import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
-import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
+import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { SettingsGear } from './SettingsGear';
 import { FullscreenButton } from './FullscreenButton';
 import { SharePanel } from './SharePanel';
@@ -45,7 +46,7 @@ import { Rich } from '../i18n/Rich';
 import { isLoggedIn } from '../spotify/auth';
 import { SOUNDS, playsFrom, saveVideos, savedVideos, showsVideos, skipToPlayable, soundOf, type Sound } from './sound';
 import { errorMessage } from '../lib/errors';
-import { readStored, writeStored } from '../lib/storage';
+import { readStored, writeJson, writeStored } from '../lib/storage';
 import { Score } from './Score';
 
 /**
@@ -78,6 +79,8 @@ const VIDEO_WHENS: readonly VideoWhen[] = ['always', 'countdown', 'answer'];
 const TV_KEY = 'mq.tv';
 const TV_LAYOUT_KEY = 'mq.tvLayout';
 const VIDEO_WHEN_KEY = 'mq.videoWhen';
+/** Setup.tsx starts the next game with the same time. */
+const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
 
 /** A choice kept in this browser. */
 function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (v: T) => void] {
@@ -420,6 +423,11 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
   /** The song's music video is loaded, to show. */
   const video = videoMode && songStatus === 'ready' && !!playback?.video;
+  /**
+   * The TV screen's answer in mode 'buzz': the video was covered until now and there are no timelines
+   * to compare, so it gets the room of the biggest layout, with the answer in the column beside it.
+   */
+  const bigVideo = tvAnswer && buzzMode && video;
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
   const embedded = (mode === 'embed' || mode === 'youtube') && !videosOnly && !video;
   /** Songs left with a music video, for the TV screen. */
@@ -808,6 +816,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     setShowPlayer(false);
     setTvSetting(tv ? 'off' : 'on');
   };
+  const pickAnswerSeconds = (answerSeconds: number) => {
+    writeJson(ANSWER_SECONDS_KEY, answerSeconds);
+    onChange((g) => g && { ...g, answerSeconds });
+  };
   /** What the host can change during the game, behind the gear in the header. */
   const settings = (
     <SettingsGear>
@@ -822,6 +834,22 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         </div>
         {videosOnly && <p className="hint">{t.tv.onlyVideos}</p>}
       </div>
+      {buzzMode && (
+        <div className="setting" role="group" aria-label={t.modes.answerTimeTitle}>
+          <h3>{t.modes.answerTimeTitle}</h3>
+          <div className="setting-chips">
+            {ANSWER_SECONDS.map((s) => {
+              const on = (state.answerSeconds ?? 0) === s;
+              return (
+                <button key={s} className={`chip ${on ? 'selected' : ''}`} aria-pressed={on} onClick={() => pickAnswerSeconds(s)}>
+                  {t.modes.answerTime(s)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="hint">{t.modes.answerTimeFromNext}</p>
+        </div>
+      )}
       {videoMode && (
         <div className="setting" role="group" aria-label={t.tv.videoWhen}>
           <h3>{t.tv.videoWhen}</h3>
@@ -862,6 +890,16 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       )}
       {tv && <p className="hint">{t.tv.hint}</p>}
     </SettingsGear>
+  );
+  /** Mode 'buzz': who answers now, and the time left. */
+  const buzzedFirst = state.buzzer && (
+    <BuzzedFirst
+      team={state.players.find((p) => p.id === buzzedBy)?.name ?? ''}
+      by={state.buzzer.by}
+      solo={!!state.solo}
+      deadline={state.deadline ?? null}
+      own={!tv && buzzedBy === hostTeamId}
+    />
   );
   const introInfo = gameMode === 'intro' && (
     <IntroInfo
@@ -910,7 +948,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   return (
     <main
       ref={main}
-      className={tv ? `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}` : videoMode ? 'game videos' : 'game'}
+      className={tv ? (bigVideo ? 'game tv tv-hidden tv-big-video' : `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}`) : videoMode ? 'game videos' : 'game'}
       style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)), '--teams': state.players.length } as CSSProperties) : undefined}
     >
       {settingsPlace && state.phase !== 'finished' && createPortal(settings, settingsPlace)}
@@ -929,6 +967,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     <SongArt song={state.lastGuess.song} className="tv-art" />
                     {!video && videoMode && !state.lastGuess.song.youtubeId && <p className="hint">{t.tv.noVideo}</p>}
                   </>
+                ) : !tv && buzzedFirst ? (
+                  <div className="buzz-fill">{buzzedFirst}</div>
+                ) : tv && buzzMode ? (
+                  <TvStandings players={state.players} targetCards={state.targetCards} playing={playing} />
                 ) : (
                   <>
                     {/* Counting down to the video on the record. */}
@@ -944,6 +986,19 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
             {video && !videoHidden && secret && <div className="tv-title-cover" />}
           </div>
         </section>
+      )}
+
+      {/* On the TV screen it covers everything under the scores, for the whole room to see. */}
+      {tv && buzzedFirst && (
+        <div className="buzz-fill tv-buzzed">
+          {buzzedFirst}
+          <p className="tv-buzzed-hint">{phones ? t.modes.buzzTvHint : t.modes.buzzSayIt}</p>
+          {!phones && (
+            <button className="link" onClick={toggleTv}>
+              {t.tv.placeHere}
+            </button>
+          )}
+        </div>
       )}
 
       {state.phase === 'finished' ? (
@@ -965,11 +1020,6 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                 // The TV screen only shows the game: everyone answers on their phones.
                 <div className="mystery">
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
-                  {buzzMode && state.buzzer && (
-                    <p className="steal-banner">
-                      {t.modes.buzzedFirst(state.players.find((p) => p.id === state.buzzer!.playerId)?.name ?? '', state.buzzer.by)}
-                    </p>
-                  )}
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
                   )}
@@ -1047,9 +1097,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   {buzzMode &&
                     (state.buzzer && state.current ? (
                       <>
-                        <p className="steal-banner">
-                          {t.modes.buzzedFirst(state.players.find((p) => p.id === state.buzzer!.playerId)?.name ?? '', state.buzzer.by)}
-                        </p>
+                        {!videoMode && buzzedFirst}
                         <p>{hostJudges ? t.modes.buzzSayIt : t.modes.buzzYouBuzzed}</p>
                         {!hostJudges ? null : showAnswer ? (
                           <AnswerCard song={state.current} />
@@ -1150,7 +1198,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           </div>
 
           {tv ? (
-            (tvAnswer || tvLayout !== 'hidden') && (
+            !bigVideo && (tvAnswer || tvLayout !== 'hidden') && (
               <TvBoards
                 layout={tvAnswer || tvLayout === 'hidden' ? 'recap' : tvLayout}
                 targetCards={state.targetCards}

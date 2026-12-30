@@ -1,5 +1,5 @@
 /** A row of chips where exactly one is chosen. */
-export function ChoiceChips<T extends string | boolean>(props: {
+export function ChoiceChips<T extends string | number | boolean>(props: {
   /** What is chosen, for screen readers. */
   label: string;
   options: readonly T[];

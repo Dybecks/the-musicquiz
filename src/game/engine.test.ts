@@ -709,6 +709,19 @@ describe('buzz (name that song)', () => {
     expect(judgeBuzz(g, false)).toBe(g);
   });
 
+  it('starts the clock for the answer at the buzz, and only with a time limit', () => {
+    expect(buzzIn(start(), 'p1').deadline).toBeUndefined();
+    const g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'buzz', answerSeconds: 15 });
+    expect(g.deadline).toBeUndefined();
+    const buzzed = buzzIn(g, 'p1', undefined, 1000);
+    expect(buzzed.deadline).toBe(16_000);
+    // The others still judge after the time is out, and the next song starts without a clock.
+    expect(judgeBuzz(buzzed, true).players[0].timeline).toHaveLength(1);
+    expect(judgeBuzz(buzzed, true).deadline).toBeUndefined();
+    expect(skipSong(buzzed).deadline).toBeUndefined();
+    expect(buzzIn({ ...g, answerSeconds: 0 }, 'p1').deadline).toBeUndefined();
+  });
+
   it('gives no point for a wrong answer or when nobody knows, and plays every song for everyone', () => {
     let g = start();
     const song = g.current!;

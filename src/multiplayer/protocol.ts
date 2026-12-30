@@ -169,7 +169,7 @@ export interface GameView {
   powers?: { hintDecade?: number; retry?: boolean; missedSlot?: number; attacked?: boolean };
   /** The team's bet this turn (mode 'betting'). */
   bet?: number;
-  /** Time left to lock in when this view was made, once the clock runs (mode 'speed'). */
+  /** Time left when this view was made, once the clock runs: to lock in (mode 'speed') or to say the answer (mode 'buzz'). */
   timeLeftMs?: number;
   /** How long the clip plays (mode 'intro'). */
   clipMs?: number;
@@ -348,7 +348,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     stealing: !!game.stealing,
     powers,
     ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
-    ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
+    ...((mode === 'speed' || (mode === 'buzz' && game.buzzer)) && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
     ...(mode === 'shared' ? { picked: lockedTeams(game), passed: passedTeams(game) } : {}),
     ...(sharedTurn(game) ? { sharedTurn: sharedTurn(game)! } : {}),

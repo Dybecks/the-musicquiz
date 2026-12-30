@@ -413,6 +413,13 @@ describe('buzz (name that song)', () => {
     expect(gameView(buzzIn(g, 'p1', 'x'))!.buzzer).toEqual({ playerId: 'p1', by: 'x', song: g.current });
   });
 
+  it('tells phones how long the team has left to answer', () => {
+    const g = { ...buzzGame(), answerSeconds: 10 };
+    expect(gameView(g)!.timeLeftMs).toBeUndefined();
+    expect(gameView(buzzIn(g, 'p1', undefined, 1000), 4000)!.timeLeftMs).toBe(7000);
+    expect(gameView(buzzIn(buzzGame(), 'p1'))!.timeLeftMs).toBeUndefined();
+  });
+
   it('lets the other teams judge, and the team itself only when nobody else is here', () => {
     const g = buzzIn(buzzGame(), 'p1');
     let room = roomWith(g, ['a', 'p1'], ['b', 'p2']);
