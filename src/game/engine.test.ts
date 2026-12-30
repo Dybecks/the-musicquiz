@@ -923,3 +923,43 @@ describe('joining a running game of everyone for themselves', () => {
     expect(canAddPlayer({ ...g, deck: [] })).toBe(false);
   });
 });
+
+describe('spreadSongs: ready-made lists take turns', () => {
+  const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const of = (name: string, n: number, lists?: string[], from = 1960): Song[] =>
+    Array.from({ length: n }, (_, i) => ({ ...song(from + (i % 60), `${name}-${i}`), lists }));
+  const songs = [...of('big', 300, ['big']), ...of('mid', 60, ['mid']), ...of('small', 30, ['small'])];
+  const names = (order: Song[]) => order.map((s) => s.lists?.join('+'));
+
+  it('plays every list once before any comes again, however many songs it has', () => {
+    const order = names(spreadSongs(songs, seeded(1)));
+    for (let i = 0; i < 30; i += 3) expect(order.slice(i, i + 3).sort()).toEqual(['big', 'mid', 'small']);
+  });
+
+  it('keeps every song once, also one that is in two lists', () => {
+    const both = [...songs, ...of('both', 20, ['big', 'small'])];
+    const order = spreadSongs(both, seeded(2));
+    expect(order.map((s) => s.id).sort()).toEqual(both.map((s) => s.id).sort());
+  });
+
+  it('changes decade between songs, and plays new years first', () => {
+    const order = spreadSongs(songs, seeded(3)).slice(0, 30);
+    for (let i = 1; i < order.length; i++) expect(Math.floor(order[i].year / 10)).not.toBe(Math.floor(order[i - 1].year / 10));
+    expect(new Set(order.map((s) => s.year)).size).toBeGreaterThan(25);
+  });
+
+  it('plays songs in no list as often as their share', () => {
+    const order = spreadSongs([...of('big', 100, ['big']), ...of('phone', 100)], seeded(4)).slice(0, 60);
+    const phone = order.filter((s) => !s.lists).length;
+    expect(phone).toBeGreaterThan(20);
+    expect(phone).toBeLessThan(40);
+  });
+
+  it('goes on with the turns when songs are added during the game', () => {
+    for (let i = 1; i <= 20; i++) {
+      let g = createGame({ playerNames: ['A'], targetCards: 99, songs, order: 'decades', rng: seeded(i) });
+      g = addSongs(g, of('big-late', 5, ['big']), undefined, seeded(i));
+      expect(names([...g.players[0].timeline, g.current!, g.deck[0]]).sort()).toEqual(['big', 'mid', 'small']);
+    }
+  });
+});

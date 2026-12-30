@@ -21,6 +21,8 @@ export interface Song {
   from?: string;
   /** The genres the song can take a turn for (see spreadSongs). Missing when the game doesn't know. */
   genres?: string[];
+  /** The chosen ready-made lists the song is in, which take turns instead of the genres (see spreadSongs). */
+  lists?: string[];
 }
 
 export interface Player {
@@ -339,13 +341,16 @@ const TINY_DECADE = 0.01;
 const TINY_GENRE_SONGS = 8;
 const TINY_GENRE = 0.01;
 
-/** The songs by decade, oldest first. A decade with hardly any of the songs is put together with the one after. */
-function decadeGroups(songs: readonly Song[]): Song[][] {
+/** Within a list, a decade with fewer songs than this is put together with the one after. */
+const TINY_LIST_DECADE = 8;
+
+/** The songs by decade, oldest first. A decade with fewer than `enough` songs is put together with the one after. */
+function decadeGroups(songs: readonly Song[], enough = songs.length * TINY_DECADE): Song[][] {
   const groups: Song[][] = [];
   let few: Song[] = [];
   for (const [, group] of [...byDecade(songs)].sort(([a], [b]) => a - b)) {
     few = [...few, ...group];
-    if (few.length < songs.length * TINY_DECADE) continue;
+    if (few.length < enough) continue;
     groups.push(few);
     few = [];
   }
@@ -391,8 +396,10 @@ function takeOut(song: Song, from: DecadeSongs): void {
  * songs in a decade gets no turn there. Its songs, and those with no known
  * genre, come up as often as their share of the decade.
  * `heard` is the songs already played, oldest first: the turns go on from there.
+ * Songs from ready-made lists let the lists take turns instead (see spreadLists).
  */
 export function spreadSongs(songs: readonly Song[], rng: Rng = Math.random, heard: readonly Song[] = []): Song[] {
+  if (songs.some((s) => s.lists?.length)) return spreadLists(songs, rng, heard);
   const groups = decadeGroups(songs);
   const groupOf = new Map(groups.flatMap((group, i) => group.map((s) => [decadeOf(s.year), i] as const)));
   const decades = groups.map((group) => decadeSongs(shuffle(group, rng)));
@@ -434,6 +441,61 @@ export function spreadSongs(songs: readonly Song[], rng: Rng = Math.random, hear
     takeOut(song, decade);
     out.push(song);
     hear(song);
+  }
+  return out;
+}
+
+/**
+ * Orders songs from ready-made lists so that the lists take turns, however many
+ * songs each of them has: the list heard longest ago gets the turn. In it, the
+ * decade is a random one of those heard longest ago (half of them), and the
+ * song a random one from a year not heard yet, if there is one. Songs in no
+ * list, such as those sent from phones, come up as often as their share.
+ */
+function spreadLists(songs: readonly Song[], rng: Rng, heard: readonly Song[]): Song[] {
+  const names = [...new Set(songs.flatMap((s) => s.lists ?? []))];
+  const decadesOf = (list: readonly Song[]) => decadeGroups(list, TINY_LIST_DECADE).map((group) => shuffle(group, rng));
+  const lists = new Map(names.map((name) => [name, decadesOf(songs.filter((s) => s.lists?.includes(name)))] as const));
+  const unlisted = songs.filter((s) => !s.lists?.length);
+  let rest = decadesOf(unlisted);
+  let restLeft = unlisted.length;
+
+  /** When each list and each decade was last heard, as the number of the song. */
+  const listHeard = new Map<string, number>();
+  const decadeHeard = new Map<number, number>();
+  const yearsHeard = new Set<number>();
+  let count = 0;
+  const hear = (song: Song) => {
+    count++;
+    for (const name of song.lists ?? []) listHeard.set(name, count);
+    decadeHeard.set(decadeOf(song.year), count);
+    yearsHeard.add(song.year);
+  };
+  heard.forEach(hear);
+  const lastList = (name: string) => listHeard.get(name) ?? 0;
+  const lastDecade = (group: readonly Song[]) => Math.max(...group.map((s) => decadeHeard.get(decadeOf(s.year)) ?? 0));
+
+  const out: Song[] = [];
+  while (out.length < songs.length) {
+    let from = rest;
+    if (rng() * (songs.length - out.length) >= restLeft) {
+      const [name] = shuffle([...lists.keys()], rng).sort((a, b) => lastList(a) - lastList(b));
+      from = lists.get(name)!;
+    } else restLeft--;
+    const waiting = shuffle(from, rng).sort((a, b) => lastDecade(a) - lastDecade(b));
+    const [group] = shuffle(waiting.slice(0, Math.ceil(waiting.length / 2)), rng);
+    // The groups are shuffled, so the first song is a random one.
+    const song = group.find((s) => !yearsHeard.has(s.year)) ?? group[0];
+    out.push(song);
+    hear(song);
+    // A song can be in several of the lists.
+    const without = (groups: Song[][]) => groups.map((g) => g.filter((s) => s !== song)).filter((g) => g.length > 0);
+    rest = without(rest);
+    for (const [name, groups] of lists) {
+      const left = without(groups);
+      if (left.length) lists.set(name, left);
+      else lists.delete(name);
+    }
   }
   return out;
 }
@@ -535,7 +597,7 @@ export interface NewGameOptions {
   takeTurns?: boolean;
   targetCards: number;
   songs: readonly Song[];
-  /** 'decades' lets decades and genres take turns (see spreadSongs); 'random' (default) is a plain shuffle. */
+  /** 'decades' lets decades and genres, or the chosen lists, take turns (see spreadSongs); 'random' (default) is a plain shuffle. */
   order?: 'random' | 'decades';
   rng?: Rng;
 }

@@ -96,16 +96,23 @@ describe('deck choice', () => {
     expect(songs).toHaveLength(MOVIE_SONGS.length + TV_SONGS.length);
   });
 
+  it('says which of the chosen decks each song is in, so they take turns instead of the genres', () => {
+    const songs = chooseSongs({ decks: ['swedish', 'melodifestivalen'], mode: 'embed', loggedIn: false });
+    expect(songs.every((s) => s.lists?.length && !s.genres)).toBe(true);
+    for (const id of ['swedish', 'melodifestivalen'] as const) expect(songs.filter((s) => s.lists!.includes(id)), id).toHaveLength(BUILT_IN[id].length);
+    expect(chooseSongs({ decks: ['all'], mode: 'embed', loggedIn: false }).some((s) => s.lists)).toBe(false);
+  });
+
   it('only keeps songs with a saved video for YouTube', () => {
     const songs = chooseSongs({ decks: ['classic'], mode: 'youtube', loggedIn: false });
     expect(songs.length).toBeGreaterThanOrEqual(100);
-    expect(songs).toEqual(DEFAULT_SONGS.filter((s) => s.youtubeId));
+    expect(songs.map((s) => s.id)).toEqual(DEFAULT_SONGS.filter((s) => s.youtubeId).map((s) => s.id));
   });
 
   it('only keeps songs with a Spotify id for the hidden player without login', () => {
     const songs = chooseSongs({ decks: ['classic', 'games'], mode: 'embed', loggedIn: false });
     expect(songs).toHaveLength(DEFAULT_SONGS.length + BUILT_IN.games.length);
     expect(songs.every((s) => s.spotifyId)).toBe(true);
-    expect(songs.slice(0, DEFAULT_SONGS.length)).toEqual(DEFAULT_SONGS);
+    expect(songs.slice(0, DEFAULT_SONGS.length).map((s) => s.id)).toEqual(DEFAULT_SONGS.map((s) => s.id));
   });
 });

@@ -360,6 +360,11 @@ only a few songs in a decade gets no turn of its own there, so **Play everything
 playing the same rare songs. Songs with no known genre, such as those from your own playlists, come up as often
 as their share of the decade.
 
+**Ready-made lists** take turns themselves, instead of the genres (`spreadLists`): the list heard longest
+ago gets the turn, so a short list comes up as often as a long one. In it, the song comes from a decade
+that hasn't been heard for a while, and from a new year if there is one. With just one list, only the
+decades and years are spread. **Play everything** isn't a list like the others: there the genres take turns.
+
 ## Fun facts
 
 When a song is revealed, a short fun fact appears under the card.
