@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, canPlace, clipMs, decadeOf, isOpenSlot, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, canPlace, clipMs, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 import { msg } from '../i18n';
 
 /**
@@ -61,7 +61,12 @@ export interface Member {
   next?: string;
   /** Plays the music on their own device too, in step with the host (for example on a video call). */
   listen?: boolean;
+  /** The host's own device while it is the TV screen: nobody answers on it, so the team doesn't wait for it. */
+  watching?: boolean;
 }
+
+/** Here, and able to answer. */
+export const isPlaying = (m: Pick<Member, 'connected' | 'watching'>) => m.connected && !m.watching;
 
 /** The emoji people get as their picture. */
 export const AVATARS = [
@@ -274,6 +279,9 @@ export function spotifyIdOf(uri: string | null | undefined): string | null {
 export const listeners = (members: readonly Member[]): Member[] =>
   members.filter((m) => m.listen && m.connected && m.id !== HOST_ID);
 
+/** In place of a song that is up for stealing, for the phones: only that it was missed. */
+const SECRET_SONG: Song = { id: 'secret', title: '', artist: '', year: 0 };
+
 export function gameView(game: GameState | null, now: number = Date.now()): GameView | null {
   if (!game) return null;
   const { players, currentPlayerIndex, phase, targetCards, lastGuess, winnerIds, round } = game;
@@ -295,7 +303,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     currentPlayerIndex,
     phase,
     targetCards,
-    lastGuess,
+    lastGuess: lastGuess && isSecret(lastGuess) ? { ...lastGuess, song: SECRET_SONG } : lastGuess,
     winnerIds,
     round,
     mode,
@@ -334,7 +342,7 @@ export function canJudge(
   const member = members.find((m) => m.id === memberId);
   if (!member?.teamId) return false;
   if (member.teamId !== game.buzzer.playerId) return true;
-  return !members.some((m) => m.connected && m.teamId && m.teamId !== game.buzzer!.playerId);
+  return !members.some((m) => isPlaying(m) && m.teamId && m.teamId !== game.buzzer!.playerId);
 }
 
 /** Mode 'buzz': a member's verdict (true for right), or null when they may not judge now. */
@@ -409,7 +417,7 @@ export function activeVoters(
   game: Pick<GameState, 'players' | 'currentPlayerIndex'>,
   teamId = game.players[game.currentPlayerIndex]?.id,
 ): Member[] {
-  return room.members.filter((m) => m.connected && m.teamId === teamId);
+  return room.members.filter((m) => isPlaying(m) && m.teamId === teamId);
 }
 
 /** Who votes for which slot, as slot → member names. */
@@ -486,6 +494,18 @@ export function sharedPlacements(room: Room, game: GameState): { playerId: strin
   });
 }
 
+/** The host's own device becomes (or stops being) a screen to watch, where nobody votes. */
+export function setWatching(room: Room, watching: boolean): Room {
+  return {
+    ...room,
+    members: room.members.map((m) => {
+      if (m.id !== HOST_ID || !!m.watching === watching) return m;
+      const { watching: _, ...rest } = m;
+      return watching ? { ...rest, watching, vote: null, answer: null, locked: false } : rest;
+    }),
+  };
+}
+
 /** Everyone's votes cleared, for a new song or turn. */
 export function clearVotes(room: Room): Room {
   return { ...room, members: room.members.map(({ next: _, ...m }) => ({ ...m, vote: null, answer: null, locked: false })) };
@@ -504,9 +524,12 @@ export function voteNext(room: Room, memberId: string, turn: string, want = true
   };
 }
 
-/** How many connected players (not the host's device) want the next song, and how many it takes. */
+/** The phones that can start the next song: connected, and on a team (the others are still choosing one, and have no button for it). */
+export const nextVoters = (members: readonly Member[]): Member[] => members.filter((m) => m.connected && m.id !== HOST_ID && m.teamId);
+
+/** How many of those players want the next song, and how many it takes. */
 export function nextVotes(members: readonly Member[], turn: string): { yes: number; needed: number } {
-  const players = members.filter((m) => m.connected && m.id !== HOST_ID);
+  const players = nextVoters(members);
   const yes = players.filter((m) => m.next === turn).length;
   return { yes, needed: Math.floor(players.length / 2) + 1 };
 }

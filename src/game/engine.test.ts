@@ -344,6 +344,20 @@ describe('steal', () => {
     expect(g.current).not.toBe(song);
   });
 
+  it('keeps the song secret, on phones and in the list of misses, until the steal is over', () => {
+    const start = createGame({ playerNames: ['A', 'B', 'C'], targetCards: 9, songs: many, mode: 'steal' });
+    const song = start.current!;
+    const missed = placeCurrent(start, wrongSlot(start));
+    expect(missed.misses).toBeUndefined();
+    expect(JSON.stringify(gameView(missed))).not.toContain(song.title);
+    const stealing = nextTurn(missed);
+    expect(JSON.stringify(gameView(stealing))).not.toContain(song.title);
+    const stolen = placeCurrent(stealing, rightSlot(stealing));
+    expect(stolen.misses).toEqual([{ song, playerIds: ['p1'] }]);
+    expect(gameView(stolen)!.lastGuess!.song).toEqual(song);
+    expect(placeCurrent(stealing, wrongSlot(stealing)).misses).toEqual([{ song, playerIds: ['p1', 'p2'] }]);
+  });
+
   it('offers no steal of a missed steal', () => {
     let g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, mode: 'steal' });
     g = nextTurn(placeCurrent(g, wrongSlot(g)));
@@ -405,6 +419,15 @@ describe('steal', () => {
       expect(g.powers?.missedSlot).toBe(wrong);
       g = placeCurrent(g, wrong);
       expect(g.phase).toBe('revealed');
+    });
+
+    it('saves the second try for the new song when the missed one is skipped', () => {
+      let g = game();
+      g = applyPower({ ...g, players: g.players.map((p) => ({ ...p, coins: 5 })) }, 'retry');
+      g = skipSong(placeCurrent(g, wrongSlot(g)));
+      expect(g.powers).toEqual({ retry: true });
+      g = placeCurrent(g, wrongSlot(g));
+      expect(g.phase).toBe('guessing');
     });
 
     it('freezes another team, who misses one turn', () => {

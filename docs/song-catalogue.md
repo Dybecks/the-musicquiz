@@ -69,7 +69,11 @@ Songs in bulk come from the charts: `SOURCE=sweden npm run chart-songs` reads a 
 from English Wikipedia and writes every song in it, with the first year it charted, to
 `scripts/sources/chart-sweden.md`, marking which ones are new. Look the list through, then
 run it again with `APPLY=1` to add the new ones to `scripts/candidates.json`, and
-`npm run fill-songs` to find them on Spotify. One source at a time:
+`npm run fill-songs` to find them on Spotify. The chart year is often a year or more after
+the release (a December single, an album track, an old song charting again), so check it
+against the release year and correct it in `candidates.json` or `songs.json`. The catalogue
+was gone through this way in December 2026; the songs still in `candidates.json` were not.
+One source at a time:
 
 - `sweden`: every number one in Sweden (Kvällstoppen 1962–1975, Topplistan since 1975);
 - `tioitopp`: every number one on Tio i Topp (1961–1974);

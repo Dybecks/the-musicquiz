@@ -71,7 +71,8 @@ On the **Players & play** screen the host picks a game mode, in four groups:
 ### Against each other
 
 - **Steal**: a song placed wrong goes to the next team, who can steal it by placing it right
-  on their own timeline. Then they play their own turn as usual.
+  on their own timeline. Which song it was, and where it belonged, stays secret on every screen until the
+  steal is over. Then they play their own turn as usual.
 - **Power-ups**: every team starts with one 🪙 coin and earns one per right placement. On
   their turn, before locking in, they can buy a 💡 hint (the song's decade, 1 coin), a 🔁
   second chance (one more try after a miss, 2), or one attack: 🧊 freeze another team so it
@@ -149,7 +150,7 @@ Playing over a video call? Each phone can play the music too (see step 2).
    votes are split evenly, the team agrees on one spot and locks in again. Changing a vote
    unlocks it.
 6. After the reveal, the next song starts as the host chose under **Who starts the next
-   song**: **Most players** (more than half of the connected phones tap **Next song**; the
+   song**: **Most players** (more than half of the connected phones that are on a team tap **Next song**; the
    default), **Any player** (one tap is enough) or **Only me**. With the first two, phones
    can also play and pause the song. The host's own **Next** button always works.
 
@@ -185,7 +186,7 @@ video. When every team has answered, the result and the song take the timelines'
 video in all three, gliding there (`src/components/useSmoothMove.ts`),
 and unless hidden the timelines are small under the video meanwhile. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
-phones start the next song. When no phone is connected in the team whose turn it is, the screen says so and offers to answer there instead. Only when the host has chosen **Only me** under **Who starts the next song**,
+phones start the next song. A host who has picked a team isn't waited for there, and **Nobody knows it** (Name that song) is a small button on it. When no phone is connected in the team whose turn it is, the screen says so and offers to answer there instead. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
 the choice is kept in that browser.
 
@@ -287,7 +288,7 @@ shuffled together, and a song that appears in two decks is only used once.
 | Melodifestivalen winners | 65 | Every winner, from Siw Malmkvist (1959) to Felicia (2026) |
 | Eurovision winners | 72 | Lys Assia (1956) to Dara (2026); only 2001's "Everybody" is missing, since Spotify doesn't have the original |
 | Party anthems | 125 | Disco, dance and floor-fillers, The O'Jays (1972) to Kylie Minogue (2023) |
-| Summer hits | 53 | Sunny songs, from Pérez Prado (1949) to Shaboozey (2024) |
+| Summer hits | 53 | Sunny songs, from Pérez Prado (1950) to Shaboozey (2024) |
 | Love songs | 53 | Ballads and love songs, Ella & Louis (1950) to Lady Gaga & Bruno Mars (2024) |
 | Movie songs | 144 | The Wizard of Oz (1939) to KPop Demon Hunters (2025) |
 | Musicals | 107 | Porgy and Bess (1935) to Beetlejuice (2019) |

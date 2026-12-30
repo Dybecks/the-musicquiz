@@ -8,6 +8,7 @@ import {
   HOST_ID,
   KICKED_REASON,
   canJudge,
+  isPlaying,
   MAX_TEAM_NAME,
   nextVotes,
   turnOf,
@@ -31,7 +32,7 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { scoreOf, upNext } from '../game/engine';
+import { isSecret, scoreOf, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useT } from '../i18n';
@@ -494,7 +495,7 @@ function Joined({
 
   // With the same song for every team, each phone shows its own team.
   const active = (game.mode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
-  const teamMembers = view.members.filter((m) => m.teamId === active.id && m.connected);
+  const teamMembers = view.members.filter((m) => m.teamId === active.id && isPlaying(m));
   /** Nobody else on the team to agree with: the guess is theirs alone. */
   const solo = teamMembers.length === 1 && teamMembers[0].id === me;
   /** Mode 'buzz': no turns; anyone buzzes in, and the others judge. */
@@ -533,7 +534,7 @@ function Joined({
             {buzz || (shared && !turnTeam) ? (
               <h1>{game.phase === 'revealed' ? tt.game.answerHeading : buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : game.phase === 'revealed' ? (
-              <h1>{tt.game.answerHeading}</h1>
+              <h1>{isSecret(game.lastGuess) ? tt.modes.stealHeading : tt.game.answerHeading}</h1>
             ) : myTurn ? (
               <h1>{t.yourTurn}</h1>
             ) : (
@@ -638,7 +639,7 @@ function Joined({
                   : undefined
               }
               highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
-              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight ? game.lastGuess.song : undefined}
+              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight && !isSecret(game.lastGuess) ? game.lastGuess.song : undefined}
             />
           </section>
         )}

@@ -330,6 +330,9 @@ export const en = {
     sharedCount: (locked: number, total: number) => `🎶 ${locked} of ${total} teams have locked in`,
     stealBanner: '🕵️ Steal! Place the song the previous team missed on your own timeline.',
     stealNext: (team: string) => `${team} gets a chance to steal it.`,
+    /** After a miss, before the steal. */
+    stealHeading: 'Up for stealing',
+    stealSecret: 'The answer stays secret until the steal is over.',
     stolen: '🕵️ Stolen! The card is yours.',
     stealMissed: 'Missed. Nobody gets the card.',
     nextSteal: (team: string) => `Steal: ${team}`,
