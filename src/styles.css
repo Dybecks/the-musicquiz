@@ -1174,3 +1174,13 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv.tv-answer.tv-hidden .reveal > p:not(.verdict) { font-size: 1.2rem; }
   .game.tv.tv-answer.tv-hidden .fun-fact { margin-top: 10px; font-size: 1rem; }
 }
+
+/* The result on the TV: the winner's name fills the top, and their timeline stands out. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 23rem) / var(--cards), 58px); padding-top: 14px; }
+  .tv .finished h1 { font-size: clamp(2.4rem, 5vw, 5rem); line-height: 1.1; color: var(--accent-2); }
+  .tv .finished .last-song { font-size: 1.3rem; }
+  .tv .final-timeline { padding: 10px; border-radius: 14px; }
+  .tv .final-timeline h2 { font-size: 1.4rem; }
+  .tv .final-timeline.first { background: #43316b; }
+}
