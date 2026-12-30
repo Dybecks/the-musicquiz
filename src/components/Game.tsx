@@ -617,7 +617,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   }, [gameMode, state.phase, state.deadline]);
 
   // ---- Name that song: the song pauses while the team that buzzed in answers, and the
-  // answer shows on this screen only when asked for, so the team can't read it off.
+  // answer shows on this screen only when asked for, so the team can't read it off, and only
+  // for a host on another team: otherwise whoever buzzed may be the one using this screen.
   const buzzedBy = state.buzzer?.playerId;
   const [showAnswer, setShowAnswer] = useState(false);
   // The host on a team buzzes in only for that team, and judges only other teams' answers,
@@ -626,6 +627,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const [allTeams, setAllTeams] = useState(false);
   const ownTeamOnly = !!hostTeamId && !allTeams;
   const hostJudges = !ownTeamOnly || (!!state.buzzer && canJudge(host.room!.members, state, HOST_ID));
+  const mayShowAnswer = hostJudges && !!hostTeamId && hostTeamId !== buzzedBy;
   /** The judges' votes on the answer, on their phones (and here, for a host on a team). */
   const verdicts = state.buzzer && host.room ? verdictVotes(host.room.members, state) : null;
   useEffect(() => {
@@ -1196,8 +1198,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     (state.buzzer && state.current ? (
                       <>
                         {buzzedFirst}
-                        <p>{hostJudges ? t.modes.buzzSayIt : t.modes.buzzYouBuzzed}</p>
-                        {!hostJudges ? null : showAnswer ? (
+                        <p>{!hostJudges ? t.modes.buzzYouBuzzed : mayShowAnswer ? t.modes.buzzSayIt : t.modes.buzzSayFirst}</p>
+                        {!mayShowAnswer ? null : showAnswer ? (
                           <AnswerCard song={state.current} />
                         ) : (
                           <button className="ghost" onClick={() => setShowAnswer(true)}>
@@ -1208,8 +1210,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     ) : (
                       <>
                         {skipStatus}
-                        <p>{t.modes.buzzHint}</p>
-                        {!ownTeamOnly && <p className="hint">{t.modes.buzzHostHint}</p>}
+                        <p className="buzz-rules">{t.modes.buzzHint}</p>
+                        {!ownTeamOnly && <p className="buzz-rules">{t.modes.buzzHostHint}</p>}
                       </>
                     ))}
                   {hostTeamId && (
