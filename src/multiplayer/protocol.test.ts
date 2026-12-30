@@ -33,6 +33,9 @@ import {
   betRequest,
   mayReplayIntro,
   buzzRequest,
+  everyoneSkips,
+  skipVotes,
+  voteSkip,
   canJudge,
   judgeRequest,
   label,
@@ -418,6 +421,26 @@ describe('buzz (name that song)', () => {
     expect(gameView(g)!.timeLeftMs).toBeUndefined();
     expect(gameView(buzzIn(g, 'p1', undefined, 1000), 4000)!.timeLeftMs).toBe(7000);
     expect(gameView(buzzIn(buzzGame(), 'p1'))!.timeLeftMs).toBeUndefined();
+  });
+
+  it('skips the song only when every phone on a team wants to', () => {
+    const g = buzzGame();
+    const turn = turnOf(g);
+    const member = (id: string, teamId: string | null, connected = true) => ({ id, name: id, teamId, connected, vote: null, locked: false });
+    // The host's screen, a phone without a team and one that dropped off aren't waited for.
+    let room: Room = { code: 'ABCD', members: [member(HOST_ID, 'p1'), member('a', 'p1'), member('b', 'p2'), member('c', null), member('d', 'p2', false)] };
+    expect(everyoneSkips(room, g)).toBe(false);
+    room = voteSkip(room, 'a', turn, true);
+    expect(skipVotes(room.members, turn)).toEqual({ yes: 1, total: 2 });
+    expect(everyoneSkips(room, g)).toBe(false);
+    room = voteSkip(room, 'b', turn, true);
+    expect(everyoneSkips(room, g)).toBe(true);
+    // Not over a team that answers, nor in other modes, for another turn, or once taken back or cleared.
+    expect(everyoneSkips(room, buzzIn(g, 'p1'))).toBe(false);
+    expect(everyoneSkips(room, { ...g, mode: 'classic' })).toBe(false);
+    expect(everyoneSkips(room, { ...g, round: g.round + 1 })).toBe(false);
+    expect(everyoneSkips(voteSkip(room, 'b', turn, false), g)).toBe(false);
+    expect(everyoneSkips(clearVotes(room), g)).toBe(false);
   });
 
   it('lets the other teams judge, and the team itself only when nobody else is here', () => {

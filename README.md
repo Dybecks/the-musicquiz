@@ -94,7 +94,8 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   in the TV screen it covers everything under the scores. **Time to say the answer** (5, 10, 15, 20 or 30
   seconds, or no limit; 10 from the start) counts down there from the buzz. When it runs out the screens say
   so, and the others still give the verdict. The gear changes it during the game. **Nobody knows it** on the
-  host's screen shows the answer. While the TV screen waits for a buzz, the standings are shown big where the
+  host's screen shows the answer. The phones have a **Skip the song** button too: when
+  everyone with a phone has tapped it, the answer shows and nobody gets a point. While the TV screen waits for a buzz, the standings are shown big where the
   video comes at the answer; then the video takes most of the screen, with the answer beside it. First to the target wins.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
   of the card. The host, or the team on turn from a phone, can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).

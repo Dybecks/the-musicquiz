@@ -59,6 +59,8 @@ export interface Member {
   emoji?: string;
   /** The turn (`turnOf`) after whose reveal this member wants the next song. */
   next?: string;
+  /** The turn (`turnOf`) whose song this member wants to skip (mode 'buzz'). */
+  skip?: string;
   /** Plays the music on their own device too, in step with the host (for example on a video call). */
   listen?: boolean;
   /** The host's own device while it is the TV screen: nobody answers on it, so the team doesn't wait for it. */
@@ -251,6 +253,8 @@ export type ClientMessage =
    * the `turnOf` the phone saw, so two taps don't skip a turn.
    */
   | { type: 'next'; turn: string; want?: boolean }
+  /** Mode 'buzz': the sender doesn't know the song and wants to skip it (`want: false` takes it back). */
+  | { type: 'skip'; turn: string; want: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
   /**
@@ -544,7 +548,7 @@ export function setWatching(room: Room, watching: boolean): Room {
 
 /** Everyone's votes cleared, for a new song or turn. */
 export function clearVotes(room: Room): Room {
-  return { ...room, members: room.members.map(({ next: _, ...m }) => withoutVote(m)) };
+  return { ...room, members: room.members.map(({ next: _, skip: __, ...m }) => withoutVote(m)) };
 }
 
 /** Records a member's vote for the next song after the reveal of `turn`. */
@@ -558,6 +562,31 @@ export function voteNext(room: Room, memberId: string, turn: string, want = true
       return rest;
     }),
   };
+}
+
+/** Mode 'buzz': records whether a member wants to skip the song of `turn`. */
+export function voteSkip(room: Room, memberId: string, turn: string, want: boolean): Room {
+  return {
+    ...room,
+    members: room.members.map((m) => {
+      if (m.id !== memberId) return m;
+      const { skip: _, ...rest } = m;
+      return want ? { ...rest, skip: turn } : rest;
+    }),
+  };
+}
+
+/** Mode 'buzz': how many of the players with phones want to skip the song, and how many they are. */
+export function skipVotes(members: readonly Member[], turn: string): { yes: number; total: number } {
+  const players = nextVoters(members);
+  return { yes: players.filter((m) => m.skip === turn).length, total: players.length };
+}
+
+/** Mode 'buzz': every player with a phone wants to skip the song, and nobody has buzzed in. */
+export function everyoneSkips(room: Room, game: GameState): boolean {
+  if (modeOf(game) !== 'buzz' || game.phase !== 'guessing' || game.buzzer) return false;
+  const { yes, total } = skipVotes(room.members, turnOf(game));
+  return yes > 0 && yes === total;
 }
 
 /** The phones that can start the next song: connected, and on a team (the others are still choosing one, and have no button for it). */
@@ -654,7 +683,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge' || msg.type === 'join') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'skip' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge' || msg.type === 'join') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };

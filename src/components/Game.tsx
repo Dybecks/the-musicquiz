@@ -29,7 +29,7 @@ import { useTopOfPage } from './useTopOfPage';
 import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
-import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
+import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, skipVotes, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
@@ -901,6 +901,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       own={!tv && buzzedBy === hostTeamId}
     />
   );
+  const skips = buzzMode && !state.buzzer ? skipVotes(host.room?.members ?? [], turnOf(state)) : null;
+  /** Mode 'buzz': how many phones want to skip the song, once someone does. */
+  const skipStatus = !!skips?.yes && <p className="steal-banner">{t.modes.skipCount(skips.yes, skips.total)}</p>;
   const introInfo = gameMode === 'intro' && (
     <IntroInfo
       clipMs={clip}
@@ -1023,7 +1026,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
                   )}
-                  {/* The phones have no button for it: everyone there may still be thinking. */}
+                  {skipStatus}
+                  {/* The phones have a vote for it, which takes everyone. */}
                   {buzzMode && !state.buzzer && (
                     <p className="give-up">
                       <button className="link" onClick={() => onChange((g) => (g && g.current?.id === songId && !g.buzzer ? nobodyKnows(g) : g))}>
@@ -1109,6 +1113,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                       </>
                     ) : (
                       <>
+                        {skipStatus}
                         <p>{t.modes.buzzHint}</p>
                         {!ownTeamOnly && <p className="hint">{t.modes.buzzHostHint}</p>}
                       </>

@@ -12,6 +12,7 @@ import {
   isPlaying,
   MAX_TEAM_NAME,
   nextVotes,
+  skipVotes,
   turnOf,
   isValidCode,
   label,
@@ -831,6 +832,9 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
   const songId = buzzer?.song.id;
   useEffect(() => setPeek(false), [songId]);
   if (!buzzer) {
+    const turn = turnOf(game);
+    const wantsSkip = view.members.find((m) => m.id === me)?.skip === turn;
+    const skips = skipVotes(view.members, turn);
     return (
       <>
         <p>{tm.buzzHint}</p>
@@ -840,6 +844,10 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
               {tm.buzzButton}
             </button>
           </div>
+          <button className="ghost buzz-nobody" aria-pressed={wantsSkip} onClick={() => send({ type: 'skip', turn, want: !wantsSkip })}>
+            {wantsSkip ? tm.skipTakeBack : tm.skipVote}
+          </button>
+          <p className="hint center vote-status">{tm.skipCount(skips.yes, skips.total)}</p>
         </div>
       </>
     );
