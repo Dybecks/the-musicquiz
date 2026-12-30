@@ -191,6 +191,9 @@ export function resultFor(guess: LastGuess, teamId: string | null | undefined): 
   return guess.playerId === teamId ? { correct: guess.correct, slot: guess.slot } : null;
 }
 
+/** The song was missed and is up for stealing (mode 'steal'): which song it was stays secret until the steal is over. */
+export const isSecret = (guess: Pick<LastGuess, 'stealNext'> | null | undefined): boolean => !!guess?.stealNext;
+
 /** The team that buzzed in first on the current song (mode 'buzz'). */
 export interface Buzzer {
   playerId: string;
@@ -251,6 +254,8 @@ export interface GameState {
   question?: BonusQuestion | null;
   /** The current player is trying to steal the song the previous team missed (mode 'steal'). */
   stealing?: boolean;
+  /** The team that missed the song now up for stealing, listed in `misses` once the steal is over (mode 'steal'). */
+  missedBy?: string;
   /** Power-ups used this turn (mode 'powerups'). */
   powers?: TurnPowers;
   /** The bet for this turn (mode 'betting'). */
@@ -561,8 +566,11 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
     return next;
   });
   const missed = correct ? state.missed : [...(state.missed ?? []), song];
-  const misses = correct ? state.misses : [...(state.misses ?? []), { song, playerIds: [player.id] }];
   const stealer = mode === 'steal' && !correct && !state.stealing ? players[nextIndex(state, players).index] : null;
+  const stealNext = stealer && stealer.id !== player.id ? stealer.id : undefined;
+  // A song up for stealing is listed when the steal is over: the list shows its title and year.
+  const missedBy = [...(state.stealing && state.missedBy ? [state.missedBy] : []), ...(correct ? [] : [player.id])];
+  const misses = stealNext || !missedBy.length ? state.misses : [...(state.misses ?? []), { song, playerIds: missedBy }];
   return {
     ...state,
     players,
@@ -576,7 +584,7 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
       correct,
       ...(bonus ? { bonus } : {}),
       ...(state.stealing ? { steal: true } : {}),
-      ...(stealer && stealer.id !== player.id ? { stealNext: stealer.id } : {}),
+      ...(stealNext ? { stealNext } : {}),
       ...(eliminated ? { eliminated: true } : {}),
       ...(coin ? { coin: true } : {}),
       ...(extra ? { stars: extra } : {}),
@@ -762,6 +770,7 @@ export function nextTurn(state: GameState): GameState {
       phase: 'guessing',
       lastGuess: null,
       stealing: true,
+      missedBy: state.lastGuess!.playerId,
       ...FRESH_TURN,
     };
   }
@@ -795,6 +804,7 @@ function drawFor(from: GameState, advance: boolean): GameState {
     phase: 'guessing',
     lastGuess: null,
     stealing: false,
+    missedBy: undefined,
     ...FRESH_TURN,
   });
 }
@@ -870,7 +880,9 @@ export function skipSong(from: GameState): GameState {
   const current = deck.shift() ?? null;
   if (!current) return finishByMostCards(state);
   // Skipping a song that was up for stealing ends the steal: the team plays its own turn.
-  return withQuestion({ ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, powers: state.stealing ? undefined : state.powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined });
+  // Power-ups already paid for go for the new song, a second try too: that one hasn't been missed yet.
+  const powers = state.powers && { ...state.powers, missedSlot: undefined };
+  return withQuestion({ ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, missedBy: undefined, powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined });
 }
 
 /**

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { standings, addSongs, applyPower, buzzIn, clipMs, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { standings, addSongs, applyPower, buzzIn, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -27,7 +27,7 @@ import { stripColumns } from './fitBoards';
 import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
-import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
+import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
@@ -194,6 +194,14 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   useWakeLock(true);
   useFitTurn(main, tv && (tvAnswer || tvLayout !== 'side'));
   useSmoothMove(main, tv, tvAnswer);
+  // Nobody votes on the TV screen, so a host who is on a team isn't waited for there.
+  const { watch } = host;
+  const hostHere = !!hostMember;
+  useEffect(() => {
+    if (hostHere) watch(tv);
+  }, [watch, hostHere, tv]);
+  /** The song must not be given away: the teams are guessing, or it was missed and is up for stealing. */
+  const secret = state.phase === 'guessing' || (state.phase === 'revealed' && isSecret(state.lastGuess));
   /** Mode 'shared': the team picked here to place for. */
   const [placingFor, setPlacingFor] = useState<string | null>(null);
   /** Mode 'shared' with turns: the team placing now. */
@@ -389,7 +397,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   playbackRef.current = playback;
   /** No sound: the game was started without music (music videos still play). */
   const silent = playback ? playback.kind === 'none' : mode === 'none';
-  const hidden = state.phase === 'guessing' && !silent && !!playback && songStatus === 'ready';
+  const hidden = secret && !silent && !!playback && songStatus === 'ready';
   useEffect(() => {
     if (!hidden) return showNowPlaying();
     hideNowPlaying(playing, {
@@ -419,7 +427,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   // The video gives the title away: in the modes that ask for it, it waits for the answer.
   const videoForced = buzzMode || modeOf(state) === 'bonus' || modeOf(state) === 'intro';
   const videoCover = coverReason({
-    guessing: state.phase === 'guessing',
+    guessing: secret,
     always: videoWhen === 'always',
     atAnswer: videoWhen === 'answer' || videoForced,
     showsTitle: state.current?.youtubeShowsTitle,
@@ -609,8 +617,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   }, [setAudio, audioSource, playing, syncTick]);
   useEffect(() => () => setAudio(null), [setAudio]);
 
-  // A new turn starts with nothing picked.
-  const turn = `${state.round}:${state.currentPlayerIndex}:${state.current?.id ?? ''}:${state.stealing ? 's' : ''}:${state.powers?.missedSlot ?? ''}:${player.id}`;
+  // A new turn starts with nothing picked, and so does a timeline with a card more (power-up 'grab').
+  const turn = `${state.round}:${state.currentPlayerIndex}:${state.current?.id ?? ''}:${state.stealing ? 's' : ''}:${state.powers?.missedSlot ?? ''}:${player.id}:${player.timeline.length}`;
   useEffect(() => {
     setSelectedSlot(null);
     setSelectedAnswer(null);
@@ -688,7 +696,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   /** On the TV screen: no phone can answer for the team whose turn it is. Any team can buzz in, and 'shared' has its own way on. */
   const teamAway = !!phones && !buzzMode && !sharedMode && !activeVoters(host.room!, state).some((m) => m.id !== HOST_ID);
   const rule = nextRuleOf(host.room);
-  const nextStatus = !phones
+  /** Phones that can start the next song. */
+  const movers = nextVoters(host.room?.members ?? []).length;
+  const nextStatus = !movers
     ? null
     : rule === 'majority'
       ? (({ yes, needed }) => tg.phonesWantNext(yes, needed))(nextVotes(host.room!.members, turnOf(state)))
@@ -729,7 +739,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const wasRight = (id: string) => !!(state.lastGuess?.shared ? state.lastGuess.shared.find((r) => r.playerId === id)?.correct : state.lastGuess?.correct);
   /** What the reveal shows on a team's timeline: the new card, or where it belonged. */
   const outcome = (id: string) => {
-    const song = state.phase === 'revealed' ? state.lastGuess?.song : undefined;
+    const song = state.phase === 'revealed' && !secret ? state.lastGuess?.song : undefined;
     return song ? (wasRight(id) ? { highlightId: song.id } : { wrongCard: song }) : {};
   };
   const activeTimeline = (
@@ -903,7 +913,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
             <div ref={videoHost} className={`tv-video ${video ? '' : 'off'}`} />
             {(!video || videoHidden) && (
               <div className="tv-cover">
-                {state.phase === 'revealed' && state.lastGuess ? (
+                {state.phase === 'revealed' && !secret && state.lastGuess ? (
                   <>
                     <SongArt song={state.lastGuess.song} className="tv-art" />
                     {!video && videoMode && !state.lastGuess.song.youtubeId && <p className="hint">{t.tv.noVideo}</p>}
@@ -920,7 +930,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
               </div>
             )}
             {/* YouTube shows the video's title at the top now and then: covered until the answer. */}
-            {video && !videoHidden && state.phase === 'guessing' && <div className="tv-title-cover" />}
+            {video && !videoHidden && secret && <div className="tv-title-cover" />}
           </div>
         </section>
       )}
@@ -951,6 +961,14 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   )}
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, state.players.length)}</p>
+                  )}
+                  {/* The phones have no button for it: everyone there may still be thinking. */}
+                  {buzzMode && !state.buzzer && (
+                    <p className="give-up">
+                      <button className="link" onClick={() => onChange((g) => (g && g.current?.id === songId && !g.buzzer ? nobodyKnows(g) : g))}>
+                        {t.modes.nobodyKnows}
+                      </button>
+                    </p>
                   )}
                   {/* The others are waiting for a team whose phones stopped answering. */}
                   {sharedMode && (turnTeam || lockedTeams(state).length > 0) && (
@@ -1075,10 +1093,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
             </section>
 
             {/* No button there: the phones move on, and the room sees who it waits for. */}
-            {tv && state.phase === 'revealed' && phones > 0 && nextStatus && <p className="tv-next">{nextStatus}</p>}
+            {tv && state.phase === 'revealed' && nextStatus && <p className="tv-next">{nextStatus}</p>}
 
             {/* Locking in a spot happens on the timeline, at the spot (see lock below). */}
-            {(tv ? state.phase === 'revealed' && (rule === 'host' || !phones) : buzzMode || state.phase === 'revealed') && (
+            {(tv ? state.phase === 'revealed' && (rule === 'host' || !movers) : buzzMode || state.phase === 'revealed') && (
             <div className="action-bar">
               {state.phase === 'guessing' && buzzMode ? (
                 state.buzzer ? (
@@ -1212,7 +1230,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         className={`embed-wrap ${embedded && state.phase !== 'finished' ? 'pop' : 'hidden'} ${showPlayer ? 'open' : ''}`}
         aria-hidden={!showPlayer}
       >
-        {state.phase === 'guessing' && <p className="hint embed-note">{mode === 'youtube' ? tg.youtubeShowsTitle : tg.spotifyShowsTitle}</p>}
+        {secret && <p className="hint embed-note">{mode === 'youtube' ? tg.youtubeShowsTitle : tg.spotifyShowsTitle}</p>}
         <div ref={embedHost} className="embed-host" />
       </section>
 
@@ -1411,16 +1429,15 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
       {guess.bet === undefined && !guess.fast && !!guess.stars && guess.stars > 0 && <p className="mode-note">{tm.introStars(guess.stars)}</p>}
       {guess.stealNext && <p className="mode-note">{tm.stealNext(nameOf(guess.stealNext))}</p>}
       {guess.eliminated && <p className="mode-note out">{tm.eliminated(nameOf(guess.playerId))}</p>}
-      <SongArt song={song} className="reveal-art" />
-      <div className="song-card big-card">
-        <span className="year">{song.year}</span>
-        <span className="title">{song.title}</span>
-        <span className="artist">
-          {song.artist}
-          {song.from && <span className="from">{t.game.fromWork(song.from)}</span>}
-        </span>
-      </div>
-      <FunFact song={song} />
+      {isSecret(guess) ? (
+        <p className="mode-note">{tm.stealSecret}</p>
+      ) : (
+        <>
+          <SongArt song={song} className="reveal-art" />
+          <AnswerCard song={song} />
+          <FunFact song={song} />
+        </>
+      )}
     </div>
   );
 }

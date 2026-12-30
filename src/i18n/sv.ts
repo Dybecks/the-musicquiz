@@ -322,6 +322,8 @@ export const sv: Messages = {
     sharedCount: (locked, total) => `🎶 ${locked} av ${total} lag har låst`,
     stealBanner: '🕵️ Stöld! Placera låten som förra laget missade på er egen tidslinje.',
     stealNext: (team) => `${team} får chansen att stjäla den.`,
+    stealHeading: 'Låten kan stjälas',
+    stealSecret: 'Svaret är hemligt tills stölden är avgjord.',
     stolen: '🕵️ Stulen! Kortet är ert.',
     stealMissed: 'Miss. Ingen får kortet.',
     nextSteal: (team) => `Stöld: ${team}`,

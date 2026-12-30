@@ -60,9 +60,9 @@ class FakePeer extends Emitter {
 let peers: FakePeer[] = [];
 vi.mock('peerjs', () => ({ Peer: FakePeer }));
 vi.mock('mqtt', async () => (await import('./fakeMqtt')).fakeMqtt);
-const { resetFakeBroker, dropHost } = await import('./fakeMqtt');
+const { resetFakeBroker, dropHost, published } = await import('./fakeMqtt');
 
-const { joinRoom, openHost, iceServers, GRACE_MS, OPEN_TIMEOUT_MS } = await import('./connection');
+const { joinRoom, openHost, iceServers, GRACE_MS, OPEN_TIMEOUT_MS, RELAY_AFTER_MS } = await import('./connection');
 
 /** Lets the dynamic import of PeerJS in makePeer finish. */
 const settle = async () => {
@@ -197,6 +197,31 @@ describe('the relay, when the direct link can\'t get through', () => {
     expect(views).toHaveLength(1);
   });
 
+  it('tries the relay long before the direct link is given up', async () => {
+    const got: string[] = [];
+    openHost('ABCD', { onStatus: () => {}, onMessage: (_id, m) => got.push(m.type), onLeave: () => {} });
+    await settle();
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: () => {}, onView: () => {} });
+    await phoneToo();
+    peers[1].emit('open');
+    await vi.advanceTimersByTimeAsync(RELAY_AFTER_MS + 100);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(got).toEqual(['hello']);
+  });
+
+  it('leaves the relay alone when the direct link opens in time', async () => {
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: () => {}, onView: () => {} });
+    await settle();
+    peers[0].emit('open');
+    peers[0].conns[0].up();
+    await vi.advanceTimersByTimeAsync(RELAY_AFTER_MS * 2);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(published).toEqual([]);
+    expect(peers[0].conns[0].open).toBe(true);
+  });
+
   it('uses another broker when the first one can\'t be reached', async () => {
     const { BROKERS } = await import('./relay');
     resetFakeBroker([BROKERS[0]]);
@@ -278,6 +303,24 @@ describe('the host', () => {
     };
     return { left, link, phone };
   }
+
+  it('gets a game too big for one PeerJS message to the phone', async () => {
+    const { link, phone } = await hosting();
+    const c = phone();
+    link.broadcast({ type: 'state', view: { members: [], code: 'x'.repeat(40000) } as never });
+    expect(c.sent.length).toBeGreaterThan(1);
+    expect(Math.max(...c.sent.map((m) => JSON.stringify(m).length))).toBeLessThan(16300);
+    const views: { code: string }[] = [];
+    joinRoom('ABCD', 'm1', 'Pelle', { onStatus: () => {}, onView: (v) => views.push(v) });
+    for (let i = 0; i < 10 && peers.length < 2; i++) {
+      await vi.dynamicImportSettled();
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    peers[1].emit('open');
+    peers[1].conns[0].up();
+    for (const m of c.sent) peers[1].conns[0].emit('data', m);
+    expect(views.map((v) => v.code.length)).toEqual([40000]);
+  });
 
   it('keeps a phone that comes back within the grace period', async () => {
     const { left, phone } = await hosting();
