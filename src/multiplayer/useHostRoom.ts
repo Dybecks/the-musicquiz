@@ -28,6 +28,7 @@ import {
   roomView,
   viewFor,
   setConnected,
+  setWatching,
   cleanTeamName,
   teamDecision,
   sharedPlacements,
@@ -95,6 +96,8 @@ export interface HostRoom {
   stop: (reason?: string) => void;
   /** The host's own device as a member: choose a team, vote, lock in, change name. */
   act: (msg: ClientMessage) => void;
+  /** The host's device is the TV screen, where nobody votes (or no longer is). */
+  watch: (on: boolean) => void;
   /** What the host's screen shows right now (song playing, tapped spot), for the phones. */
   setLive: (live: Live) => void;
   /** Takes the songs phones sent before the start, to put in the new game's deck. */
@@ -266,9 +269,10 @@ export function useHostRoom(
   }, [teams]);
 
   // A new song, turn or game: everyone votes afresh.
-  // A second try (power-up 'retry') is a fresh vote too.
+  // A second try (power-up 'retry') is a fresh vote too, and so is a card more on the timeline
+  // (power-up 'grab'): the spots after it are other spots then.
   const turnKey = game
-    ? `${game.round}:${game.currentPlayerIndex}:${game.phase}:${game.current?.id ?? ''}:${game.powers?.missedSlot ?? ''}`
+    ? `${game.round}:${game.currentPlayerIndex}:${game.phase}:${game.current?.id ?? ''}:${game.powers?.missedSlot ?? ''}:${game.players[game.currentPlayerIndex]?.timeline.length}`
     : 'lobby';
   const lastTurn = useRef(turnKey);
   /** The turn the votes in the room are for: behind `turnKey` until they have been cleared. */
@@ -384,6 +388,8 @@ export function useHostRoom(
     });
   }, []);
 
+  const watch = useCallback((on: boolean) => setRoom((r) => (r ? setWatching(r, on) : r)), []);
+
   const setLive = useCallback(
     (next: Live) => setLiveState((cur) => (cur.playing === next.playing && cur.hostPick === next.hostPick ? cur : next)),
     [],
@@ -424,5 +430,5 @@ export function useHostRoom(
     };
   }, []);
 
-  return { room, status, decision, teams, share, stop, act, setLive, takePending, repeatSongs, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
+  return { room, status, decision, teams, share, stop, act, watch, setLive, takePending, repeatSongs, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
 }

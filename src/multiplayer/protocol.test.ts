@@ -25,6 +25,7 @@ import {
   normalizeCode,
   roomView,
   setConnected,
+  setWatching,
   teamDecision,
   sharedPlacements,
   viewFor,
@@ -238,6 +239,25 @@ describe('the host managing the room', () => {
   });
 });
 
+describe('a host on a team, at the TV screen', () => {
+  it('is not waited for, as nobody can vote there', () => {
+    const g = game();
+    let room = roomWith(g, [HOST_ID, 'p1'], ['a', 'p1']);
+    room = applyMessage(room, g, 'a', { type: 'vote', slot: 1 });
+    room = applyMessage(room, g, 'a', { type: 'lock', locked: true });
+    expect(teamDecision(room, g)).toEqual({ kind: 'waiting', locked: 1, total: 2 });
+    expect(teamDecision(setWatching(room, true), g)).toEqual({ kind: 'place', slot: 1, answer: null });
+    expect(teamDecision(setWatching(setWatching(room, true), false), g).kind).toBe('waiting');
+  });
+
+  it('does not count as a judge', () => {
+    const g = buzzIn(createGame({ playerNames: ['Red', 'Blue'], targetCards: 5, songs, mode: 'buzz' }), 'p2');
+    const room = roomWith(g, [HOST_ID, 'p1'], ['b', 'p2']);
+    expect(canJudge(room.members, g, 'b')).toBe(false);
+    expect(canJudge(setWatching(room, true).members, g, 'b')).toBe(true);
+  });
+});
+
 describe('moving on after the reveal', () => {
   const revealed = () => placeCurrent(game(), 0);
 
@@ -253,6 +273,12 @@ describe('moving on after the reveal', () => {
     // Taken back, or the rule changed: no.
     expect(majorityWantsNext(voteNext(room, 'b', turn, false), g)).toBe(false);
     expect(majorityWantsNext({ ...room, nextRule: 'host' }, g)).toBe(false);
+  });
+
+  it('does not wait for a phone that has not picked a team, which has no button for it', () => {
+    const g = revealed();
+    const room = voteNext(roomWith(g, ['a', 'p1'], ['b', null]), 'a', turnOf(g));
+    expect(majorityWantsNext(room, g)).toBe(true);
   });
 
   it('ignores votes for an earlier turn and players who left', () => {
