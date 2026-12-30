@@ -565,7 +565,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .buzzed-first.urgent { background: var(--bad); }
 /* The TV screen: all of it under the scores, down to the footer. */
 .buzz-fill.tv-buzzed { position: fixed; z-index: 5; left: var(--gutter); right: var(--gutter); top: var(--tv-top, 110px); bottom: calc(1.5rem + 20px); width: auto; height: auto; border-radius: var(--radius); }
-/* It fills its place: there, or the covered video's on the normal screen. */
 .buzz-fill { width: 100%; height: 100%; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqh; padding: 0 3%; background: var(--accent-2); color: #14121f; text-align: center; }
 /* Wherever the layout has the footer, its buttons stay in reach below. */
 .game.tv:has(> .tv-buzzed) > .game-footer { position: fixed; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: 8px; margin: 0; }
@@ -577,7 +576,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .buzz-fill .buzzed-first .buzzed-clock { margin-top: 1cqh; font-size: min(24cqh, 16cqw); line-height: 1; }
 .buzz-fill .buzzed-first .buzzed-clock.up { font-size: min(16cqh, 11cqw); }
 /* The standings in the covered video's place (TvStandings.tsx): the rows share its height. */
-.tv-cover:has(.tv-standings, .buzz-fill) { container-type: size; display: block; }
+.tv-cover:has(.tv-standings) { container-type: size; display: block; }
 .tv-standings { --row: min(24cqh, (100cqh - 13cqh - 5cqh) / var(--rows)); width: 100%; height: 100%; padding: 2.5cqh 3cqw; display: flex; flex-direction: column; justify-content: center; }
 .tv-standings h2 { display: flex; align-items: center; gap: 1.5cqw; height: 11cqh; margin: 0 0 2cqh; font-size: 7cqh; }
 .game.tv .tv-standings h2 .vinyl { flex: none; width: 10cqh; font-size: 3.4cqh; }
@@ -633,6 +632,9 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .give-up { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .tv-stage { margin-bottom: 14px; }
 .tv-stage.hidden { display: none; }
+/* Nothing to see, but its player may be playing the song: out of sight at a real size, since browsers
+   can stop a player that isn't laid out. */
+.tv-stage.hidden.tucked { display: block; position: fixed; z-index: -1; left: 0; bottom: 0; width: min(320px, 100%); margin: 0; opacity: 0; pointer-events: none; }
 /* Music videos on the normal game screen: smaller than on the TV screen. */
 .game:not(.tv) .tv-stage { max-width: 640px; margin-inline: auto; }
 .game:not(.tv) .tv-cover .vinyl { width: clamp(100px, 12vw, 200px); }
@@ -997,8 +999,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
     display: grid; grid-template-columns: var(--stage) minmax(0, 1fr); column-gap: 14px; align-items: start;
     grid-template-areas: "stage score" "stage turn" "stage ." "boards boards"; grid-template-rows: auto auto 1fr auto; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > * { grid-column: 1 / -1; }
-  /* No video to show for this song: a small stage is enough. */
-  .game.videos:has(> .tv-stage.no-video:not(.hidden)):not(:has(.buzz-list)) { --stage: min(40%, 52vh); }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .scoreboard { grid-area: score; flex-wrap: wrap; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .tv-stage { display: contents; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-screen { grid-area: stage; margin-bottom: 14px; }
