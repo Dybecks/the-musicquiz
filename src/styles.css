@@ -1106,3 +1106,19 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .status-note {
   white-space: pre-line;
 }
+
+/* The TV's scores, read from the sofa: big names, how far each team has come, and the team on turn in solid colour. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv > .scoreboard { gap: 10px; }
+  .game.tv > .scoreboard li { align-items: center; padding: 5px 16px; border: 0; background: linear-gradient(90deg, #43316b var(--done), var(--panel-2) var(--done)); }
+  .game.tv > .scoreboard .name { display: flex; align-items: center; color: var(--text); font-size: 1.35rem; font-weight: 700; }
+  .game.tv > .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .game.tv > .scoreboard .badge { flex: none; }
+  .game.tv > .scoreboard .count { font-size: 1.8rem; line-height: 1.2; }
+  .game.tv > .scoreboard li.active { background: linear-gradient(90deg, var(--accent) var(--done), #ff8fb6 var(--done)); }
+  .game.tv > .scoreboard li.active :is(.name, .count, .muted, .stars) { color: #1b1030; }
+  .game.tv > .scoreboard li.locked { background: var(--good); }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .name { font-size: 1.05rem; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .count { font-size: 1.3rem; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) li { padding: 5px 10px; }
+}
