@@ -131,8 +131,8 @@ export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targ
       return { className: '', style: { '--columns': columns, '--name': `${name}px`, '--card-w': `${card}px` } };
     }
     if (layout === 'recap') {
-      const { columns, name, card, line, titles } = fitRecap(size.width, size.height, teams.length, cards);
-      return { className: titles ? '' : 'years', style: { '--columns': columns, '--name': `${name}px`, '--card-w': `${card}px`, '--line': `${line}px` } };
+      const { columns, name, card, line, titles, above } = fitRecap(size.width, size.height, teams.length, cards);
+      return { className: `${titles ? '' : 'years'} ${above ? 'names-above' : ''}`, style: { '--columns': columns, '--name': `${name}px`, '--card-w': `${card}px`, '--line': `${line}px` } };
     }
     const { columns, row } = fitBoards(size.width, size.height, teams.length, cards);
     return { className: row < LOW ? 'low' : row >= TALL ? 'tall' : '', style: { '--columns': columns, '--row': `${row}px` } };

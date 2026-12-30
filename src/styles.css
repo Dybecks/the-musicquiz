@@ -863,6 +863,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   /* One line for the name; the points are at the top of the screen. */
   .tv-recap .years .tv-team h2 { flex-wrap: nowrap; align-items: center; font-size: max(10px, min(17px, 32cqh)); }
   .tv-recap .years .tv-team-score { display: none; }
+  .tv-recap .names-above .tv-team { flex-direction: column; }
+  .tv-recap .names-above .tv-team h2 { flex-wrap: nowrap; align-items: center; width: auto; height: 22px; padding: 0 4px; font-size: 16px; }
+  .tv-recap .names-above .tv-team-score { display: none; }
+  .tv-recap .names-above .timeline { align-content: flex-start; }
   /* Votes sit on the line between two cards, as in the columns. */
   .tv-strips .slot-cell { width: 0; z-index: 1; }
   .tv-strips .slot { position: absolute; left: -2px; top: 50%; transform: translate(-50%, -50%); width: max-content; min-height: 0; padding: 0; border: 0; background: none; }
@@ -1137,4 +1141,36 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) { --turn-size: 1.5rem; }
   .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) .turn .tv-join .hint { font-size: 1.1rem; }
   .game.tv:not(.tv-answer) .tv-join .join-qr + .hint { max-width: 24ch; font-size: 1.2rem; }
+}
+
+/* The answer on the TV: how it went as one block of colour, then the year, the biggest thing on the screen. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv.tv-answer .turn h1 { display: none; }
+  .game.tv.tv-answer .verdict { margin: 0 0 14px; padding: 12px 20px; border-radius: 12px; font-size: 2.1rem; line-height: 1.2; color: #1b1030; }
+  .game.tv.tv-answer .reveal.right .verdict { background: var(--good); color: #062b14; }
+  .game.tv.tv-answer .reveal.wrong .verdict { background: var(--bad); color: #2b0709; }
+  .game.tv.tv-answer .reveal > p:not(.verdict) { margin-bottom: 6px; font-size: 1.35rem; }
+  .game.tv.tv-answer .reveal .mode-note.guessed { color: var(--text); font-weight: 500; }
+  /* The video is the picture already. */
+  .game.tv.tv-answer .tv-stage:not(.no-video) ~ .board .reveal-art { display: none; }
+  .game.tv.tv-answer .big-card { display: block; max-width: none; padding: 10px 0 0; background: none; text-align: center; }
+  .game.tv.tv-answer .big-card > span { display: block; }
+  .game.tv.tv-answer .big-card .year { font-size: 9.5rem; line-height: 0.95; letter-spacing: -0.03em; }
+  .game.tv.tv-answer .big-card .title { font-size: 2.6rem; line-height: 1.15; }
+  .game.tv.tv-answer .big-card .artist { font-size: 1.7rem; line-height: 1.3; }
+  .game.tv.tv-answer .fun-fact { max-width: 34em; margin-top: 24px; font-size: 1.25rem; }
+  /* Beside the biggest video there is no width for the title next to the year. */
+  .game.tv.tv-big-video .reveal .big-card { display: block; padding: 10px 0 0; background: none; text-align: center; }
+  .game.tv.tv-big-video .reveal .big-card > span { display: block; }
+  .game.tv.tv-big-video .reveal .big-card .year { font-size: 5rem; }
+  .game.tv.tv-big-video .reveal .big-card .title { font-size: 1.5rem; }
+  .game.tv.tv-big-video .reveal .big-card .artist { font-size: 1.15rem; }
+  /* Above the timelines the answer is low and wide. */
+  .game.tv.tv-answer.tv-hidden .big-card { padding: 0; }
+  .game.tv.tv-answer.tv-hidden .big-card .year { font-size: 6rem; }
+  .game.tv.tv-answer.tv-hidden .big-card .title { font-size: 1.9rem; }
+  .game.tv.tv-answer.tv-hidden .big-card .artist { font-size: 1.3rem; }
+  .game.tv.tv-answer.tv-hidden .verdict { font-size: 1.7rem; }
+  .game.tv.tv-answer.tv-hidden .reveal > p:not(.verdict) { font-size: 1.2rem; }
+  .game.tv.tv-answer.tv-hidden .fun-fact { margin-top: 10px; font-size: 1rem; }
 }
