@@ -337,14 +337,19 @@ in the Spotify dashboard can log in.
 
 How playback, logins, limits and playlists work: [docs/music-playback.md](docs/music-playback.md).
 
-## Decades
+## Which song comes next
 
-With ready-made lists, the game spreads the songs evenly over the decades: each
-draw picks a decade first and then a song from it, so a deck that is mostly recent
-music still brings up older songs regularly (`spreadByDecade` in `src/game/engine.ts`).
-A decade with less than 1% of the songs is drawn together with the next one, so **Play everything**
-doesn't keep playing its few songs from before 1950.
-A list you make yourself is simply shuffled.
+Decades and genres take turns (`spreadSongs` in `src/game/engine.ts`), so a list that is
+mostly recent pop still brings up older songs and other genres:
+
+1. every decade comes up once, in random order, before any decade comes up again;
+2. within that decade, the genre heard longest ago gets the turn (with **By genre**, only the genres you picked);
+3. of those songs, a random one from a year that hasn't been played yet.
+
+A decade with less than 1% of the songs is drawn together with the next one, and a genre with
+only a few songs in a decade gets no turn of its own there, so **Play everything** doesn't keep
+playing the same rare songs. Songs with no known genre, such as those from your own playlists, come up as often
+as their share of the decade.
 
 ## Fun facts
 
