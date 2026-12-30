@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { addSongs, applyPower, buzzIn, judgeBuzz, modeOf, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
+import { addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, judgeBuzz, modeOf, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
 import { mergeSongs } from '../spotify/personalDeck';
 import { isLoggedIn } from '../spotify/auth';
 import { spotifyBlockedUntil } from '../spotify/api';
@@ -13,7 +13,11 @@ import {
   cleanSongs,
   clearVotes,
   countSongs,
+  claimOwnPlayers,
+  dropMissingTeams,
   followTeams,
+  freeName,
+  soloPlayers,
   isKicked,
   kickMember,
   KICKED_REASON,
@@ -78,6 +82,8 @@ export interface HostRoom {
   status: HostStatus | null;
   decision: Decision;
   teams: Team[];
+  /** Everyone for themselves: the teams are single players. */
+  solo: boolean;
   /** Opens a room with a new code. */
   share: () => void;
   /** Closes the room and tells the phones. */
@@ -121,6 +127,8 @@ export function useHostRoom(
   onRenameTeam: (teamId: string, name: string) => void,
   /** Open a room by itself, so the code is always there (not while this device joins someone else's game). */
   autoOpen = true,
+  /** Everyone for themselves: `lobby` is only the players without a phone, and each phone is one more. */
+  lobbySolo = false,
 ): HostRoom {
   const [room, setRoom] = useState<Room | null>(loadRoom);
   const [off, setOff] = useState(sharingOff);
@@ -130,7 +138,10 @@ export function useHostRoom(
   const link = useRef<HostLink | null>(null);
   /** Pasted song links waiting to be looked up, one paste after another. */
   const linkQueue = useRef<Promise<unknown>>(Promise.resolve());
-  const teams = useMemo(() => teamsOf(game, lobby), [game, lobby]);
+  const solo = game ? !!game.solo : lobbySolo;
+  /** Before the start of a game of everyone for themselves, who has joined is who plays. */
+  const members = solo && !game ? room?.members : undefined;
+  const teams = useMemo(() => teamsOf(game, solo ? soloPlayers(lobby, members ?? []) : lobby), [game, lobby, solo, members]);
   const commandHandler = useRef<((cmd: Command, memberId: string) => void) | null>(null);
   const latest = useRef({ game, teams, room, onRenameTeam });
   latest.current = { game, teams, room, onRenameTeam };
@@ -232,6 +243,16 @@ export function useHostRoom(
           if (rename) latest.current.onRenameTeam(rename.teamId, rename.name);
           return;
         }
+        if (msg.type === 'join') {
+          const { room: r, game: g } = latest.current;
+          const m = r?.members.find((x) => x.id === memberId);
+          if (!m || !g?.solo) return;
+          // Someone who left comes back to the player they were.
+          if (!g.players.some((p) => p.id === memberId) && !canAddPlayer(g)) return;
+          setGame((cur) => (cur ? addPlayer(cur, memberId, freeName(m.name, cur.players.map((p) => p.name))) : cur));
+          setRoom((cur) => (cur ? moveMember(cur, memberId, memberId, [{ id: memberId, name: m.name }]) : cur));
+          return;
+        }
         setRoom((r) => (r ? applyMessage(r, latest.current.game, memberId, msg, latest.current.teams) : r));
       },
       onLeave: (memberId) => setRoom((r) => (r ? setConnected(r, memberId, false) : r)),
@@ -248,12 +269,18 @@ export function useHostRoom(
   }, [room]);
 
   // A team removed in setup: its members choose again, and the others keep their team.
-  const lastTeams = useRef(teams);
+  const lastTeams = useRef({ teams, solo });
+  const inLobby = !game;
   useEffect(() => {
     const before = lastTeams.current;
-    lastTeams.current = teams;
-    setRoom((r) => (r ? followTeams(r, before, teams) : r));
-  }, [teams]);
+    lastTeams.current = { teams, solo };
+    setRoom((r) => {
+      if (!r) return r;
+      // Everyone for themselves: ids say who is who, so nothing moves.
+      if (solo) return inLobby ? claimOwnPlayers(r) : dropMissingTeams(r, teams);
+      return before.solo ? dropMissingTeams(r, teams) : followTeams(r, before.teams, teams);
+    });
+  }, [teams, solo, inLobby]);
 
   // A new song, turn or game: everyone votes afresh.
   // A second try (power-up 'retry') is a fresh vote too, and so is a card more on the timeline
@@ -303,9 +330,9 @@ export function useHostRoom(
   const sharing = !!status && status.kind !== 'taken';
   useEffect(() => {
     if (!room || !sharing) return;
-    const view = roomView(room, game, teams, live);
+    const view = roomView(room, game, teams, live, solo);
     link.current?.broadcast((memberId) => ({ type: 'state', view: viewFor(view, memberId) }));
-  }, [room, game, teams, live, sharing, status]);
+  }, [room, game, teams, live, solo, sharing, status]);
 
   // The song goes only to the phones that play the music themselves: the others
   // never get it before the reveal. Sent again when someone starts listening or comes back.
@@ -417,5 +444,5 @@ export function useHostRoom(
     };
   }, []);
 
-  return { room, status, decision, teams, share, stop, act, watch, setLive, takePending, repeatSongs, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
+  return { room, status, decision, teams, solo, share, stop, act, watch, setLive, takePending, repeatSongs, kick, letBackIn: allowBack, move, renameTeam, onCommand, setNextRule, setAudio };
 }

@@ -16,10 +16,10 @@ import { SharePanel } from './components/SharePanel';
 import { useTopOfPage } from './components/useTopOfPage';
 import { RoomCode } from './components/RoomCode';
 import { mergeSongs } from './spotify/personalDeck';
-import { msg, useT } from './i18n';
+import { msg, useSoloTexts, useT } from './i18n';
 import { LanguagePicker } from './i18n/LanguagePicker';
 import { errorMessage } from './lib/errors';
-import { readJson, writeJson, writeStored } from './lib/storage';
+import { readJson, readStored, writeJson, writeStored } from './lib/storage';
 
 /**
  * The setup screens bring the whole song catalogue, so they load after the
@@ -51,6 +51,9 @@ const MODE_KEY = 'mq.mode';
 /** Where speaker choices were saved before the game stopped offering speakers. */
 const OLD_SPEAKER_KEYS = ['mq.speaker', 'mq.sonos'];
 for (const key of OLD_SPEAKER_KEYS) writeStored(key, null);
+/** Everyone for themselves ('1') or teams, and the players without a phone in that game. */
+const SOLO_KEY = 'mq.solo';
+const SOLO_PLAYERS_KEY = 'mq.soloPlayers';
 const PROFILE_KEY = 'mq.profile';
 
 /**
@@ -105,7 +108,19 @@ export function App() {
   const [again, setAgain] = useState(false);
   // The teams typed in setup, so phones can join a team before the game starts.
   const [teamNames, setTeamNames] = useState<string[]>(() => readJson<string[]>('mq.players') ?? [msg().app.defaultTeam(1), msg().app.defaultTeam(2)]);
-  const lobby = useMemo(() => lobbyTeams(teamNames), [teamNames]);
+  /** Everyone for themselves: whoever joins on a phone is a player, and these are the ones without a phone. */
+  const [solo, setSoloState] = useState(() => readStored(SOLO_KEY) === '1');
+  const [soloNames, setSoloNamesState] = useState<string[]>(() => readJson<string[]>(SOLO_PLAYERS_KEY) ?? []);
+  const setSolo = (on: boolean) => {
+    writeStored(SOLO_KEY, on ? '1' : null);
+    setSoloState(on);
+  };
+  const setSoloNames = (names: string[]) => {
+    writeJson(SOLO_PLAYERS_KEY, names);
+    setSoloNamesState(names);
+  };
+  useSoloTexts(!remote && (game ? !!game.solo : solo));
+  const lobby = useMemo(() => (solo ? lobbyTeams(soloNames, 's') : lobbyTeams(teamNames)), [solo, soloNames, teamNames]);
   // A team renamed from a phone (or by the host): in the game, and in setup for the next one.
   const renameTeam = useCallback((teamId: string, name: string) => {
     setGame((g) => (g ? { ...g, players: g.players.map((p) => (p.id === teamId ? { ...p, name } : p)) } : g));
@@ -118,7 +133,9 @@ export function App() {
   // The game code shows in the header only while choosing players and during the game.
   const [onPlayersStep, setOnPlayersStep] = useState(false);
   const [settingsPlace, setSettingsPlace] = useState<HTMLElement | null>(null);
-  const host = useHostRoom(game, setGame, lobby, renameTeam, !remote);
+  const host = useHostRoom(game, setGame, lobby, renameTeam, !remote, solo);
+  /** Who plays if the game starts now, when it is everyone for themselves: not those whose phone is gone. */
+  const soloRoster = host.teams.filter((p) => !host.room?.members.some((m) => m.id === p.id && !m.connected));
 
   const refreshProfile = useCallback(async () => {
     if (!isLoggedIn()) {
@@ -163,7 +180,7 @@ export function App() {
     setMode(values.mode);
     // Songs the phones sent from their Spotify join the deck.
     const songs = mergeSongs(values.songs, host.takePending());
-    setGame({ ...createGame({ playerNames: values.players, targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, start: values.songStart, sameCard: values.sameCard, takeTurns: values.takeTurns }), refill: values.refill });
+    setGame({ ...createGame({ playerNames: values.players, ...(solo ? { solo, playerIds: soloRoster.map((p) => p.id) } : {}), targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, start: values.songStart, sameCard: values.sameCard, takeTurns: values.takeTurns }), refill: values.refill });
   };
 
   return (
@@ -244,6 +261,11 @@ export function App() {
             onBack={() => setHosting(false)}
             players={teamNames}
             onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}
+            solo={solo}
+            onSoloChange={setSolo}
+            soloNames={soloNames}
+            onSoloNamesChange={setSoloNames}
+            soloRoster={soloRoster}
             phones={host.room?.members.filter((m) => m.id !== HOST_ID && m.connected).length ?? 0}
             invite={<SharePanel host={host} lobby />}
             onPlayersStep={setOnPlayersStep}

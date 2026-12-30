@@ -40,6 +40,9 @@ import {
   cleanAudio,
   listeners,
   spotifyIdOf,
+  claimOwnPlayers,
+  soloPlayers,
+  type Member,
   type Room,
 } from './protocol';
 
@@ -554,5 +557,46 @@ describe('same song: every team votes at the same time', () => {
     expect(seen('ann')).toEqual([0, null, null, null]);
     expect(seen('cia')).toEqual([null, 1, null, null]);
     expect(seen('dan')).toEqual([null, null, null, null]);
+  });
+});
+
+describe('everyone for themselves', () => {
+  const member = (id: string, name: string, more: Partial<Member> = {}): Member => ({ id, name, teamId: null, connected: true, vote: null, locked: false, ...more });
+  const host = member(HOST_ID, 'Host');
+  const start = (mode: GameState['mode'] = 'classic') =>
+    createGame({ playerNames: ['Anna', 'Bo'], playerIds: ['a', 'b'], solo: true, targetCards: 5, songs, mode });
+
+  it('makes a player of everyone who is typed in or has a phone, but not of the host', () => {
+    const typed = lobbyTeams(['Anna', ' '], 's');
+    expect(soloPlayers(typed, [host, member('a', 'anna'), member('b', 'Bo')])).toEqual([
+      { id: 's1', name: 'Anna' },
+      { id: 'a', name: 'anna 2' },
+      { id: 'b', name: 'Bo' },
+    ]);
+  });
+
+  it('puts each phone on its own player', () => {
+    const room = claimOwnPlayers({ code: 'ABCD', members: [{ ...host, teamId: 'p1' }, member('a', 'Anna', { teamId: 'p2' })] });
+    expect(room.members.map((m) => m.teamId)).toEqual([null, 'a']);
+    expect(claimOwnPlayers(room)).toBe(room);
+  });
+
+  it('decides as soon as the one phone has locked in', () => {
+    const room: Room = { code: 'ABCD', members: [host, member('a', 'Anna', { teamId: 'a', vote: 0, locked: true }), member('b', 'Bo', { teamId: 'b' })] };
+    expect(teamDecision(room, start())).toMatchObject({ kind: 'place', slot: 0 });
+  });
+
+  it('lets a phone take over a player only when that phone is gone', () => {
+    const g = start();
+    const room: Room = { code: 'ABCD', members: [member('a', 'Anna', { teamId: 'a' }), member('b', 'Bo', { teamId: 'b', connected: false }), member('c', 'Cia')] };
+    expect(applyMessage(room, g, 'c', { type: 'team', teamId: 'a' })).toBe(room);
+    expect(applyMessage(room, g, 'c', { type: 'team', teamId: 'b' }).members.map((m) => m.teamId)).toEqual(['a', null, 'b']);
+  });
+
+  it('tells the phones', () => {
+    const room: Room = { code: 'ABCD', members: [host] };
+    expect(roomView(room, start())).toMatchObject({ solo: true, canJoin: true });
+    expect(roomView(room, null, [], undefined, true)).toMatchObject({ solo: true });
+    expect(roomView(room, game()).solo).toBeUndefined();
   });
 });

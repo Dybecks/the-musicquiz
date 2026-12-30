@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, canPlace, clipMs, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 import { msg } from '../i18n';
 
 /**
@@ -116,8 +116,39 @@ export interface Team {
 }
 
 /** Team ids before a game starts match the ids `createGame` gives the players. */
-export const lobbyTeams = (names: readonly string[]): Team[] =>
-  names.map((n) => n.trim()).filter(Boolean).map((name, i) => ({ id: `p${i + 1}`, name }));
+export const lobbyTeams = (names: readonly string[], prefix = 'p'): Team[] =>
+  names.map((n) => n.trim()).filter(Boolean).map((name, i) => ({ id: `${prefix}${i + 1}`, name }));
+
+/** `name`, or "Anna 2" when there is an Anna already. */
+export function freeName(name: string, taken: readonly string[]): string {
+  const used = new Set(taken.map((n) => n.toLowerCase()));
+  let free = name;
+  for (let n = 2; used.has(free.toLowerCase()); n++) free = `${name} ${n}`;
+  return free;
+}
+
+/**
+ * Everyone for themselves, before the start: the players typed in on the host's screen
+ * (`typed`), then one player for each phone, with the phone's member id as its id.
+ */
+export function soloPlayers(typed: readonly Team[], members: readonly Member[]): Team[] {
+  const players: Team[] = [];
+  for (const { id, name } of [...typed, ...members.filter((m) => m.id !== HOST_ID)]) {
+    players.push({ id, name: freeName(name, players.map((p) => p.name)) });
+  }
+  return players;
+}
+
+/** Everyone for themselves, before the start: each phone is its own player, and the host's device is nobody's. */
+export function claimOwnPlayers(room: Room): Room {
+  const own = (m: Member) => (m.id === HOST_ID ? null : m.id);
+  if (room.members.every((m) => m.teamId === own(m))) return room;
+  return { ...room, members: room.members.map((m) => (m.teamId === own(m) ? m : withoutVote({ ...m, teamId: own(m) }))) };
+}
+
+/** Players in a running game that no connected phone plays for. */
+export const freePlayers = (teams: readonly Team[], members: readonly Member[]): Team[] =>
+  teams.filter((t) => !members.some((m) => m.teamId === t.id && m.connected));
 
 /** What phones see of the game: everything except the song that is playing. */
 export interface GameView {
@@ -184,6 +215,10 @@ export interface RoomView {
   /** The teams whose votes are split, when all teams place at once (mode 'shared'). */
   splitTeams?: string[];
   live: Live;
+  /** Everyone for themselves: each phone is a player of its own, and there are no teams to pick. */
+  solo?: boolean;
+  /** Then: a phone can still join the running game as a new player. */
+  canJoin?: boolean;
   /** Songs sent by phones waiting for the game to start. */
   pendingSongs: number;
   nextRule: NextRule;
@@ -199,6 +234,8 @@ export type ClientMessage =
   | { type: 'bet'; amount: number }
   /** Use a power-up on the team's turn (mode 'powerups'); `target` is the team an attack is aimed at. */
   | { type: 'power'; power: Power; target?: string }
+  /** Everyone for themselves: into the running game as a new player. */
+  | { type: 'join' }
   /** A vote for an answer to the bonus question (index into its choices). */
   | { type: 'answer'; choice: number | null }
   /** A new random emoji picture. */
@@ -381,7 +418,7 @@ export function teamsOf(game: GameState | null, lobby: readonly Team[]): Team[] 
   return game ? game.players.map(({ id, name }) => ({ id, name })) : lobby.slice();
 }
 
-export function roomView(room: Room, game: GameState | null, lobby: readonly Team[] = [], live: Live = NO_LIVE): RoomView {
+export function roomView(room: Room, game: GameState | null, lobby: readonly Team[] = [], live: Live = NO_LIVE, solo = !!game?.solo): RoomView {
   const decision = game ? teamDecision(room, game) : null;
   return {
     code: room.code,
@@ -393,6 +430,7 @@ export function roomView(room: Room, game: GameState | null, lobby: readonly Tea
       ? { splitTeams: game.players.filter((p) => teamDecision(room, game, p.id).kind === 'split').map((p) => p.id) }
       : {}),
     live,
+    ...(solo ? { solo, canJoin: !game || canAddPlayer(game) } : {}),
     pendingSongs: room.pending?.length ?? 0,
     nextRule: nextRuleOf(room),
   };
@@ -616,7 +654,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge' || msg.type === 'join') return room;
   const m = members[i];
   if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
@@ -630,6 +668,13 @@ export function applyMessage(
   } else if (msg.type === 'team') {
     const valid = msg.teamId === null || teams.some((t) => t.id === msg.teamId);
     if (!valid) return room;
+    if (game?.solo && msg.teamId !== null) {
+      // One phone per player: only a player whose phone is gone can be taken over.
+      if (m.teamId === msg.teamId || !freePlayers(teams, members).some((t) => t.id === msg.teamId)) return room;
+      members.forEach((other, j) => {
+        if (other.teamId === msg.teamId) members[j] = withoutVote({ ...other, teamId: null });
+      });
+    }
     members[i] = withoutVote({ ...m, teamId: msg.teamId });
   } else {
     if (!game || !canPlace(game, m.teamId)) return room;

@@ -18,7 +18,7 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
 
 ## How a game goes
 
-1. Add the players or teams and choose how many cards are needed to win.
+1. Choose **Teams** or **Everyone for themselves**, add who plays, and choose how many cards are needed to win.
 2. Everyone gets one random face-up starting card (title, artist, year).
 3. On your turn the song starts by itself (or press **Play song**) and you listen. The title stays hidden.
 4. Tap the gap on your timeline where you think the song belongs and **Lock in guess**.
@@ -153,6 +153,13 @@ Playing over a video call? Each phone can play the music too (see step 2).
    song**: **Most players** (more than half of the connected phones that are on a team tap **Next song**; the
    default), **Any player** (one tap is enough) or **Only me**. With the first two, phones
    can also play and pause the song. The host's own **Next** button always works.
+
+**Everyone for themselves** (chosen under **Who is playing?** in setup) has no teams to pick: each phone that
+joins is a player of its own, named after the person, with its own timeline. Those without a phone are
+typed in on the host's screen and answer there. It works in every game mode. Two people with the same
+name become "Anna" and "Anna 2". A phone that comes late joins the running game as a new player with
+one card, or takes over a player whose phone is gone. All texts then speak to one player instead of a
+team (`src/i18n/solo.ts`).
 
 Team members can rename their own team from their phone (**✎ Rename**), and the host can
 rename any team with ✎ in the share panel; the new name shows everywhere and is kept for the
@@ -323,7 +330,7 @@ Setup asks one thing per screen, in three steps:
    - **Make your own:** **By genre**, **From my playlists** (needs the login), **Paste song links**, or
      **Use my last list** to play the list built last time again. With YouTube: **By genre**,
      **From a YouTube playlist** (paste its link and check the years; needs an API key) or the last list.
-3. **Players & play:** players or teams, the code for phones, the game mode, and then the rules, the sound and
+3. **Players & play:** teams or everyone for themselves, the code for phones, the game mode, and then the rules, the sound and
    whether this screen opens as the 📺 TV screen. **Start game** stays in reach at the bottom.
 
 A host who has played before can tap **Same music as last time** on the first step and go straight to the third.
@@ -419,6 +426,7 @@ change a text:
 `src/i18n/i18n.test.ts` fails if a component, a `title`/`aria-label`/`placeholder`, an
 error message or a `confirm()` has text written straight into it, so no English-only
 text slips in. Song titles, artists and team names are never translated.
+Texts about teams also have a version for everyone for themselves in `src/i18n/solo.ts`, in both languages; the same test finds any that are missing.
 
 ## Screen sizes
 
