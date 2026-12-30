@@ -565,7 +565,7 @@ function Joined({
       <Scoreboard state={game} ownTeamId={myTeam.id} />
       <div className="board">
         <div className="board-main">
-          <section className="panel turn">
+          <section className={`panel turn ${myTurn ? 'mine' : ''}`}>
             {buzz || (shared && !turnTeam) ? (
               <h1>{game.phase === 'revealed' ? tt.game.answerHeading : buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : game.phase === 'revealed' ? (

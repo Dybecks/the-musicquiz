@@ -1198,3 +1198,15 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   /* Longer answers go under the button without showing through. */
   .remote.game .turn .action-bar:not(:has(.buzz-pad)) { bottom: 0; margin: 4px -14px -14px; padding: 18px 14px max(12px, env(safe-area-inset-bottom)); border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--panel) 16px); }
 }
+
+/* Placing on a phone: the cards sit close, and the gaps are lines between them, so more years are in view. */
+@media (max-width: 639px) {
+  .remote.game .turn.mine > h1 { margin: -14px -14px 12px; padding: 8px 14px; border-radius: var(--radius) var(--radius) 0 0; background: var(--accent); color: #1b1030; font-size: 1.6rem; font-weight: 800; }
+  .game:not(.tv) .timeline:has(> .slot-cell) { gap: 0; }
+  .game:not(.tv) .timeline:has(> .slot-cell) > .song-card { padding-block: 5px; }
+  .game:not(.tv) .timeline:has(> .slot-cell) > .song-card + .song-card { margin-top: 4px; }
+  .game:not(.tv) .slot-cell:not(.picked) > .slot { flex-wrap: nowrap; gap: 10px; padding: 0 4px; border: 0; border-radius: 8px; color: var(--text); }
+  .game:not(.tv) .slot-cell:not(.picked) > .slot::before, .game:not(.tv) .slot-cell:not(.picked) > .slot::after { content: ''; flex: 1; min-width: 12px; border-top: 2px dashed #6a6290; }
+  .game:not(.tv) .slot-cell:not(.picked) > .slot.voted::before, .game:not(.tv) .slot-cell:not(.picked) > .slot.voted::after { border-color: var(--accent-2); }
+  .game:not(.tv) .slot-cell.picked { margin-block: 6px; }
+}
