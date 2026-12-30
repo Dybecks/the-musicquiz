@@ -1213,3 +1213,28 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
 /* Team, music and own songs on a phone, closed until needed. */
 .remote-more > summary { text-align: center; }
+
+/* The first page: what the game is, shown as the game. */
+.start-hero { display: grid; gap: 22px; margin-bottom: 26px; }
+.start-hero h1 { font-size: 2.1rem; line-height: 1.1; text-wrap: balance; }
+.start-hero p { margin: 0; max-width: 46ch; }
+.start-example { display: grid; grid-template-columns: 1fr 0.9fr 1fr; align-items: center; gap: 8px; }
+.start-card { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 128px; padding: 10px 6px; border-radius: 12px; background: var(--panel-2); text-align: center; line-height: 1.2; }
+.start-card .year { font-size: 2.1rem; font-weight: 900; line-height: 1.1; color: var(--accent-2); }
+.start-card .title { font-size: 0.9rem; font-weight: 700; }
+.start-card .artist { font-size: 0.8rem; color: var(--muted); }
+.start-gap { display: grid; place-items: center; min-height: 128px; border: 2px dashed var(--accent); border-radius: 12px; }
+.start-gap .vinyl { width: 76%; max-width: 150px; }
+@media (min-width: 1000px) and (min-height: 560px) {
+  .start-page { padding-top: 5vh; }
+  .start-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; margin-bottom: 48px; }
+  .start-hero h1 { margin-bottom: 16px; font-size: 3.6rem; }
+  .start-hero p { font-size: 1.15rem; }
+  .start-example { gap: 12px; }
+  .start-card, .start-gap { min-height: 220px; }
+  .start-card .year { font-size: 3.4rem; }
+  .start-card .title { font-size: 1.15rem; }
+  .start-card .artist { font-size: 1rem; }
+  .start-page .choice { padding: 24px; }
+  .start-page .choice strong { font-size: 1.3rem; }
+}
