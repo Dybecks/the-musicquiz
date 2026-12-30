@@ -1291,3 +1291,35 @@ h1 { font-size: 2.1rem; line-height: 1.05; }
   .start-hero h1 { font-size: 5.4rem; line-height: 0.95; }
   .start-card .year { font-size: 5.6rem; line-height: 0.9; }
 }
+
+/* The result page: a play button on every card, to hear the song again. */
+.replay { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--accent-2); font-size: 1rem; line-height: 1; }
+.replay.on { background: var(--accent-2); color: #1b1530; }
+.song-card:has(.replay.on) { outline: 2px solid var(--accent-2); }
+.song-card:has(.replay) { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.song-card:has(.replay):has(.card-art) { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+.song-card .replay { grid-column: -2; grid-row: 1 / span 2; }
+.replay-error { grid-column: 1 / -1; }
+/* The music video of the song playing, out of the way of the timelines. */
+.tv-stage.replaying.hidden { display: block; position: fixed; z-index: 8; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: min(340px, 56vw); margin: 0; border-radius: var(--radius); box-shadow: 0 8px 30px rgb(0 0 0 / 0.6); }
+@media (min-width: 900px) {
+  .tv .final-timeline .song-card:has(.replay) { grid-template-columns: auto minmax(0, 1fr) auto; padding-right: 4px; }
+  .tv .final-timeline .replay { width: calc(var(--card) - 6px); height: calc(var(--card) - 6px); font-size: min(calc(var(--card) * 0.4), 1rem); }
+  /* Many teams: the whole card is the button, so the title keeps its room. */
+  @container (max-width: 220px) {
+    .tv .final-timeline .song-card:has(.replay) { position: relative; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; padding: 0 16px 0 6px; }
+    .tv .final-timeline .song-card .replay { position: absolute; inset: 0; width: 100%; height: 100%; justify-content: end; padding-right: 4px; border-radius: 8px; background: none; color: var(--accent-2); font-size: 0.6rem; }
+  }
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .game:not(.tv) .final-timeline .replay { width: 100%; height: 34px; margin-top: auto; border-radius: 8px; }
+}
+/* Room to scroll the last cards and the footer out from under it. */
+.game:not(.tv):has(> .tv-stage.replaying) { padding-bottom: 220px; }
+/* On the TV the timelines fill the screen: the video goes beside the Play again button, above them. */
+@supports (top: anchor(--again top)) {
+  @media (min-width: 900px) {
+    .tv .finished .again { anchor-name: --again; }
+    .game.tv > .tv-stage.replaying.hidden { top: calc(anchor(--again top) - 44px); bottom: anchor(--again bottom); left: calc(anchor(--again right) + 24px); right: auto; width: auto; aspect-ratio: 16 / 9; }
+  }
+}

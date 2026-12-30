@@ -21,7 +21,7 @@ import { betterYear } from '../facts/yearCheck';
 import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
-import { Timeline, type Lock } from './Timeline';
+import { Timeline, type Lock, type Replay } from './Timeline';
 import { TV_LAYOUTS, TvBoards, useFitTurn, useTvTop, type TvLayout } from './TvBoards';
 import { stripColumns } from './fitBoards';
 import { TvStandings } from './TvStandings';
@@ -29,7 +29,7 @@ import { useTopOfPage } from './useTopOfPage';
 import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
-import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, skipVotes, turnOf, verdictVotes, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
+import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, skipVotes, turnOf, verdictVotes, votesByAnswer, votesBySlot, type Live } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion, SharedBonusOutcome } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
@@ -333,7 +333,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         created = p;
         p.onStateChange(setPlaying);
         p.onProgress((pr) => setProgress({ ...pr, at: performance.now() }));
-        p.onUnavailable?.((e) => latestState.current.phase === 'guessing' && cannotPlay(e));
+        p.onUnavailable?.((e) => {
+          if (latestState.current.phase === 'guessing') cannotPlay(e);
+          else if (latestState.current.phase === 'finished') setReplay((r) => r && { ...r, loading: false, error: errorMessage(e) });
+        });
         setPlayback(p);
       })
       .catch((e) => {
@@ -420,6 +423,63 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songId]);
+
+  // ---- The result page: any song on the timelines can be heard again.
+  const [replay, setReplay] = useState<{ id: string; loading: boolean; error?: string } | null>(null);
+  /** Counts what was asked for, so a song that loads slowly doesn't start over a later one. */
+  const replayRun = useRef(0);
+  /** False when the last tap was to stop. */
+  const replayWanted = useRef(false);
+  /** One song is loaded at a time: the players can't tell which of two loads was the last. */
+  const replayLoad = useRef<Promise<void>>(Promise.resolve());
+  const replaySong = state.phase === 'finished' && replay && !replay.error ? state.players.flatMap((p) => p.timeline).find((s) => s.id === replay.id) : undefined;
+  /** Its music video shows in a corner while it plays. */
+  const replayVideo = videoMode && !!replaySong?.youtubeId && (playing || !!replay?.loading);
+  const canReplay = (s: Song) =>
+    (videoMode && !!s.youtubeId) || (!videosOnly && mode !== 'none' && playsFrom(mode === 'youtube' ? 'youtube' : 'spotify', s, loggedIn));
+  const toggleReplay = async (song: Song) => {
+    if (!playback) return;
+    const run = ++replayRun.current;
+    const again = replay?.id === song.id && !replay.error;
+    if (again && replay.loading) {
+      // Changed their mind before it started.
+      replayWanted.current = false;
+      setReplay(null);
+      void playback.stop();
+      return;
+    }
+    try {
+      if (again) return void (await (playing ? playback.pause() : playback.play()));
+      replayWanted.current = true;
+      setReplay({ id: song.id, loading: true });
+      setPlaying(false);
+      const load = replayLoad.current.catch(() => {}).then(() => (run === replayRun.current ? playback.prepare(song) : undefined));
+      replayLoad.current = load;
+      await load;
+      if (run !== replayRun.current) return;
+      // The song that won is still loaded, where it was stopped.
+      if (playback.kind === 'youtube') await playback.seek(0);
+      await playback.play();
+      // The player says that it plays a moment later.
+      await new Promise((r) => setTimeout(r, 400));
+      if (run === replayRun.current) setReplay({ id: song.id, loading: false });
+      // Left or given up while it was starting.
+      else if (!replayWanted.current) void playback.stop();
+    } catch (e) {
+      if (run !== replayRun.current) return;
+      setReplay(switchPlayer(e) ? null : { id: song.id, loading: false, error: errorMessage(e) });
+    }
+  };
+  const replayView: Replay | undefined =
+    state.phase === 'finished' && playback
+      ? {
+          songs: state.players.flatMap((p) => p.timeline).filter(canReplay).map((s) => s.id),
+          id: replaySong?.id ?? null,
+          playing,
+          loading: !!replay?.loading,
+          onToggle: (song: Song) => void toggleReplay(song),
+        }
+      : undefined;
 
   /** The song's music video is loaded, to show. */
   const video = videoMode && songStatus === 'ready' && !!playback?.video;
@@ -605,9 +665,14 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
   // Tell the phones what happens here: the song playing, and the spot tapped.
   const { setLive } = host;
+  /** As text, so the phones hear about it only when it changes. Left out where only the host runs the music. */
+  const phonesReplay =
+    replayView && host.room && nextRuleOf(host.room) !== 'host'
+      ? JSON.stringify({ songs: replayView.songs, id: replayView.id, playing: replayView.playing, loading: replayView.loading })
+      : null;
   useEffect(() => {
-    setLive({ playing: state.phase === 'guessing' && playing, hostPick: state.phase === 'guessing' && !hostVoting && !sharedMode ? selectedSlot : null });
-  }, [setLive, playing, selectedSlot, hostVoting, sharedMode, state.phase]);
+    setLive({ playing: state.phase === 'guessing' && playing, hostPick: state.phase === 'guessing' && !hostVoting && !sharedMode ? selectedSlot : null, ...(phonesReplay ? { replay: JSON.parse(phonesReplay) as Live['replay'] } : {}) });
+  }, [setLive, playing, selectedSlot, hostVoting, sharedMode, state.phase, phonesReplay]);
   useEffect(() => () => setLive({ playing: false, hostPick: null }), [setLive]);
 
   // Phones that play the music themselves (on a video call) follow this player:
@@ -657,6 +722,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     if (!finished) return;
     void playback?.stop();
     setPlaying(false);
+    // Another player has none of the songs loaded.
+    replayRun.current++;
+    setReplay(null);
   }, [finished, playback]);
 
   // The deck ran out while more songs are being fetched: the next song comes as soon as they arrive.
@@ -674,8 +742,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   }, [awaitingSongs, state.deck.length, state.refill]);
 
   // What the phones ask for: the next song after the reveal, play and pause.
-  const commands = useRef({ state, playing, silent, ready: false, next, togglePlay, replayIntro, playLonger });
-  commands.current = { state, playing, silent, ready: !!playback && songStatus === 'ready' && !starting, next, togglePlay, replayIntro, playLonger };
+  const commands = useRef({ state, playing, silent, ready: false, next, togglePlay, replayIntro, playLonger, toggleReplay, canReplay, replayOn: null as string | null });
+  commands.current = { state, playing, silent, ready: !!playback && songStatus === 'ready' && !starting, next, togglePlay, replayIntro, playLonger, toggleReplay, canReplay, replayOn: replaySong && (playing || replay?.loading) ? replaySong.id : null };
   const { onCommand } = host;
   useEffect(
     () =>
@@ -683,6 +751,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         const c = commands.current;
         if (cmd.type === 'next') {
           if (c.state.phase === 'revealed' && cmd.turn === turnOf(c.state)) c.next();
+        } else if (cmd.type === 'replay') {
+          const song = c.state.phase === 'finished' ? c.state.players.flatMap((p) => p.timeline).find((s) => s.id === cmd.songId) : undefined;
+          // Two phones tapping the same song at once must not stop it again.
+          if (song && c.canReplay(song) && (c.replayOn === song.id) !== cmd.playing) void c.toggleReplay(song);
         } else if (cmd.type === 'intro') {
           if (c.state.phase !== 'guessing' || c.silent || !c.ready || cmd.turn !== turnOf(c.state) || cmd.clipMs !== clipMs(c.state)) return;
           if (cmd.longer === true) c.playLonger(true);
@@ -971,11 +1043,11 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
       {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
       {(videoMode || tv) && (
-        <section className={`tv-stage ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''} ${!video && (songStatus === 'ready' || !state.current?.youtubeId) ? 'no-video' : ''}`}>
+        <section className={`tv-stage ${replayVideo ? 'replaying' : ''} ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''} ${!video && (songStatus === 'ready' || !state.current?.youtubeId) ? 'no-video' : ''}`}>
           <div className="tv-screen">
             {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
-            <div ref={videoHost} className={`tv-video ${video ? '' : 'off'}`} />
-            {(!video || videoHidden) && (
+            <div ref={videoHost} className={`tv-video ${video || replayVideo ? '' : 'off'}`} />
+            {(!video || videoHidden) && !replayVideo && (
               <div className="tv-cover">
                 {state.phase === 'revealed' && !secret && state.lastGuess ? (
                   <>
@@ -1018,7 +1090,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       )}
 
       {state.phase === 'finished' ? (
-        <Finished state={state} onPlayAgain={onPlayAgain} />
+        <Finished state={state} onPlayAgain={onPlayAgain} replay={replayView} replayError={replay?.error} />
       ) : (
         <div className="board">
           <div className="board-main">
@@ -1303,7 +1375,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
       {/* The Spotify or YouTube embed lives here, invisible above the player bar unless opened: it shows the title. */}
       <section
-        className={`embed-wrap ${embedded && state.phase !== 'finished' ? 'pop' : 'hidden'} ${showPlayer ? 'open' : ''}`}
+        className={`embed-wrap ${embedded && (state.phase !== 'finished' || replaySong) ? 'pop' : 'hidden'} ${showPlayer ? 'open' : ''}`}
         aria-hidden={!showPlayer}
       >
         {secret && <p className="hint embed-note">{mode === 'youtube' ? tg.youtubeShowsTitle : tg.spotifyShowsTitle}</p>}
@@ -1635,11 +1707,17 @@ export function Finished({
   state,
   onPlayAgain,
   ownTeamId,
+  replay,
+  replayError,
 }: {
   state: Pick<GameState, 'players' | 'winnerIds' | 'mode' | 'extras' | 'lastGuess'>;
   onPlayAgain?: () => void;
   /** On a phone: the team it plays for, told how it went. */
   ownTeamId?: string | null;
+  /** The songs can be played again. */
+  replay?: Replay;
+  /** Why the last one asked for didn't play. */
+  replayError?: string | null;
 }) {
   const t = useT();
   const winners = state.players.filter((p) => state.winnerIds.includes(p.id));
@@ -1666,6 +1744,7 @@ export function Finished({
           <span className="muted">{t.game.lastSong}</span> <strong>{last.year}</strong> {last.title} · {last.artist}
         </p>
       )}
+      {replayError && <p className="warn center replay-error">{replayError}</p>}
       {onPlayAgain && (
         <div className="again">
           <button className="primary big" onClick={onPlayAgain}>
@@ -1682,7 +1761,7 @@ export function Finished({
               {usesStars(state) ? t.modes.points(p.timeline.length, p.stars ?? 0) : t.game.cards(p.timeline.length)}
             </span>
           </h2>
-          <Timeline cards={p.timeline} compact />
+          <Timeline cards={p.timeline} compact replay={replay} />
         </div>
       ))}
     </section>

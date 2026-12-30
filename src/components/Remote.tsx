@@ -518,7 +518,8 @@ function Joined({
     return (
       <main className="remote game">
         {header}
-        <Finished state={game} ownTeamId={myTeam.id} />
+        <Finished state={game} ownTeamId={myTeam.id} replay={view.live.replay && { ...view.live.replay, onToggle: (song) => send({ type: 'replay', songId: song.id, playing: !(view.live.replay!.id === song.id && (view.live.replay!.playing || view.live.replay!.loading)) }) }} />
+        {view.live.replay && <p className="hint center">{t.replayHint}</p>}
         <p className="hint center">{t.stayHere}</p>
       </main>
     );

@@ -13,6 +13,17 @@ export interface Lock {
   locked?: boolean;
 }
 
+/** Hearing the songs again, on the result page. */
+export interface Replay {
+  /** The songs that can be played. */
+  songs: readonly string[];
+  /** The song last asked for. */
+  id: string | null;
+  playing: boolean;
+  loading: boolean;
+  onToggle: (song: Song) => void;
+}
+
 interface Props {
   cards: Song[];
   /** The spots can be tapped. Without it the timeline is only shown. */
@@ -28,6 +39,8 @@ interface Props {
   votes?: Map<number, string[]>;
   /** Locks in the picked spot. */
   lock?: Lock;
+  /** A play button on each card. */
+  replay?: Replay;
 }
 
 function slotLabel(cards: Song[], slot: number): string {
@@ -38,7 +51,7 @@ function slotLabel(cards: Song[], slot: number): string {
   return t.between(cards[slot - 1].year, cards[slot].year);
 }
 
-export function Timeline({ cards, selectable = false, selectedSlot = null, onSelect, highlightId, wrongCard, compact, votes, lock }: Props) {
+export function Timeline({ cards, selectable = false, selectedSlot = null, onSelect, highlightId, wrongCard, compact, votes, lock, replay }: Props) {
   const t = useT();
   // Where the wrong card really belongs (first card with a later year).
   let wrongIndex = -1;
@@ -92,6 +105,7 @@ export function Timeline({ cards, selectable = false, selectedSlot = null, onSel
               {card.from && <span className="from"> · {card.from}</span>}
             </span>
             <SongArt song={card} className="card-art" />
+            {replay?.songs.includes(card.id) && <ReplayButton song={card} replay={replay} />}
           </li>
         </Fragment>
       ))}
@@ -146,6 +160,18 @@ function LockButton({ label, onPress, disabled, locked }: Lock) {
       onClick={() => performance.now() - since.current > DOUBLE_TAP_MS && onPress()}
     >
       {label}
+    </button>
+  );
+}
+
+function ReplayButton({ song, replay }: { song: Song; replay: Replay }) {
+  const t = useT().timeline;
+  const mine = replay.id === song.id;
+  const on = mine && (replay.playing || replay.loading);
+  const label = on ? t.pauseSong(song.title) : t.playSong(song.title);
+  return (
+    <button className={`replay ${on ? 'on' : ''}`} aria-label={label} title={label} aria-busy={mine && replay.loading} onClick={() => replay.onToggle(song)}>
+      <span aria-hidden>{mine && replay.loading ? '…' : on ? '❚❚' : '▶'}</span>
     </button>
   );
 }

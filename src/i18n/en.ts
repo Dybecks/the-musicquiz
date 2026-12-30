@@ -556,6 +556,8 @@ export const en = {
     coverClosing: 'The video’s last seconds are covered (credits).',
   },
   timeline: {
+    playSong: (title: string) => `Play ${title}`,
+    pauseSong: (title: string) => `Pause ${title}`,
     placeHere: 'Place here',
     before: (year: number) => `Before ${year}`,
     after: (year: number) => `After ${year}`,
@@ -666,6 +668,7 @@ export const en = {
     songPaused: 'The song is paused',
     introOver: 'The clip is over',
     yourTurn: 'Your turn!',
+    replayHint: 'The songs play on the host\'s screen.',
     more: 'Team, music and your own songs',
     soloHint: 'Tap where the song belongs, then lock in your guess.',
     you1st: 'You won!',

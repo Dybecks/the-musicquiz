@@ -542,6 +542,8 @@ export const sv: Messages = {
     coverClosing: 'Videons sista sekunder döljs (eftertexter).',
   },
   timeline: {
+    playSong: (title) => `Spela ${title}`,
+    pauseSong: (title) => `Pausa ${title}`,
     placeHere: 'Placera här',
     before: (year) => `Före ${year}`,
     after: (year) => `Efter ${year}`,
@@ -649,6 +651,7 @@ export const sv: Messages = {
     songPaused: 'Låten är pausad',
     introOver: 'Klippet är slut',
     yourTurn: 'Er tur!',
+    replayHint: 'Låtarna spelas på värdens skärm.',
     more: 'Lag, musik och egna låtar',
     soloHint: 'Tryck där låten hör hemma och lås sedan gissningen.',
     you1st: 'Ni vann!',
