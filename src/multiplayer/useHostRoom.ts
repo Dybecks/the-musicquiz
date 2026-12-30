@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, judgeBuzz, modeOf, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
+import { addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, judgeBuzz, modeOf, nobodyKnows, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
 import { mergeSongs } from '../spotify/personalDeck';
 import { isLoggedIn } from '../spotify/auth';
 import { spotifyBlockedUntil } from '../spotify/api';
@@ -41,7 +41,9 @@ import {
   teamOf,
   mayReplayIntro,
   buzzRequest,
-  judgeRequest,
+  everyoneSkips,
+  voteSkip,
+  verdictVotes,
   teamRename,
   teamsOf,
   listeners,
@@ -209,6 +211,10 @@ export function useHostRoom(
           commandHandler.current?.(msg, memberId);
           return;
         }
+        if (msg.type === 'skip') {
+          if (typeof msg.turn === 'string') setRoom((r) => (r ? voteSkip(r, memberId, msg.turn, msg.want === true) : r));
+          return;
+        }
         if (msg.type === 'bet') {
           const r = latest.current.room;
           const amount = r ? betRequest(r, latest.current.game, memberId, msg) : null;
@@ -231,12 +237,6 @@ export function useHostRoom(
           const r = latest.current.room;
           const req = r && buzzRequest(r, latest.current.game, memberId);
           if (req) setGame((g) => (g ? buzzIn(g, req.playerId, req.by) : g));
-          return;
-        }
-        if (msg.type === 'judge') {
-          const r = latest.current.room;
-          const right = r ? judgeRequest(r, latest.current.game, memberId, msg) : null;
-          if (right !== null) setGame((g) => (g ? judgeBuzz(g, right) : g));
           return;
         }
         if (msg.type === 'team-name') {
@@ -306,6 +306,20 @@ export function useHostRoom(
     if (nextNow && game) commandHandler.current?.({ type: 'next', turn: turnOf(game) }, HOST_ID);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextNow]);
+
+  // Name that song: every player with a phone wants to skip it. Never with votes left from the song before.
+  const skipNow = !!room && !!game && votesFor === turnKey && everyoneSkips(room, game);
+  const songId = game?.current?.id;
+  useEffect(() => {
+    // Someone may have buzzed in at the same moment: that goes first.
+    if (skipNow) setGame((g) => (g && g.current?.id === songId && !g.buzzer ? nobodyKnows(g) : g));
+  }, [skipNow, songId, setGame]);
+
+  // Name that song: most of those who judge agree on the answer. Never with votes from another song.
+  const verdict = room && game?.buzzer && votesFor === turnKey ? verdictVotes(room.members, game).decided : null;
+  useEffect(() => {
+    if (verdict !== null) setGame((g) => (g && g.current?.id === songId ? judgeBuzz(g, verdict) : g));
+  }, [verdict, songId, setGame]);
 
   const decision: Decision = room && game && modeOf(game) !== 'shared' ? teamDecision(room, game) : { kind: 'none' };
 

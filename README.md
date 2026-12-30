@@ -62,13 +62,15 @@ also have extras added to them, as many as the host likes.
   buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
   host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
   and the other teams judge the answer on their phones, where they see the right one (playing alone,
-  the team judges itself). **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
+  the team judges itself). It is a vote: more than half of those who judge have to agree, and at a tie
+  someone changes their vote. A host who isn't on a team decides at once on the host's screen. **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
   so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
   as a point; a wrong one gives nobody anything. Whoever buzzed in first is shown big on every screen, and
   in the TV screen it covers everything under the scores. **Time to say the answer** (5, 10, 15, 20 or 30
   seconds, or no limit; 10 from the start) counts down there from the buzz. When it runs out the screens say
   so, and the others still give the verdict. The gear changes it during the game. **Nobody knows it** on the
-  host's screen shows the answer. While the TV screen waits for a buzz, the standings are shown big where the
+  host's screen shows the answer. The phones have a **Skip the song** button too: when
+  everyone with a phone has tapped it, the answer shows and nobody gets a point. While the TV screen waits for a buzz, the standings are shown big where the
   video comes at the answer; then the video takes most of the screen, with the answer beside it. First to the target wins.
 - **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
   of the card. The host, or the team on turn from a phone, can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).

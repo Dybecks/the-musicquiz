@@ -18,7 +18,7 @@ import { hideNowPlaying, primeNowPlaying, showNowPlaying, unprimeNowPlaying } fr
 import { loadFact, type SongFact } from '../facts';
 import { loadArtwork } from '../facts/artwork';
 import { betterYear } from '../facts/yearCheck';
-import { VerdictButtons } from './VerdictButtons';
+import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { SongArt } from './SongArt';
 import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
@@ -29,7 +29,7 @@ import { useTopOfPage } from './useTopOfPage';
 import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
-import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, turnOf, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
+import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, skipVotes, turnOf, verdictVotes, votesByAnswer, votesBySlot } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion, SharedBonusOutcome } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
@@ -557,6 +557,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   const [allTeams, setAllTeams] = useState(false);
   const ownTeamOnly = !!hostTeamId && !allTeams;
   const hostJudges = !ownTeamOnly || (!!state.buzzer && canJudge(host.room!.members, state, HOST_ID));
+  /** The judges' votes on the answer, on their phones (and here, for a host on a team). */
+  const verdicts = state.buzzer && host.room ? verdictVotes(host.room.members, state) : null;
   useEffect(() => {
     setShowAnswer(false);
     if (buzzedBy) void playback?.pause().catch(() => {});
@@ -911,6 +913,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       own={!tv && buzzedBy === hostTeamId}
     />
   );
+  const skips = buzzMode && !state.buzzer ? skipVotes(host.room?.members ?? [], turnOf(state)) : null;
+  /** Mode 'buzz': how many phones want to skip the song, once someone does. */
+  const skipStatus = !!skips?.yes && <p className="steal-banner">{t.modes.skipCount(skips.yes, skips.total)}</p>;
   const introInfo = gameMode === 'intro' && (
     <IntroInfo
       clipMs={clip}
@@ -1003,6 +1008,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
         <div className="buzz-fill tv-buzzed">
           {buzzedFirst}
           <p className="tv-buzzed-hint">{phones ? t.modes.buzzTvHint : t.modes.buzzSayIt}</p>
+          {verdicts && verdicts.total > 1 && <VerdictStatus votes={verdicts} />}
           {!phones && (
             <button className="link" onClick={toggleTv}>
               {t.tv.placeHere}
@@ -1033,7 +1039,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   {gameMode === 'shared' && (
                     <p className="steal-banner">{t.modes.sharedBanner(lockedTeams(state).length, teamsIn(state.players).length)}</p>
                   )}
-                  {/* The phones have no button for it: everyone there may still be thinking. */}
+                  {skipStatus}
+                  {/* The phones have a vote for it, which takes everyone. */}
                   {buzzMode && !state.buzzer && (
                     <p className="give-up">
                       <button className="link" onClick={() => onChange((g) => (g && g.current?.id === songId && !g.buzzer ? nobodyKnows(g) : g))}>
@@ -1120,6 +1127,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                       </>
                     ) : (
                       <>
+                        {skipStatus}
                         <p>{t.modes.buzzHint}</p>
                         {!ownTeamOnly && <p className="hint">{t.modes.buzzHostHint}</p>}
                       </>
@@ -1173,7 +1181,12 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                 state.buzzer ? (
                   hostJudges && (
                     <div className="buzz-buttons">
-                      <VerdictButtons onJudge={(right) => onChange(judgeBuzz(state, right))} />
+                      {/* On a team the host votes like a phone. Otherwise whoever runs the game decides here at once. */}
+                      {ownTeamOnly ? (
+                        <VerdictButtons onJudge={(right) => host.act({ type: 'judge', right })} votes={verdicts!} mine={hostMember?.verdict} />
+                      ) : (
+                        <VerdictButtons onJudge={(right) => onChange(judgeBuzz(state, right))} />
+                      )}
                     </div>
                   )
                 ) : (

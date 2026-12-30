@@ -59,6 +59,10 @@ export interface Member {
   emoji?: string;
   /** The turn (`turnOf`) after whose reveal this member wants the next song. */
   next?: string;
+  /** The turn (`turnOf`) whose song this member wants to skip (mode 'buzz'). */
+  skip?: string;
+  /** This member's vote on the answer being judged: right (true) or wrong (mode 'buzz'). */
+  verdict?: boolean;
   /** Plays the music on their own device too, in step with the host (for example on a video call). */
   listen?: boolean;
   /** The host's own device while it is the TV screen: nobody answers on it, so the team doesn't wait for it. */
@@ -255,6 +259,8 @@ export type ClientMessage =
    * the `turnOf` the phone saw, so two taps don't skip a turn.
    */
   | { type: 'next'; turn: string; want?: boolean }
+  /** Mode 'buzz': the sender doesn't know the song and wants to skip it (`want: false` takes it back). */
+  | { type: 'skip'; turn: string; want: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
   /**
@@ -264,7 +270,7 @@ export type ClientMessage =
   | { type: 'intro'; longer: boolean; turn: string; clipMs: number }
   /** Buzz in for the sender's team: they know the song (mode 'buzz'). */
   | { type: 'buzz' }
-  /** The verdict on the answer of the team that buzzed in (mode 'buzz'). */
+  /** A vote on the answer of the team that buzzed in (mode 'buzz'): most of the judges decide. */
   | { type: 'judge'; right: boolean }
   /** Play the music on this phone too (true), or only on the host's device. */
   | { type: 'listen'; on: boolean };
@@ -392,6 +398,30 @@ export function judgeRequest(room: Room, game: GameState | null, memberId: strin
   if (!game || !msg || typeof msg !== 'object' || !canJudge(room.members, game, memberId)) return null;
   const { right } = msg as Record<string, unknown>;
   return typeof right === 'boolean' ? right : null;
+}
+
+/** Mode 'buzz': how the vote on the answer stands. */
+export interface VerdictVotes {
+  right: number;
+  wrong: number;
+  /** Everyone who judges, and how many of them have to agree: more than half. */
+  total: number;
+  needed: number;
+  /** What most of them say, or null while neither has enough. */
+  decided: boolean | null;
+  /** Everyone has voted and neither has enough: someone has to change their vote. */
+  tie: boolean;
+}
+
+/** Mode 'buzz': the votes of those who judge the answer of the team that buzzed in. */
+export function verdictVotes(members: readonly Member[], game: Parameters<typeof canJudge>[1]): VerdictVotes {
+  const judges = members.filter((m) => isPlaying(m) && canJudge(members, game, m.id));
+  const right = judges.filter((m) => m.verdict === true).length;
+  const wrong = judges.filter((m) => m.verdict === false).length;
+  const total = judges.length;
+  const needed = Math.floor(total / 2) + 1;
+  const decided = right >= needed ? true : wrong >= needed ? false : null;
+  return { right, wrong, total, needed, decided, tie: decided === null && total > 0 && right + wrong === total };
 }
 
 /** A member on the team whose turn it is, while it guesses. */
@@ -553,7 +583,7 @@ export function setWatching(room: Room, watching: boolean): Room {
 
 /** Everyone's votes cleared, for a new song or turn. */
 export function clearVotes(room: Room): Room {
-  return { ...room, members: room.members.map(({ next: _, ...m }) => withoutVote(m)) };
+  return { ...room, members: room.members.map(({ next: _, skip: __, verdict: ___, ...m }) => withoutVote(m)) };
 }
 
 /** Records a member's vote for the next song after the reveal of `turn`. */
@@ -567,6 +597,31 @@ export function voteNext(room: Room, memberId: string, turn: string, want = true
       return rest;
     }),
   };
+}
+
+/** Mode 'buzz': records whether a member wants to skip the song of `turn`. */
+export function voteSkip(room: Room, memberId: string, turn: string, want: boolean): Room {
+  return {
+    ...room,
+    members: room.members.map((m) => {
+      if (m.id !== memberId) return m;
+      const { skip: _, ...rest } = m;
+      return want ? { ...rest, skip: turn } : rest;
+    }),
+  };
+}
+
+/** Mode 'buzz': how many of the players with phones want to skip the song, and how many they are. */
+export function skipVotes(members: readonly Member[], turn: string): { yes: number; total: number } {
+  const players = nextVoters(members);
+  return { yes: players.filter((m) => m.skip === turn).length, total: players.length };
+}
+
+/** Mode 'buzz': every player with a phone wants to skip the song, and nobody has buzzed in. */
+export function everyoneSkips(room: Room, game: GameState): boolean {
+  if (modeOf(game) !== 'buzz' || game.phase !== 'guessing' || game.buzzer) return false;
+  const { yes, total } = skipVotes(room.members, turnOf(game));
+  return yes > 0 && yes === total;
 }
 
 /** The phones that can start the next song: connected, and on a team (the others are still choosing one, and have no button for it). */
@@ -663,9 +718,13 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge' || msg.type === 'join') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'skip' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'join') return room;
   const m = members[i];
-  if (msg.type === 'reroll') {
+  if (msg.type === 'judge') {
+    const right = judgeRequest(room, game, memberId, msg);
+    if (right === null || right === m.verdict) return room;
+    members[i] = { ...m, verdict: right };
+  } else if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
   } else if (msg.type === 'listen') {
     if (!!m.listen === (msg.on === true)) return room;

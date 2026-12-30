@@ -8,10 +8,12 @@ import {
   HOST_ID,
   KICKED_REASON,
   canJudge,
+  verdictVotes,
   freePlayers,
   isPlaying,
   MAX_TEAM_NAME,
   nextVotes,
+  skipVotes,
   turnOf,
   isValidCode,
   label,
@@ -31,7 +33,7 @@ import { ListenHere } from './ListenHere';
 import { AnswerCard, BuzzBoard, Finished, nextLabel, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
-import { VerdictButtons } from './VerdictButtons';
+import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
 import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
@@ -836,6 +838,9 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
   const songId = buzzer?.song.id;
   useEffect(() => setPeek(false), [songId]);
   if (!buzzer) {
+    const turn = turnOf(game);
+    const wantsSkip = view.members.find((m) => m.id === me)?.skip === turn;
+    const skips = skipVotes(view.members, turn);
     return (
       <>
         <p>{tm.buzzHint}</p>
@@ -845,18 +850,26 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
               {tm.buzzButton}
             </button>
           </div>
+          <button className="ghost buzz-nobody" aria-pressed={wantsSkip} onClick={() => send({ type: 'skip', turn, want: !wantsSkip })}>
+            {wantsSkip ? tm.skipTakeBack : tm.skipVote}
+          </button>
+          <p className="hint center vote-status">{tm.skipCount(skips.yes, skips.total)}</p>
         </div>
       </>
     );
   }
   const team = game.players.find((p) => p.id === buzzer.playerId)?.name ?? '';
-  const judge = canJudge(view.members, { mode: game.mode, phase: game.phase, buzzer }, me);
+  const judge = canJudge(view.members, game, me);
+  const votes = verdictVotes(view.members, game);
   const ownTeam = buzzer.playerId === myTeamId;
   return (
     <>
       <BuzzedFirst team={team} by={buzzer.by} solo={!!view.solo} deadline={deadline} own={ownTeam} />
       {!judge ? (
-        <p>{tm.buzzYouBuzzed}</p>
+        <>
+          <p>{tm.buzzYouBuzzed}</p>
+          {votes.total > 1 && <VerdictStatus votes={votes} />}
+        </>
       ) : (
         <>
           <p>{ownTeam ? tm.buzzSelfJudge : tm.buzzJudgeHint}</p>
@@ -868,7 +881,7 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
             <AnswerCard song={buzzer.song} />
           )}
           <div className="action-bar buzz-buttons">
-            <VerdictButtons onJudge={(right) => send({ type: 'judge', right })} />
+            <VerdictButtons onJudge={(right) => send({ type: 'judge', right })} votes={votes} mine={view.members.find((m) => m.id === me)?.verdict} />
           </div>
         </>
       )}
