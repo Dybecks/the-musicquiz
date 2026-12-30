@@ -208,6 +208,8 @@ export interface Live {
   playing: boolean;
   /** The spot the host has tapped while not voting as a team member. */
   hostPick: number | null;
+  /** The game is over, and its songs can be heard again on the host's device. Missing when they can't, or not by the phones. */
+  replay?: { songs: string[]; id: string | null; playing: boolean; loading: boolean };
 }
 
 export const NO_LIVE: Live = { playing: false, hostPick: null };
@@ -263,6 +265,8 @@ export type ClientMessage =
   | { type: 'skip'; turn: string; want: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
+  /** On the result page: play (or pause) a song from the timelines on the host's device. */
+  | { type: 'replay'; songId: string; playing: boolean }
   /**
    * Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer
    * stars. `turn` and `clipMs` are what the phone saw, so two taps don't cost two steps.
@@ -276,7 +280,7 @@ export type ClientMessage =
   | { type: 'listen'; on: boolean };
 
 /** Something a phone asks the host's screen to do. */
-export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' } | { type: 'intro' }>;
+export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' } | { type: 'replay' } | { type: 'intro' }>;
 
 /** Names one turn, for `next` messages. */
 export const turnOf = (game: Pick<GameState, 'round' | 'currentPlayerIndex' | 'stealing'>) =>
@@ -718,7 +722,7 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'skip' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'join') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'skip' || msg.type === 'play' || msg.type === 'replay' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'join') return room;
   const m = members[i];
   if (msg.type === 'judge') {
     const right = judgeRequest(room, game, memberId, msg);

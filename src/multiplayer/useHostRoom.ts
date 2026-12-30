@@ -198,7 +198,7 @@ export function useHostRoom(
             .catch(() => link.current?.sendTo(memberId, { type: 'songs-added', added: 0, skipped: ids.length }));
           return;
         }
-        if (msg.type === 'next' || msg.type === 'play') {
+        if (msg.type === 'next' || msg.type === 'play' || msg.type === 'replay') {
           const r = latest.current.room;
           // Only members in the room, not just anyone who connects, and as the host allows.
           if (!r?.members.some((m) => m.id === memberId)) return;
@@ -421,7 +421,7 @@ export function useHostRoom(
   const watch = useCallback((on: boolean) => setRoom((r) => (r ? setWatching(r, on) : r)), []);
 
   const setLive = useCallback(
-    (next: Live) => setLiveState((cur) => (cur.playing === next.playing && cur.hostPick === next.hostPick ? cur : next)),
+    (next: Live) => setLiveState((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? cur : next)),
     [],
   );
 
