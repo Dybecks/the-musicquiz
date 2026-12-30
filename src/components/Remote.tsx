@@ -35,7 +35,7 @@ import { VerdictButtons } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
 import { isSecret, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
-import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
+import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useSoloTexts, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
@@ -536,7 +536,8 @@ function Joined({
   const myTurn = !buzz && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) && (!game.sharedTurn || game.sharedTurn === myTeam.id) : myTeam.id === active.id);
   const host = view.members.find((m) => m.id === HOST_ID);
   const question = game.phase === 'guessing' ? game.question ?? null : null;
-  const speedDeadline = game.timeLeftMs !== undefined ? viewAt + game.timeLeftMs : null;
+  /** When the clock runs out, on this device: to lock in, or to say the answer after a buzz. */
+  const deadline = game.timeLeftMs !== undefined ? viewAt + game.timeLeftMs : null;
 
   // The votes, plus the spot the host has tapped (when the host isn't voting on this team).
   const shownRight = shared ? !!game.lastGuess?.shared?.find((r) => r.playerId === active.id)?.correct : !!game.lastGuess?.correct;
@@ -591,7 +592,7 @@ function Joined({
                   )}
                 </div>
                 {buzz ? (
-                  <BuzzPhone view={view} me={me} myTeamId={myTeam.id} send={send} />
+                  <BuzzPhone view={view} me={me} myTeamId={myTeam.id} deadline={deadline} send={send} />
                 ) : myTurn ? (
                   <p>{solo ? t.soloHint : t.voteHint}</p>
                 ) : shared ? (
@@ -604,7 +605,7 @@ function Joined({
                 {game.mode === 'betting' && game.bet !== undefined && (
                   <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
                 )}
-                {game.mode === 'speed' && <SpeedClock deadline={speedDeadline} />}
+                {game.mode === 'speed' && <SpeedClock deadline={deadline} />}
                 {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} onReplay={myTurn ? () => send({ type: 'intro', longer: false, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} onLonger={myTurn ? () => send({ type: 'intro', longer: true, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} />}
                 {game.mode === 'powerups' && (
                   <PowerUps game={game} onUse={myTurn ? (power, target) => send({ type: 'power', power, ...(target ? { target } : {}) }) : undefined} />
@@ -822,7 +823,7 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
  * in, the answer and a verdict for the judges (the other teams, or the team
  * itself when nobody else is here), and a note for the team that answers.
  */
-function BuzzPhone({ view, me, myTeamId, send }: { view: RoomView; me: string; myTeamId: string; send: (msg: ClientMessage) => void }) {
+function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me: string; myTeamId: string; deadline: number | null; send: (msg: ClientMessage) => void }) {
   const tm = useT().modes;
   const game = view.game!;
   const [peek, setPeek] = useState(false);
@@ -848,7 +849,7 @@ function BuzzPhone({ view, me, myTeamId, send }: { view: RoomView; me: string; m
   const ownTeam = buzzer.playerId === myTeamId;
   return (
     <>
-      <p className="steal-banner">{tm.buzzedFirst(team, buzzer.by)}</p>
+      <BuzzedFirst team={team} by={buzzer.by} solo={!!view.solo} deadline={deadline} own={ownTeam} />
       {!judge ? (
         <p>{tm.buzzYouBuzzed}</p>
       ) : (

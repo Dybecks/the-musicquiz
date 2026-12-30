@@ -99,6 +99,9 @@ export const usesStars = (mode: GameMode) => mode === 'bonus' || mode === 'decad
 
 /** The most a team can bet in mode 'betting'. */
 export const MAX_BET = 3;
+/** The choices of time to say the answer after a buzz, in seconds (mode 'buzz'); 0 is no limit. */
+export const ANSWER_SECONDS: readonly number[] = [5, 10, 15, 20, 30, 0];
+
 /** Time to lock in, in mode 'speed'. */
 export const SPEED_MS = 30_000;
 /** How long the clip plays in mode 'intro', shortest first, and the stars a right placement gives with each. */
@@ -264,7 +267,12 @@ export interface GameState {
   powers?: TurnPowers;
   /** The bet for this turn (mode 'betting'). */
   bet?: number;
-  /** When the time to lock in runs out, as Date.now() on the host (mode 'speed'); missing until the song starts. */
+  /** Seconds the team that buzzed in has to say its answer (mode 'buzz'); missing or 0: no limit. */
+  answerSeconds?: number;
+  /**
+   * When the time runs out, as Date.now() on the host: to lock in (mode 'speed', missing until the
+   * song starts), or to say the answer after a buzz (mode 'buzz', missing without a limit).
+   */
   deadline?: number;
   /** Which clip length (index into CLIPS_MS) is playing (mode 'intro'). */
   clip?: number;
@@ -533,6 +541,8 @@ export interface NewGameOptions {
   sameCard?: boolean;
   /** Mode 'shared': the teams place the song one after another, instead of all at once. */
   takeTurns?: boolean;
+  /** Mode 'buzz': seconds to say the answer after a buzz. Missing or 0: no limit. */
+  answerSeconds?: number;
   targetCards: number;
   songs: readonly Song[];
   /** 'decades' lets decades and genres take turns (see spreadSongs); 'random' (default) is a plain shuffle. */
@@ -540,7 +550,7 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, answerSeconds = 0, order = 'random', rng = Math.random }: NewGameOptions): GameState {
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -568,6 +578,7 @@ export function createGame({ playerNames, playerIds, solo = false, targetCards, 
     mode,
     ...(solo ? { solo } : {}),
     ...(takeTurns && mode === 'shared' ? { takeTurns } : {}),
+    ...(answerSeconds && mode === 'buzz' ? { answerSeconds } : {}),
     ...(start !== 'beginning' && mode !== 'intro' ? { start } : {}),
     players,
     currentPlayerIndex: 0,
@@ -776,12 +787,14 @@ export function placeFor(state: GameState, playerId: string, slot: number): Game
 
 /**
  * Mode 'buzz': `playerId`'s team buzzed in first. The song waits for the
- * others' verdict (judgeBuzz). Does nothing once someone has buzzed.
+ * others' verdict (judgeBuzz). Does nothing once someone has buzzed. With a time limit
+ * the clock starts now; when it runs out every screen says so, and the others still
+ * give the verdict, since the answer may have come just in time.
  */
-export function buzzIn(state: GameState, playerId: string, by?: string): GameState {
+export function buzzIn(state: GameState, playerId: string, by?: string, now: number = Date.now()): GameState {
   if (modeOf(state) !== 'buzz' || state.phase !== 'guessing' || !state.current || state.buzzer) return state;
   if (!state.players.some((p) => p.id === playerId)) return state;
-  return { ...state, buzzer: { playerId, ...(by ? { by } : {}) } };
+  return { ...state, buzzer: { playerId, ...(by ? { by } : {}) }, deadline: state.answerSeconds ? now + state.answerSeconds * 1000 : undefined };
 }
 
 /** Mode 'buzz': the others' verdict on the answer of the team that buzzed in. Right gives it the song as a point. */
@@ -805,6 +818,7 @@ function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): Ga
     players,
     ...missesAfter(state, song, !scorer, buzzer && !right ? [buzzer.playerId] : []),
     buzzer: undefined,
+    deadline: undefined,
     ...outcomeOf(state, players),
     lastGuess: {
       playerId: buzzer?.playerId ?? currentPlayer(state).id,
