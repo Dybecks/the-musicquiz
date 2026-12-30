@@ -1122,3 +1122,19 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv > .scoreboard:has(li:nth-child(5)) .count { font-size: 1.3rem; }
   .game.tv > .scoreboard:has(li:nth-child(5)) li { padding: 5px 10px; }
 }
+
+/* Whose turn it is on the TV, and what to do: as big as the place beside or under the video allows. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv:not(.tv-answer) { --turn-size: 2.6rem; }
+  .game.tv.tv-side:not(.tv-answer) .tv-screen { max-width: max(240px, (var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 9.5rem - var(--qr-room, 0px) - var(--ask-room, 0px) - var(--note-room, 0px)) * 16 / 9); }
+  .game.tv:not(.tv-answer) .mystery { justify-items: start; text-align: left; }
+  .game.tv.tv-side:not(.tv-answer) .turn h1 { font-size: var(--turn-size); line-height: 1.1; }
+  .game.tv:is(.tv-under, .tv-hidden):not(.tv-answer) .turn h1 { font-size: min(var(--turn-size), 10cqw); line-height: 1.1; }
+  .game.tv:not(.tv-answer) .turn h1 .muted { color: var(--text); font-weight: inherit; }
+  .game.tv:not(.tv-answer) .tv-join { justify-content: flex-start; }
+  .game.tv:not(.tv-answer) .tv-join .hint { max-width: none; font-size: 1.5rem; line-height: 1.3; color: var(--text); text-align: left; }
+  /* Questions and bets under it need the room more. */
+  .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) { --turn-size: 1.5rem; }
+  .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) .turn .tv-join .hint { font-size: 1.1rem; }
+  .game.tv:not(.tv-answer) .tv-join .join-qr + .hint { max-width: 24ch; font-size: 1.2rem; }
+}
