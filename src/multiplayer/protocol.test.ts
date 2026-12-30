@@ -37,6 +37,7 @@ import {
   skipVotes,
   voteSkip,
   canJudge,
+  verdictVotes,
   judgeRequest,
   label,
   votesBySlot,
@@ -453,6 +454,27 @@ describe('buzz (name that song)', () => {
     room = setConnected(room, 'b', false);
     expect(canJudge(room.members, g, 'a')).toBe(true);
     expect(judgeRequest(room, g, 'a', { type: 'judge', right: false })).toBe(false);
+  });
+
+  it('lets most of the judges decide, and a vote be changed at a tie', () => {
+    const g = buzzIn(buzzGame(), 'p1');
+    let room = roomWith(g, ['a', 'p1'], ['b', 'p2'], ['c', 'p2'], ['d', 'p2']);
+    const judge = (id: string, right: boolean) => (room = applyMessage(room, g, id, { type: 'judge', right }));
+    judge('a', true); // the team that answers has no say
+    judge('b', true);
+    expect(verdictVotes(room.members, g)).toEqual({ right: 1, wrong: 0, total: 3, needed: 2, decided: null, tie: false });
+    judge('c', false);
+    judge('d', false);
+    expect(verdictVotes(room.members, g).decided).toBe(false);
+    // One of them drops off: two are left, and they don't agree.
+    room = setConnected(room, 'd', false);
+    expect(verdictVotes(room.members, g)).toMatchObject({ total: 2, needed: 2, decided: null, tie: true });
+    judge('c', true);
+    expect(verdictVotes(room.members, g)).toMatchObject({ decided: true, tie: false });
+    expect(verdictVotes(clearVotes(room).members, g)).toMatchObject({ right: 0, wrong: 0, decided: null });
+    // A single judge decides alone.
+    const one = applyMessage(roomWith(g, ['a', 'p1'], ['b', 'p2']), g, 'b', { type: 'judge', right: false });
+    expect(verdictVotes(one.members, g).decided).toBe(false);
   });
 
   it('leaves votes alone for buzz and judge messages', () => {

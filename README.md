@@ -88,7 +88,8 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
   host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
   and the other teams judge the answer on their phones, where they see the right one (playing alone,
-  the team judges itself). **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
+  the team judges itself). It is a vote: more than half of those who judge have to agree, and at a tie
+  someone changes their vote. A host who isn't on a team decides at once on the host's screen. **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
   so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
   as a point; a wrong one gives nobody anything. Whoever buzzed in first is shown big on every screen, and
   in the TV screen it covers everything under the scores. **Time to say the answer** (5, 10, 15, 20 or 30

@@ -42,7 +42,7 @@ import {
   buzzRequest,
   everyoneSkips,
   voteSkip,
-  judgeRequest,
+  verdictVotes,
   teamRename,
   teamsOf,
   listeners,
@@ -237,12 +237,6 @@ export function useHostRoom(
           if (req) setGame((g) => (g ? buzzIn(g, req.playerId, req.by) : g));
           return;
         }
-        if (msg.type === 'judge') {
-          const r = latest.current.room;
-          const right = r ? judgeRequest(r, latest.current.game, memberId, msg) : null;
-          if (right !== null) setGame((g) => (g ? judgeBuzz(g, right) : g));
-          return;
-        }
         if (msg.type === 'team-name') {
           const { room: r, teams: t } = latest.current;
           const rename = r && teamRename(r, t, memberId, msg.name);
@@ -313,11 +307,17 @@ export function useHostRoom(
 
   // Name that song: every player with a phone wants to skip it. Never with votes left from the song before.
   const skipNow = !!room && !!game && votesFor === turnKey && everyoneSkips(room, game);
-  const skipId = game?.current?.id;
+  const songId = game?.current?.id;
   useEffect(() => {
     // Someone may have buzzed in at the same moment: that goes first.
-    if (skipNow) setGame((g) => (g && g.current?.id === skipId && !g.buzzer ? nobodyKnows(g) : g));
-  }, [skipNow, skipId, setGame]);
+    if (skipNow) setGame((g) => (g && g.current?.id === songId && !g.buzzer ? nobodyKnows(g) : g));
+  }, [skipNow, songId, setGame]);
+
+  // Name that song: most of those who judge agree on the answer. Never with votes from another song.
+  const verdict = room && game?.buzzer && votesFor === turnKey ? verdictVotes(room.members, game).decided : null;
+  useEffect(() => {
+    if (verdict !== null) setGame((g) => (g && g.current?.id === songId ? judgeBuzz(g, verdict) : g));
+  }, [verdict, songId, setGame]);
 
   const decision: Decision = room && game && modeOf(game) !== 'shared' ? teamDecision(room, game) : { kind: 'none' };
 

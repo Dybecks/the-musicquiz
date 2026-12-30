@@ -238,6 +238,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .final-timeline { margin-bottom: 18px; }
 .buzz-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .buzz-buttons button { flex: 1 1 140px; }
+.verdict-status { flex: 1 0 100%; margin: 4px 0 0; text-align: center; color: var(--text); }
+.verdict-status.tie { color: var(--accent-2); font-weight: 700; }
+.buzz-fill .verdict-status { flex: none; margin: 0; font-size: min(6cqh, 4cqw); color: inherit; }
 .buzz-nobody { display: block; margin: 8px auto 0; }
 /* The buzzer itself: about half the screen, so nobody has to aim while the song plays.
    Several teams on one screen share that space. It stays in place rather than sticky,

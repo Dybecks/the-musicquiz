@@ -4,12 +4,12 @@ import { turnOf, type ClientMessage, type GameView, type Member, type RoomView }
  * What a phone just tapped, shown on that phone before the host has answered.
  * Through the relay the way there and back can take half a second, and a tap
  * that shows nothing gets tapped again. Only the phone's own vote, answer, lock
- * and wish for the next song or to skip this one: everything else is the host's to say.
+ * and wish for the next song or to skip this one, and its verdict: everything else is the host's to say.
  */
 export interface Ahead {
   /** The turn it was tapped in (see voteTurn). */
   turn: string;
-  set: Partial<Pick<Member, 'vote' | 'answer' | 'locked' | 'next' | 'skip'>>;
+  set: Partial<Pick<Member, 'vote' | 'answer' | 'locked' | 'next' | 'skip' | 'verdict'>>;
 }
 
 /** Names what a vote is for: the host clears the votes when this changes (turnKey in useHostRoom.ts). */
@@ -29,6 +29,8 @@ export function answerAhead(ahead: Ahead | null, msg: ClientMessage, turn: strin
       return { turn, set: { ...set, next: msg.want === false ? undefined : msg.turn } };
     case 'skip':
       return { turn, set: { ...set, skip: msg.want ? msg.turn : undefined } };
+    case 'judge':
+      return { turn, set: { ...set, verdict: msg.right } };
     case 'team':
       return null;
     default:
