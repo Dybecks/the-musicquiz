@@ -9,7 +9,9 @@
 import type { GameState, Song } from './engine';
 
 const GAME_KEY = 'mq.game';
-const DECK_KEY = 'mq.deck';
+const DECK_KEY = 'mq.gameDeck';
+/** Where the deck was for a short while. It is Setup's place for the chosen lists, so saving a game erased them. */
+const OLD_DECK_KEY = 'mq.deck';
 /** Which deck is in DECK_KEY: another tab may have put its own there. */
 const DECK_ID_KEY = 'mq.deckId';
 
@@ -45,8 +47,18 @@ export function saveGame(game: GameState | null): void {
   }
 }
 
+/** Moves a deck an earlier version put among Setup's choices to its own place. */
+function moveOldDeck(): void {
+  const old = localStorage.getItem(OLD_DECK_KEY);
+  // The chosen lists are a list of names; a deck is a list of songs.
+  if (!old?.startsWith('[{')) return;
+  localStorage.removeItem(OLD_DECK_KEY);
+  if (localStorage.getItem(DECK_KEY) === null) localStorage.setItem(DECK_KEY, old);
+}
+
 export function loadGame(): GameState | null {
   try {
+    moveOldDeck();
     const saved = JSON.parse(localStorage.getItem(GAME_KEY) ?? 'null') as SavedGame | null;
     if (!saved) return null;
     const { deckId, deckLeft = 0, ...game } = saved;
