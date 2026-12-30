@@ -233,7 +233,8 @@ Until the host has picked, the TV screen shows music videos and the normal scree
 in that browser. With music videos, **Show the video: All the time / After a
 countdown / Only at the answer** decides when the video shows (all the time by default); until then a vinyl
 covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
-answer. The code: `tv` in `Game.tsx`.
+answer. On the normal screen the video's place is taken only when there is something to see in it: it is left out
+until the answer when the video waits for that, and for songs without a video. The code: `tv` and `stageHidden` in `Game.tsx`.
 
 On both screens, so the video doesn't give the song away before the answer with **After a countdown**
 (`src/youtube/videoCover.ts`; the record counts down to the video, and the cover says why it is covered):
