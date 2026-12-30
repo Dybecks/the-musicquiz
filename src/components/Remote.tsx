@@ -832,16 +832,14 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
 
 /**
  * Mode 'buzz' on a phone: a buzzer while the song plays; once a team has buzzed
- * in, the answer and a verdict for the judges (the other teams, or the team
- * itself when nobody else is here), and a note for the team that answers.
+ * in, the answer and a verdict for the judges (the other teams), and a note for
+ * the team that answers. When nobody else is here it gives the verdict itself,
+ * without seeing the answer first.
  */
 function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me: string; myTeamId: string; deadline: number | null; send: (msg: ClientMessage) => void }) {
   const tm = useT().modes;
   const game = view.game!;
-  const [peek, setPeek] = useState(false);
   const buzzer = game.buzzer;
-  const songId = buzzer?.song.id;
-  useEffect(() => setPeek(false), [songId]);
   if (!buzzer) {
     const turn = turnOf(game);
     const wantsSkip = view.members.find((m) => m.id === me)?.skip === turn;
@@ -878,13 +876,8 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
       ) : (
         <>
           <p>{ownTeam ? tm.buzzSelfJudge : tm.buzzJudgeHint}</p>
-          {ownTeam && !peek ? (
-            <button className="ghost" onClick={() => setPeek(true)}>
-              {tm.showAnswer}
-            </button>
-          ) : (
-            <AnswerCard song={buzzer.song} />
-          )}
+          {/* The team that answers never sees it before the verdict, not even when it judges itself. */}
+          {!ownTeam && <AnswerCard song={buzzer.song} />}
           <div className="action-bar buzz-buttons">
             <VerdictButtons onJudge={(right) => send({ type: 'judge', right })} votes={votes} mine={view.members.find((m) => m.id === me)?.verdict} />
           </div>
