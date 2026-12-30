@@ -8,6 +8,7 @@ import {
   HOST_ID,
   KICKED_REASON,
   canJudge,
+  freePlayers,
   isPlaying,
   MAX_TEAM_NAME,
   nextVotes,
@@ -35,7 +36,7 @@ import { BonusQuestion } from './BonusQuestion';
 import { isSecret, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
-import { msg, useT } from '../i18n';
+import { msg, useSoloTexts, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
 import { Score } from './Score';
@@ -247,6 +248,9 @@ function Joined({
   const t = tt.remote;
   const [status, setStatus] = useState<ClientStatus>({ kind: 'connecting' });
   const [hostView, setView] = useState<RoomView | null>(null);
+  /** Everyone for themselves: this phone is a player of its own, with no team to pick. */
+  const eachAlone = !!hostView?.solo;
+  useSoloTexts(eachAlone);
   /** This phone's latest tap, shown right away while it is on its way to the host and back. */
   const [ahead, setAhead] = useState<Ahead | null>(null);
   /** When the last view arrived here, to count down the speed round's clock on this device. */
@@ -441,6 +445,33 @@ function Joined({
     </>
   );
 
+  // Everyone for themselves, before the start: joining was all there was to do.
+  if (!game && eachAlone) {
+    return (
+      <main className="remote">
+        {header}
+        {noteLine}
+        <section className="panel lobby">
+          <h1>{t.waitingStart}</h1>
+          {myTeam && (
+            <p className="hint">
+              <Rich text={t.onTeam(myTeam.name)} />
+            </p>
+          )}
+          {view.pendingSongs > 0 && <p className="hint">{t.pendingSongs(view.pendingSongs)}</p>}
+          <h2>{t.whoIsIn}</h2>
+          <p className="solo-players">
+            {view.teams.filter((p) => !view.members.some((m) => m.id === p.id && !m.connected)).map((p) => (
+              <Who key={p.id} member={{ ...(view.members.find((m) => m.id === p.id) ?? { id: p.id, connected: true }), name: p.name }} />
+            ))}
+          </p>
+        </section>
+        {listenPanel}
+        {addMusic}
+      </main>
+    );
+  }
+
   // Before the game starts (or between games): pick a team and wait.
   if (!game) {
     return (
@@ -475,7 +506,7 @@ function Joined({
         {noteLine}
         {/* In the same place as in the game below, so a phone playing the music keeps its player when a team is picked. */}
         {listenPanel}
-        {teamPicker}
+        {eachAlone ? <JoinRunning view={view} send={send} /> : teamPicker}
         {addMusic}
       </main>
     );
@@ -642,11 +673,13 @@ function Joined({
       </div>
       <p className="hint center">
         <Rich text={t.onTeam(myTeam.name)} />{' '}
-        <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
-          {t.changeTeam}
-        </button>
+        {!eachAlone && (
+          <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
+            {t.changeTeam}
+          </button>
+        )}
       </p>
-      <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />
+      {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
       {asked && !listenHere && listenPanel}
       {addMusic}
       {/* On phones the header makes room for the game (styles.css). */}
@@ -669,7 +702,7 @@ function closedReason(reason: string): string {
   return reason;
 }
 
-function Who({ member }: { member: Member }) {
+function Who({ member }: { member: Pick<Member, 'id' | 'name' | 'connected' | 'emoji'> }) {
   const t = useT();
   return (
     <span className={`who-chip ${member.connected ? '' : 'offline'}`}>
@@ -677,6 +710,34 @@ function Who({ member }: { member: Member }) {
       {member.name}
       {member.id === HOST_ID && t.share.host}
     </span>
+  );
+}
+
+/** Everyone for themselves, and the game has started: in as a new player, or as one whose phone is gone. */
+function JoinRunning({ view, send }: { view: RoomView; send: (msg: ClientMessage) => void }) {
+  const t = useT().remote;
+  if (view.game!.phase === 'finished') return <p className="hint center">{t.stayHere}</p>;
+  const free = freePlayers(view.teams, view.members);
+  return (
+    <>
+      <h2 className="screen-title">{t.gameIsOn}</h2>
+      <button className="primary big" disabled={!view.canJoin} onClick={() => send({ type: 'join' })}>
+        {t.joinNow}
+      </button>
+      {(!view.canJoin || view.game!.mode !== 'buzz') && <p className="hint center">{view.canJoin ? t.joinNowHint : t.joinFull}</p>}
+      {free.length > 0 && (
+        <>
+          <p className="hint">{t.takeOver}</p>
+          <div className="choices">
+            {free.map((p) => (
+              <button key={p.id} className="choice team-choice" onClick={() => send({ type: 'team', teamId: p.id })}>
+                <strong>{p.name}</strong>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
   );
 }
 

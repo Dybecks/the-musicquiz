@@ -28,6 +28,7 @@ import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
+import { MAX_TEAM_NAME, type Team } from '../multiplayer/protocol';
 import { errorMessage } from '../lib/errors';
 import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
 import { minutesSeconds } from '../lib/time';
@@ -69,6 +70,14 @@ interface Props {
   players: string[];
   /** The players or teams as they are typed, so phones can pick a team before the start. */
   onPlayersChange: (names: string[]) => void;
+  /** Everyone for themselves, instead of teams. */
+  solo: boolean;
+  onSoloChange: (solo: boolean) => void;
+  /** Then: the players without a phone, as they are typed. */
+  soloNames: string[];
+  onSoloNamesChange: (names: string[]) => void;
+  /** Then: everyone who plays if the game starts now, with and without a phone. */
+  soloRoster: Team[];
   /** Inviting phones (the share panel), shown with the players. */
   invite: ReactNode;
   /** How many phones have joined. */
@@ -251,7 +260,11 @@ export function Setup(props: Props) {
   const ownerId = fromYouTube ? YOUTUBE_ID : loggedIn ? profile!.id : GUEST_ID;
   const ownList = owner && owner.userId === ownerId ? owner : undefined;
   const ownSongs = ownList ? personalSongs(personal) : [];
-  const names = players.map((p) => p.trim()).filter(Boolean);
+  const { solo } = props;
+  const names = solo ? props.soloRoster.map((p) => p.name) : players.map((p) => p.trim()).filter(Boolean);
+  /** The names typed here: the teams, or the players without a phone. */
+  const typed = solo ? props.soloNames : players;
+  const setTyped = solo ? props.onSoloNamesChange : setPlayers;
 
   const activeDecks = normalizeDecks(decks);
   const deckKey = activeDecks.join();
@@ -986,30 +999,32 @@ export function Setup(props: Props) {
       )}
 
       <section className="panel players">
-        <h2>{ts.playersOrTeams}</h2>
+        <h2>{ts.whoPlays}</h2>
+        <ChoiceChips label={ts.whoPlays} options={[false, true]} value={solo} onSelect={props.onSoloChange} nameOf={(alone) => (alone ? ts.everyoneAlone : ts.inTeams)} />
+        <p className="hint">{solo ? ts.everyoneAloneDetail : ts.inTeamsDetail}</p>
         <ul className="player-list">
-          {players.map((name, i) => (
+          {typed.map((name, i) => (
             <li key={i}>
               <input
                 aria-label={ts.playerName(i + 1)}
                 value={name}
-                maxLength={24}
-                onChange={(e) => setPlayers(players.map((p, j) => (j === i ? e.target.value : p)))}
+                maxLength={MAX_TEAM_NAME}
+                autoFocus={solo && !name}
+                onChange={(e) => setTyped(typed.map((p, j) => (j === i ? e.target.value : p)))}
               />
-              {players.length > 1 && (
-                <button className="ghost" aria-label={ts.remove(name)} onClick={() => setPlayers(players.filter((_, j) => j !== i))}>
+              {(solo || players.length > 1) && (
+                <button className="ghost" aria-label={ts.remove(name)} onClick={() => setTyped(typed.filter((_, j) => j !== i))}>
                   ✕
                 </button>
               )}
             </li>
           ))}
         </ul>
-        {players.length < 8 && (
-          <button className="ghost add" onClick={() => setPlayers([...players, t.app.defaultTeam(players.length + 1)])}>
+        {typed.length < 8 && (
+          <button className="ghost add" onClick={() => setTyped([...typed, solo ? '' : t.app.defaultTeam(players.length + 1)])}>
             {ts.addPlayerButton}
           </button>
         )}
-
       </section>
 
       {props.invite}

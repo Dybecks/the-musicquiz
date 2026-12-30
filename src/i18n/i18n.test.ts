@@ -3,6 +3,8 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
+import { withSolo } from './index';
+import { soloEn, soloSv } from './solo';
 import { sv } from './sv';
 
 /**
@@ -96,5 +98,44 @@ describe('languages', () => {
     walk(en, 'en');
     walk(sv, 'sv');
     expect(empty).toEqual([]);
+  });
+});
+
+describe('everyone for themselves', () => {
+  /** Texts about choosing teams, which such a game never shows. */
+  const TEAMS_ONLY = new Set([
+    'app.defaultTeam', 'setup.inTeams', 'setup.inTeamsDetail',
+    'share.yourTeam', 'share.noTeam', 'share.moveTo',
+    'remote.switchTeam', 'remote.whichTeam', 'remote.pickTeam', 'remote.changeTeam', 'remote.teamName',
+  ]);
+
+  const leftovers = (texts: object, word: RegExp) => {
+    const found: string[] = [];
+    const walk = (v: unknown, path: string) => {
+      if (TEAMS_ONLY.has(path)) return;
+      if (typeof v === 'function') {
+        // Arguments a text could get: a name or a number, and for some a list.
+        for (const args of [[3, 3, 3], [1, 1, 1], ['X', 'X', 'X'], [['X'], ['X']], [null, null], [3, null]]) {
+          try {
+            const text: unknown = v(...args);
+            if (typeof text === 'string' && word.test(text)) found.push(`${path}: ${text}`);
+          } catch {
+            // Not a text for these arguments.
+          }
+        }
+      } else if (typeof v === 'string') {
+        if (word.test(v)) found.push(`${path}: ${v}`);
+      } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
+    };
+    walk(texts, '');
+    return [...new Set(found)];
+  };
+
+  it('has no text about teams left in English', () => {
+    expect(leftovers(withSolo(en, soloEn), /\bteams?\b/i), 'Give these a version in src/i18n/solo.ts').toEqual([]);
+  });
+
+  it('has no text about teams left in Swedish', () => {
+    expect(leftovers(withSolo(sv, soloSv), /\blag(et|en|ets|ens|s)?\b|\b(ert|era)\b/i), 'Give these a version in src/i18n/solo.ts').toEqual([]);
   });
 });

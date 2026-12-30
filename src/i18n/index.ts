@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { en, type Messages } from './en';
 import { sv } from './sv';
+import { soloEn, soloSv, type SoloMessages } from './solo';
 import { readStored, writeStored } from '../lib/storage';
 
 /**
@@ -18,6 +19,14 @@ export const LANGS: { id: Lang; label: string; name: string }[] = [
 ];
 
 const MESSAGES: Record<Lang, Messages> = { en, sv };
+
+/** The texts with those for everyone for themselves (solo.ts) in place of the ones about teams. */
+export function withSolo(base: Messages, solo: SoloMessages): Messages {
+  const out: Record<string, unknown> = { ...base };
+  for (const [group, texts] of Object.entries(solo)) out[group] = { ...(base[group as keyof Messages] as object), ...texts };
+  return out as Messages;
+}
+const SOLO_MESSAGES: Record<Lang, Messages> = { en: withSolo(en, soloEn), sv: withSolo(sv, soloSv) };
 const LANG_KEY = 'mq.lang';
 
 const isLang = (v: unknown): v is Lang => v === 'en' || v === 'sv';
@@ -32,6 +41,8 @@ function initialLang(): Lang {
 }
 
 let current: Lang = initialLang();
+/** Everyone for themselves: the texts speak to one player, not to a team. */
+let solo = false;
 const listeners = new Set<() => void>();
 
 function applyToPage(lang: Lang) {
@@ -57,13 +68,26 @@ function subscribe(fn: () => void) {
 }
 
 /** The texts in the current language, for code outside components (errors, labels). */
-export const msg = (): Messages => MESSAGES[current];
+export const msg = (): Messages => (solo ? SOLO_MESSAGES : MESSAGES)[current];
 
 /** The current language; the component shows again when it changes. */
 export const useLang = (): Lang => useSyncExternalStore(subscribe, getLang, getLang);
 
 /** The texts in the current language; the component shows again when it changes. */
-export const useT = (): Messages => MESSAGES[useLang()];
+export const useT = (): Messages => useSyncExternalStore(subscribe, msg, msg);
+
+/** While shown with `on`, every text on this device is the one for everyone for themselves. */
+export function useSoloTexts(on: boolean): void {
+  useLayoutEffect(() => {
+    if (!on) return;
+    const set = (value: boolean) => {
+      solo = value;
+      for (const fn of listeners) fn();
+    };
+    set(true);
+    return () => set(false);
+  }, [on]);
+}
 
 /** For dates and times in the current language. */
 export const locale = (): string => (current === 'sv' ? 'sv-SE' : 'en-GB');
