@@ -184,7 +184,8 @@ shrink with the number of teams and the longest timeline (`src/components/fitBoa
 puts them beside the video, as one row per team under a bigger video, or hides them until the answer for the biggest
 video. When every team has answered, the result and the song take the timelines' place beside the
 video in all three, gliding there (`src/components/useSmoothMove.ts`),
-and the timelines are small under the video meanwhile. When they were hidden until then, they get more room and the video less. There are no buttons to
+and the timelines are small under the video meanwhile. When they were hidden until then, they get the
+whole width and over half the height, with a smaller video and the answer above. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. A host who has picked a team isn't waited for there, and **Nobody knows it** (Name that song) is a small button on it. When no phone is connected in the team whose turn it is, the screen says so and offers to answer there instead. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
