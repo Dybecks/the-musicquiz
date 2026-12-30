@@ -49,6 +49,9 @@ export function useSmoothMove(main: RefObject<HTMLElement | null>, on: boolean, 
     // The timelines turn into the small ones under the video, and back. On a narrow screen they stay as they are.
     if (from.boards && to.boards && (from.boards.left !== to.boards.left || from.boards.width !== to.boards.width))
       play(PARTS.boards, [{ opacity: 0, transform: `translate(${from.boards.left - to.boards.left}px, ${from.boards.top - to.boards.top}px)` }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], MOVE);
+    // Hidden while guessing: they come up from below with the answer.
+    if (!from.boards && to.boards)
+      play(PARTS.boards, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], MOVE);
     return () => running.forEach((a) => a.cancel());
   }, [main, on, answer]);
 }

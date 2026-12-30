@@ -501,7 +501,7 @@ export const en = {
     layout: 'Timelines:',
     layoutSide: 'Beside the video',
     layoutUnder: 'Under a bigger video',
-    layoutHidden: 'Hidden, biggest video',
+    layoutHidden: 'Hidden until the answer, biggest video',
     videoWhen: 'Show the video:',
     videoAlways: 'All the time',
     videoCountdown: 'After a countdown',

@@ -20,7 +20,7 @@ export interface TvTeam {
 
 /**
  * Where the timelines go on the TV screen: beside the video, as one row per team under a
- * bigger video, or nowhere, for the biggest video (they are on the phones too).
+ * bigger video, or nowhere until the answer, for the biggest video (they are on the phones too).
  */
 export type TvLayout = 'side' | 'under' | 'hidden';
 export const TV_LAYOUTS: readonly TvLayout[] = ['side', 'under', 'hidden'];

@@ -188,10 +188,11 @@ connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then sho
 song's music video big (or, without videos, the record and at the answer the cover), every team's timeline side by side (the team whose turn it is outlined, with its
 votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. All the timelines are in view at once: the cards
 shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines** (in the settings)
-puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
+puts them beside the video, as one row per team under a bigger video, or hides them until the answer for the biggest
 video. When every team has answered, the result and the song take the timelines' place beside the
 video in all three, gliding there (`src/components/useSmoothMove.ts`),
-and unless hidden the timelines are small under the video meanwhile. There are no buttons to
+and the timelines are small under the video meanwhile. When they were hidden until then, they get the
+whole width and over half the height, with a smaller video and the answer above. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. A host who has picked a team isn't waited for there, and **Nobody knows it** (Name that song) is a small button on it. When no phone is connected in the team whose turn it is, the screen says so and offers to answer there instead. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
