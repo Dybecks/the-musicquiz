@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { createGame, type GameState } from './game/engine';
+import { loadGame, saveGame } from './game/savedGame';
 import { getProfile, premiumStatus, RateLimitError, spotifyBlockedUntil, type SpotifyProfile } from './spotify/api';
 import { handleRedirect, isLoggedIn, login, LoginRenewalError, logout, takeAfterLogin } from './spotify/auth';
 import { loadPersonalDeck } from './spotify/listening';
@@ -44,7 +45,6 @@ const loadAhead = () => {
   void import('./data/facts').catch(() => {});
 };
 
-const GAME_KEY = 'mq.game';
 const MODE_KEY = 'mq.mode';
 /** Where speaker choices were saved before the game stopped offering speakers. */
 const OLD_SPEAKER_KEYS = ['mq.speaker', 'mq.sonos'];
@@ -104,7 +104,7 @@ export function App() {
     if (code !== null) return { code: code || undefined };
     return savedRemote() ? {} : null;
   });
-  const [game, setGame] = useState<GameState | null>(() => loadJson<GameState>(GAME_KEY));
+  const [game, setGame] = useState<GameState | null>(loadGame);
   const [mode, setMode] = useState<PlaybackKind>(() => loadJson<PlaybackKind>(MODE_KEY) ?? 'embed');
   const [profile, setProfile] = useState<SpotifyProfile | null>(null);
   const [authMessage, setAuthMessage] = useState<string | null>(null);
@@ -168,10 +168,7 @@ export function App() {
     if (!remote) loadAhead();
   }, [remote]);
 
-  useEffect(() => {
-    if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
-    else localStorage.removeItem(GAME_KEY);
-  }, [game]);
+  useEffect(() => saveGame(game), [game]);
 
   // A new page starts at its top: the game used to open scrolled past the scores, as far down as the start button was.
   useTopOfPage(remote ? 'remote' : game ? 'game' : hosting ? 'setup' : 'start');

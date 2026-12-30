@@ -164,6 +164,15 @@ export async function createYouTubePlayback(host: HTMLElement, { video = false }
         },
       },
     });
+  }).catch((e) => {
+    // Not left behind: "Try again" makes a new one.
+    try {
+      player?.destroy();
+    } catch {
+      /* it never got going */
+    }
+    mount.remove();
+    throw e;
   });
 
   return {

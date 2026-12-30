@@ -3,7 +3,7 @@
  * music videos. The host picks it before the game (Setup) and can switch
  * during it (Game), on the TV screen too.
  */
-import type { Song } from '../game/engine';
+import { skipSong, type GameState, type Song } from '../game/engine';
 import type { PlaybackKind } from '../spotify/playback';
 
 export type Sound = 'spotify' | 'youtube' | 'video';
@@ -29,3 +29,14 @@ export const soundOf = (mode: PlaybackKind, videoMode: boolean): Sound => (video
 /** Whether the song can be played from there. Without a login, Spotify only plays songs with a known id. */
 export const playsFrom = (sound: Sound, song: Pick<Song, 'spotifyId' | 'youtubeId'>, loggedIn: boolean) =>
   sound === 'spotify' ? loggedIn || !!song.spotifyId : !!song.youtubeId;
+
+/**
+ * Skips the current song, and every song after it that can't be played either, in one
+ * step. One at a time, each is drawn, saved and sent to the phones, and many in a row (most
+ * songs have no video) can stop React with "maximum update depth exceeded".
+ */
+export function skipToPlayable(state: GameState, plays: (song: Song) => boolean): GameState {
+  let next = skipSong(state);
+  while (next.phase === 'guessing' && next.current && !plays(next.current) && next.deck.some(plays)) next = skipSong(next);
+  return next;
+}
