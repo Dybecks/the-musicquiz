@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, extrasOf, hasExtra, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type Extra, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 import { msg } from '../i18n';
 
 /**
@@ -160,15 +160,19 @@ export interface GameView {
   winnerIds: string[];
   round: number;
   /** Missing from hosts older than game modes: 'classic'. */
-  mode?: GameMode;
+  mode?: GameMode | Extra;
+  /** What is added to the mode. Read both with modeOf and extrasOf: older hosts send an extra as the mode. */
+  extras?: Extra[];
   /** The bonus question while guessing, without its answer. */
   question?: PublicQuestion | null;
-  /** The team whose turn it is is stealing a song the previous team missed (mode 'steal'). */
+  /** The team whose turn it is is stealing a song the previous team missed (extra 'steal'). */
   stealing?: boolean;
-  /** Power-ups used this turn (mode 'powerups'), with the decade when a hint was bought. */
+  /** Power-ups used this turn (extra 'powerups'), with the decade when a hint was bought. */
   powers?: { hintDecade?: number; retry?: boolean; missedSlot?: number; attacked?: boolean };
-  /** The team's bet this turn (mode 'betting'). */
+  /** The team's bet this turn (extra 'betting'). */
   bet?: number;
+  /** The teams' bets (mode 'shared' with extra 'betting'). Phones get only their own team's (see viewFor). */
+  bets?: Record<string, number>;
   /** Time left to lock in when this view was made, once the clock runs (mode 'speed'). */
   timeLeftMs?: number;
   /** How long the clip plays (mode 'intro'). */
@@ -230,9 +234,9 @@ export type ClientMessage =
   | { type: 'team'; teamId: string | null }
   | { type: 'vote'; slot: number | null }
   | { type: 'lock'; locked: boolean }
-  /** Set the team's bet for this turn (mode 'betting'). */
+  /** Set the team's bet for this turn (extra 'betting'). */
   | { type: 'bet'; amount: number }
-  /** Use a power-up on the team's turn (mode 'powerups'); `target` is the team an attack is aimed at. */
+  /** Use a power-up on the team's turn (extra 'powerups'); `target` is the team an attack is aimed at. */
   | { type: 'power'; power: Power; target?: string }
   /** Everyone for themselves: into the running game as a new player. */
   | { type: 'join' }
@@ -323,7 +327,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
   if (!game) return null;
   const { players, currentPlayerIndex, phase, targetCards, lastGuess, winnerIds, round } = game;
   const mode = modeOf(game);
-  const q = asksQuestion(mode) && phase === 'guessing' ? game.question : null;
+  const q = asksQuestion(game) && phase === 'guessing' ? game.question : null;
   const question = q ? { kind: q.kind, choices: q.choices } : null;
   const pw = phase === 'guessing' ? game.powers : undefined;
   const powers = pw
@@ -344,10 +348,11 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     winnerIds,
     round,
     mode,
+    ...(extrasOf(game).length ? { extras: extrasOf(game) } : {}),
     question,
     stealing: !!game.stealing,
     powers,
-    ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
+    ...(hasExtra(game, 'betting') && guessing ? (mode === 'shared' ? { bets: game.bets ?? {} } : { bet: game.bet ?? 0 }) : {}),
     ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
     ...(mode === 'shared' ? { picked: lockedTeams(game), passed: passedTeams(game) } : {}),
@@ -393,9 +398,11 @@ export function judgeRequest(room: Room, game: GameState | null, memberId: strin
 const onTurn = (room: Room, game: GameState, memberId: string) =>
   game.phase === 'guessing' && room.members.find((m) => m.id === memberId)?.teamId === game.players[game.currentPlayerIndex]?.id;
 
-/** A bet a member may set now (mode 'betting'), or null. */
+export const teamOf = (room: Room, memberId: string): string | null => room.members.find((m) => m.id === memberId)?.teamId ?? null;
+
+/** A bet a member may set now (extra 'betting'), or null. */
 export function betRequest(room: Room, game: GameState | null, memberId: string, msg: unknown): number | null {
-  if (!game || modeOf(game) !== 'betting' || !msg || typeof msg !== 'object' || !onTurn(room, game, memberId)) return null;
+  if (!game || !hasExtra(game, 'betting') || !msg || typeof msg !== 'object' || !canPlace(game, teamOf(room, memberId))) return null;
   const { amount } = msg as Record<string, unknown>;
   return typeof amount === 'number' && Number.isFinite(amount) ? amount : null;
 }
@@ -406,7 +413,7 @@ export const mayReplayIntro = (room: Room, game: GameState | null, memberId: str
 
 /** A power-up a member may use now: theirs is the team whose turn it is, and the message is well formed. */
 export function powerRequest(room: Room, game: GameState | null, memberId: string, msg: unknown): { power: Power; target?: string } | null {
-  if (!game || game.phase !== 'guessing' || modeOf(game) !== 'powerups' || !msg || typeof msg !== 'object') return null;
+  if (!game || game.phase !== 'guessing' || !hasExtra(game, 'powerups') || !msg || typeof msg !== 'object') return null;
   const { power, target } = msg as Record<string, unknown>;
   if (typeof power !== 'string' || !POWERS.includes(power as Power)) return null;
   const member = room.members.find((m) => m.id === memberId);
@@ -441,10 +448,12 @@ export function roomView(room: Room, game: GameState | null, lobby: readonly Tea
  * same time, so a phone gets only its own team's votes; of the others, just who has locked in.
  */
 export function viewFor(view: RoomView, memberId: string): RoomView {
-  if (view.game?.mode !== 'shared') return view;
+  const { game } = view;
+  if (game?.mode !== 'shared') return view;
   const teamId = view.members.find((m) => m.id === memberId)?.teamId;
   return {
     ...view,
+    ...(game.bets ? { game: { ...game, bets: teamId && teamId in game.bets ? { [teamId]: game.bets[teamId] } : {} } } : {}),
     members: view.members.map((m) => (m.id === memberId || (teamId && m.teamId === teamId) ? m : { ...m, vote: null, answer: null })),
   };
 }
@@ -490,8 +499,8 @@ function mostVoted(votes: Map<number, string[]>): number | null {
 }
 
 /** The game has a bonus question for the current song. */
-export const hasQuestion = (game: Pick<GameState, 'mode' | 'question' | 'phase'>) =>
-  asksQuestion(modeOf(game)) && game.phase === 'guessing' && !!game.question;
+export const hasQuestion = (game: Pick<GameState, 'mode' | 'extras' | 'question' | 'phase'>) =>
+  asksQuestion(game) && game.phase === 'guessing' && !!game.question;
 
 /** A member has voted for everything the turn asks: a spot, and an answer when there is a bonus question. */
 export const readyToLock = (m: Pick<Member, 'vote' | 'answer'>, question: boolean) =>
@@ -521,12 +530,12 @@ export function teamDecision(room: Room, game: GameState, teamId = game.players[
   return { kind: 'place', slot, answer };
 }
 
-/** Mode 'shared': the spots of the teams where everyone has locked in, not placed in the game yet. */
-export function sharedPlacements(room: Room, game: GameState): { playerId: string; slot: number }[] {
+/** Mode 'shared': the spots (and answers) of the teams where everyone has locked in, not placed in the game yet. */
+export function sharedPlacements(room: Room, game: GameState): { playerId: string; slot: number; answer: number | null }[] {
   if (modeOf(game) !== 'shared') return [];
   return game.players.flatMap((p) => {
     const d = teamDecision(room, game, p.id);
-    return d.kind === 'place' ? [{ playerId: p.id, slot: d.slot }] : [];
+    return d.kind === 'place' ? [{ playerId: p.id, slot: d.slot, answer: d.answer }] : [];
   });
 }
 

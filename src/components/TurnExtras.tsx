@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CLIPS_MS, CLIP_STARS, MAX_BET } from '../game/engine';
 import { useT } from '../i18n';
 
-/** The team's bet this turn (mode 'betting'). Without `onSet` it is only shown. */
+/** The team's bet this turn (extra 'betting'). Without `onSet` it is only shown. */
 export function BetPicker({ bet, onSet }: { bet: number; onSet?: (amount: number) => void }) {
   const tm = useT().modes;
   return (

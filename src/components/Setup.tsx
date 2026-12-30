@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { GAME_MODES, SONG_STARTS, usesStars, type GameMode, type Song, type SongStart } from '../game/engine';
+import { EXTRAS, GAME_MODES, SONG_STARTS, extrasOf, modeOf, usesStars, type Extra, type GameMode, type Song, type SongStart } from '../game/engine';
 import { onSpotifyWait, premiumStatus, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
 import { BUILT_IN_CLIENT_ID, getClientIdOverride, hasScopes, redirectUri, setClientId } from '../spotify/auth';
 import type { PlaybackKind } from '../spotify/playback';
@@ -37,8 +37,9 @@ import { ChoiceChips } from './ChoiceChips';
 export interface SetupValues {
   players: string[];
   targetCards: number;
-  /** Classic, or with bonus questions. */
   gameMode: GameMode;
+  /** What is added to the mode. */
+  extras: Extra[];
   /** Where songs start playing (not used in mode 'intro'). */
   songStart: SongStart;
   /** Mode 'shared': every team begins with the same card. */
@@ -94,6 +95,7 @@ type Step = 'account' | 'source' | 'ready' | 'own' | 'genres' | 'playlists' | 'l
 
 const PLAYERS_KEY = 'mq.players';
 const GAME_MODE_KEY = 'mq.gameMode';
+const EXTRAS_KEY = 'mq.extras';
 const SONG_START_KEY = 'mq.songStart';
 const SAME_CARD_KEY = 'mq.sameCard';
 const TAKE_TURNS_KEY = 'mq.takeTurns';
@@ -159,7 +161,16 @@ export function Setup(props: Props) {
   const [playedBefore] = useState(() => readStored(PLAYED_KEY) !== null);
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(savedTarget);
-  const [gameMode, setGameMode] = useState<GameMode>(() => loadJson<GameMode>(GAME_MODE_KEY, 'classic', (v) => GAME_MODES.includes(v as GameMode)));
+  const [gameMode, setGameMode] = useState<GameMode>(() => modeOf({ mode: loadJson<GameMode>(GAME_MODE_KEY, 'classic') }));
+  /** Every extra picked: those the mode can't have are kept for when it can again. */
+  const [chosenExtras, setChosenExtras] = useState<Extra[]>(() => {
+    // Each extra used to be a mode of its own.
+    const old = loadJson<GameMode | Extra>(GAME_MODE_KEY, 'classic');
+    if (!GAME_MODES.includes(old as GameMode)) return extrasOf({ mode: old });
+    return loadJson<Extra[]>(EXTRAS_KEY, [], Array.isArray).filter((e) => EXTRAS.includes(e));
+  });
+  const rules = { mode: gameMode, extras: chosenExtras };
+  const extras = extrasOf(rules);
   const [songStart, setSongStart] = useState<SongStart>(() => loadJson<SongStart>(SONG_START_KEY, 'beginning', (v) => SONG_STARTS.includes(v as SongStart)));
   const [sameCard, setSameCard] = useState<boolean>(() => loadJson<boolean>(SAME_CARD_KEY, true, (v) => typeof v === 'boolean'));
   const [takeTurns, setTakeTurns] = useState<boolean>(() => loadJson<boolean>(TAKE_TURNS_KEY, false, (v) => typeof v === 'boolean'));
@@ -216,6 +227,7 @@ export function Setup(props: Props) {
   }, [props.players]);
   useEffect(() => writeStored(TARGET_KEY, String(target)), [target]);
   useEffect(() => writeJson(GAME_MODE_KEY, gameMode), [gameMode]);
+  useEffect(() => writeJson(EXTRAS_KEY, chosenExtras), [chosenExtras]);
   useEffect(() => writeJson(SONG_START_KEY, songStart), [songStart]);
   useEffect(() => writeJson(SAME_CARD_KEY, sameCard), [sameCard]);
   useEffect(() => writeJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
@@ -458,6 +470,7 @@ export function Setup(props: Props) {
       players: names,
       targetCards: target,
       gameMode,
+      extras,
       songStart,
       sameCard,
       takeTurns,
@@ -1031,7 +1044,7 @@ export function Setup(props: Props) {
 
       <section className="panel modes">
         <h2>{t.modes.title}</h2>
-        <ModePicker mode={gameMode} onSelect={setGameMode} />
+        <ModePicker mode={gameMode} onSelect={setGameMode} extras={extras} onToggle={(e) => setChosenExtras((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]))} />
       </section>
 
       <section className="panel rules">
@@ -1039,7 +1052,7 @@ export function Setup(props: Props) {
         <div className="options">
           <div className="option">
         <label className="field">
-          <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(gameMode) ? t.modes.pointsToWin : ts.cardsToWin}</span>
+          <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(rules) ? t.modes.pointsToWin : ts.cardsToWin}</span>
           <input type="number" min={3} max={30} value={target} onChange={(e) => setTarget(Math.max(3, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
           </div>
@@ -1115,7 +1128,7 @@ export function Setup(props: Props) {
       <div className="start-bar">
         {/* In the bar, as the button is in reach far from the end of the page. */}
         {errorLine}
-        <p className="hint">{ts.ready(t.modes[gameMode], names.length, props.phones)}</p>
+        <p className="hint">{ts.ready([gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
         <button className="primary big" onClick={start}>
           {ts.startGame}
         </button>

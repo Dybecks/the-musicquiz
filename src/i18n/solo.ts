@@ -25,6 +25,7 @@ export const soloEn: SoloMessages = {
     hintVote: 'Tap where the song belongs, then lock in your guess.',
   },
   modes: {
+    youAreOut: 'You’re out, but you can follow along to the end.',
     stealDetail: 'Place a song wrong and the next player can steal it by placing it right on their own timeline. Then they play their own turn.',
     powerupsDetail:
       'A right placement earns a 🪙 coin. Spend coins on a hint, a second chance, or attacks: freeze another player or grab one of their cards.',
@@ -115,6 +116,7 @@ export const soloSv: SoloMessages = {
       speed: '30 sekunder per låt',
     },
     split: 'Rösterna är delade. Välj en plats och ett svar och lås igen.',
+    youAreOut: 'Du är ute, men du kan följa spelet till slutet.',
     stealDetail: 'Placerar någon fel får nästa spelare chansen att stjäla låten genom att placera den rätt på sin egen tidslinje. Sedan kommer spelarens vanliga tur.',
     powerupsDetail:
       'Rätt placering ger ett 🪙 mynt. Spendera mynten på en ledtråd, en andra chans eller attacker: frys en annan spelare eller sno ett av hens kort.',

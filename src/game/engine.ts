@@ -26,50 +26,88 @@ export interface Player {
   name: string;
   /** Always sorted by year, oldest first. */
   timeline: Song[];
-  /** Bonus points from bonus questions (game mode 'bonus'). Count toward the target like cards. */
+  /** Bonus points, from bonus questions for example (see usesStars). Count toward the target like cards. */
   stars?: number;
-  /** Coins to spend on power-ups (game mode 'powerups'). */
+  /** Coins to spend on power-ups (extra 'powerups'). */
   coins?: number;
-  /** Frozen by another team: misses their next turn (game mode 'powerups'). */
+  /** Frozen by another team: misses their next turn (extra 'powerups'). */
   frozen?: boolean;
-  /** Out of the game after a wrong placement (game mode 'sudden'). */
+  /** Out of the game after a wrong placement (extra 'sudden'). */
   out?: boolean;
 }
 
 /**
  * How the game is played:
  *  - 'classic': place the song on your timeline, first to the target number of cards wins;
- *  - 'bonus': the same, plus a multiple-choice question about each song while it plays.
- *    A right answer gives a star, and cards plus stars count toward the target.
- *  - 'steal': a song placed wrong goes to the next team, who can take it by placing it
- *    right on their own timeline; then they play their own turn.
- *  - 'powerups': a right placement earns a coin, and coins buy power-ups (see POWERS).
- *  - 'sudden': one wrong placement and the team is out; the last team left wins.
- *  - 'decades': also guess the song's decade among four; a right guess gives a star.
- *  - 'betting': before locking in, bet 0–3 points: won with a right placement, lost with a wrong one.
- *  - 'speed': 30 seconds to lock in from when the song starts; right with half the time left gives a star.
- *  - 'intro': only the first 2 seconds play; a right placement gives 2 stars, or fewer after asking for a longer clip.
  *  - 'shared': every team places the same song on its own timeline, all at the same time or (with
  *    `takeTurns`) one after another, starting with a new team each song. Nobody
  *    sees the others' spots until all have locked in, and every team that is right gets the card.
+ *  - 'speed': 30 seconds to lock in from when the song starts; right with half the time left gives a star.
+ *  - 'intro': only the first 2 seconds play; a right placement gives 2 stars, or fewer after asking for a longer clip.
  *  - 'buzz': no timelines to place on. Everyone listens, and the first to buzz in says the
  *    artist and title (or the film, show or game) out loud. The others judge whether it was
  *    right; a right answer gives the team the song as a point. See buzzIn and judgeBuzz.
  * Stars count toward the target like cards.
  */
-export type GameMode = 'classic' | 'bonus' | 'steal' | 'powerups' | 'sudden' | 'decades' | 'betting' | 'speed' | 'intro' | 'shared' | 'buzz';
-export const GAME_MODES: GameMode[] = ['classic', 'bonus', 'steal', 'powerups', 'sudden', 'decades', 'betting', 'speed', 'intro', 'shared', 'buzz'];
+export type GameMode = 'classic' | 'shared' | 'buzz' | 'intro' | 'speed';
+export const GAME_MODES: GameMode[] = ['classic', 'shared', 'buzz', 'intro', 'speed'];
+
+/**
+ * What the host can add to 'classic' and 'shared', as many as wanted (see EXTRAS_FOR):
+ *  - 'bonus': a multiple-choice question about each song while it plays. A right answer gives a star.
+ *  - 'decades': also guess the song's decade among four; a right guess gives a star.
+ *    Together with 'bonus', each song asks one of the two.
+ *  - 'betting': before locking in, bet 0–3 points: won with a right placement, lost with a wrong one.
+ *  - 'steal': a song placed wrong goes to the next team, who can take it by placing it
+ *    right on their own timeline; then they play their own turn.
+ *  - 'powerups': a right placement earns a coin, and coins buy power-ups (see POWERS).
+ *  - 'sudden': one wrong placement and the team is out; the last team left wins. A missed steal
+ *    puts nobody out, and in mode 'shared' nobody goes out on a song that no team had right.
+ */
+export type Extra = 'bonus' | 'decades' | 'betting' | 'steal' | 'powerups' | 'sudden';
+export const EXTRAS: Extra[] = ['bonus', 'decades', 'betting', 'steal', 'powerups', 'sudden'];
+
+/** The extras each mode can have. In 'shared' there is no next team to steal, and no turn of one's own to use power-ups on. */
+export const EXTRAS_FOR: Record<GameMode, readonly Extra[]> = {
+  classic: EXTRAS,
+  shared: ['bonus', 'decades', 'betting', 'sudden'],
+  buzz: [],
+  intro: [],
+  speed: [],
+};
 
 /** The modes by kind, in the order the host sees them. Every mode is in one group. */
-export const MODE_GROUPS: { id: 'basics' | 'points' | 'rivals' | 'quick'; modes: GameMode[] }[] = [
+export const MODE_GROUPS: { id: 'basics' | 'quick'; modes: GameMode[] }[] = [
   { id: 'basics', modes: ['classic', 'shared'] },
-  { id: 'points', modes: ['bonus', 'decades', 'betting'] },
-  { id: 'rivals', modes: ['steal', 'powerups', 'sudden'] },
   { id: 'quick', modes: ['buzz', 'intro', 'speed'] },
 ];
 
-/** Modes with a multiple-choice question while the song plays. */
-export const asksQuestion = (mode: GameMode) => mode === 'bonus' || mode === 'decades';
+/** The extras by kind, in the order the host sees them. */
+export const EXTRA_GROUPS: { id: 'points' | 'rivals'; extras: Extra[] }[] = [
+  { id: 'points', extras: ['bonus', 'decades', 'betting'] },
+  { id: 'rivals', extras: ['steal', 'powerups', 'sudden'] },
+];
+
+/** A mode and its extras. Each extra used to be a mode of its own: saved games and older hosts still say so. */
+export interface Rules {
+  mode?: GameMode | Extra;
+  extras?: Extra[];
+}
+
+const isExtra = (mode: unknown): mode is Extra => EXTRAS.includes(mode as Extra);
+
+export const modeOf = ({ mode }: Rules): GameMode => (GAME_MODES.includes(mode as GameMode) ? (mode as GameMode) : 'classic');
+
+/** The extras in this game: only those its mode can have. */
+export const extrasOf = (rules: Rules): Extra[] => {
+  const chosen = isExtra(rules.mode) ? [rules.mode] : Array.isArray(rules.extras) ? rules.extras : [];
+  return EXTRAS_FOR[modeOf(rules)].filter((extra) => chosen.includes(extra));
+};
+
+export const hasExtra = (rules: Rules, extra: Extra): boolean => extrasOf(rules).includes(extra);
+
+/** A multiple-choice question comes with the songs. */
+export const asksQuestion = (rules: Rules) => hasExtra(rules, 'bonus') || hasExtra(rules, 'decades');
 /** Where in each song playback starts: at the beginning, around the middle, or at a random spot. */
 export type SongStart = 'beginning' | 'middle' | 'random';
 export const SONG_STARTS: SongStart[] = ['beginning', 'middle', 'random'];
@@ -92,10 +130,10 @@ export function startPositionMs(start: SongStart, durationMs: number, roll = Mat
   return Math.round(Math.max(0, Math.min(durationMs * fraction, durationMs - START_LEAVES_MS)));
 }
 
-/** Modes where stars count toward the target besides cards. */
-export const usesStars = (mode: GameMode) => mode === 'bonus' || mode === 'decades' || mode === 'betting' || mode === 'speed' || mode === 'intro';
+/** Stars count toward the target besides cards. */
+export const usesStars = (rules: Rules) => asksQuestion(rules) || hasExtra(rules, 'betting') || modeOf(rules) === 'speed' || modeOf(rules) === 'intro';
 
-/** The most a team can bet in mode 'betting'. */
+/** The most a team can bet in extra 'betting'. */
 export const MAX_BET = 3;
 /** Time to lock in, in mode 'speed'. */
 export const SPEED_MS = 30_000;
@@ -104,7 +142,7 @@ export const CLIPS_MS = [2_000, 5_000, 10_000];
 export const CLIP_STARS = [2, 1, 0];
 
 /**
- * What coins buy in mode 'powerups', on your own turn before locking in:
+ * What coins buy in extra 'powerups', on your own turn before locking in:
  *  - 'hint': shows the song's decade;
  *  - 'retry': a second try if this placement is wrong;
  *  - 'freeze': another team misses its next turn;
@@ -115,7 +153,7 @@ export const POWERS: Power[] = ['hint', 'retry', 'freeze', 'grab'];
 export const POWER_COST: Record<Power, number> = { hint: 1, retry: 2, freeze: 2, grab: 3 };
 /** Powers aimed at another team. */
 export const isAttack = (power: Power) => power === 'freeze' || power === 'grab';
-/** Coins every team starts with in mode 'powerups'. */
+/** Coins every team starts with in extra 'powerups'. */
 export const START_COINS = 1;
 
 /** Power-ups used in the current turn. */
@@ -156,19 +194,21 @@ export interface LastGuess {
   song: Song;
   slot: number;
   correct: boolean;
-  /** The bonus question for this song and how it was answered (mode 'bonus'). */
+  /** The bonus question for this song and how it was answered (extras 'bonus' and 'decades'). */
   bonus?: BonusResult;
-  /** This was a steal of a song another team missed (mode 'steal'). */
+  /** The team that answered it, when it isn't `playerId`: after a steal, the team that missed the song. */
+  bonusBy?: string;
+  /** This was a steal of a song another team missed (extra 'steal'). */
   steal?: boolean;
-  /** Placed wrong: the next team gets to steal it (mode 'steal'). */
+  /** Placed wrong: the next team gets to steal it (extra 'steal'). */
   stealNext?: string;
-  /** The team is out of the game (mode 'sudden'). */
+  /** The team is out of the game (extra 'sudden'). */
   eliminated?: boolean;
-  /** A coin was earned (mode 'powerups'). */
+  /** A coin was earned (extra 'powerups'). */
   coin?: boolean;
-  /** Stars won (or lost, below zero) with this guess, besides a bonus question (modes 'betting', 'speed', 'intro'). */
+  /** Stars won (or lost, below zero) with this guess, besides a bonus question (extra 'betting', modes 'speed' and 'intro'). */
   stars?: number;
-  /** The bet that was placed (mode 'betting'). */
+  /** The bet that was placed (extra 'betting'). */
   bet?: number;
   /** Locked in with half the time or more left (mode 'speed'). */
   fast?: boolean;
@@ -176,6 +216,8 @@ export interface LastGuess {
   timeout?: boolean;
   /** How every team placed the song, in team order (mode 'shared'). */
   shared?: SharedResult[];
+  /** Nobody had the song right, so nobody is out (mode 'shared' with extra 'sudden'). */
+  spared?: boolean;
   /** Who buzzed in first and whether they were right (mode 'buzz'). */
   buzz?: BuzzResult;
 }
@@ -191,7 +233,7 @@ export function resultFor(guess: LastGuess, teamId: string | null | undefined): 
   return guess.playerId === teamId ? { correct: guess.correct, slot: guess.slot } : null;
 }
 
-/** The song was missed and is up for stealing (mode 'steal'): which song it was stays secret until the steal is over. */
+/** The song was missed and is up for stealing (extra 'steal'): which song it was stays secret until the steal is over. */
 export const isSecret = (guess: Pick<LastGuess, 'stealNext'> | null | undefined): boolean => !!guess?.stealNext;
 
 /** The team that buzzed in first on the current song (mode 'buzz'). */
@@ -219,6 +261,12 @@ export interface SharedResult {
   playerId: string;
   slot: number;
   correct: boolean;
+  /** The bonus question and the team's answer. */
+  bonus?: BonusResult;
+  /** The bet that was placed (extra 'betting'). */
+  bet?: number;
+  /** The team is out of the game (extra 'sudden'). */
+  eliminated?: boolean;
 }
 
 export interface GameState {
@@ -248,20 +296,28 @@ export interface GameState {
   misses?: Miss[];
   /** Everyone for themselves: each player is one person, not a team. */
   solo?: boolean;
-  /** Missing in games saved before there were modes: 'classic'. */
-  mode?: GameMode;
+  /** Missing in games saved before there were modes: 'classic'. See modeOf. */
+  mode?: GameMode | Extra;
+  /** What is added to the mode. See extrasOf. */
+  extras?: Extra[];
   /** Where songs start playing; missing: 'beginning'. See startOf. */
   start?: SongStart;
-  /** The bonus question about `current`, in mode 'bonus' (null when no good one could be made). */
+  /** The bonus question about `current`, in extra 'bonus' (null when no good one could be made). */
   question?: BonusQuestion | null;
-  /** The current player is trying to steal the song the previous team missed (mode 'steal'). */
+  /** The current player is trying to steal the song the previous team missed (extra 'steal'). */
   stealing?: boolean;
-  /** The team that missed the song now up for stealing, listed in `misses` once the steal is over (mode 'steal'). */
+  /** The team that missed the song now up for stealing, listed in `misses` once the steal is over (extra 'steal'). */
   missedBy?: string;
-  /** Power-ups used this turn (mode 'powerups'). */
+  /** That team's answer to the bonus question, kept secret (with its star) until the steal is over. */
+  heldBonus?: { playerId: string; result: BonusResult };
+  /** Power-ups used this turn (extra 'powerups'). */
   powers?: TurnPowers;
-  /** The bet for this turn (mode 'betting'). */
+  /** The bet for this turn (extra 'betting'). */
   bet?: number;
+  /** The teams' bets on the current song, by player id (mode 'shared' with extra 'betting'). */
+  bets?: Record<string, number>;
+  /** The locked-in teams' answers to the bonus question, by player id (mode 'shared'). Never sent to phones. */
+  answers?: Record<string, number | null>;
   /** When the time to lock in runs out, as Date.now() on the host (mode 'speed'); missing until the song starts. */
   deadline?: number;
   /** Which clip length (index into CLIPS_MS) is playing (mode 'intro'). */
@@ -275,10 +331,7 @@ export interface GameState {
 }
 
 /** What a new turn starts without. */
-const FRESH_TURN = { powers: undefined, bet: undefined, deadline: undefined, clip: undefined, picks: undefined, buzzer: undefined } as const;
-
-export const modeOf = (state: Pick<GameState, 'mode'>): GameMode =>
-  state.mode && GAME_MODES.includes(state.mode) ? state.mode : 'classic';
+const FRESH_TURN = { powers: undefined, bet: undefined, deadline: undefined, clip: undefined, picks: undefined, bets: undefined, answers: undefined, buzzer: undefined } as const;
 
 /** A player's score: cards on the timeline plus bonus stars. */
 export const scoreOf = (p: Pick<Player, 'timeline' | 'stars'>) => p.timeline.length + (p.stars ?? 0);
@@ -409,12 +462,14 @@ const knownSongs = (state: Pick<GameState, 'deck' | 'players' | 'current'>): Son
   ...(state.current ? [state.current] : []),
 ];
 
-/** The state with a fresh bonus question for its current song, in mode 'bonus'. */
+/** The state with a fresh bonus question for its current song, when the game asks one. */
 function withQuestion<S extends GameState>(state: S, rng: Rng = Math.random): S {
-  const mode = modeOf(state);
-  if (!asksQuestion(mode)) return state;
+  // A song up for stealing asks nothing: the team that missed it has answered already.
+  if (!asksQuestion(state) || state.stealing) return state;
   const song = state.current;
-  const question = !song ? null : mode === 'decades' ? decadeQuestion(song.year, rng) : makeQuestion(song, knownSongs(state), rng);
+  const both = hasExtra(state, 'bonus') && hasExtra(state, 'decades');
+  const decade = both ? rng() < 0.5 : hasExtra(state, 'decades');
+  const question = !song ? null : decade ? decadeQuestion(song.year, rng) : makeQuestion(song, knownSongs(state), rng);
   return { ...state, question };
 }
 
@@ -440,8 +495,10 @@ export interface NewGameOptions {
   playerIds?: readonly string[];
   /** Everyone for themselves, without teams. */
   solo?: boolean;
-  /** Missing: 'classic'. */
-  mode?: GameMode;
+  /** Missing: 'classic'. An extra here means 'classic' with that extra. */
+  mode?: GameMode | Extra;
+  /** Those the mode can't have are left out. */
+  extras?: readonly Extra[];
   /** Where songs start playing. Missing: 'beginning'. */
   start?: SongStart;
   /** Mode 'shared': every team begins with the same card, instead of one each. */
@@ -455,7 +512,9 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode: rules = 'classic', extras: chosen = [], start = 'beginning', sameCard = false, takeTurns = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
+  const mode = modeOf({ mode: rules });
+  const extras = extrasOf({ mode: rules, extras: [...chosen] });
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -468,7 +527,7 @@ export function createGame({ playerNames, playerIds, solo = false, targetCards, 
     id: playerIds?.[i] ?? `p${i + 1}`,
     name,
     timeline: [],
-    ...(mode === 'powerups' ? { coins: START_COINS } : {}),
+    ...(extras.includes('powerups') ? { coins: START_COINS } : {}),
   }));
   const together = mode === 'shared' && sameCard;
   if (together) {
@@ -481,6 +540,7 @@ export function createGame({ playerNames, playerIds, solo = false, targetCards, 
   const current = deck.shift() ?? null;
   return withQuestion({
     mode,
+    ...(extras.length ? { extras } : {}),
     ...(solo ? { solo } : {}),
     ...(takeTurns && mode === 'shared' ? { takeTurns } : {}),
     ...(start !== 'beginning' && mode !== 'intro' ? { start } : {}),
@@ -517,7 +577,7 @@ export function addPlayer(state: GameState, id: string, name: string): GameState
     ...state,
     deck,
     used: [...(state.used ?? []), ...timeline.map(songKeyOf)],
-    players: [...state.players, { id, name, timeline, ...(modeOf(state) === 'powerups' ? { coins: START_COINS } : {}) }],
+    players: [...state.players, { id, name, timeline, ...(hasExtra(state, 'powerups') ? { coins: START_COINS } : {}) }],
   };
 }
 
@@ -564,7 +624,7 @@ export function currentPlayer(state: GameState): Player {
 }
 
 /**
- * Locks in the guess: `slot` on the timeline, and in mode 'bonus' `pick`,
+ * Locks in the guess: `slot` on the timeline, and in extra 'bonus' `pick`,
  * the index of the chosen answer to the bonus question (null for none).
  */
 export function placeCurrent(state: GameState, slot: number, pick: number | null = null, now: number = Date.now()): GameState {
@@ -576,21 +636,19 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
   if (isSameYearGap(player.timeline, slot)) return state;
   const song = state.current;
   const correct = isCorrectPlacement(player.timeline, slot, song.year);
-  const question = asksQuestion(modeOf(state)) ? state.question : null;
-  const bonus: BonusResult | undefined = question
-    ? { question, pick: pick !== null && pick >= 0 && pick < question.choices.length ? pick : null, correct: pick === question.answer }
-    : undefined;
+  const answered = answerTo(state, pick);
   const mode = modeOf(state);
   // A wrong placement with a second try bought: try again, nothing revealed yet.
-  if (!correct && mode === 'powerups' && state.powers?.retry && state.powers.missedSlot === undefined) {
+  if (!correct && hasExtra(state, 'powerups') && state.powers?.retry && state.powers.missedSlot === undefined) {
     return { ...state, powers: { ...state.powers, missedSlot: slot } };
   }
-  const coin = mode === 'powerups' && correct;
-  const eliminated = mode === 'sudden' && !correct;
+  const coin = hasExtra(state, 'powerups') && correct;
+  const eliminated = hasExtra(state, 'sudden') && !correct && !state.stealing;
   const fast = mode === 'speed' && correct && state.deadline !== undefined && state.deadline - now >= SPEED_MS / 2;
-  const bet = mode === 'betting' ? Math.max(0, Math.min(MAX_BET, state.bet ?? 0)) : 0;
+  const betting = hasExtra(state, 'betting');
+  const bet = betting ? (state.bet ?? 0) : 0;
   const extra =
-    mode === 'betting'
+    betting
       ? correct
         ? bet
         : -bet
@@ -601,17 +659,22 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
         : mode === 'intro' && correct
           ? (CLIP_STARS[clipOf(state)] ?? 0)
           : 0;
-  const players = state.players.map((p) => {
+  const settle = (bonus?: LastGuess['bonus'], bonusBy = player.id) => state.players.map((p) => {
+    if (bonus?.correct && p.id === bonusBy && p.id !== player.id) return withStars(p, 1);
     if (p.id !== player.id) return p;
     let next = correct ? { ...p, timeline: insertSorted(p.timeline, song) } : p;
-    const stars = (bonus?.correct ? 1 : 0) + extra;
-    if (stars) next = { ...next, stars: (p.stars ?? 0) + stars };
+    next = withStars(next, (bonus?.correct && bonusBy === p.id ? 1 : 0) + extra);
     if (coin) next = { ...next, coins: (p.coins ?? 0) + 1 };
     if (eliminated) next = { ...next, out: true };
     return next;
   });
-  const stealer = mode === 'steal' && !correct && !state.stealing ? players[nextIndex(state, players).index] : null;
+  const held = state.stealing ? state.heldBonus : undefined;
+  const unsettled = settle();
+  const stealer = hasExtra(state, 'steal') && !correct && !state.stealing && !winnersOf(state, unsettled).length ? unsettled[nextIndex(state, unsettled).index] : null;
   const stealNext = stealer && stealer.id !== player.id ? stealer.id : undefined;
+  // How the question went, and the star for it, would give the song away before the steal.
+  const bonus = stealNext ? undefined : (held?.result ?? answered);
+  const players = stealNext ? unsettled : settle(bonus, held?.playerId);
   // A song up for stealing is listed when the steal is over: the list shows its title and year.
   const missedBy = [...(state.stealing && state.missedBy ? [state.missedBy] : []), ...(correct ? [] : [player.id])];
   return {
@@ -619,23 +682,38 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
     players,
     ...missesAfter(state, song, !correct, stealNext ? [] : missedBy),
     phase: 'revealed',
+    heldBonus: stealNext && answered ? { playerId: player.id, result: answered } : undefined,
     lastGuess: {
       playerId: player.id,
       song,
       slot,
       correct,
       ...(bonus ? { bonus } : {}),
+      ...(bonus && held ? { bonusBy: held.playerId } : {}),
       ...(state.stealing ? { steal: true } : {}),
       ...(stealNext ? { stealNext } : {}),
       ...(eliminated ? { eliminated: true } : {}),
       ...(coin ? { coin: true } : {}),
       ...(extra ? { stars: extra } : {}),
       ...(fast ? { fast: true } : {}),
-      ...(mode === 'betting' ? { bet } : {}),
+      ...(betting ? { bet } : {}),
     },
     winnerIds: winnersOf(state, players),
   };
 }
+
+/** How `pick` answers the bonus question about the current song; undefined when none is asked. */
+function answerTo(state: GameState, pick: number | null): BonusResult | undefined {
+  const question = asksQuestion(state) && !state.stealing ? state.question : null;
+  if (!question) return undefined;
+  const valid = pick !== null && pick >= 0 && pick < question.choices.length ? pick : null;
+  return { question, pick: valid, correct: valid === question.answer };
+}
+
+const withStars = (p: Player, stars: number): Player => (stars ? { ...p, stars: (p.stars ?? 0) + stars } : p);
+
+/** The teams still in the game. */
+export const teamsIn = <P extends Pick<Player, 'out'>>(players: readonly P[]): P[] => players.filter((p) => !p.out);
 
 /**
  * Mode 'shared' with turns: the team whose turn it is to place the song. The first that hasn't
@@ -645,8 +723,8 @@ export function sharedTurn(state: Pick<GameState, 'mode' | 'phase' | 'takeTurns'
   if (modeOf(state) !== 'shared' || !state.takeTurns || state.phase !== 'guessing') return null;
   const n = state.players.length;
   for (let k = 0; k < n; k++) {
-    const { id } = state.players[(state.round - 1 + k) % n];
-    if (state.picks?.[id] === undefined) return id;
+    const { id, out } = state.players[(state.round - 1 + k) % n];
+    if (!out && state.picks?.[id] === undefined) return id;
   }
   return null;
 }
@@ -656,7 +734,7 @@ export function canPlace(state: GameState, playerId: string | null | undefined):
   if (state.phase !== 'guessing' || !state.current || !playerId) return false;
   if (modeOf(state) === 'shared') {
     if (state.takeTurns) return sharedTurn(state) === playerId;
-    return state.players.some((p) => p.id === playerId) && state.picks?.[playerId] === undefined;
+    return state.players.some((p) => p.id === playerId && !p.out) && state.picks?.[playerId] === undefined;
   }
   return modeOf(state) !== 'buzz' && currentPlayer(state).id === playerId;
 }
@@ -666,27 +744,56 @@ export function canPlace(state: GameState, playerId: string | null | undefined):
  * ready, in any order, unless they take turns (`takeTurns`). When the last one does, every placement is revealed and
  * every team that was right gets the card.
  */
-export function placeFor(state: GameState, playerId: string, slot: number): GameState {
+export function placeFor(state: GameState, playerId: string, slot: number, pick: number | null = null): GameState {
   if (modeOf(state) !== 'shared' || !canPlace(state, playerId)) return state;
   const song = state.current!;
   const me = state.players.find((p) => p.id === playerId)!;
   if (isSameYearGap(me.timeline, slot)) return state;
   const picks = { ...state.picks, [me.id]: slot };
-  if (state.players.some((p) => picks[p.id] === undefined)) return { ...state, picks };
-  const results: SharedResult[] = state.players.map((p) => {
+  const answers = asksQuestion(state) ? { ...state.answers, [me.id]: pick } : undefined;
+  const playing = teamsIn(state.players);
+  if (playing.some((p) => picks[p.id] === undefined)) return { ...state, picks, answers };
+  const betting = hasExtra(state, 'betting');
+  const placed = playing.map((p) => {
     const at = picks[p.id] ?? -1;
     return { playerId: p.id, slot: at, correct: isCorrectPlacement(p.timeline, at, song.year) };
   });
-  const players = state.players.map((p, i) => (results[i].correct ? { ...p, timeline: insertSorted(p.timeline, song) } : p));
-  const anyRight = results.some((r) => r.correct);
+  const anyRight = placed.some((r) => r.correct);
+  const sudden = hasExtra(state, 'sudden');
+  // Someone had it right, so that a team is always left. A team the host didn't wait for only misses the song.
+  const goesOut = (r: SharedResult) => sudden && !r.correct && (state.players.length === 1 || (anyRight && r.slot >= 0));
+  const results: SharedResult[] = placed.map((r) => {
+    const bonus = answerTo(state, answers?.[r.playerId] ?? null);
+    return {
+      ...r,
+      ...(bonus ? { bonus } : {}),
+      // A team the host didn't wait for loses no bet either.
+      ...(betting ? { bet: r.slot >= 0 ? (state.bets?.[r.playerId] ?? 0) : 0 } : {}),
+      ...(goesOut(r) ? { eliminated: true } : {}),
+    };
+  });
+  const players = state.players.map((p) => {
+    const r = results.find((x) => x.playerId === p.id);
+    if (!r) return p;
+    const next = withStars(r.correct ? { ...p, timeline: insertSorted(p.timeline, song) } : p, (r.bonus?.correct ? 1 : 0) + (r.correct ? 1 : -1) * (r.bet ?? 0));
+    return r.eliminated ? { ...next, out: true } : next;
+  });
   const wrong = results.filter((r) => !r.correct).map((r) => r.playerId);
   return {
     ...state,
     players,
     ...missesAfter(state, song, !anyRight, wrong),
     picks,
+    answers,
     phase: 'revealed',
-    lastGuess: { playerId: me.id, song, slot, correct: results.find((r) => r.playerId === me.id)!.correct, shared: results },
+    lastGuess: {
+      playerId: me.id,
+      song,
+      slot,
+      correct: results.find((r) => r.playerId === me.id)!.correct,
+      shared: results,
+      ...(sudden && !anyRight && state.players.length > 1 ? { spared: true } : {}),
+    },
     winnerIds: winnersOf(state, players),
   };
 }
@@ -740,10 +847,10 @@ const missesAfter = (state: GameState, song: Song, nobody: boolean, playerIds: s
   ...(playerIds.length ? { misses: [...(state.misses ?? []), { song, playerIds }] } : {}),
 });
 
-/** Who has won after a placement: the target reached, or (mode 'sudden') the last team left. */
+/** Who has won after a placement: the target reached, or (extra 'sudden') the last team left. */
 function winnersOf(state: GameState, players: Player[]): string[] {
   const reached = players.filter((p) => !p.out && scoreOf(p) >= state.targetCards).map((p) => p.id);
-  if (reached.length || modeOf(state) !== 'sudden') return reached;
+  if (reached.length || !hasExtra(state, 'sudden')) return reached;
   const left = players.filter((p) => !p.out);
   if (players.length > 1 && left.length === 1) return [left[0].id];
   // Playing alone: the game ends with the first miss.
@@ -787,7 +894,7 @@ export function correctYear(state: GameState, songId: string, year: number): Gam
     state.current?.id === songId &&
     state.current.year !== year &&
     state.phase === 'guessing' &&
-    !asksQuestion(modeOf(state)) &&
+    !asksQuestion(state) &&
     !state.stealing &&
     state.powers?.missedSlot === undefined &&
     !state.buzzer &&
@@ -804,11 +911,14 @@ export function nextTurn(state: GameState): GameState {
   const steal = state.lastGuess?.stealNext;
   if (steal) {
     // The same song, for the next team to steal.
-    const index = state.players.findIndex((p) => p.id === steal);
+    // A frozen team passed over on the way has missed its turn.
+    const next = nextIndex(state, state.players);
     return {
       ...state,
-      currentPlayerIndex: index,
-      round: index <= state.currentPlayerIndex ? state.round + 1 : state.round,
+      players: next.players,
+      currentPlayerIndex: next.index,
+      round: next.round,
+      question: undefined,
       phase: 'guessing',
       lastGuess: null,
       stealing: true,
@@ -826,8 +936,11 @@ export function nextTurn(state: GameState): GameState {
 function drawSong(from: GameState): GameState {
   const state = withMissedBack(from);
   const [current, ...deck] = state.deck;
-  if (!current) return finishByMostCards(state);
-  return { ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, missedBy: undefined };
+  // A steal that ends without a guess (the song was skipped): the star held back for its question is due.
+  const held = state.stealing && state.phase === 'guessing' && state.heldBonus?.result.correct ? state.heldBonus.playerId : null;
+  const players = held ? state.players.map((p) => (p.id === held ? withStars(p, 1) : p)) : state.players;
+  if (!current) return finishByMostCards({ ...state, players });
+  return { ...state, players, heldBonus: undefined, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, missedBy: undefined };
 }
 
 /** The next song, for the next player (or with `advance` false, the same one again). */
@@ -853,17 +966,17 @@ function drawFor(from: GameState, advance: boolean): GameState {
 }
 
 /**
- * Uses a power-up on the current player's turn (mode 'powerups'), paying its
+ * Uses a power-up on the current player's turn (extra 'powerups'), paying its
  * cost in coins. `targetId` is the team an attack is aimed at. Does nothing
  * when it can't be used: too few coins, already used this turn, a bad target.
  */
 export function applyPower(state: GameState, power: Power, targetId?: string, rng: Rng = Math.random): GameState {
-  if (modeOf(state) !== 'powerups' || state.phase !== 'guessing' || !POWERS.includes(power)) return state;
+  if (!hasExtra(state, 'powerups') || state.phase !== 'guessing' || !POWERS.includes(power)) return state;
   const me = currentPlayer(state);
   const cost = POWER_COST[power];
   const turn = state.powers ?? {};
   if ((me.coins ?? 0) < cost) return state;
-  if (power === 'hint' && turn.hint) return state;
+  if (power === 'hint' && (turn.hint || !canHint(state))) return state;
   if (power === 'retry' && turn.retry) return state;
   if (isAttack(power) && turn.attacked) return state;
   const target = isAttack(power) ? state.players.find((p) => p.id === targetId && p.id !== me.id && !p.out) : undefined;
@@ -895,13 +1008,16 @@ export function applyPower(state: GameState, power: Power, targetId?: string, rn
 
 /** Whether the current player could use a power-up now (ignoring the target). */
 export function canUsePower(state: GameState, power: Power): boolean {
-  if (modeOf(state) !== 'powerups' || state.phase !== 'guessing') return false;
+  if (!hasExtra(state, 'powerups') || state.phase !== 'guessing') return false;
   const turn = state.powers ?? {};
   if ((currentPlayer(state).coins ?? 0) < POWER_COST[power]) return false;
-  if (power === 'hint') return !turn.hint;
+  if (power === 'hint') return !turn.hint && canHint(state);
   if (power === 'retry') return !turn.retry;
   return !turn.attacked && attackTargets(state, power).length > 0;
 }
+
+/** The hint is the song's decade: not for sale while the question is just that. */
+export const canHint = (state: { question?: { kind: QuestionKind } | null }): boolean => state.question?.kind !== 'decade';
 
 /** The teams an attack can be aimed at. */
 export function attackTargets(state: Pick<GameState, 'players' | 'currentPlayerIndex'>, power: Power): Player[] {
@@ -923,7 +1039,7 @@ export function skipSong(from: GameState): GameState {
   // Skipping a song that was up for stealing ends the steal: the team plays its own turn.
   // Power-ups already paid for go for the new song, a second try too: that one hasn't been missed yet.
   const powers = state.powers && { ...state.powers, missedSlot: undefined };
-  return withQuestion({ ...state, powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined });
+  return withQuestion({ ...state, powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined, bets: undefined, answers: undefined });
 }
 
 /**
@@ -1020,10 +1136,11 @@ export function longerClip(state: GameState): GameState {
   return { ...state, clip: clipOf(state) + 1 };
 }
 
-/** Sets the team's bet for this turn (mode 'betting'). */
-export function setBet(state: GameState, amount: number): GameState {
-  if (modeOf(state) !== 'betting' || state.phase !== 'guessing' || !Number.isFinite(amount)) return state;
-  return { ...state, bet: Math.max(0, Math.min(MAX_BET, Math.trunc(amount))) };
+/** Sets a team's bet on this song (extra 'betting'): the one whose turn it is, or in mode 'shared' any that hasn't locked in. */
+export function setBet(state: GameState, amount: number, playerId: string = currentPlayer(state).id): GameState {
+  if (!hasExtra(state, 'betting') || !canPlace(state, playerId) || !Number.isFinite(amount)) return state;
+  const bet = Math.max(0, Math.min(MAX_BET, Math.trunc(amount)));
+  return modeOf(state) === 'shared' ? { ...state, bets: { ...state.bets, [playerId]: bet } } : { ...state, bet };
 }
 
 /** Starts the clock when the song starts (mode 'speed'); does nothing once it runs. */
