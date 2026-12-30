@@ -41,7 +41,7 @@ describe('the saved game', () => {
       saveGame(game);
     }
     expect((await page()).loadGame()!.deck).toEqual(game.deck);
-    expect(writes.filter((k) => k === 'mq.deck')).toHaveLength(1);
+    expect(writes.filter((k) => k === 'mq.gameDeck')).toHaveLength(1);
   });
 
   it('writes the deck again when a song in it changed', async () => {
@@ -65,6 +65,29 @@ describe('the saved game', () => {
     const game = newGame();
     store.set('mq.game', JSON.stringify(game));
     expect((await page()).loadGame()).toEqual(JSON.parse(JSON.stringify(game)));
+  });
+
+  it("leaves the lists chosen in the setup alone, through a game and a visit without one", async () => {
+    store.set('mq.deck', '["swedish"]');
+    const { saveGame } = await page();
+    saveGame(newGame());
+    expect(store.get('mq.deck')).toBe('["swedish"]');
+    saveGame(null);
+    const later = await page();
+    expect(later.loadGame()).toBeNull();
+    later.saveGame(null);
+    expect(store.get('mq.deck')).toBe('["swedish"]');
+  });
+
+  it("reads a game whose deck was saved in the setup's place, and frees that place", async () => {
+    const { saveGame } = await page();
+    const game = newGame();
+    saveGame(game);
+    store.set('mq.deck', store.get('mq.gameDeck')!);
+    store.delete('mq.gameDeck');
+    expect((await page()).loadGame()!.deck).toEqual(game.deck);
+    expect(store.has('mq.deck')).toBe(false);
+    expect((await page()).loadGame()!.deck).toEqual(game.deck);
   });
 
   it('writes its deck again after another tab saved its own', async () => {
