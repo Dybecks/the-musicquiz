@@ -511,7 +511,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     state.phase !== 'guessing' || songStatus !== 'ready'
       ? null
       : !video
-        ? videoMode && !tv && !silent ? t.tv.noVideoPlaysAsUsual : null
+        ? null
         : videoCover === 'answer'
           ? t.tv.coverAtAnswer
           : videoCover === 'title'
@@ -523,6 +523,15 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                 : videoCover === 'closing'
                   ? t.tv.coverClosing
                   : null;
+  /** This song shows its video, or will once it is loaded. */
+  const videoComing = video || (songStatus === 'loading' && !!state.current?.youtubeId);
+  /**
+   * On the normal screen the video's place is taken only when there is something to see in it: not in
+   * the modes where the video waits for the answer, nor for a song without one. The TV screen keeps it.
+   */
+  const stageHidden = state.phase === 'finished' || (!tv && (state.phase === 'revealed' ? !video : videoCover === 'answer' || !videoComing));
+  /** Why this song has no video, in the modes where the others show theirs while the teams guess. */
+  const noVideoNote = videoMode && !tv && !silent && !video && songStatus === 'ready' && !videoForced && videoWhen !== 'answer';
   const showLabel =
     mode === 'youtube' ? (showPlayer ? tg.hideYouTube : tg.showYouTube) : showPlayer ? tg.hideSpotify : tg.showSpotify;
 
@@ -1041,9 +1050,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       {settingsPlace && state.phase !== 'finished' && createPortal(settings, settingsPlace)}
       <Scoreboard state={state} />
 
-      {/* On the normal screen an answer without a video needs no stage: its picture is in the answer already. */}
+      {/* Tucked away it isn't gone: the player in it may be playing the song. */}
       {(videoMode || tv) && (
-        <section className={`tv-stage ${replayVideo ? 'replaying' : ''} ${state.phase === 'finished' || (state.phase === 'revealed' && !tv && !video) ? 'hidden' : ''} ${!video && (songStatus === 'ready' || !state.current?.youtubeId) ? 'no-video' : ''}`}>
+        <section className={`tv-stage ${replayVideo ? 'replaying' : ''} ${stageHidden ? 'hidden' : ''} ${stageHidden && state.phase !== 'finished' ? 'tucked' : ''} ${!video && (songStatus === 'ready' || !state.current?.youtubeId) ? 'no-video' : ''}`}>
           <div className="tv-screen">
             {/* YouTube's player goes in here; nothing else may, since it replaces the contents. */}
             <div ref={videoHost} className={`tv-video ${video || replayVideo ? '' : 'off'}`} />
@@ -1054,8 +1063,6 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     <SongArt song={state.lastGuess.song} className="tv-art" />
                     {!video && videoMode && !state.lastGuess.song.youtubeId && <p className="hint">{t.tv.noVideo}</p>}
                   </>
-                ) : !tv && buzzedFirst ? (
-                  <div className="buzz-fill">{buzzedFirst}</div>
                 ) : tv && buzzMode ? (
                   <TvStandings players={state.players} targetCards={state.targetCards} playing={playing} />
                 ) : (
@@ -1183,11 +1190,12 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
               ) : state.phase === 'guessing' ? (
                 <div className="mystery">
                   {trouble}
+                  {noVideoNote && <p className="hint">{t.tv.noVideoPlaysAsUsual}</p>}
                   {state.stealing && <p className="steal-banner">{t.modes.stealBanner}</p>}
                   {buzzMode &&
                     (state.buzzer && state.current ? (
                       <>
-                        {!videoMode && buzzedFirst}
+                        {buzzedFirst}
                         <p>{hostJudges ? t.modes.buzzSayIt : t.modes.buzzYouBuzzed}</p>
                         {!hostJudges ? null : showAnswer ? (
                           <AnswerCard song={state.current} />
