@@ -866,16 +866,36 @@ describe('spreadSongs: decades and genres take turns', () => {
     Array.from({ length: n }, (_, i) => ({ ...song(decade + (i % 10), `${decade}-${genres?.join('+')}-${i}`), genres }));
   const decade = (s: Song) => Math.floor(s.year / 10) * 10;
   const DECADES = [1970, 1980, 1990, 2000];
-  const list = DECADES.flatMap((d) => [...many(d, 200, ['pop']), ...many(d, 20, ['rock']), ...many(d, 10, ['jazz'])]);
+  const list = DECADES.flatMap((d) => [...many(d, 200, ['pop']), ...many(d, 20, ['rock']), ...many(d, 20, ['jazz'])]);
 
-  it('plays every decade once before any comes again', () => {
-    const order = spreadSongs(list, seeded(1));
-    for (let i = 0; i < 40; i += 4) expect(order.slice(i, i + 4).map(decade).sort()).toEqual(DECADES);
+  it('plays every decade once before any comes again, when none is recent', () => {
+    const old = [1950, 1960, 1970, 1980];
+    const order = spreadSongs(old.flatMap((d) => many(d, 50, ['pop'])), seeded(1));
+    // At most the last decade of a round waits for the next one, so as not to play the same decade twice in a row.
+    for (let i = 0; i < 40; i += 8) expect(new Set(order.slice(i, i + 8).map(decade)).size).toBe(4);
+    for (const d of old) expect(order.slice(0, 40).filter((s) => decade(s) === d).length, String(d)).toBeGreaterThanOrEqual(9);
+  });
+
+  it('plays decades from 1995 on three times as often, never the same decade twice in a row', () => {
+    const order = spreadSongs([1960, 1970, 1980, 2000, 2010, 2020].flatMap((d) => many(d, 100, ['pop'])), seeded(5)).slice(0, 90);
+    const recent = order.filter((s) => s.year >= 1995).length;
+    expect(recent).toBeGreaterThan(60);
+    expect(recent).toBeLessThan(72);
+    for (let i = 1; i < order.length; i++) expect(decade(order[i])).not.toBe(decade(order[i - 1]));
+  });
+
+  it('counts 1995–1999 as recent, and the early nineties not', () => {
+    const order = spreadSongs([1970, 1980, 1990].flatMap((d) => many(d, 200, ['pop'])), seeded(6)).slice(0, 60);
+    const nineties = order.filter((s) => decade(s) === 1990);
+    expect(nineties.filter((s) => s.year >= 1995).length).toBeGreaterThan(nineties.length / 2);
   });
 
   it('plays every genre equally often, however many songs it has', () => {
     const order = spreadSongs(list, seeded(2)).slice(0, 30);
-    for (const g of ['pop', 'rock', 'jazz']) expect(order.filter((s) => s.genres?.includes(g)), g).toHaveLength(10);
+    for (const g of ['pop', 'rock', 'jazz']) {
+      const n = order.filter((s) => s.genres?.includes(g)).length;
+      expect(Math.abs(n - 10), g).toBeLessThanOrEqual(1);
+    }
   });
 
   it('plays new years before it repeats one', () => {
@@ -900,9 +920,11 @@ describe('spreadSongs: decades and genres take turns', () => {
   it('goes on with the turns when songs are added during the game', () => {
     for (let i = 1; i <= 20; i++) {
       let g = createGame({ playerNames: ['A'], targetCards: 99, songs: list, order: 'decades', rng: seeded(i) });
-      // The starting card and the first song have had their turns; two decades are left this round.
       g = addSongs(g, many(1990, 30, ['pop']), undefined, seeded(i));
-      expect([...g.players[0].timeline, g.current!, ...g.deck.slice(0, 2)].map(decade).sort()).toEqual(DECADES);
+      const order = [...g.players[0].timeline, g.current!, ...g.deck.slice(0, 1)];
+      // Three songs, three genres, and no decade twice in a row.
+      expect(new Set(order.flatMap((s) => s.genres!)).size).toBe(3);
+      expect(decade(order[2])).not.toBe(decade(order[1]));
     }
   });
 });
@@ -934,5 +956,52 @@ describe('joining a running game of everyone for themselves', () => {
     expect(addPlayer(g, 'a', 'Anna')).toBe(g);
     expect(canAddPlayer({ ...g, solo: undefined })).toBe(false);
     expect(canAddPlayer({ ...g, deck: [] })).toBe(false);
+  });
+});
+
+describe('spreadSongs: ready-made lists take turns', () => {
+  const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const of = (name: string, n: number, lists?: string[], from = 1960): Song[] =>
+    Array.from({ length: n }, (_, i) => ({ ...song(from + (i % 60), `${name}-${i}`), lists }));
+  const songs = [...of('big', 300, ['big']), ...of('mid', 60, ['mid']), ...of('small', 30, ['small'])];
+  const names = (order: Song[]) => order.map((s) => s.lists?.join('+'));
+
+  it('plays every list once before any comes again, however many songs it has', () => {
+    const order = names(spreadSongs(songs, seeded(1)));
+    for (let i = 0; i < 30; i += 3) expect(order.slice(i, i + 3).sort()).toEqual(['big', 'mid', 'small']);
+  });
+
+  it('keeps every song once, also one that is in two lists', () => {
+    const both = [...songs, ...of('both', 20, ['big', 'small'])];
+    const order = spreadSongs(both, seeded(2));
+    expect(order.map((s) => s.id).sort()).toEqual(both.map((s) => s.id).sort());
+  });
+
+  it('changes decade between songs, and plays new years first', () => {
+    const order = spreadSongs(songs, seeded(3)).slice(0, 30);
+    for (let i = 1; i < order.length; i++) expect(Math.floor(order[i].year / 10)).not.toBe(Math.floor(order[i - 1].year / 10));
+    expect(new Set(order.map((s) => s.year)).size).toBeGreaterThan(25);
+  });
+
+  it('plays 7 of 10 songs from 1995 on', () => {
+    let recent = 0;
+    for (let i = 1; i <= 50; i++) recent += spreadSongs([...of('a', 240, ['a']), ...of('b', 120, ['b'])], seeded(i)).slice(0, 30).filter((s) => s.year >= 1995).length / 50;
+    expect(recent).toBeGreaterThan(19);
+    expect(recent).toBeLessThan(23);
+  });
+
+  it('plays songs in no list as often as their share', () => {
+    const order = spreadSongs([...of('big', 100, ['big']), ...of('phone', 100)], seeded(4)).slice(0, 60);
+    const phone = order.filter((s) => !s.lists).length;
+    expect(phone).toBeGreaterThan(20);
+    expect(phone).toBeLessThan(40);
+  });
+
+  it('goes on with the turns when songs are added during the game', () => {
+    for (let i = 1; i <= 20; i++) {
+      let g = createGame({ playerNames: ['A'], targetCards: 99, songs, order: 'decades', rng: seeded(i) });
+      g = addSongs(g, of('big-late', 5, ['big']), undefined, seeded(i));
+      expect(names([...g.players[0].timeline, g.current!, g.deck[0]]).sort()).toEqual(['big', 'mid', 'small']);
+    }
   });
 });
