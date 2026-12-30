@@ -16,7 +16,7 @@ function serviceWorkerFiles(): Plugin {
     apply: 'build',
     writeBundle(options, bundle) {
       const file = join(options.dir!, 'sw.js');
-      const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).sort();
+      const files = Object.keys(bundle).filter((f) => /\.(js|css|woff2)$/.test(f)).sort();
       const build = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 10);
       const source = readFileSync(file, 'utf8');
       const filled = source.replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const FILES = [];', `const FILES = ${JSON.stringify(files)};`);

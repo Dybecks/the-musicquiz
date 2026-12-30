@@ -1238,3 +1238,55 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .start-page .choice { padding: 24px; }
   .start-page .choice strong { font-size: 1.3rem; }
 }
+
+/* A narrow, heavy typeface for the years and the big words: they get larger in the same width.
+   Sofia Sans Extra Condensed, src/fonts (SIL Open Font License). */
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-weight: 1 1000; font-display: swap; src: url('./fonts/sofia-sans-extra-condensed-latin.woff2') format('woff2');
+  unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-weight: 1 1000; font-display: swap; src: url('./fonts/sofia-sans-extra-condensed-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1EFF; }
+.year, h1, .brand-name, .own-text strong, .buzzed-name, .buzz-pad button, .tv-standings li, .game.tv .verdict, .game.tv > .scoreboard li, .scoreboard .count { font-family: 'Sofia Sans Extra Condensed', system-ui, sans-serif; font-weight: 850; letter-spacing: 0; }
+/* The small tags beside the points keep the usual one. */
+.scoreboard .badge { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.timeline.compact .song-card .year { font-size: 1.7rem; }
+.buzz-pad button { font-size: clamp(2.4rem, 11vw, 4.4rem); }
+.year { letter-spacing: 0; font-variant-numeric: lining-nums; }
+h1 { font-size: 2.1rem; line-height: 1.05; }
+.brand-name { font-size: 1.6rem; line-height: 1; }
+.own-text strong { font-size: 2.4rem; line-height: 1; }
+.scoreboard .count { font-size: 1.7rem; line-height: 1.1; }
+.song-card .year { font-size: 2.1rem; line-height: 1; }
+.start-hero h1 { font-size: 3rem; line-height: 1; }
+.start-card .year { font-size: 3.3rem; line-height: 1; }
+.tv-standings li { font-size: min(var(--row) * 0.62, 7.5cqw); }
+@media (max-width: 639px) {
+  .remote.game .big-card .year { font-size: 4.4rem; line-height: 0.9; }
+  .remote.game .turn.mine > h1 { font-size: 2.1rem; }
+  .game:not(.tv) > .scoreboard .count { font-size: 1.5rem; line-height: 1.05; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv:not(.tv-answer) { --turn-size: 3.6rem; }
+  .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) { --turn-size: 2.1rem; }
+  .game.tv:is(.tv-under, .tv-hidden):not(.tv-answer) .turn h1 { font-size: min(var(--turn-size), 16cqw); }
+  .game.tv > .scoreboard .name { font-size: 1.9rem; font-weight: 750; line-height: 1.2; }
+  .game.tv > .scoreboard .count { font-size: 2.3rem; line-height: 1; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .name { font-size: 1.5rem; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .count { font-size: 1.8rem; }
+  .game.tv.tv-answer .verdict { font-size: 2.9rem; line-height: 1.05; }
+  .game.tv.tv-answer .big-card .year { font-size: 14rem; line-height: 0.85; }
+  .game.tv.tv-answer.tv-hidden .big-card .year { font-size: 8.5rem; }
+  .game.tv.tv-answer.tv-hidden .verdict { font-size: 2.3rem; }
+  .game.tv.tv-big-video .reveal .big-card .year { font-size: 7.5rem; line-height: 0.9; }
+  .tv .finished h1 { font-size: clamp(3rem, 7vw, 7rem); line-height: 1; }
+  .tv .final-timeline .song-card .year { font-size: min(calc(var(--card) * 0.85), 2.2rem, 20cqw); }
+  .tv-columns .song-card .year { font-size: min(calc(var(--card) * 0.8), 19cqw); }
+  .tv-strips .song-card .year { font-size: max(12px, min(54cqh, var(--card-w) * 0.46)); }
+  .tv-strips.tv-recap .song-card .year { font-size: max(12px, min(var(--line) * 0.6, var(--card-w) * 0.46)); }
+  .tv-strips.tv-recap .years .song-card .year { font-size: max(12px, min(var(--line) * 0.9, var(--card-w) * 0.48)); }
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .game:not(.tv) .timeline:not(.missed-list) .year { font-size: clamp(1.9rem, 50cqw, 6.5rem); line-height: 0.95; }
+  .game:not(.tv) .reveal .big-card .year { font-size: 6rem; line-height: 0.9; }
+  .start-hero h1 { font-size: 5.4rem; line-height: 0.95; }
+  .start-card .year { font-size: 5.6rem; line-height: 0.9; }
+}
