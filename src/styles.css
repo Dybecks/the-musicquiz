@@ -297,7 +297,8 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .missed-songs .missed-list { margin-top: 10px; text-align: left; }
 
 .finished { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 18px; }
-.finished h1, .finished > :is(.again, .own-result) { grid-column: 1 / -1; }
+.finished h1, .finished > :is(.again, .own-result, .last-song) { grid-column: 1 / -1; }
+.last-song { margin: -8px 0 18px; text-align: center; }
 .again { max-width: 460px; width: 100%; margin: 0 auto 18px; text-align: center; }
 .again .hint { margin: 8px 0 0; }
 .own-result.placed { background: var(--panel-2); color: var(--text); }
@@ -305,8 +306,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .final-timeline.first h2 { color: var(--accent-2); }
 /* On the TV: every team side by side, with cards low enough for the longest timeline to fit without scrolling. */
 @media (min-width: 900px) {
-  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 16rem) / var(--cards), 58px); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); padding-bottom: 8px; }
+  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 18rem) / var(--cards), 58px); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); padding-bottom: 8px; }
   .tv .finished h1 { font-size: 2rem; margin-bottom: 10px; }
+  .tv .finished .last-song { margin: 0 0 10px; }
   .tv .finished .again { margin-bottom: 12px; }
   .tv .final-timeline { container-type: inline-size; margin: 0; }
   .tv .final-timeline h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }

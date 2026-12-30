@@ -26,7 +26,8 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
    wrong one discards it and shows where it really belonged. Songs from the same
    year as a neighbouring card count as correct on either side.
 6. Play passes to the next player. The first to reach the target (10 cards by default)
-   wins, in every game mode. Games from Spotify playlists keep fetching new songs from the
+   wins, in every game mode, and the winning placement goes straight to the final standings,
+   with the last song's title and year at the top. Games from Spotify playlists keep fetching new songs from the
    chosen playlists as the deck runs low, and if the deck empties before they arrive the
    next song waits for them. Ready-made and genre lists put all their songs in the deck
    from the start. Only when a list has no new songs left are the songs that were placed
