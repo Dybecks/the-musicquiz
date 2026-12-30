@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EXTRAS, GAME_MODES, SONG_STARTS, extrasOf, modeOf, usesStars, type Extra, type GameMode, type Song, type SongStart } from '../game/engine';
+import { ANSWER_SECONDS, EXTRAS, GAME_MODES, SONG_STARTS, extrasOf, modeOf, usesStars, type Extra, type GameMode, type Song, type SongStart } from '../game/engine';
 import { onSpotifyWait, premiumStatus, spotifyBlockedUntil, type SpotifyProfile } from '../spotify/api';
 import { BUILT_IN_CLIENT_ID, getClientIdOverride, hasScopes, redirectUri, setClientId } from '../spotify/auth';
 import type { PlaybackKind } from '../spotify/playback';
@@ -46,6 +46,8 @@ export interface SetupValues {
   sameCard: boolean;
   /** Mode 'shared': the teams place one after another, instead of all at once. */
   takeTurns: boolean;
+  /** Mode 'buzz': seconds to say the answer after a buzz; 0 is no limit. */
+  answerSeconds: number;
   mode: PlaybackKind;
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
@@ -99,6 +101,7 @@ const EXTRAS_KEY = 'mq.extras';
 const SONG_START_KEY = 'mq.songStart';
 const SAME_CARD_KEY = 'mq.sameCard';
 const TAKE_TURNS_KEY = 'mq.takeTurns';
+const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -174,6 +177,7 @@ export function Setup(props: Props) {
   const [songStart, setSongStart] = useState<SongStart>(() => loadJson<SongStart>(SONG_START_KEY, 'beginning', (v) => SONG_STARTS.includes(v as SongStart)));
   const [sameCard, setSameCard] = useState<boolean>(() => loadJson<boolean>(SAME_CARD_KEY, true, (v) => typeof v === 'boolean'));
   const [takeTurns, setTakeTurns] = useState<boolean>(() => loadJson<boolean>(TAKE_TURNS_KEY, false, (v) => typeof v === 'boolean'));
+  const [answerSeconds, setAnswerSeconds] = useState<number>(() => loadJson<number>(ANSWER_SECONDS_KEY, 10, (v) => ANSWER_SECONDS.includes(v as number)));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
@@ -231,6 +235,7 @@ export function Setup(props: Props) {
   useEffect(() => writeJson(SONG_START_KEY, songStart), [songStart]);
   useEffect(() => writeJson(SAME_CARD_KEY, sameCard), [sameCard]);
   useEffect(() => writeJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
+  useEffect(() => writeJson(ANSWER_SECONDS_KEY, answerSeconds), [answerSeconds]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -474,6 +479,7 @@ export function Setup(props: Props) {
       songStart,
       sameCard,
       takeTurns,
+      answerSeconds,
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
@@ -1076,6 +1082,16 @@ export function Setup(props: Props) {
             />
           </>
         )}
+        {gameMode === 'buzz' && (
+          <OptionRow
+            title={t.modes.answerTimeTitle}
+            options={ANSWER_SECONDS}
+            value={answerSeconds}
+            onSelect={setAnswerSeconds}
+            nameOf={t.modes.answerTime}
+            detail={answerSeconds ? t.modes.answerTimeDetail : t.modes.answerTimeNoneDetail}
+          />
+        )}
         {gameMode !== 'intro' && (
           <OptionRow
             title={t.modes.startTitle}
@@ -1150,7 +1166,7 @@ function SetupPage(props: { stepBar: ReactNode; back?: ReactNode; title?: string
 }
 
 /** One of the rules: its title, the choices as chips, and what the chosen one means. */
-function OptionRow<T extends string | boolean>({ title, detail, children, ...chips }: { title: string; detail: ReactNode; options: readonly T[]; value: T; onSelect: (value: T) => void; nameOf: (option: T) => string; children?: ReactNode }) {
+function OptionRow<T extends string | number | boolean>({ title, detail, children, ...chips }: { title: string; detail: ReactNode; options: readonly T[]; value: T; onSelect: (value: T) => void; nameOf: (option: T) => string; children?: ReactNode }) {
   return (
     <div className="option">
       <h3 className="start-title">{title}</h3>

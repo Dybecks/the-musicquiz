@@ -28,16 +28,44 @@ export function BetPicker({ bet, onSet }: { bet: number; onSet?: (amount: number
   );
 }
 
-/** The time left to lock in (mode 'speed'): `deadline` in this device's Date.now(), or null until the song starts. */
-export function SpeedClock({ deadline }: { deadline: number | null }) {
-  const tm = useT().modes;
+/** Whole seconds until `deadline` (this device's Date.now()), counting down; null without one. */
+function useSecondsLeft(deadline: number | null): number | null {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (deadline === null) return;
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
   }, [deadline]);
-  const left = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
+  return deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+
+/**
+ * Who buzzed in first (mode 'buzz'), big enough to see across the room, and the time left
+ * to say the answer: `deadline` in this device's Date.now(), or null without a limit.
+ * `own`: this is the screen of the team that answers.
+ */
+export function BuzzedFirst({ team, by, solo, deadline, own }: { team: string; by?: string; solo: boolean; deadline: number | null; own: boolean }) {
+  const tm = useT().modes;
+  const left = useSecondsLeft(deadline);
+  return (
+    <section className={`buzzed-first ${left !== null && left <= 3 ? 'urgent' : ''}`}>
+      <p className="buzzed-label">{own ? tm.buzzedLabelOwn : tm.buzzedLabel}</p>
+      {/* Everyone for themselves: the player is the team. */}
+      <p className="buzzed-name">{solo ? (by ?? team) : team}</p>
+      {!solo && by && <p className="buzzed-by">{by}</p>}
+      {left !== null && (
+        <p className={`buzzed-clock ${left ? '' : 'up'}`} role="timer">
+          {left ? tm.buzzSeconds(left) : tm.buzzTimeUp}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** The time left to lock in (mode 'speed'): `deadline` in this device's Date.now(), or null until the song starts. */
+export function SpeedClock({ deadline }: { deadline: number | null }) {
+  const tm = useT().modes;
+  const left = useSecondsLeft(deadline);
   return (
     <section className={`turn-extra speed-clock ${left !== null && left <= 10 ? 'urgent' : ''}`}>
       <p className="clock">{left === null ? tm.clockWaits : tm.timeLeft(left)}</p>

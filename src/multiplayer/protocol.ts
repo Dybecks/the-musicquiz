@@ -173,7 +173,7 @@ export interface GameView {
   bet?: number;
   /** The teams' bets (mode 'shared' with extra 'betting'). Phones get only their own team's (see viewFor). */
   bets?: Record<string, number>;
-  /** Time left to lock in when this view was made, once the clock runs (mode 'speed'). */
+  /** Time left when this view was made, once the clock runs: to lock in (mode 'speed') or to say the answer (mode 'buzz'). */
   timeLeftMs?: number;
   /** How long the clip plays (mode 'intro'). */
   clipMs?: number;
@@ -353,7 +353,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     stealing: !!game.stealing,
     powers,
     ...(hasExtra(game, 'betting') && guessing ? (mode === 'shared' ? { bets: game.bets ?? {} } : { bet: game.bet ?? 0 }) : {}),
-    ...(mode === 'speed' && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
+    ...((mode === 'speed' || (mode === 'buzz' && game.buzzer)) && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
     ...(mode === 'shared' ? { picked: lockedTeams(game), passed: passedTeams(game) } : {}),
     ...(sharedTurn(game) ? { sharedTurn: sharedTurn(game)! } : {}),
