@@ -47,7 +47,13 @@ describe('coverReason', () => {
 
 describe('always', () => {
   it('shows the video from the start, paused or not, unless it waits for the answer', () => {
-    expect(coverReason({ ...base, always: true, positionMs: 0, playing: false, showsTitle: true })).toBeNull();
+    expect(coverReason({ ...base, always: true, positionMs: 0, playing: false })).toBeNull();
     expect(coverReason({ ...base, always: true, atAnswer: true })).toBe('answer');
+  });
+  it('covers a video that gives the song away, unless the host wants to see it anyway', () => {
+    expect(coverReason({ ...base, always: true, showsTitle: true })).toBe('title');
+    expect(coverReason({ ...base, always: true, showsTitle: true, anyway: true })).toBeNull();
+    expect(coverReason({ ...base, always: true, showsTitle: true, anyway: true, atAnswer: true })).toBe('answer');
+    expect(coverReason({ ...base, always: true, showsTitle: true, guessing: false })).toBeNull();
   });
 });
