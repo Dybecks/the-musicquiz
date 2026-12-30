@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { agrees, answerAhead, withAhead } from './ahead';
-import type { Member, RoomView } from './protocol';
+import { agrees, answerAhead, voteTurn, withAhead } from './ahead';
+import type { GameView, Member, RoomView } from './protocol';
 
 const mine: Member = { id: 'm1', name: 'Pelle', teamId: 'p1', connected: true, vote: null, locked: false };
 
@@ -29,6 +29,12 @@ describe('a tap shown before the host has answered', () => {
     expect(ahead.set).toEqual({ next: undefined });
     expect(agrees(mine, ahead)).toBe(true);
     expect(agrees({ ...mine, next: '1:0' }, ahead)).toBe(false);
+  });
+
+  it('is dropped when the timeline gets a card (power-up "grab"): the spots are other spots then', () => {
+    const game = (cards: number) => ({ round: 1, currentPlayerIndex: 0, phase: 'guessing', players: [{ timeline: Array(cards).fill({}) }] }) as unknown as GameView;
+    expect(voteTurn(game(3))).toBe(voteTurn(game(3)));
+    expect(voteTurn(game(4))).not.toBe(voteTurn(game(3)));
   });
 
   it('leaves everything else to the host', () => {
