@@ -24,6 +24,7 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline, type Lock } from './Timeline';
 import { TV_LAYOUTS, TvBoards, useFitTurn, useTvTop, type TvLayout } from './TvBoards';
 import { stripColumns } from './fitBoards';
+import { useTopOfPage } from './useTopOfPage';
 import { useSmoothMove } from './useSmoothMove';
 import type { HostRoom } from '../multiplayer/useHostRoom';
 import { findTrackUri } from '../spotify/api';
@@ -470,6 +471,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     setStarting(true);
     try {
       await p.play();
+      // The game was won while the song was starting.
+      if (latestState.current.phase === 'finished') void p.stop();
     } catch (e) {
       // The host switched to another player meanwhile.
       if (playbackRef.current !== p) return;
@@ -636,6 +639,15 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     setSelectedSlot(null);
     setSelectedAnswer(null);
   };
+
+  // The winning placement goes straight to the result, which has no player to stop the song with.
+  const finished = state.phase === 'finished';
+  useTopOfPage(finished ? 'finished' : 'game');
+  useEffect(() => {
+    if (!finished) return;
+    void playback?.stop();
+    setPlaying(false);
+  }, [finished, playback]);
 
   // The deck ran out while more songs are being fetched: the next song comes as soon as they arrive.
   const [awaitingSongs, setAwaitingSongs] = useState(false);
@@ -1150,9 +1162,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           </div>
 
           {tv ? (
-            tvLayout !== 'hidden' && (
+            (tvAnswer || tvLayout !== 'hidden') && (
               <TvBoards
-                layout={tvAnswer ? 'recap' : tvLayout}
+                layout={tvAnswer || tvLayout === 'hidden' ? 'recap' : tvLayout}
                 targetCards={state.targetCards}
                 teams={state.players.map((p, i) => {
                   const active = sharedMode ? p.id === turnTeam?.id : !buzzMode && i === state.currentPlayerIndex;
@@ -1458,8 +1470,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
 }
 
 /** The button after the reveal: what comes next. `songFor` is the usual text, the next team's song. */
-export function nextLabel(t: Messages, game: Pick<GameState, 'winnerIds' | 'mode' | 'lastGuess'>, nextTeam: string, songFor: (team: string) => string): string {
-  if (game.winnerIds.length) return t.game.seeWinner;
+export function nextLabel(t: Messages, game: Pick<GameState, 'mode' | 'lastGuess'>, nextTeam: string, songFor: (team: string) => string): string {
   if (game.mode === 'buzz' || game.mode === 'shared') return t.modes.buzzNext;
   return game.lastGuess?.stealNext ? t.modes.nextSteal(nextTeam) : songFor(nextTeam);
 }
@@ -1564,7 +1575,7 @@ export function Finished({
   onPlayAgain,
   ownTeamId,
 }: {
-  state: Pick<GameState, 'players' | 'winnerIds' | 'mode' | 'extras'>;
+  state: Pick<GameState, 'players' | 'winnerIds' | 'mode' | 'extras' | 'lastGuess'>;
   onPlayAgain?: () => void;
   /** On a phone: the team it plays for, told how it went. */
   ownTeamId?: string | null;
@@ -1573,6 +1584,7 @@ export function Finished({
   const winners = state.players.filter((p) => state.winnerIds.includes(p.id));
   const placed = standings(state.players, state.winnerIds);
   const own = placed.find((s) => s.player.id === ownTeamId);
+  const last = state.lastGuess?.song;
   return (
     <section className="panel finished" style={{ '--teams': state.players.length, '--cards': Math.max(...state.players.map((p) => p.timeline.length)) } as CSSProperties}>
       {own && (
@@ -1587,6 +1599,12 @@ export function Finished({
         </div>
       )}
       <h1>{winners.length > 1 && winners.length === state.players.length ? t.game.allWin : t.game.wins(winners.map((w) => w.name))}</h1>
+      {/* The winning placement goes straight here, so its answer is told here too. */}
+      {last && (
+        <p className="last-song">
+          <span className="muted">{t.game.lastSong}</span> <strong>{last.year}</strong> {last.title} · {last.artist}
+        </p>
+      )}
       {onPlayAgain && (
         <div className="again">
           <button className="primary big" onClick={onPlayAgain}>

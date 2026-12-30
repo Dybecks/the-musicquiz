@@ -26,7 +26,8 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
    wrong one discards it and shows where it really belonged. Songs from the same
    year as a neighbouring card count as correct on either side.
 6. Play passes to the next player. The first to reach the target (10 cards by default)
-   wins, in every game mode. Games from Spotify playlists keep fetching new songs from the
+   wins, in every game mode, and the winning placement goes straight to the final standings,
+   with the last song's title and year at the top. Games from Spotify playlists keep fetching new songs from the
    chosen playlists as the deck runs low, and if the deck empties before they arrive the
    next song waits for them. Ready-made and genre lists put all their songs in the deck
    from the start. Only when a list has no new songs left are the songs that were placed
@@ -198,10 +199,11 @@ connect that device to the TV (HDMI, AirPlay or Chromecast). The screen then sho
 song's music video big (or, without videos, the record and at the answer the cover), every team's timeline side by side (the team whose turn it is outlined, with its
 votes on the gaps; with **Same song** only who has locked in), the scores, and the answer and fun fact under the video. All the timelines are in view at once: the cards
 shrink with the number of teams and the longest timeline (`src/components/fitBoards.ts`). **Timelines** (in the settings)
-puts them beside the video, as one row per team under a bigger video, or hides them for the biggest
+puts them beside the video, as one row per team under a bigger video, or hides them until the answer for the biggest
 video. When every team has answered, the result and the song take the timelines' place beside the
 video in all three, gliding there (`src/components/useSmoothMove.ts`),
-and unless hidden the timelines are small under the video meanwhile. There are no buttons to
+and the timelines are small under the video meanwhile. When they were hidden until then, they get the
+whole width and over half the height, with a smaller video and the answer above. There are no buttons to
 answer on it: everyone answers on their phones (it shows the code to join with until someone has), and the
 phones start the next song. A host who has picked a team isn't waited for there, and **Nobody knows it** (Name that song) is a small button on it. When no phone is connected in the team whose turn it is, the screen says so and offers to answer there instead. Only when the host has chosen **Only me** under **Who starts the next song**,
 or no phone is connected, does the TV screen show a **Next** button. **Leave the TV screen** goes back;
@@ -354,14 +356,19 @@ in the Spotify dashboard can log in.
 
 How playback, logins, limits and playlists work: [docs/music-playback.md](docs/music-playback.md).
 
-## Decades
+## Which song comes next
 
-With ready-made lists, the game spreads the songs evenly over the decades: each
-draw picks a decade first and then a song from it, so a deck that is mostly recent
-music still brings up older songs regularly (`spreadByDecade` in `src/game/engine.ts`).
-A decade with less than 1% of the songs is drawn together with the next one, so **Play everything**
-doesn't keep playing its few songs from before 1950.
-A list you make yourself is simply shuffled.
+Decades and genres take turns (`spreadSongs` in `src/game/engine.ts`), so a list that is
+mostly recent pop still brings up older songs and other genres:
+
+1. every decade comes up once, in random order, before any decade comes up again;
+2. within that decade, the genre heard longest ago gets the turn (with **By genre**, only the genres you picked);
+3. of those songs, a random one from a year that hasn't been played yet.
+
+A decade with less than 1% of the songs is drawn together with the next one, and a genre with
+only a few songs in a decade gets no turn of its own there, so **Play everything** doesn't keep
+playing the same rare songs. Songs with no known genre, such as those from your own playlists, come up as often
+as their share of the decade.
 
 ## Fun facts
 

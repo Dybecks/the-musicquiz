@@ -45,6 +45,7 @@ function toSong(row: CatalogRow & { id: string }): Song {
     year: row.year,
     spotifyId: row.id,
     ...(row.from ? { from: row.from } : {}),
+    ...(row.genres.length ? { genres: row.genres } : {}),
     // Its music video (see docs/song-catalogue.md).
     ...(row.youtube ? { youtubeId: row.youtube } : {}),
     ...(row.youtube && row.youtubeShowsTitle ? { youtubeShowsTitle: true } : {}),
@@ -62,11 +63,14 @@ export function deckFromCatalog(id: BuiltInDeckId): Song[] {
   return DECK_LISTS[id].map((sid) => BY_ID.get(sid)).filter((s): s is Song => !!s);
 }
 
-/** Catalogue songs in any of these genres ("By genre" ids) from these years. */
+/**
+ * Catalogue songs in any of these genres ("By genre" ids) from these years.
+ * They keep only the chosen genres, so those are the ones that take turns.
+ */
 export function catalogSongs(genreIds: readonly string[], from: number, to: number): Song[] {
   return playable
     .filter((r) => r.year >= from && r.year <= to && r.genres.some((g) => genreIds.includes(g)))
-    .map((r) => BY_ID.get(r.id)!);
+    .map((r) => ({ ...BY_ID.get(r.id)!, genres: r.genres.filter((g) => genreIds.includes(g)) }));
 }
 
 /** The catalogue song with this Spotify track id, if there is one. */

@@ -306,7 +306,8 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .missed-songs .missed-list { margin-top: 10px; text-align: left; }
 
 .finished { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 18px; }
-.finished h1, .finished > :is(.again, .own-result) { grid-column: 1 / -1; }
+.finished h1, .finished > :is(.again, .own-result, .last-song) { grid-column: 1 / -1; }
+.last-song { margin: -8px 0 18px; text-align: center; }
 .again { max-width: 460px; width: 100%; margin: 0 auto 18px; text-align: center; }
 .again .hint { margin: 8px 0 0; }
 .own-result.placed { background: var(--panel-2); color: var(--text); }
@@ -314,8 +315,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .final-timeline.first h2 { color: var(--accent-2); }
 /* On the TV: every team side by side, with cards low enough for the longest timeline to fit without scrolling. */
 @media (min-width: 900px) {
-  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 16rem) / var(--cards), 58px); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); padding-bottom: 8px; }
+  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 18rem) / var(--cards), 58px); grid-template-columns: repeat(var(--teams), minmax(0, 1fr)); padding-bottom: 8px; }
   .tv .finished h1 { font-size: 2rem; margin-bottom: 10px; }
+  .tv .finished .last-song { margin: 0 0 10px; }
   .tv .finished .again { margin-bottom: 12px; }
   .tv .final-timeline { container-type: inline-size; margin: 0; }
   .tv .final-timeline h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
@@ -737,22 +739,35 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:is(.tv-under, .tv-hidden) .fun-fact a { display: none; }
 
   /* The answer, in every layout: beside the video, half the screen each, where the timelines were.
-     They are small under the video meanwhile (unless hidden), and big again with the next song. */
+     They are small under the video meanwhile, also when hidden until then, and back with the next song. */
   .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - var(--tv-foot)); --video-h: var(--left);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "score score" "stage turn" "rest rest"; grid-template-rows: auto; }
-  /* Without timelines under it, the video keeps more of the width: that is what this layout is for. */
-  .game.tv.tv-answer.tv-hidden { grid-template-columns: min(var(--video-h) * 16 / 9, 62%) minmax(0, 1fr); }
   .game.tv.tv-answer .board-main { z-index: 1; margin: 0; display: flex; flex-direction: column; height: var(--left); max-height: none; }
   .game.tv.tv-answer .turn { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
   /* The timelines get what is left under the video, which gives up some width when that is too little. */
   @media (min-height: 560px) {
-    .game.tv.tv-answer:not(.tv-hidden) { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
+    .game.tv.tv-answer { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
       --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
       grid-template-columns: var(--video-w) minmax(0, 1fr);
       grid-template-areas: "score score" "stage turn" "boards turn" "rest rest"; grid-template-rows: auto; }
     .game.tv.tv-answer .tv-boards-place { height: calc(var(--left) - var(--video-w) * 9 / 16 - 12px); margin: 12px 0 0; }
+    /* Hidden while guessing, so this is when everyone looks at them: the whole width and over half the
+       height, with a smaller video and the answer side by side above. */
+    .game.tv.tv-answer.tv-hidden { --video-h: calc(var(--left) - min(var(--teams) * max(84px, 12vh) + 28px, var(--left) * 0.56));
+      --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
+      grid-template-areas: "score score" "stage turn" "boards boards" "rest rest"; }
+    .game.tv.tv-answer.tv-hidden .board-main { height: calc(var(--video-w) * 9 / 16); }
+    .game.tv.tv-answer.tv-hidden .turn { padding: 10px 16px; display: grid; align-content: safe center; }
+    .game.tv.tv-answer.tv-hidden .turn h1 { display: none; }
+    .game.tv.tv-answer.tv-hidden .turn .reveal-art { display: none; }
+    /* How it went to the left, the song to the right. */
+    .game.tv.tv-answer.tv-hidden .reveal:has(.big-card) { columns: 2; column-gap: 20px; }
+    .game.tv.tv-answer.tv-hidden .reveal > * { break-inside: avoid; }
+    .game.tv.tv-answer.tv-hidden .reveal > p { margin: 0 0 4px; }
+    .game.tv.tv-answer.tv-hidden .big-card { break-before: column; }
+    .game.tv.tv-answer.tv-hidden .board-main > :is(.action-bar, .tv-next) { margin-top: 8px; }
   }
   /* On a phone held sideways, or a very low window, they would be too small to read: the video keeps its size instead. */
   @media not all and (min-height: 560px) { .game.tv.tv-answer .tv-boards-place { display: none; } }
@@ -774,6 +789,9 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .turn[data-fit='3'] > * { zoom: 0.8; }
   .turn[data-fit='4'] > * { zoom: 0.8; }
   .turn[data-fit='5'] > * { zoom: 0.62; }
+  /* Above the timelines there isn't room for where each of many teams guessed: they go before the text gets tiny. */
+  .game.tv.tv-answer.tv-hidden .turn[data-fit='5'] .guessed { display: none; }
+  .game.tv.tv-answer.tv-hidden .turn[data-fit='5'] > * { zoom: 0.86; }
   .game.tv:is(.tv-under, .tv-hidden) > .game-footer { grid-row: 6; }
 
   .tv-under .tv-boards-place { margin-top: 12px; }
