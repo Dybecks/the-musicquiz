@@ -471,7 +471,7 @@ export const sv: Messages = {
     wrongCostsDetail: 'Den som buzzar och svarar fel förlorar en poäng. Det går att hamna under noll.',
     wrongFreeDetail: 'Fel svar ger ingen poäng, men kostar inget heller.',
     wrongFromNext: 'Gäller från nästa domslut.',
-    lessMinus: (songs, minus) => `${songs - minus} poäng: ${songs} rätt, ${minus} minuspoäng`,
+    lessMinus: (songs, minus) => `${songs - minus} poäng (${songs} − ${minus})`,
     ownMinus: 'Minus en poäng',
     buzzVerdictMinus: (team) => `${team} buzzade men hade fel. Minus en poäng.`,
     fixTitle: 'Rätta ett domslut',

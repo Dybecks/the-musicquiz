@@ -481,7 +481,7 @@ export const en = {
     wrongCostsDetail: 'Buzz in and get it wrong, and it costs a point. The score can go below zero.',
     wrongFreeDetail: 'A wrong answer gives no point, but costs nothing either.',
     wrongFromNext: 'Counts from the next verdict.',
-    lessMinus: (songs: number, minus: number) => `${songs - minus} point${songs - minus === 1 ? '' : 's'}: ${songs} right, ${minus} lost for wrong answers`,
+    lessMinus: (songs: number, minus: number) => `${songs - minus} point${songs - minus === 1 ? '' : 's'} (${songs} − ${minus})`,
     ownMinus: 'It costs a point',
     buzzVerdictMinus: (team: string) => `${team} buzzed in but got it wrong. One point less.`,
     fixTitle: 'Change a verdict',
