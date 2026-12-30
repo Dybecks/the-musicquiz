@@ -618,7 +618,7 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
     ...state,
     players,
     ...missesAfter(state, song, !correct, stealNext ? [] : missedBy),
-    phase: 'revealed',
+    ...outcomeOf(state, players),
     lastGuess: {
       playerId: player.id,
       song,
@@ -633,7 +633,6 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
       ...(fast ? { fast: true } : {}),
       ...(mode === 'betting' ? { bet } : {}),
     },
-    winnerIds: winnersOf(state, players),
   };
 }
 
@@ -685,9 +684,8 @@ export function placeFor(state: GameState, playerId: string, slot: number): Game
     players,
     ...missesAfter(state, song, !anyRight, wrong),
     picks,
-    phase: 'revealed',
+    ...outcomeOf(state, players),
     lastGuess: { playerId: me.id, song, slot, correct: results.find((r) => r.playerId === me.id)!.correct, shared: results },
-    winnerIds: winnersOf(state, players),
   };
 }
 
@@ -722,7 +720,7 @@ function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): Ga
     players,
     ...missesAfter(state, song, !scorer, buzzer && !right ? [buzzer.playerId] : []),
     buzzer: undefined,
-    phase: 'revealed',
+    ...outcomeOf(state, players),
     lastGuess: {
       playerId: buzzer?.playerId ?? currentPlayer(state).id,
       song,
@@ -730,7 +728,6 @@ function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): Ga
       correct: !!scorer,
       buzz: { playerId: buzzer?.playerId ?? null, ...(buzzer?.by ? { by: buzzer.by } : {}), right: !!scorer },
     },
-    winnerIds: winnersOf(state, players),
   };
 }
 
@@ -739,6 +736,15 @@ const missesAfter = (state: GameState, song: Song, nobody: boolean, playerIds: s
   ...(nobody ? { missed: [...(state.missed ?? []), song] } : {}),
   ...(playerIds.length ? { misses: [...(state.misses ?? []), { song, playerIds }] } : {}),
 });
+
+/**
+ * What a placement leads to: the answer, or straight to the final standings when it decides the game.
+ * `lastGuess` stays, so the result can still show the last song.
+ */
+function outcomeOf(state: GameState, players: Player[]): Pick<GameState, 'winnerIds' | 'phase'> & Partial<Pick<GameState, 'current' | 'question'>> {
+  const winnerIds = winnersOf(state, players);
+  return winnerIds.length ? { winnerIds, phase: 'finished', current: null, question: null } : { winnerIds, phase: 'revealed' };
+}
 
 /** Who has won after a placement: the target reached, or (mode 'sudden') the last team left. */
 function winnersOf(state: GameState, players: Player[]): string[] {
@@ -797,9 +803,10 @@ export function correctYear(state: GameState, songId: string, year: number): Gam
   return deck === state.deck && current === state.current ? state : { ...state, deck, current };
 }
 
-/** Move on after a reveal: either the game is won, or the next player draws. */
+/** Move on after a reveal: the next player draws. */
 export function nextTurn(state: GameState): GameState {
   if (state.phase !== 'revealed') return state;
+  // Only a game saved before a win went straight to the result.
   if (state.winnerIds.length > 0) return { ...state, phase: 'finished', current: null, question: null };
   const steal = state.lastGuess?.stealNext;
   if (steal) {

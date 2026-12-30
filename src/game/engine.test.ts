@@ -100,8 +100,28 @@ describe('game flow', () => {
     const start = g.players[0].timeline[0].year;
     g = placeCurrent(g, g.current!.year < start ? 0 : 1);
     expect(g.winnerIds).toEqual(['p1']);
-    g = nextTurn(g);
+    // Straight to the result, which still tells what the last song was.
     expect(g.phase).toBe('finished');
+    expect(g.current).toBeNull();
+    expect(gameView(g)?.lastGuess?.song.id).toBe(songs[1].id);
+  });
+
+  it('goes straight to the result in every mode, and shows the answer as usual before that', () => {
+    for (const mode of GAME_MODES) {
+      let g = createGame({ playerNames: ['A', 'B'], targetCards: 3, songs, mode, rng: noShuffle });
+      const right = (id: string) => g.players.find((p) => p.id === id)!.timeline.filter((s) => s.year < g.current!.year).length;
+      const phases: string[] = [];
+      for (let turn = 0; turn < 20 && g.phase !== 'finished'; turn++) {
+        if (mode === 'buzz') g = judgeBuzz(buzzIn(g, 'p1'), true);
+        else if (mode === 'shared') g = placeFor(placeFor(g, 'p2', 99), 'p1', right('p1'));
+        else g = placeCurrent(g, right(currentPlayer(g).id));
+        phases.push(g.phase);
+        if (g.phase === 'revealed') g = nextTurn(g);
+      }
+      expect(phases.length, mode).toBeGreaterThan(0);
+      expect(phases, mode).toEqual([...phases.slice(1).map(() => 'revealed'), 'finished']);
+      expect(g.winnerIds, mode).toEqual(['p1']);
+    }
   });
 
   it('shuffles the songs placed wrong back in when the deck runs out, instead of ending', () => {
