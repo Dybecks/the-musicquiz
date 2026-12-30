@@ -17,7 +17,7 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
   const s = texts.share;
   const [copied, setCopied] = useState(false);
   const [codeHidden] = useCodeHidden();
-  const { room, status, teams } = host;
+  const { room, status, teams, solo } = host;
   const me = room?.members.find((m) => m.id === HOST_ID);
   const [name, setName] = useState(me?.name ?? '');
   /** The member the host tapped, to move or remove. */
@@ -80,110 +80,124 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
             : s.opening}
       </p>
 
-      <div className="host-me">
-        {me?.emoji && (
-          <button className="avatar-button" title={s.anotherPicture} onClick={() => host.act({ type: 'reroll' })}>
-            {me.emoji}
-          </button>
-        )}
-        <label className="field">
-          <span>{s.yourName}</span>
-          <input
-            value={name}
-            maxLength={24}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => name.trim() && host.act({ type: 'hello', memberId: HOST_ID, name })}
-          />
-        </label>
-        <p className="hint">{s.yourTeam}</p>
-        <div className="chips">
-          {teams.map((t) => (
-            <button
-              key={t.id}
-              className={`chip ${me?.teamId === t.id ? 'selected' : ''}`}
-              aria-pressed={me?.teamId === t.id}
-              onClick={() => host.act({ type: 'team', teamId: t.id })}
-            >
-              {t.name}
+      {!solo && (
+        <div className="host-me">
+          {me?.emoji && (
+            <button className="avatar-button" title={s.anotherPicture} onClick={() => host.act({ type: 'reroll' })}>
+              {me.emoji}
             </button>
-          ))}
-          <button
-            className={`chip ${!me?.teamId ? 'selected' : ''}`}
-            aria-pressed={!me?.teamId}
-            onClick={() => host.act({ type: 'team', teamId: null })}
-          >
-            {s.justRunning}
-          </button>
-        </div>
-      </div>
-
-      <ul className="team-members">
-        {teams.map((t) => {
-          const members = room.members.filter((m) => m.teamId === t.id);
-          return (
-            <li key={t.id}>
-              <strong>{t.name}</strong>
-              <button
-                className="link small"
-                aria-label={s.rename(t.name)}
-                onClick={() => {
-                  const next = window.prompt(s.newName(t.name), t.name);
-                  if (next !== null) host.renameTeam(t.id, next);
-                }}
-              >
-                ✎
-              </button>
-              <span>
-                {members.length ? (
-                  members.map((m) => <MemberName key={m.id} member={m} picked={picked === m.id} onPick={pick} />)
-                ) : (
-                  <span className="muted">{s.nobodyYet}</span>
-                )}
-              </span>
-            </li>
-          );
-        })}
-        {unassigned.length > 0 && (
-          <li>
-            <strong className="muted">{s.choosingTeam}</strong>
-            <span>
-              {unassigned.map((m) => (
-                <MemberName key={m.id} member={m} picked={picked === m.id} onPick={pick} />
-              ))}
-            </span>
-          </li>
-        )}
-      </ul>
-      {pickedMember && (
-        <div className="member-manage" role="group" aria-label={s.manage(pickedMember.name)}>
-          <p className="hint">
-            <Rich text={s.moveTo(pickedMember.name)} />
-          </p>
+          )}
+          <label className="field">
+            <span>{s.yourName}</span>
+            <input
+              value={name}
+              maxLength={24}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => name.trim() && host.act({ type: 'hello', memberId: HOST_ID, name })}
+            />
+          </label>
+          <p className="hint">{s.yourTeam}</p>
           <div className="chips">
             {teams.map((t) => (
               <button
                 key={t.id}
-                className={`chip ${pickedMember.teamId === t.id ? 'selected' : ''}`}
-                aria-pressed={pickedMember.teamId === t.id}
-                onClick={() => {
-                  host.move(pickedMember.id, t.id);
-                  setPicked(null);
-                }}
+                className={`chip ${me?.teamId === t.id ? 'selected' : ''}`}
+                aria-pressed={me?.teamId === t.id}
+                onClick={() => host.act({ type: 'team', teamId: t.id })}
               >
                 {t.name}
               </button>
             ))}
             <button
-              className={`chip ${!pickedMember.teamId ? 'selected' : ''}`}
-              aria-pressed={!pickedMember.teamId}
-              onClick={() => {
-                host.move(pickedMember.id, null);
-                setPicked(null);
-              }}
+              className={`chip ${!me?.teamId ? 'selected' : ''}`}
+              aria-pressed={!me?.teamId}
+              onClick={() => host.act({ type: 'team', teamId: null })}
             >
-              {s.noTeam}
+              {s.justRunning}
             </button>
           </div>
+        </div>
+      )}
+
+      {solo ? (
+        <SoloPlayers host={host} lobby={lobby} picked={picked} onPick={pick} />
+      ) : (
+        <ul className="team-members">
+          {teams.map((t) => {
+            const members = room.members.filter((m) => m.teamId === t.id);
+            return (
+              <li key={t.id}>
+                <strong>{t.name}</strong>
+                <button
+                  className="link small"
+                  aria-label={s.rename(t.name)}
+                  onClick={() => {
+                    const next = window.prompt(s.newName(t.name), t.name);
+                    if (next !== null) host.renameTeam(t.id, next);
+                  }}
+                >
+                  ✎
+                </button>
+                <span>
+                  {members.length ? (
+                    members.map((m) => <MemberName key={m.id} member={m} picked={picked === m.id} onPick={pick} />)
+                  ) : (
+                    <span className="muted">{s.nobodyYet}</span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+          {unassigned.length > 0 && (
+            <li>
+              <strong className="muted">{s.choosingTeam}</strong>
+              <span>
+                {unassigned.map((m) => (
+                  <MemberName key={m.id} member={m} picked={picked === m.id} onPick={pick} />
+                ))}
+              </span>
+            </li>
+          )}
+        </ul>
+      )}
+      {pickedMember && (
+        <div className="member-manage" role="group" aria-label={s.manage(pickedMember.name)}>
+          {solo ? (
+            <p>
+              <strong>{pickedMember.name}</strong>
+            </p>
+          ) : (
+            <>
+              <p className="hint">
+                <Rich text={s.moveTo(pickedMember.name)} />
+              </p>
+              <div className="chips">
+                {teams.map((t) => (
+                  <button
+                    key={t.id}
+                    className={`chip ${pickedMember.teamId === t.id ? 'selected' : ''}`}
+                    aria-pressed={pickedMember.teamId === t.id}
+                    onClick={() => {
+                      host.move(pickedMember.id, t.id);
+                      setPicked(null);
+                    }}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+                <button
+                  className={`chip ${!pickedMember.teamId ? 'selected' : ''}`}
+                  aria-pressed={!pickedMember.teamId}
+                  onClick={() => {
+                    host.move(pickedMember.id, null);
+                    setPicked(null);
+                  }}
+                >
+                  {s.noTeam}
+                </button>
+              </div>
+            </>
+          )}
           <p>
             <button
               className="link danger"
@@ -233,6 +247,46 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
         </button>
       </details>
     </section>
+  );
+}
+
+/** Everyone for themselves: who plays, each with their own phone or without one. */
+function SoloPlayers({ host, lobby, picked, onPick }: { host: HostRoom; lobby?: boolean; picked: string | null; onPick: (id: string) => void }) {
+  const texts = useT();
+  const members = host.room!.members.filter((m) => m.id !== HOST_ID);
+  // Before the start, those without a phone are typed in right beside this list.
+  const withoutPhone = lobby ? [] : host.teams.filter((p) => !members.some((m) => m.teamId === p.id));
+  const waiting = members.filter((m) => !host.teams.some((p) => p.id === m.teamId));
+  const playing = members.filter((m) => !waiting.includes(m));
+  return (
+    <ul className="team-members">
+      <li>
+        <strong>{texts.setup.joined(playing.filter((m) => m.connected).length)}</strong>
+        <span>
+          {playing.length ? (
+            playing.map((m) => <MemberName key={m.id} member={{ ...m, name: host.teams.find((p) => p.id === m.teamId)!.name }} picked={picked === m.id} onPick={onPick} />)
+          ) : (
+            <span className="muted">{texts.setup.nobodyJoined}</span>
+          )}
+        </span>
+      </li>
+      {withoutPhone.map((p) => (
+        <li key={p.id}>
+          <strong>{p.name}</strong>
+          <span className="muted">{texts.share.noPhone}</span>
+        </li>
+      ))}
+      {waiting.length > 0 && (
+        <li>
+          <strong className="muted">{texts.share.choosingTeam}</strong>
+          <span>
+            {waiting.map((m) => (
+              <MemberName key={m.id} member={m} picked={picked === m.id} onPick={onPick} />
+            ))}
+          </span>
+        </li>
+      )}
+    </ul>
   );
 }
 
