@@ -1323,3 +1323,27 @@ h1 { font-size: 2.1rem; line-height: 1.05; }
     .game.tv > .tv-stage.replaying.hidden { top: calc(anchor(--again top) - 44px); bottom: anchor(--again bottom); left: calc(anchor(--again right) + 24px); right: auto; width: auto; aspect-ratio: 16 / 9; }
   }
 }
+
+/* Name that song, waiting for a buzz: the buzzer in the middle of the screen, first and biggest.
+   Everyone knows the rules by then, so the text above it and the songs below it are small. */
+.game:not(.tv) .board:has(.buzz-pad) .turn { padding: 0; background: none; border: 0; box-shadow: none; }
+.game:not(.tv) .board:has(.buzz-pad) .turn h1 { margin: 0; font-size: 1.15rem; text-align: center; }
+.buzz-rules { margin: 0; font-size: 0.78rem; line-height: 1.35; color: var(--muted); }
+.game:not(.tv) .board:has(.buzz-pad) .mystery { justify-items: center; gap: 2px; text-align: center; }
+.game:not(.tv) .board:has(.buzz-pad) .action-bar { order: 2; margin-top: 10px; }
+.game:not(.tv) .board:has(.buzz-pad) .buzz-list { order: 3; padding: 12px 14px; }
+.game:not(.tv) .board:has(.buzz-pad) .buzz-list h2 { margin: 0 0 6px; font-size: 0.85rem; color: var(--muted); }
+.game:not(.tv) .board:has(.buzz-pad) .buzz-list h3 { margin: 6px 0 4px; font-size: 0.85rem; }
+.remote .board:has(.buzz-pad) .now-playing .vinyl { display: none; }
+.remote .buzz-rules { text-align: center; }
+@media (max-width: 899px) {
+  .game:not(.tv) .board:has(.buzz-pad) .buzz-list .song-card { padding: 4px 10px; }
+  .game:not(.tv) .board:has(.buzz-pad) .buzz-list .year { font-size: 1.3rem; }
+  .game:not(.tv) .board:has(.buzz-pad) .buzz-list :is(.title, .artist) { font-size: 0.8rem; line-height: 1.2; }
+}
+/* A phone on its side: only the buzzer fits. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .game:not(.tv) .buzz-rules { display: none; }
+  .game:not(.tv) .buzz-pad { min-height: 45dvh; }
+  .game:not(.tv) .buzz-pad button { min-height: 64px; font-size: 1.8rem; }
+}

@@ -846,7 +846,7 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
     const skips = skipVotes(view.members, turn);
     return (
       <>
-        <p>{tm.buzzHint}</p>
+        <p className="buzz-rules">{tm.buzzHint}</p>
         <div className="action-bar">
           <div className="buzz-buttons buzz-pad">
             <button className="primary big" onClick={() => send({ type: 'buzz' })}>

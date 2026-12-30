@@ -1210,8 +1210,8 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                     ) : (
                       <>
                         {skipStatus}
-                        <p>{t.modes.buzzHint}</p>
-                        {!ownTeamOnly && <p className="hint">{t.modes.buzzHostHint}</p>}
+                        <p className="buzz-rules">{t.modes.buzzHint}</p>
+                        {!ownTeamOnly && <p className="buzz-rules">{t.modes.buzzHostHint}</p>}
                       </>
                     ))}
                   {hostTeamId && (
