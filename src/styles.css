@@ -1122,6 +1122,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv > .scoreboard li.active { background: linear-gradient(90deg, var(--accent) var(--done), #ff8fb6 var(--done)); }
   .game.tv > .scoreboard li.active :is(.name, .count, .muted, .stars) { color: #1b1030; }
   .game.tv > .scoreboard li.locked { background: var(--good); }
+  .game.tv > .scoreboard li.locked :is(.name, .count, .muted, .stars) { color: #062b14; }
   .game.tv > .scoreboard:has(li:nth-child(5)) .name { font-size: 1.05rem; }
   .game.tv > .scoreboard:has(li:nth-child(5)) .count { font-size: 1.3rem; }
   .game.tv > .scoreboard:has(li:nth-child(5)) li { padding: 5px 10px; }
