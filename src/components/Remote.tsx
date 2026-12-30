@@ -33,7 +33,7 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { isSecret, upNext } from '../game/engine';
+import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useSoloTexts, useT } from '../i18n';
@@ -523,17 +523,20 @@ function Joined({
   }
 
   // With the same song for every team, each phone shows its own team.
-  const active = (game.mode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
+  const gameMode = modeOf(game);
+  const active = (gameMode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
   const teamMembers = view.members.filter((m) => m.teamId === active.id && isPlaying(m));
   /** Nobody else on the team to agree with: the guess is theirs alone. */
   const solo = teamMembers.length === 1 && teamMembers[0].id === me;
   /** Mode 'buzz': no turns; anyone buzzes in, and the others judge. */
-  const buzz = game.mode === 'buzz';
+  const buzz = gameMode === 'buzz';
   /** Mode 'shared': no turns either; every team places the song at the same time. */
-  const shared = game.mode === 'shared';
+  const shared = gameMode === 'shared';
+  /** Out of the game (extra 'sudden'): this phone only follows along. */
+  const out = !!game.players.find((p) => p.id === myTeam.id)?.out;
   /** Unless they take turns: then this is the team placing now. */
   const turnTeam = shared ? game.players.find((p) => p.id === game.sharedTurn) : undefined;
-  const myTurn = !buzz && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) && (!game.sharedTurn || game.sharedTurn === myTeam.id) : myTeam.id === active.id);
+  const myTurn = !buzz && !out && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) && (!game.sharedTurn || game.sharedTurn === myTeam.id) : myTeam.id === active.id);
   const host = view.members.find((m) => m.id === HOST_ID);
   const question = game.phase === 'guessing' ? game.question ?? null : null;
   /** When the clock runs out, on this device: to lock in, or to say the answer after a buzz. */
@@ -595,19 +598,21 @@ function Joined({
                   <BuzzPhone view={view} me={me} myTeamId={myTeam.id} deadline={deadline} send={send} />
                 ) : myTurn ? (
                   <p>{solo ? t.soloHint : t.voteHint}</p>
+                ) : out ? (
+                  <p className="hint">{tt.modes.youAreOut}</p>
                 ) : shared ? (
                   <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : game.passed?.includes(myTeam.id) ? tt.modes.sharedPassedYou : tt.modes.sharedWaitOthers}</p>
                 ) : (
                   <p className="hint">{(teamMembers.length ? t.otherVoting : t.otherAway)(active.name)}</p>
                 )}
-                {shared && <p className="steal-banner">{tt.modes.sharedCount(game.picked?.length ?? 0, game.players.length)}</p>}
+                {shared && <p className="steal-banner">{tt.modes.sharedCount(game.picked?.length ?? 0, teamsIn(game.players).length)}</p>}
                 {game.stealing && <p className="steal-banner">{tt.modes.stealBanner}</p>}
-                {game.mode === 'betting' && game.bet !== undefined && (
-                  <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
+                {hasExtra(game, 'betting') && (shared ? !out : game.bet !== undefined) && (
+                  <BetPicker bet={(shared ? game.bets?.[myTeam.id] : game.bet) ?? 0} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
                 )}
                 {game.mode === 'speed' && <SpeedClock deadline={deadline} />}
                 {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} onReplay={myTurn ? () => send({ type: 'intro', longer: false, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} onLonger={myTurn ? () => send({ type: 'intro', longer: true, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} />}
-                {game.mode === 'powerups' && (
+                {hasExtra(game, 'powerups') && (
                   <PowerUps game={game} onUse={myTurn ? (power, target) => send({ type: 'power', power, ...(target ? { target } : {}) }) : undefined} />
                 )}
                 {question && (
@@ -667,7 +672,7 @@ function Joined({
                   : undefined
               }
               highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
-              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight && !isSecret(game.lastGuess) ? game.lastGuess.song : undefined}
+              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight && !(shared && !resultFor(game.lastGuess, active.id)) && !isSecret(game.lastGuess) ? game.lastGuess.song : undefined}
             />
           </section>
         )}

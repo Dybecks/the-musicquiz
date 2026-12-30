@@ -293,6 +293,18 @@ export const sv: Messages = {
   modes: {
     title: 'Spelläge',
     groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron' },
+    extrasTitle: 'Extralägen',
+    extrasHint: (mode) => `Lägg till så många du vill i ${mode}, eller inget alls.`,
+    notWith: (mode) => `Går inte med ${mode}`,
+    bothQuestions: 'Med båda får varje låt en av de två frågorna.',
+    sharedSuddenDetail: 'Har ingen rätt på en låt åker ingen ut.',
+    youAreOut: 'Ert lag är ute, men ni kan följa spelet till slutet.',
+    hintNotNow: 'Inte när frågan gäller årtiondet',
+    bonusBy: (team) => `${team} och frågan:`,
+    sharedBonus: (answer, teams) => `Frågan: **${answer}**. ${teams.length ? `⭐ till ${teams.join(', ')}.` : 'Ingen hade rätt.'}`,
+    sharedBets: (bets) => `🎲 Insatser: ${bets.join(', ')}`,
+    sharedSpared: '💀 Ingen hade rätt, så ingen åker ut.',
+    sharedAnswerFor: (team) => `Svarar för ${team}`,
     short: {
       classic: 'Placera låtar på er tidslinje',
       shared: 'Alla placerar varje låt',
