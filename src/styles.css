@@ -1210,3 +1210,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game:not(.tv) .slot-cell:not(.picked) > .slot.voted::before, .game:not(.tv) .slot-cell:not(.picked) > .slot.voted::after { border-color: var(--accent-2); }
   .game:not(.tv) .slot-cell.picked { margin-block: 6px; }
 }
+
+/* Team, music and own songs on a phone, closed until needed. */
+.remote-more > summary { text-align: center; }

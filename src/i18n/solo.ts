@@ -72,6 +72,7 @@ export const soloEn: SoloMessages = {
     tapName: 'Tap a name to remove that phone.',
   },
   remote: {
+    more: 'Music and your own songs',
     onTeam: (player) => `You’re playing as **${player}**.`,
     voteHint: 'Tap where the song belongs, then lock in your guess.',
     otherAway: (player) => `${player} isn’t connected right now. The host can answer for them.`,
@@ -181,6 +182,7 @@ export const soloSv: SoloMessages = {
     tapName: 'Tryck på ett namn för att ta bort den mobilen.',
   },
   remote: {
+    more: 'Musik och egna låtar',
     onTeam: (player) => `Du spelar som **${player}**.`,
     voteHint: 'Tryck där låten hör hemma och lås sedan din gissning.',
     otherAway: (player) => `${player} är inte ansluten just nu. Värden kan svara åt hen.`,

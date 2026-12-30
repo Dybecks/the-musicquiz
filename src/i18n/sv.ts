@@ -649,6 +649,7 @@ export const sv: Messages = {
     songPaused: 'Låten är pausad',
     introOver: 'Klippet är slut',
     yourTurn: 'Er tur!',
+    more: 'Lag, musik och egna låtar',
     soloHint: 'Tryck där låten hör hemma och lås sedan gissningen.',
     you1st: 'Ni vann!',
     youPlaced: (place, teams) => `Ni kom ${place}:${/(^|[^1])[12]$/.test(String(place)) ? 'a' : 'e'} av ${teams}`,

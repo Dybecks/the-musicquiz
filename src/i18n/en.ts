@@ -666,6 +666,7 @@ export const en = {
     songPaused: 'The song is paused',
     introOver: 'The clip is over',
     yourTurn: 'Your turn!',
+    more: 'Team, music and your own songs',
     soloHint: 'Tap where the song belongs, then lock in your guess.',
     you1st: 'You won!',
     youPlaced: (place: number, teams: number) => `You came ${place}${place % 10 === 1 && place % 100 !== 11 ? 'st' : place % 10 === 2 && place % 100 !== 12 ? 'nd' : place % 10 === 3 && place % 100 !== 13 ? 'rd' : 'th'} of ${teams}`,
