@@ -762,6 +762,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:is(.tv-under, .tv-hidden) .big-card { padding: 10px 14px; }
   .game.tv:is(.tv-under, .tv-hidden) .fun-fact { margin-top: 10px; font-size: 0.85rem; max-width: 60ch; }
   .game.tv:is(.tv-under, .tv-hidden) .fun-fact a { display: none; }
+  .game.tv.tv-big-video .verdict { font-size: 1.5rem; }
+  .game.tv.tv-big-video .big-card .year { font-size: 3rem; line-height: 1; }
 
   /* The answer, in every layout: beside the video, half the screen each, where the timelines were.
      They are small under the video meanwhile, also when hidden until then, and back with the next song. */

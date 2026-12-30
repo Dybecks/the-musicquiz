@@ -423,6 +423,11 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
 
   /** The song's music video is loaded, to show. */
   const video = videoMode && songStatus === 'ready' && !!playback?.video;
+  /**
+   * The TV screen's answer in mode 'buzz': the video was covered until now and there are no timelines
+   * to compare, so it gets the room of the biggest layout, with the answer in the column beside it.
+   */
+  const bigVideo = tvAnswer && buzzMode && video;
   /** The music plays in an embedded player (Spotify's or YouTube's) that can be opened from the player bar. */
   const embedded = (mode === 'embed' || mode === 'youtube') && !videosOnly && !video;
   /** Songs left with a music video, for the TV screen. */
@@ -943,7 +948,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   return (
     <main
       ref={main}
-      className={tv ? `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}` : videoMode ? 'game videos' : 'game'}
+      className={tv ? (bigVideo ? 'game tv tv-hidden tv-big-video' : `game tv tv-${tvLayout} ${tvAnswer ? 'tv-answer' : ''}`) : videoMode ? 'game videos' : 'game'}
       style={tv ? ({ '--lines': Math.ceil(state.players.length / stripColumns(state.players.length, state.targetCards)), '--teams': state.players.length } as CSSProperties) : undefined}
     >
       {settingsPlace && state.phase !== 'finished' && createPortal(settings, settingsPlace)}
@@ -1193,7 +1198,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           </div>
 
           {tv ? (
-            (tvAnswer || tvLayout !== 'hidden') && (
+            !bigVideo && (tvAnswer || tvLayout !== 'hidden') && (
               <TvBoards
                 layout={tvAnswer || tvLayout === 'hidden' ? 'recap' : tvLayout}
                 targetCards={state.targetCards}
