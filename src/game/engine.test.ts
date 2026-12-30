@@ -347,11 +347,13 @@ describe('steal', () => {
   it('keeps the song secret, on phones and in the list of misses, until the steal is over', () => {
     const start = createGame({ playerNames: ['A', 'B', 'C'], targetCards: 9, songs: many, mode: 'steal' });
     const song = start.current!;
+    // With its quotes: "T1" is also the start of "T12".
+    const title = JSON.stringify(song.title);
     const missed = placeCurrent(start, wrongSlot(start));
     expect(missed.misses).toBeUndefined();
-    expect(JSON.stringify(gameView(missed))).not.toContain(song.title);
+    expect(JSON.stringify(gameView(missed))).not.toContain(title);
     const stealing = nextTurn(missed);
-    expect(JSON.stringify(gameView(stealing))).not.toContain(song.title);
+    expect(JSON.stringify(gameView(stealing))).not.toContain(title);
     const stolen = placeCurrent(stealing, rightSlot(stealing));
     expect(stolen.misses).toEqual([{ song, playerIds: ['p1'] }]);
     expect(gameView(stolen)!.lastGuess!.song).toEqual(song);
