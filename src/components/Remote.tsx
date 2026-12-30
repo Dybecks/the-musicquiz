@@ -565,7 +565,7 @@ function Joined({
       <Scoreboard state={game} ownTeamId={myTeam.id} />
       <div className="board">
         <div className="board-main">
-          <section className="panel turn">
+          <section className={`panel turn ${myTurn ? 'mine' : ''}`}>
             {buzz || (shared && !turnTeam) ? (
               <h1>{game.phase === 'revealed' ? tt.game.answerHeading : buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : game.phase === 'revealed' ? (
@@ -679,17 +679,21 @@ function Joined({
           </section>
         )}
       </div>
-      <p className="hint center">
-        <Rich text={t.onTeam(myTeam.name)} />{' '}
-        {!eachAlone && (
-          <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
-            {t.changeTeam}
-          </button>
-        )}
-      </p>
-      {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
-      {asked && !listenHere && listenPanel}
-      {addMusic}
+      {/* Seldom needed while playing, so it opens on a tap. */}
+      <details className="share-more remote-more">
+        <summary>{t.more}</summary>
+        <p className="hint center">
+          <Rich text={t.onTeam(myTeam.name)} />{' '}
+          {!eachAlone && (
+            <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
+              {t.changeTeam}
+            </button>
+          )}
+        </p>
+        {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
+        {asked && !listenHere && listenPanel}
+        {addMusic}
+      </details>
       {/* On phones the header makes room for the game (styles.css). */}
       <div className="remote-lang">
         <LanguagePicker />

@@ -1398,7 +1398,7 @@ export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pi
   return (
     <ol className="scoreboard">
       {state.players.map((p) => (
-        <li key={p.id} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''}`}>
+        <li key={p.id} style={{ '--done': `${Math.min(100, Math.max(0, (scoreOf(p) / state.targetCards) * 100))}%` } as CSSProperties} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''}`}>
           <span className="name">
             <span className="team">{p.name}</span>
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}
