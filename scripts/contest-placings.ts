@@ -6,9 +6,8 @@
  * "Eurovision Song Contest YYYY" (the final) and "Sweden in the Eurovision Song Contest" (every
  * entry), and Swedish Wikipedia's "Melodifestivalen YYYY" (the final). Free, no Spotify requests.
  */
+import { AGENT, sleep } from './lib';
 
-const agent = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export interface ContestSong {
   title: string;
@@ -81,7 +80,7 @@ async function page(lang: 'en' | 'sv', title: string): Promise<string> {
   const url = `https://${lang}.wikipedia.org/w/api.php?${new URLSearchParams({ action: 'parse', page: title, prop: 'text', format: 'json', formatversion: '2', redirects: '1' })}`;
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(url, { headers: agent, signal: AbortSignal.timeout(30_000) });
+      const res = await fetch(url, { headers: AGENT, signal: AbortSignal.timeout(30_000) });
       await sleep(300);
       return ((await res.json()) as { parse?: { text?: string } }).parse?.text ?? '';
     } catch (e) {

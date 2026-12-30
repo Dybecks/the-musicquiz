@@ -284,6 +284,16 @@ export const scoreOf = (p: Pick<Player, 'timeline' | 'stars'>) => p.timeline.len
 /** Identifies a song across releases: same title and artist. */
 export const songKeyOf = (s: Pick<Song, 'title' | 'artist'>) => `${s.title}|${s.artist}`.toLowerCase();
 
+/** The songs that aren't in `seen` (see songKeyOf), each once. Adds them to it. */
+export function unseenSongs(songs: readonly Song[], seen: Set<string>): Song[] {
+  return songs.filter((s) => {
+    const key = songKeyOf(s);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export type Rng = () => number;
 
 export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
@@ -291,6 +301,29 @@ export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** The songs of each decade, in the order they come. */
+export function byDecade<T extends { year: number }>(songs: readonly T[]): Map<number, T[]> {
+  const groups = new Map<number, T[]>();
+  for (const song of songs) {
+    const decade = decadeOf(song.year);
+    const group = groups.get(decade);
+    if (group) group.push(song);
+    else groups.set(decade, [song]);
+  }
+  return groups;
+}
+
+/** Takes up to `want` songs out of `lists`, each from the end of a random list that has any left. */
+export function drawEvenly<T>(lists: T[][], want: number, rng: Rng): T[] {
+  const out: T[] = [];
+  while (out.length < want && lists.length) {
+    const i = Math.min(lists.length - 1, Math.floor(rng() * lists.length));
+    out.push(lists[i].pop()!);
+    if (lists[i].length === 0) lists.splice(i, 1);
   }
   return out;
 }
@@ -306,29 +339,16 @@ const TINY_DECADE = 0.01;
  * among thousands of songs, a handful from the 1930s would come up all the time.
  */
 export function spreadByDecade(songs: readonly Song[], rng: Rng = Math.random): Song[] {
-  const groups = new Map<number, Song[]>();
-  for (const song of shuffle(songs, rng)) {
-    const decade = Math.floor(song.year / 10) * 10;
-    const group = groups.get(decade);
-    if (group) group.push(song);
-    else groups.set(decade, [song]);
-  }
   const lists: Song[][] = [];
   let few: Song[] = [];
-  for (const [, group] of [...groups].sort(([a], [b]) => a - b)) {
+  for (const [, group] of [...byDecade(shuffle(songs, rng))].sort(([a], [b]) => a - b)) {
     few = few.length ? shuffle([...few, ...group], rng) : group;
     if (few.length < songs.length * TINY_DECADE) continue;
     lists.push(few);
     few = [];
   }
   if (few.length) lists.push(shuffle([...(lists.pop() ?? []), ...few], rng));
-  const out: Song[] = [];
-  while (lists.length) {
-    const i = Math.min(lists.length - 1, Math.floor(rng() * lists.length));
-    out.push(lists[i].pop()!);
-    if (lists[i].length === 0) lists.splice(i, 1);
-  }
-  return out;
+  return drawEvenly(lists, Infinity, rng);
 }
 
 /** How many wrong answers a bonus question has, at most and at least. */
@@ -565,17 +585,14 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
     if (eliminated) next = { ...next, out: true };
     return next;
   });
-  const missed = correct ? state.missed : [...(state.missed ?? []), song];
   const stealer = mode === 'steal' && !correct && !state.stealing ? players[nextIndex(state, players).index] : null;
   const stealNext = stealer && stealer.id !== player.id ? stealer.id : undefined;
   // A song up for stealing is listed when the steal is over: the list shows its title and year.
   const missedBy = [...(state.stealing && state.missedBy ? [state.missedBy] : []), ...(correct ? [] : [player.id])];
-  const misses = stealNext || !missedBy.length ? state.misses : [...(state.misses ?? []), { song, playerIds: missedBy }];
   return {
     ...state,
     players,
-    ...(missed ? { missed } : {}),
-    ...(misses ? { misses } : {}),
+    ...missesAfter(state, song, !correct, stealNext ? [] : missedBy),
     phase: 'revealed',
     lastGuess: {
       playerId: player.id,
@@ -637,14 +654,11 @@ export function placeFor(state: GameState, playerId: string, slot: number): Game
   });
   const players = state.players.map((p, i) => (results[i].correct ? { ...p, timeline: insertSorted(p.timeline, song) } : p));
   const anyRight = results.some((r) => r.correct);
-  const missed = anyRight ? state.missed : [...(state.missed ?? []), song];
   const wrong = results.filter((r) => !r.correct).map((r) => r.playerId);
-  const misses = wrong.length ? [...(state.misses ?? []), { song, playerIds: wrong }] : state.misses;
   return {
     ...state,
     players,
-    ...(missed ? { missed } : {}),
-    ...(misses ? { misses } : {}),
+    ...missesAfter(state, song, !anyRight, wrong),
     picks,
     phase: 'revealed',
     lastGuess: { playerId: me.id, song, slot, correct: results.find((r) => r.playerId === me.id)!.correct, shared: results },
@@ -678,13 +692,10 @@ function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): Ga
   const song = state.current!;
   const scorer = right && buzzer ? buzzer.playerId : null;
   const players = state.players.map((p) => (p.id === scorer ? { ...p, timeline: insertSorted(p.timeline, song) } : p));
-  const missed = scorer ? state.missed : [...(state.missed ?? []), song];
-  const misses = buzzer && !right ? [...(state.misses ?? []), { song, playerIds: [buzzer.playerId] }] : state.misses;
   return {
     ...state,
     players,
-    ...(missed ? { missed } : {}),
-    ...(misses ? { misses } : {}),
+    ...missesAfter(state, song, !scorer, buzzer && !right ? [buzzer.playerId] : []),
     buzzer: undefined,
     phase: 'revealed',
     lastGuess: {
@@ -697,6 +708,12 @@ function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): Ga
     winnerIds: winnersOf(state, players),
   };
 }
+
+/** What a reveal adds to the lists of missed songs: `nobody` got it, and these teams had it wrong. */
+const missesAfter = (state: GameState, song: Song, nobody: boolean, playerIds: string[]): Pick<GameState, 'missed' | 'misses'> => ({
+  ...(nobody ? { missed: [...(state.missed ?? []), song] } : {}),
+  ...(playerIds.length ? { misses: [...(state.misses ?? []), { song, playerIds }] } : {}),
+});
 
 /** Who has won after a placement: the target reached, or (mode 'sudden') the last team left. */
 function winnersOf(state: GameState, players: Player[]): string[] {
@@ -780,12 +797,18 @@ export function nextTurn(state: GameState): GameState {
   return drawFor(state, !state.stealing);
 }
 
+/** Puts the deck's next song in play, ending any steal. With no songs left at all, the game is finished. */
+function drawSong(from: GameState): GameState {
+  const state = withMissedBack(from);
+  const [current, ...deck] = state.deck;
+  if (!current) return finishByMostCards(state);
+  return { ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, missedBy: undefined };
+}
+
 /** The next song, for the next player (or with `advance` false, the same one again). */
 function drawFor(from: GameState, advance: boolean): GameState {
-  const state = withMissedBack(from);
-  const deck = state.deck.slice();
-  const current = deck.shift() ?? null;
-  if (!current) return finishByMostCards(state);
+  const state = drawSong(from);
+  if (state.phase === 'finished') return state;
   const next =
     modeOf(state) === 'buzz' || modeOf(state) === 'shared'
       ? // Everyone plays every song: no turns, just the next song.
@@ -795,16 +818,11 @@ function drawFor(from: GameState, advance: boolean): GameState {
       : { index: state.currentPlayerIndex, round: state.round, players: state.players };
   return withQuestion({
     ...state,
-    deck,
-    current,
-    used: [...(state.used ?? []), songKeyOf(current)],
     players: next.players,
     currentPlayerIndex: next.index,
     round: next.round,
     phase: 'guessing',
     lastGuess: null,
-    stealing: false,
-    missedBy: undefined,
     ...FRESH_TURN,
   });
 }
@@ -875,14 +893,12 @@ export const decadeOf = (year: number) => Math.floor(year / 10) * 10;
 export function skipSong(from: GameState): GameState {
   if (from.phase !== 'guessing') return from;
   if (waitingForSongs(from)) return from;
-  const state = withMissedBack(from);
-  const deck = state.deck.slice();
-  const current = deck.shift() ?? null;
-  if (!current) return finishByMostCards(state);
+  const state = drawSong(from);
+  if (state.phase === 'finished') return state;
   // Skipping a song that was up for stealing ends the steal: the team plays its own turn.
   // Power-ups already paid for go for the new song, a second try too: that one hasn't been missed yet.
   const powers = state.powers && { ...state.powers, missedSlot: undefined };
-  return withQuestion({ ...state, deck, current, used: [...(state.used ?? []), songKeyOf(current)], stealing: false, missedBy: undefined, powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined });
+  return withQuestion({ ...state, powers, deadline: undefined, clip: undefined, buzzer: undefined, picks: undefined });
 }
 
 /**
@@ -892,13 +908,7 @@ export function skipSong(from: GameState): GameState {
  */
 export function addSongs(state: GameState, songs: readonly Song[], refill: unknown, rng: Rng = Math.random): GameState {
   const seen = new Set([...(state.used ?? []), ...state.deck.map(songKeyOf), ...state.players.flatMap((p) => p.timeline.map(songKeyOf))]);
-  const fresh: Song[] = [];
-  for (const s of songs) {
-    const key = songKeyOf(s);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    fresh.push(s);
-  }
+  const fresh = unseenSongs(songs, seen);
   // The whole remaining deck is dealt again spread over the decades, so a
   // batch from one decade doesn't come up all in a row.
   const next = { ...state, deck: spreadByDecade([...state.deck, ...fresh], rng), refill };
@@ -909,14 +919,7 @@ export function addSongs(state: GameState, songs: readonly Song[], refill: unkno
 /** Songs placed wrong that no team holds, each once. */
 function missedSongs(state: Pick<GameState, 'missed' | 'players'>): Song[] {
   const held = new Set(state.players.flatMap((p) => p.timeline.map(songKeyOf)));
-  const out: Song[] = [];
-  for (const s of state.missed ?? []) {
-    const key = songKeyOf(s);
-    if (held.has(key)) continue;
-    held.add(key);
-    out.push(s);
-  }
-  return out;
+  return unseenSongs(state.missed ?? [], held);
 }
 
 /**

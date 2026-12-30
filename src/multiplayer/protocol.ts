@@ -420,29 +420,27 @@ export function activeVoters(
   return room.members.filter((m) => isPlaying(m) && m.teamId === teamId);
 }
 
-/** Who votes for which slot, as slot → member names. */
-export function votesBySlot(members: readonly Member[]): Map<number, string[]> {
+/** The members' votes for one thing, as choice → member names. */
+function votesBy(members: readonly Member[], choiceOf: (m: Member) => number | null | undefined): Map<number, string[]> {
   const out = new Map<number, string[]>();
   for (const m of members) {
-    if (m.vote === null) continue;
-    const names = out.get(m.vote);
+    const choice = choiceOf(m);
+    if (choice === null || choice === undefined) continue;
+    const names = out.get(choice);
     if (names) names.push(label(m));
-    else out.set(m.vote, [label(m)]);
+    else out.set(choice, [label(m)]);
   }
   return out;
 }
 
+/** Who votes for which slot, as slot → member names. */
+export const votesBySlot = (members: readonly Member[]) => votesBy(members, (m) => m.vote);
+
 /** Who votes for which answer to the bonus question, as choice → member names. */
-export function votesByAnswer(members: readonly Member[]): Map<number, string[]> {
-  const out = new Map<number, string[]>();
-  for (const m of members) {
-    if (m.answer === null || m.answer === undefined) continue;
-    const names = out.get(m.answer);
-    if (names) names.push(label(m));
-    else out.set(m.answer, [label(m)]);
-  }
-  return out;
-}
+export const votesByAnswer = (members: readonly Member[]) => votesBy(members, (m) => m.answer);
+
+/** The member with nothing voted for or locked in: a new song, or another team. */
+const withoutVote = (m: Member): Member => ({ ...m, vote: null, answer: null, locked: false });
 
 /** The one value with the most votes, or null when two or more share the most (or there are none). */
 function mostVoted(votes: Map<number, string[]>): number | null {
@@ -501,14 +499,14 @@ export function setWatching(room: Room, watching: boolean): Room {
     members: room.members.map((m) => {
       if (m.id !== HOST_ID || !!m.watching === watching) return m;
       const { watching: _, ...rest } = m;
-      return watching ? { ...rest, watching, vote: null, answer: null, locked: false } : rest;
+      return watching ? withoutVote({ ...rest, watching }) : rest;
     }),
   };
 }
 
 /** Everyone's votes cleared, for a new song or turn. */
 export function clearVotes(room: Room): Room {
-  return { ...room, members: room.members.map(({ next: _, ...m }) => ({ ...m, vote: null, answer: null, locked: false })) };
+  return { ...room, members: room.members.map(({ next: _, ...m }) => withoutVote(m)) };
 }
 
 /** Records a member's vote for the next song after the reveal of `turn`. */
@@ -560,7 +558,7 @@ export function followTeams(room: Room, before: readonly Team[], after: readonly
     ...room,
     members: room.members.map((m) => {
       const teamId = m.teamId && idAfter(m.teamId);
-      return teamId === m.teamId ? m : { ...m, teamId, vote: null, answer: null, locked: false };
+      return teamId === m.teamId ? m : withoutVote({ ...m, teamId });
     }),
   };
 }
@@ -569,7 +567,7 @@ export function followTeams(room: Room, before: readonly Team[], after: readonly
 export function dropMissingTeams(room: Room, teams: readonly Team[]): Room {
   const ids = new Set(teams.map((t) => t.id));
   if (room.members.every((m) => m.teamId === null || ids.has(m.teamId))) return room;
-  return { ...room, members: room.members.map((m) => (m.teamId && !ids.has(m.teamId) ? { ...m, teamId: null, vote: null, locked: false } : m)) };
+  return { ...room, members: room.members.map((m) => (m.teamId && !ids.has(m.teamId) ? withoutVote({ ...m, teamId: null }) : m)) };
 }
 
 const cleanName = (name: unknown) => (typeof name === 'string' && name.trim().slice(0, 24)) || msg().app.defaultPlayer;
@@ -632,7 +630,7 @@ export function applyMessage(
   } else if (msg.type === 'team') {
     const valid = msg.teamId === null || teams.some((t) => t.id === msg.teamId);
     if (!valid) return room;
-    members[i] = { ...m, teamId: msg.teamId, vote: null, answer: null, locked: false };
+    members[i] = withoutVote({ ...m, teamId: msg.teamId });
   } else {
     if (!game || !canPlace(game, m.teamId)) return room;
     if (msg.type === 'vote') {
@@ -684,7 +682,7 @@ export function renameLobbyTeam(names: readonly string[], teamId: string, name: 
 /** The host moves a member to a team (or to none). */
 export function moveMember(room: Room, memberId: string, teamId: string | null, teams: readonly Team[]): Room {
   if (teamId !== null && !teams.some((t) => t.id === teamId)) return room;
-  return { ...room, members: room.members.map((m) => (m.id === memberId ? { ...m, teamId, vote: null, answer: null, locked: false } : m)) };
+  return { ...room, members: room.members.map((m) => (m.id === memberId ? withoutVote({ ...m, teamId }) : m)) };
 }
 
 /** The host removes a member; they can't join again until let back in. Not the host itself. */

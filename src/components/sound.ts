@@ -5,6 +5,7 @@
  */
 import { skipSong, type GameState, type Song } from '../game/engine';
 import type { PlaybackKind } from '../spotify/playback';
+import { readStored, writeStored } from '../lib/storage';
 
 export type Sound = 'spotify' | 'youtube' | 'video';
 export const SOUNDS: Sound[] = ['spotify', 'youtube', 'video'];
@@ -16,11 +17,11 @@ const KEY = 'mq.sound';
 const OLD_KEY = 'mq.videos';
 
 export function savedVideos(): Videos {
-  const saved = localStorage.getItem(KEY);
+  const saved = readStored(KEY);
   if (saved === 'on' || saved === 'off') return saved;
-  return localStorage.getItem(OLD_KEY) === 'on' ? 'on' : null;
+  return readStored(OLD_KEY) === 'on' ? 'on' : null;
 }
-export const saveVideos = (videos: 'on' | 'off') => localStorage.setItem(KEY, videos);
+export const saveVideos = (videos: 'on' | 'off') => writeStored(KEY, videos);
 
 export const showsVideos = (videos: Videos, tv: boolean) => (videos ? videos === 'on' : tv);
 

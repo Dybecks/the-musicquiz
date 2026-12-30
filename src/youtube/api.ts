@@ -4,6 +4,7 @@
  * videos and costs 1 unit of the key's free 10,000 units a day.
  */
 import { msg } from '../i18n';
+import { readStored, writeStored } from '../lib/storage';
 
 const KEY_OVERRIDE = 'mq.youtubeKey';
 const API = 'https://www.googleapis.com/youtube/v3';
@@ -13,20 +14,11 @@ export const BUILT_IN_YOUTUBE_KEY: string = import.meta.env.VITE_YOUTUBE_API_KEY
 
 /** A key the host typed in setup, used instead of the site's own. */
 export function getYouTubeKeyOverride(): string {
-  try {
-    return localStorage.getItem(KEY_OVERRIDE) ?? '';
-  } catch {
-    return '';
-  }
+  return readStored(KEY_OVERRIDE) ?? '';
 }
 
 export function setYouTubeKeyOverride(key: string): void {
-  try {
-    if (key.trim()) localStorage.setItem(KEY_OVERRIDE, key.trim());
-    else localStorage.removeItem(KEY_OVERRIDE);
-  } catch {
-    /* ignore */
-  }
+  writeStored(KEY_OVERRIDE, key.trim() || null);
 }
 
 export const youTubeKey = () => getYouTubeKeyOverride() || BUILT_IN_YOUTUBE_KEY;

@@ -6,6 +6,7 @@ import { Rich } from '../i18n/Rich';
 import { RoomCode, useCodeHidden } from './RoomCode';
 import { JoinQr } from './JoinQr';
 import { joinLink } from './joinLink';
+import { ChoiceChips } from './ChoiceChips';
 
 /**
  * Invites phones, before or during a game: the code, who has joined and
@@ -222,13 +223,7 @@ export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean })
         <summary>{s.moreChoices}</summary>
         <div className="next-rule">
           <p className="hint">{s.nextRuleQuestion}</p>
-          <div className="chips" role="radiogroup" aria-label={s.nextRuleLabel}>
-            {(['majority', 'anyone', 'host'] as const).map((r) => (
-              <button key={r} role="radio" aria-checked={nextRuleOf(room) === r} className={`chip ${nextRuleOf(room) === r ? 'selected' : ''}`} onClick={() => host.setNextRule(r)}>
-                {s.nextRules[r]}
-              </button>
-            ))}
-          </div>
+          <ChoiceChips label={s.nextRuleLabel} options={['majority', 'anyone', 'host'] as const} value={nextRuleOf(room)} onSelect={host.setNextRule} nameOf={(r) => s.nextRules[r]} />
           <p className="hint">
             {s.nextRuleHints[nextRuleOf(room)]}
           </p>

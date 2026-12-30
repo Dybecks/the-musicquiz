@@ -40,24 +40,17 @@
  * or blocked ones are looked for anew, and the rest marked with
  * youtubeShowsTitle where it fits; this works without a key too).
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS } from '../src/data/searchGenres';
 import { bestVideo, showsTitle, unplayableReason, type YouTubeVideo } from '../src/youtube/musicVideo';
 import { sameArtist } from '../src/youtube/years';
+import { AGENT, loadEnvLocal, readJson, sleep as wait, songLines } from './lib';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// Values from .env.local (KEY=value lines), unless already set.
-try {
-  for (const line of readFileSync(file('../.env.local'), 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-} catch {
-  /* no .env.local */
-}
+loadEnvLocal();
 
 const SONGS_FILE = file('../src/data/catalog/songs.json');
 const DECKS_FILE = file('../src/data/catalog/decks.json');
@@ -76,8 +69,7 @@ if (GENRE && !SEARCH_GENRE_DEFS.some((g) => g.id === GENRE)) {
   console.error(`Unknown GENRE "${GENRE}". Use one of: ${SEARCH_GENRE_DEFS.map((g) => g.id).join(', ')}`);
   process.exit(1);
 }
-const AGENT = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, process.env.NO_SLEEP ? 0 : ms));
+const sleep = (ms: number) => wait(process.env.NO_SLEEP ? 0 : ms);
 const today = () => new Date().toISOString().slice(0, 10);
 
 interface Progress {
@@ -88,9 +80,6 @@ interface Progress {
   /** Songs with no video that can be shown ("title – artist" by Spotify id). */
   none: Record<string, string>;
 }
-
-/** Only a missing file gives the fallback: a broken one stops the run, or it would be saved over as empty. */
-const readJson = <T,>(path: string, fallback: T): T => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback);
 
 const songs = readJson<CatalogRow[]>(SONGS_FILE, []);
 const decks = readJson<Record<string, string[]>>(DECKS_FILE, {});
@@ -110,11 +99,10 @@ const label = (s: CatalogRow) => `${s.title} – ${s.artist}`;
 
 function save(): void {
   const sorted = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
-  // The same layout as spotify-precompute.ts: one song per line.
   const rows = songs.map(({ youtube: _old, youtubeShowsTitle: _shows, ...row }) =>
     videos[row.id] ? { ...row, youtube: videos[row.id], ...(showing.has(row.id) ? { youtubeShowsTitle: true } : {}) } : row,
   );
-  writeFileSync(SONGS_FILE, '[\n' + rows.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n');
+  writeFileSync(SONGS_FILE, songLines(rows));
   writeFileSync(
     PROGRESS_FILE,
     JSON.stringify({ wikidata: sorted(progress.wikidata), searched: sorted(progress.searched), none: sorted(progress.none) }, null, 1) + '\n',

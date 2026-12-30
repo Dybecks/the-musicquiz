@@ -18,6 +18,8 @@ import { RoomCode } from './components/RoomCode';
 import { mergeSongs } from './spotify/personalDeck';
 import { msg, useT } from './i18n';
 import { LanguagePicker } from './i18n/LanguagePicker';
+import { errorMessage } from './lib/errors';
+import { readJson, writeJson, writeStored } from './lib/storage';
 
 /**
  * The setup screens bring the whole song catalogue, so they load after the
@@ -48,21 +50,8 @@ const loadAhead = () => {
 const MODE_KEY = 'mq.mode';
 /** Where speaker choices were saved before the game stopped offering speakers. */
 const OLD_SPEAKER_KEYS = ['mq.speaker', 'mq.sonos'];
-try {
-  for (const key of OLD_SPEAKER_KEYS) localStorage.removeItem(key);
-} catch {
-  /* nothing to tidy */
-}
+for (const key of OLD_SPEAKER_KEYS) writeStored(key, null);
 const PROFILE_KEY = 'mq.profile';
-
-function loadJson<T>(key: string): T | null {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Finishes a Spotify login once per page load (React may run effects twice),
@@ -105,7 +94,7 @@ export function App() {
     return savedRemote() ? {} : null;
   });
   const [game, setGame] = useState<GameState | null>(loadGame);
-  const [mode, setMode] = useState<PlaybackKind>(() => loadJson<PlaybackKind>(MODE_KEY) ?? 'embed');
+  const [mode, setMode] = useState<PlaybackKind>(() => readJson<PlaybackKind>(MODE_KEY) ?? 'embed');
   const [profile, setProfile] = useState<SpotifyProfile | null>(null);
   const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -115,18 +104,14 @@ export function App() {
   /** "Play again": setup opens at the players, with the same music. */
   const [again, setAgain] = useState(false);
   // The teams typed in setup, so phones can join a team before the game starts.
-  const [teamNames, setTeamNames] = useState<string[]>(() => loadJson<string[]>('mq.players') ?? [msg().app.defaultTeam(1), msg().app.defaultTeam(2)]);
+  const [teamNames, setTeamNames] = useState<string[]>(() => readJson<string[]>('mq.players') ?? [msg().app.defaultTeam(1), msg().app.defaultTeam(2)]);
   const lobby = useMemo(() => lobbyTeams(teamNames), [teamNames]);
   // A team renamed from a phone (or by the host): in the game, and in setup for the next one.
   const renameTeam = useCallback((teamId: string, name: string) => {
     setGame((g) => (g ? { ...g, players: g.players.map((p) => (p.id === teamId ? { ...p, name } : p)) } : g));
     setTeamNames((cur) => {
       const next = renameLobbyTeam(cur, teamId, name);
-      try {
-        localStorage.setItem('mq.players', JSON.stringify(next));
-      } catch {
-        /* not remembered */
-      }
+      writeJson('mq.players', next);
       return next;
     });
   }, []);
@@ -142,15 +127,15 @@ export function App() {
     }
     try {
       const p = await getProfile();
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+      writeJson(PROFILE_KEY, p);
       setProfile(p);
     } catch (e) {
       // While Spotify's request limit is used up, or it can't renew the login
       // right now, the login still holds: keep the profile from last time
       // instead of logging the host out.
-      const saved = e instanceof RateLimitError || e instanceof LoginRenewalError ? loadJson<SpotifyProfile>(PROFILE_KEY) : null;
+      const saved = e instanceof RateLimitError || e instanceof LoginRenewalError ? readJson<SpotifyProfile>(PROFILE_KEY) : null;
       setProfile(saved);
-      if (!saved || e instanceof LoginRenewalError) setAuthMessage(e instanceof Error ? e.message : String(e));
+      if (!saved || e instanceof LoginRenewalError) setAuthMessage(errorMessage(e));
     }
   }, []);
 
@@ -174,7 +159,7 @@ export function App() {
   useTopOfPage(remote ? 'remote' : game ? 'game' : hosting ? 'setup' : 'start');
 
   const start = (values: SetupValues) => {
-    localStorage.setItem(MODE_KEY, JSON.stringify(values.mode));
+    writeJson(MODE_KEY, values.mode);
     setMode(values.mode);
     // Songs the phones sent from their Spotify join the deck.
     const songs = mergeSongs(values.songs, host.takePending());
@@ -205,7 +190,7 @@ export function App() {
           state={game}
           mode={mode}
           onModeChange={(m) => {
-            localStorage.setItem(MODE_KEY, JSON.stringify(m));
+            writeJson(MODE_KEY, m);
             setMode(m);
           }}
           spotifyMode={isLoggedIn() && !spotifyBlockedUntil() && premiumStatus(profile) !== 'no' ? 'premium' : 'embed'}
@@ -248,7 +233,7 @@ export function App() {
             returnedFromLogin={returnedFromLogin}
             onReturnHandled={() => setReturnedFromLogin(false)}
             onLogin={(extraScopes) =>
-              login({ extraScopes, afterLogin: 'music' }).catch((e) => setAuthMessage(e instanceof Error ? e.message : String(e)))
+              login({ extraScopes, afterLogin: 'music' }).catch((e) => setAuthMessage(errorMessage(e)))
             }
             onPersonalChange={setPersonal}
             onLogout={() => {

@@ -1,6 +1,9 @@
 import type { Song } from '../game/engine';
 import { getAccessToken, getClientId, logout } from './auth';
 import { locale, msg } from '../i18n';
+import { firstArtist } from './personalDeck';
+import { readStored, writeStored } from '../lib/storage';
+import { wait } from '../lib/time';
 
 export class SpotifyError extends Error {
   constructor(
@@ -10,8 +13,6 @@ export class SpotifyError extends Error {
     super(message);
   }
 }
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** How many times one request is refused before the game gives up on it. */
 const MAX_ATTEMPTS = 6;
@@ -61,13 +62,7 @@ function formatTime(ms: number): string {
  * reload doesn't knock on Spotify's door again. Screens can listen to show
  * a short wait.
  */
-let blockedUntil = (() => {
-  try {
-    return Number(localStorage.getItem(blockedKey())) || 0;
-  } catch {
-    return 0;
-  }
-})();
+let blockedUntil = Number(readStored(blockedKey())) || 0;
 const waitListeners = new Set<(until: number) => void>();
 
 /** Calls `fn` with the time (ms since epoch) requests are paused until; returns an unsubscribe function. */
@@ -86,11 +81,7 @@ function block(until: number): void {
   if (until <= blockedUntil) return;
   blockedUntil = until;
   if (until - Date.now() > MAX_AUTO_WAIT_SECONDS * 1000) {
-    try {
-      localStorage.setItem(blockedKey(), String(until));
-    } catch {
-      /* ignore */
-    }
+    writeStored(blockedKey(), String(until));
   } else {
     for (const fn of waitListeners) fn(until);
   }
@@ -182,8 +173,8 @@ export async function findTrackUri(song: Song): Promise<string | null> {
   if (song.spotifyId) return `spotify:track:${song.spotifyId}`;
   if (trackCache.has(song.id)) return trackCache.get(song.id)!;
 
-  const firstArtist = song.artist.split(/\s*(?:&|,|feat\.|ft\.)\s*/i)[0];
-  const queries = [`track:"${song.title}" artist:"${firstArtist}"`, `${song.title} ${firstArtist}`];
+  const artist = firstArtist(song.artist);
+  const queries = [`track:"${song.title}" artist:"${artist}"`, `${song.title} ${artist}`];
   let uri: string | null = null;
   for (const q of queries) {
     const params = new URLSearchParams({ q, type: 'track', limit: '5' });

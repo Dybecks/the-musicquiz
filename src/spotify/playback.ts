@@ -13,6 +13,7 @@ import type { Song } from '../game/engine';
 import { findTrackUri, trackDurationMs, getPlaybackState, pauseDevice, playOnDevice, RateLimitError, resumeDevice, seekDevice, SpotifyError, transferPlayback, type PlaybackState } from './api';
 import { getAccessToken } from './auth';
 import { msg } from '../i18n';
+import { wait } from '../lib/time';
 
 export type PlaybackKind = 'premium' | 'embed' | 'youtube' | 'none';
 
@@ -57,8 +58,6 @@ export interface Playback {
 const RETRY_WAITS_MS = [1000, 2000];
 /** How long a song may take to be heard after Spotify said yes. */
 const START_WAIT_MS = 3000;
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {

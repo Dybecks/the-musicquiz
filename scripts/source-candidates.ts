@@ -14,19 +14,19 @@
  * APPLY, `GENRE=schlager npm run spotify-data` finds their Spotify ids:
  * Wikidata's own ids first (free), then Spotify search for the rest.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SEARCH_GENRE_DEFS } from '../src/data/searchGenres';
 import { songKey } from '../src/spotify/personalDeck';
 import { spotifyArtist } from './artist-names';
 import { contestSongs, type ContestYear } from './contest-placings';
+import { AGENT, readJson, sleep, songLines } from './lib';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const SONGS_FILE = file('../src/data/catalog/songs.json');
 const CANDIDATES_FILE = file('./candidates.json');
 /** Songs set aside for now: not searched, not in the game, kept so they can be put back. */
 const SKIPPED_FILE = file('./skipped.json');
-const agent = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
 
 /** Wikidata genres (English labels) that count as each of the game's genres; their sub-genres count too. */
 const WIKIDATA_GENRES: Record<string, string[]> = {
@@ -58,13 +58,11 @@ if (!SEARCH_GENRE_DEFS.some((g) => g.id === GENRE)) {
   process.exit(1);
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 async function sparql(query: string): Promise<Record<string, { value: string }>[]> {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch('https://query.wikidata.org/sparql', {
       method: 'POST',
-      headers: { ...agent, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { ...AGENT, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ query }),
     });
     if (res.ok) return ((await res.json()) as { results: { bindings: Record<string, { value: string }>[] } }).results.bindings;
@@ -76,7 +74,7 @@ async function sparql(query: string): Promise<Record<string, { value: string }>[
 /** The Wikidata item for a genre label, matched exactly (case aside). */
 async function genreItem(label: string): Promise<string | null> {
   const url = `https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbsearchentities', search: label, language: 'en', type: 'item', limit: '5', format: 'json' })}`;
-  const body = (await (await fetch(url, { headers: agent })).json()) as { search?: { id: string; label?: string; description?: string }[] };
+  const body = (await (await fetch(url, { headers: AGENT })).json()) as { search?: { id: string; label?: string; description?: string }[] };
   const hit = body.search?.find((s) => s.label?.toLowerCase() === label.toLowerCase() && /genre|music|style/i.test(s.description ?? ''));
   return hit?.id ?? null;
 }
@@ -114,7 +112,7 @@ async function entities(ids: string[], props: string): Promise<Record<string, Wi
   const out: Record<string, WikidataEntity> = {};
   for (let i = 0; i < ids.length; i += 50) {
     const url = `https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', ids: ids.slice(i, i + 50).join('|'), props, languages: 'sv|en', format: 'json' })}`;
-    Object.assign(out, ((await (await fetch(url, { headers: agent })).json()) as { entities?: Record<string, WikidataEntity> }).entities);
+    Object.assign(out, ((await (await fetch(url, { headers: AGENT })).json()) as { entities?: Record<string, WikidataEntity> }).entities);
     await sleep(200);
   }
   return out;
@@ -292,14 +290,13 @@ async function main(): Promise<void> {
     const skipped = candidates.filter((r) => retag.includes(r) && !r.genres.length);
     const keep = candidates.filter((r) => !skipped.includes(r));
     keep.push(...fresh.map((s) => ({ title: s.title, artist: s.artist, year: s.year, genres: [GENRE] })));
-    const lines = (list: object[]) => '[\n' + list.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n';
-    writeFileSync(CANDIDATES_FILE, lines(keep));
+    writeFileSync(CANDIDATES_FILE, songLines(keep));
     if (skipped.length) {
-      const before = existsSync(SKIPPED_FILE) ? (JSON.parse(readFileSync(SKIPPED_FILE, 'utf8')) as object[]) : [];
-      writeFileSync(SKIPPED_FILE, lines([...before, ...skipped.map((r) => ({ ...r, genres: ['schlager'], why: 'not found in Melodifestivalen or Eurovision' }))]));
+      const before = readJson<object[]>(SKIPPED_FILE, []);
+      writeFileSync(SKIPPED_FILE, songLines([...before, ...skipped.map((r) => ({ ...r, genres: ['schlager'], why: 'not found in Melodifestivalen or Eurovision' }))]));
       console.log(`Set ${skipped.length} candidates aside in scripts/skipped.json.`);
     }
-    if ([...retag, ...tag].some((r) => songs.includes(r as never))) writeFileSync(SONGS_FILE, lines(songs));
+    if ([...retag, ...tag].some((r) => songs.includes(r as never))) writeFileSync(SONGS_FILE, songLines(songs));
     console.log(`Added ${fresh.length} songs to scripts/candidates.json.`);
   }
 }

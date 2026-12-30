@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { en, type Messages } from './en';
 import { sv } from './sv';
+import { readStored, writeStored } from '../lib/storage';
 
 /**
  * The site's languages. Every text a player can see lives in en.ts and sv.ts;
@@ -24,12 +25,8 @@ const isLang = (v: unknown): v is Lang => v === 'en' || v === 'sv';
 /** The saved choice, else the browser's language. Only in a browser: tests run in English. */
 function initialLang(): Lang {
   if (typeof document === 'undefined') return 'en';
-  try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (isLang(saved)) return saved;
-  } catch {
-    /* not available */
-  }
+  const saved = readStored(LANG_KEY);
+  if (isLang(saved)) return saved;
   const wanted = navigator.languages?.length ? navigator.languages : [navigator.language];
   return wanted.some((l) => /^sv\b/i.test(l ?? '')) ? 'sv' : 'en';
 }
@@ -49,11 +46,7 @@ export const getLang = (): Lang => current;
 export function setLang(lang: Lang): void {
   if (lang === current) return;
   current = lang;
-  try {
-    localStorage.setItem(LANG_KEY, lang);
-  } catch {
-    /* not remembered */
-  }
+  writeStored(LANG_KEY, lang);
   applyToPage(lang);
   for (const fn of listeners) fn();
 }

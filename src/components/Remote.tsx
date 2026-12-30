@@ -27,16 +27,18 @@ import { agrees, answerAhead, voteTurn, withAhead, type Ahead } from '../multipl
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { ListenHere } from './ListenHere';
-import { AnswerCard, BuzzBoard, Finished, Reveal, Scoreboard } from './Game';
+import { AnswerCard, BuzzBoard, Finished, nextLabel, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { isSecret, scoreOf, upNext } from '../game/engine';
+import { isSecret, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { BetPicker, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
+import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
+import { Score } from './Score';
 
 /** The game this phone joined last, so a reload carries on. */
 const REMOTE_KEY = 'mq.remote';
@@ -46,12 +48,12 @@ const NAME_KEY = 'mq.remoteName';
 const LISTEN_KEY = 'mq.listenHere';
 
 function savedListen(): boolean | null {
-  const v = localStorage.getItem(LISTEN_KEY);
+  const v = readStored(LISTEN_KEY);
   return v === '1' ? true : v === '0' ? false : null;
 }
 
 function saveListen(on: boolean) {
-  localStorage.setItem(LISTEN_KEY, on ? '1' : '0');
+  writeStored(LISTEN_KEY, on ? '1' : '0');
 }
 
 /** A tap the host hasn't confirmed in this long is taken back on this phone. */
@@ -63,19 +65,15 @@ interface Session {
 }
 
 export function savedRemote(): Session | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(REMOTE_KEY) ?? 'null') as Session | null;
-    return s && isValidCode(s.code) ? s : null;
-  } catch {
-    return null;
-  }
+  const s = readJson<Session>(REMOTE_KEY);
+  return s?.code && isValidCode(s.code) ? s : null;
 }
 
 function memberId(): string {
-  let id = localStorage.getItem(MEMBER_KEY);
+  let id = readStored(MEMBER_KEY);
   if (!id) {
     id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(MEMBER_KEY, id);
+    writeStored(MEMBER_KEY, id);
   }
   return id;
 }
@@ -97,7 +95,7 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
 
   const leave = () => {
-    localStorage.removeItem(REMOTE_KEY);
+    writeStored(REMOTE_KEY, null);
     onLeave();
   };
 
@@ -107,8 +105,8 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
         initialCode={initialCode}
         notice={notice}
         onJoin={(s) => {
-          localStorage.setItem(REMOTE_KEY, JSON.stringify(s));
-          localStorage.setItem(NAME_KEY, s.name);
+          writeJson(REMOTE_KEY, s);
+          writeStored(NAME_KEY, s.name);
           setNotice(null);
           setSession(s);
         }}
@@ -123,7 +121,7 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
       profile={profile}
       onLeave={leave}
       onNotFound={() => {
-        localStorage.removeItem(REMOTE_KEY);
+        writeStored(REMOTE_KEY, null);
         setNotice(msg().remote.notFound(session.code));
         setSession(null);
       }}
@@ -144,7 +142,7 @@ function JoinForm({
 }) {
   const t = useT().remote;
   const [code, setCode] = useState(initialCode ?? '');
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
+  const [name, setName] = useState(() => readStored(NAME_KEY) ?? '');
   const [listen, setListen] = useState<boolean>(() => savedListen() ?? false);
   useEffect(warmUp, []);
   const ok = isValidCode(code) && name.trim().length > 0;
@@ -267,7 +265,7 @@ function Joined({
       onStatus: (s) => {
         setStatus(s);
         if (s.kind === 'not-found') onNotFound();
-        if (s.kind === 'closed') localStorage.removeItem(REMOTE_KEY);
+        if (s.kind === 'closed') writeStored(REMOTE_KEY, null);
       },
       onView: (v) => {
         setView(v);
@@ -618,9 +616,7 @@ function Joined({
           <section className="panel board-timeline">
             <h2>
               {active.id === myTeam.id ? tt.game.yourTimeline : tt.game.timeline(active.name)}{' '}
-              <span className="muted">
-                ({scoreOf(active)}/{game.targetCards})
-              </span>
+              <Score player={active} target={game.targetCards} />
             </h2>
             <Timeline
               cards={active.timeline}
@@ -730,14 +726,7 @@ function NextSong({ view, me, send }: { view: RoomView; me: string; send: (msg: 
   const t = tt.remote;
   const game = view.game!;
   const turn = turnOf(game);
-  const nextTeam = upNext(game);
-  const label = game.winnerIds.length
-    ? tt.game.seeWinner
-    : game.mode === 'buzz' || game.mode === 'shared'
-      ? tt.modes.buzzNext
-      : game.lastGuess?.stealNext
-      ? tt.modes.nextSteal(nextTeam.name)
-      : t.nextSong(nextTeam.name);
+  const label = nextLabel(tt, game, upNext(game).name, t.nextSong);
   if (view.nextRule === 'host') return <p className="hint center">{t.hostStartsNext}</p>;
   if (view.nextRule === 'anyone')
     return (

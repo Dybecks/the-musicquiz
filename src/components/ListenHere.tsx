@@ -3,19 +3,20 @@ import type { Audio } from '../multiplayer/protocol';
 import { createEmbedPlayback, type Playback } from '../spotify/playback';
 import { createYouTubePlayback } from '../youtube/playback';
 import { useT } from '../i18n';
+import { errorMessage } from '../lib/errors';
+import { readStored, writeStored } from '../lib/storage';
+import { wait } from '../lib/time';
 
 /** Further apart than this from the host, and the song jumps to where the host is. */
 const DRIFT_MS = 2000;
 /** A Spotify embed without a login plays a clip about this long, not the whole song. */
 const PREVIEW_MS = 31000;
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 const VOLUME_KEY = 'mq.listenVolume';
 function savedVolume(): number {
-  const v = Number(localStorage.getItem(VOLUME_KEY));
-  return localStorage.getItem(VOLUME_KEY) !== null && v >= 0 && v <= 1 ? v : 1;
+  const saved = readStored(VOLUME_KEY);
+  const v = Number(saved);
+  return saved !== null && v >= 0 && v <= 1 ? v : 1;
 }
 
 type Kind = 'spotify' | 'youtube';
@@ -118,7 +119,7 @@ export function ListenHere({ audio }: { audio: Audio | null }) {
         await p.prepare({ id, title: '', artist: '', year: 0, ...(k === 'youtube' ? { youtubeId: id } : { spotifyId: id }) }, startAt);
         s.loaded = id;
       } catch (e) {
-        setError(message(e));
+        setError(errorMessage(e));
         return;
       } finally {
         setLoading(false);
@@ -140,7 +141,7 @@ export function ListenHere({ audio }: { audio: Audio | null }) {
   };
 
   const queue = () => {
-    s.chain = s.chain.then(follow).catch((e) => setError(message(e)));
+    s.chain = s.chain.then(follow).catch((e) => setError(errorMessage(e)));
   };
 
   useEffect(() => {
@@ -217,7 +218,7 @@ export function ListenHere({ audio }: { audio: Audio | null }) {
               onChange={(e) => {
                 const v = Number(e.target.value) / 100;
                 setVolume(v);
-                localStorage.setItem(VOLUME_KEY, String(v));
+                writeStored(VOLUME_KEY, String(v));
                 s.player?.setVolume?.(v);
               }}
             />

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { useT } from '../i18n';
+import { readStored, writeStored } from '../lib/storage';
 
 /**
  * Whether the game code is hidden on this screen (say, when it is shown to a
@@ -7,22 +8,11 @@ import { useT } from '../i18n';
  */
 const KEY = 'mq.codeHidden';
 const subscribers = new Set<() => void>();
-let hidden = (() => {
-  try {
-    return localStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
-  }
-})();
+let hidden = readStored(KEY) === '1';
 
 function setHidden(next: boolean) {
   hidden = next;
-  try {
-    if (next) localStorage.setItem(KEY, '1');
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* only for this visit */
-  }
+  writeStored(KEY, next ? '1' : null);
   subscribers.forEach((cb) => cb());
 }
 

@@ -158,9 +158,6 @@ export function TvBoards({ teams, targetCards, layout }: { teams: TvTeam[]; targ
               </h2>
               <Timeline
                 cards={player.timeline}
-                selectable={false}
-                selectedSlot={null}
-                onSelect={() => {}}
                 votes={votes}
                 highlightId={highlightId}
                 wrongCard={wrongCard}

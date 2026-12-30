@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { CatalogRow } from '../src/data/catalog';
 import { foundSince, joinProgress, withFoundVideos, type FoundVideos, type VideoProgress } from '../src/youtube/foundVideos';
+import { songLines } from './lib';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SONGS = 'src/data/catalog/songs.json';
@@ -30,8 +31,7 @@ const progress = read<VideoProgress>(ROOT + PROGRESS);
 if (action === 'add') {
   const found = read<FoundVideos>(path);
   const rows = withFoundVideos(songs, found);
-  // The same layout as youtube-videos.ts: one song per line.
-  writeFileSync(ROOT + SONGS, '[\n' + rows.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n');
+  writeFileSync(ROOT + SONGS, songLines(rows));
   writeFileSync(ROOT + PROGRESS, JSON.stringify(joinProgress(progress, found.progress), null, 1) + '\n');
   const count = (list: CatalogRow[]) => list.filter((s) => s.youtube).length;
   console.log(`${count(songs)} songs had a video, now ${count(rows)}.`);
