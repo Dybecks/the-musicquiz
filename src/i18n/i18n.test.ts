@@ -105,6 +105,8 @@ describe('everyone for themselves', () => {
   /** Texts about choosing teams, which such a game never shows. */
   const TEAMS_ONLY = new Set([
     'app.defaultTeam', 'setup.inTeams', 'setup.inTeamsDetail',
+    // Asks the whole company, whichever they choose.
+    'setup.whoPlays',
     'share.yourTeam', 'share.noTeam', 'share.moveTo',
     'remote.switchTeam', 'remote.whichTeam', 'remote.pickTeam', 'remote.changeTeam', 'remote.teamName',
   ]);
@@ -136,6 +138,6 @@ describe('everyone for themselves', () => {
   });
 
   it('has no text about teams left in Swedish', () => {
-    expect(leftovers(withSolo(sv, soloSv), /\blag(et|en|ets|ens|s)?\b|\b(ert|era)\b/i), 'Give these a version in src/i18n/solo.ts').toEqual([]);
+    expect(leftovers(withSolo(sv, soloSv), /\blag(et|en|ets|ens|s)?\b|\b(ni|er|ert|era)\b/i), 'Give these a version in src/i18n/solo.ts').toEqual([]);
   });
 });
