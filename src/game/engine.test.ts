@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadByDecade, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -207,18 +207,18 @@ describe('default deck', () => {
   });
 });
 
-describe('spreadByDecade', () => {
+describe('spreadSongs', () => {
   it('draws each decade about equally often, however many songs it has', () => {
     // 90 songs from the 2010s, 10 from the 1970s.
     const many = [...Array.from({ length: 90 }, (_, i) => song(2010 + (i % 10), `n${i}`)), ...Array.from({ length: 10 }, (_, i) => song(1970 + i, `o${i}`))];
     let seventies = 0;
-    for (let run = 0; run < 50; run++) seventies += spreadByDecade(many).slice(0, 10).filter((s) => s.year < 1980).length;
+    for (let run = 0; run < 50; run++) seventies += spreadSongs(many).slice(0, 10).filter((s) => s.year < 1980).length;
     // A plain shuffle would give about 1 in 10; spreading gives about 5 in 10.
     expect(seventies / 50).toBeGreaterThan(3);
   });
 
   it('keeps every song exactly once', () => {
-    const out = spreadByDecade(songs);
+    const out = spreadSongs(songs);
     expect(out.map((s) => s.id).sort()).toEqual(songs.map((s) => s.id).sort());
   });
 });
@@ -795,13 +795,13 @@ describe('stealing while more songs are fetched', () => {
   });
 });
 
-describe('spreadByDecade with a decade of hardly any songs', () => {
+describe('spreadSongs with a decade of hardly any songs', () => {
   it('draws it with the next decade, and keeps every song', () => {
     const from = (year: number, n: number) => Array.from({ length: n }, (_, i) => ({ id: `${year}-${i}`, title: `T${year}-${i}`, artist: 'A', year }));
     const songs = [...from(1935, 5), ...from(1955, 400), ...from(1985, 800), ...from(2025, 5)];
     let seed = 1;
     const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const order = spreadByDecade(songs, rng);
+    const order = spreadSongs(songs, rng);
     expect(new Set(order.map((s) => s.id)).size).toBe(songs.length);
     const early = order.slice(0, 100);
     expect(early.filter((s) => s.year === 1935 || s.year === 2025).length).toBeLessThan(10);
@@ -844,6 +844,53 @@ describe('standings', () => {
 
   it('puts the last team left first, also with fewer cards', () => {
     expect(places(standings([team('a', 6), team('b', 2)], ['b']))).toEqual(['1b', '2a']);
+  });
+});
+
+describe('spreadSongs: decades and genres take turns', () => {
+  const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const many = (decade: number, n: number, genres?: string[]): Song[] =>
+    Array.from({ length: n }, (_, i) => ({ ...song(decade + (i % 10), `${decade}-${genres?.join('+')}-${i}`), genres }));
+  const decade = (s: Song) => Math.floor(s.year / 10) * 10;
+  const DECADES = [1970, 1980, 1990, 2000];
+  const list = DECADES.flatMap((d) => [...many(d, 200, ['pop']), ...many(d, 20, ['rock']), ...many(d, 10, ['jazz'])]);
+
+  it('plays every decade once before any comes again', () => {
+    const order = spreadSongs(list, seeded(1));
+    for (let i = 0; i < 40; i += 4) expect(order.slice(i, i + 4).map(decade).sort()).toEqual(DECADES);
+  });
+
+  it('plays every genre equally often, however many songs it has', () => {
+    const order = spreadSongs(list, seeded(2)).slice(0, 30);
+    for (const g of ['pop', 'rock', 'jazz']) expect(order.filter((s) => s.genres?.includes(g)), g).toHaveLength(10);
+  });
+
+  it('plays new years before it repeats one', () => {
+    const order = spreadSongs(many(1980, 100, ['pop']), seeded(3)).slice(0, 10);
+    expect(new Set(order.map((s) => s.year)).size).toBe(10);
+  });
+
+  it('gives a genre with hardly any songs in the decade no turn of its own', () => {
+    const songs = [...many(1980, 300, ['pop']), ...many(1980, 300, ['rock']), ...many(1980, 2, ['latin'])];
+    let latin = 0;
+    for (let i = 1; i <= 50; i++) latin += spreadSongs(songs, seeded(i)).slice(0, 10).filter((s) => s.genres?.includes('latin')).length;
+    expect(latin).toBeLessThan(10);
+  });
+
+  it('plays songs with no known genre as often as their share', () => {
+    const songs = [...many(1980, 100), ...many(1980, 50, ['pop']), ...many(1980, 50, ['rock'])];
+    const unknown = spreadSongs(songs, seeded(4)).slice(0, 60).filter((s) => !s.genres).length;
+    expect(unknown).toBeGreaterThan(20);
+    expect(unknown).toBeLessThan(40);
+  });
+
+  it('goes on with the turns when songs are added during the game', () => {
+    for (let i = 1; i <= 20; i++) {
+      let g = createGame({ playerNames: ['A'], targetCards: 99, songs: list, order: 'decades', rng: seeded(i) });
+      // The starting card and the first song have had their turns; two decades are left this round.
+      g = addSongs(g, many(1990, 30, ['pop']), undefined, seeded(i));
+      expect([...g.players[0].timeline, g.current!, ...g.deck.slice(0, 2)].map(decade).sort()).toEqual(DECADES);
+    }
   });
 });
 

@@ -56,6 +56,7 @@ describe('catalogSongs', () => {
       expect(s.year).toBeLessThanOrEqual(1989);
       const row = CATALOG_ROWS.find((r) => r.id === s.spotifyId)!;
       expect(row.genres.some((g) => g === 'rock' || g === 'country'), s.title).toBe(true);
+      expect(s.genres, s.title).toEqual(row.genres.filter((g) => g === 'rock' || g === 'country'));
     }
   });
   it('is empty without genres', () => expect(catalogSongs([], 1900, 2100)).toEqual([]));
