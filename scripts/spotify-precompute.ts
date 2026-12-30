@@ -25,7 +25,7 @@
  * committed), then `npm run spotify-data`. Environment variables work too.
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { BuiltInDeckId, CatalogRow } from '../src/data/catalog';
 import { SEARCH_GENRE_DEFS as SEARCH_GENRES } from '../src/data/searchGenres';
@@ -41,18 +41,11 @@ import {
 import { hasOtherPerformers, isOtherVersion } from './recording';
 import { trackFromEmbed, type EmbedTrack } from '../src/spotify/embedPage';
 import { spotifyArtist } from './artist-names';
+import { AGENT, loadEnvLocal, readJson, sleep, songLines } from './lib';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// Values from .env.local (KEY=value lines), unless already set.
-try {
-  for (const line of readFileSync(file('../.env.local'), 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-} catch {
-  /* no .env.local */
-}
+loadEnvLocal();
 const SONGS_FILE = file('../src/data/catalog/songs.json');
 /** Songs to add: looked up here, and moved into songs.json only once they have a Spotify id. */
 const CANDIDATES_FILE = file('./candidates.json');
@@ -175,9 +168,6 @@ interface Progress {
   yearNotes?: Record<string, string>;
 }
 
-/** Only a missing file gives the fallback: a broken one (say, with merge conflicts) stops the run, or it would be saved over as empty. */
-const readJson = <T,>(path: string, fallback: T): T => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback);
-
 /** A catalogue row, or a candidate (id null) that hasn't been found yet. */
 type Row = Omit<CatalogRow, 'id'> & { id: string | null };
 const catalogue = readJson<CatalogRow[]>(SONGS_FILE, []);
@@ -262,11 +252,9 @@ function setId(row: Row, id: string): void {
 
 function save(): void {
   rows.sort((a, b) => a.year - b.year || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
-  // One song per line keeps the diffs readable.
   // Only songs with a Spotify id go in the catalogue; the rest wait in candidates.json.
-  const lines = (list: Row[]) => '[\n' + list.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n';
-  writeFileSync(SONGS_FILE, lines(rows.filter((r) => r.id)));
-  writeFileSync(CANDIDATES_FILE, lines(rows.filter((r) => !r.id).map(({ id: _id, ...r }) => r as Row)));
+  writeFileSync(SONGS_FILE, songLines(rows.filter((r) => r.id)));
+  writeFileSync(CANDIDATES_FILE, songLines(rows.filter((r) => !r.id).map(({ id: _id, ...r }) => r as Row)));
   writeFileSync(
     DECKS_FILE,
     '{\n' +
@@ -320,7 +308,6 @@ async function getToken(): Promise<string> {
   return token;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class BadRequest extends Error {}
 
@@ -484,7 +471,7 @@ export function pageNames(text: string, artist: string): boolean {
 async function pageArtist(id: string, row: Row): Promise<boolean | null> {
   try {
     if (!process.env.NO_SLEEP) await sleep(300);
-    const res = await fetch(`https://open.spotify.com/track/${id}`, { headers: { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' }, signal: AbortSignal.timeout(30_000) });
+    const res = await fetch(`https://open.spotify.com/track/${id}`, { headers: AGENT, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) return null;
     const html = await res.text();
     const meta = (p: string) => html.match(new RegExp(`<meta[^>]+property="${p}"[^>]+content="([^"]*)"`))?.[1] ?? '';
@@ -552,7 +539,6 @@ async function auditIds(): Promise<void> {
 async function fromWikidata(): Promise<void> {
   const todo = rows.filter((r) => inFocus(r) && !r.id && !progress.tried[keyOf(r)] && !progress.wikidata![keyOf(r)]);
   if (todo.length === 0) return;
-  const agent = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
   const literal = (t: string) => JSON.stringify(t) + '@en';
   for (let i = 0; i < todo.length; i += 40) {
     const chunk = todo.slice(i, i + 40);
@@ -565,7 +551,7 @@ async function fromWikidata(): Promise<void> {
     let bindings: { label: { value: string }; sp: { value: string }; performerLabel?: { value: string } }[] = [];
     try {
       const res = await fetch(`https://query.wikidata.org/sparql?${new URLSearchParams({ query, format: 'json' })}`, {
-        headers: { ...agent, Accept: 'application/sparql-results+json' },
+        headers: { ...AGENT, Accept: 'application/sparql-results+json' },
       });
       if (!res.ok) throw new Error(`Wikidata answered ${res.status}`);
       bindings = ((await res.json()) as { results: { bindings: typeof bindings } }).results.bindings;
@@ -588,7 +574,7 @@ async function fromWikidata(): Promise<void> {
       for (const id of candidates) {
         if (!process.env.NO_SLEEP) await sleep(300);
         try {
-          const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/track/${id}`)}`, { headers: agent });
+          const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/track/${id}`)}`, { headers: AGENT });
           if (!res.ok) continue;
           const { title } = (await res.json()) as { title?: string };
           if (title && normalizeKey(cleanTitle(title)) === normalizeKey(cleanTitle(song.title)) && (await pageArtist(id, song)) !== false) {
@@ -613,7 +599,7 @@ const firstArtistOf = (artist: string) => artist.split(/\s*(?:,|&|\band\b|\boch\
 async function embedTrack(id: string): Promise<EmbedTrack | null> {
   try {
     if (!process.env.NO_SLEEP) await sleep(300);
-    const res = await fetch(`https://open.spotify.com/embed/track/${id}`, { headers: AGENT, signal: AbortSignal.timeout(30_000) });
+    const res = await fetch(`https://open.spotify.com/embed/track/${id}`, { headers: BRAINZ_AGENT, signal: AbortSignal.timeout(30_000) });
     return res.ok ? trackFromEmbed(await res.text()) : null;
   } catch {
     return null;
@@ -697,7 +683,7 @@ async function fixSuspects(): Promise<void> {
       delete progress.suspect![key];
       continue;
     }
-    const firstArtist = song.artist.split(/\s*(?:,|&|\band\b|\boch\b|feat\.|ft\.)\s*/i)[0];
+    const firstArtist = firstArtistOf(song.artist);
     const found = bestMatch(song, (await search(`track:"${quoteless(song.title)}" artist:"${quoteless(firstArtist)}"`)).items);
     progress.tried[key] = today();
     if (found && found.track.id !== id && !rows.some((o) => o !== song && o.id === found.track.id)) {
@@ -715,7 +701,7 @@ async function fillIds(): Promise<void> {
   for (const song of [...rows]) {
     const key = keyOf(song);
     if (song.id || progress.tried[key] || !inFocus(song)) continue;
-    const firstArtist = song.artist.split(/\s*(?:,|&|\band\b|\boch\b|feat\.|ft\.)\s*/i)[0];
+    const firstArtist = firstArtistOf(song.artist);
     // At most two searches: the exact one, then a looser one.
     const queries = [`track:"${quoteless(song.title)}" artist:"${quoteless(firstArtist)}"`, `${quoteless(song.title)} ${quoteless(firstArtist)}`];
     let found: ReturnType<typeof bestMatch> = null;
@@ -750,7 +736,7 @@ async function recheckOddYears(): Promise<void> {
   for (const key of Object.keys(progress.yearNotes ?? {})) {
     const song = byKey.get(key);
     if (!song?.id || progress.rechecked![key]) continue;
-    const firstArtist = song.artist.split(/\s*(?:,|&|\band\b|\boch\b|feat\.|ft\.)\s*/i)[0];
+    const firstArtist = firstArtistOf(song.artist);
     const found = bestMatch(song, (await search(`track:"${quoteless(song.title)}" artist:"${quoteless(firstArtist)}"`)).items);
     progress.rechecked![key] = today();
     if (found) {
@@ -768,7 +754,8 @@ async function recheckOddYears(): Promise<void> {
 // ---- Genres (MusicBrainz, Last.fm) ----
 
 const ORDER = SEARCH_GENRES.map((g) => g.id);
-const AGENT = { 'User-Agent': 'the-musicquiz-precompute/1.0 ( https://github.com/Dybecks/the-musicquiz )' };
+/** As AGENT, with the address written the way MusicBrainz asks for. */
+const BRAINZ_AGENT = { 'User-Agent': 'the-musicquiz-precompute/1.0 ( https://github.com/Dybecks/the-musicquiz )' };
 const lucene = (t: string) => `"${t.replace(/[\\"]/g, '\\$&')}"`;
 const sameList = (a: readonly string[] = [], b: readonly string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -779,7 +766,7 @@ async function getJson<T>(url: string, pause: number): Promise<T | null> {
     if (!process.env.NO_SLEEP) await sleep(wait);
     let res: Response;
     try {
-      res = await fetch(url, { headers: { ...AGENT, Accept: 'application/json' } });
+      res = await fetch(url, { headers: { ...BRAINZ_AGENT, Accept: 'application/json' } });
     } catch {
       wait = Math.min(30_000, wait * 2);
       continue;
@@ -801,7 +788,7 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
     if (!process.env.NO_SLEEP) await sleep(wait);
     let res: Response | null = null;
     try {
-      res = await fetch(url, { method: 'POST', headers: { ...AGENT, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });
+      res = await fetch(url, { method: 'POST', headers: { ...BRAINZ_AGENT, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });
     } catch {
       /* tried again below */
     }
@@ -821,7 +808,7 @@ interface MbRecording {
 
 /** Tags on MusicBrainz for every recording of the song; the release group's genres when the recordings have none. */
 async function musicBrainzTags(row: Row): Promise<Tags> {
-  const firstArtist = row.artist.split(/\s*(?:,|&|\band\b|\boch\b|feat\.|ft\.)\s*/i)[0];
+  const firstArtist = firstArtistOf(row.artist);
   const query = `recording:${lucene(row.title)} AND artist:${lucene(firstArtist)}`;
   const body = await getJson<{ recordings?: MbRecording[] }>(
     `https://musicbrainz.org/ws/2/recording?${new URLSearchParams({ query, fmt: 'json', limit: '25' })}`,
@@ -852,7 +839,7 @@ async function musicBrainzTags(row: Row): Promise<Tags> {
 
 /** Last.fm's top tags for the song (weights 0–100). */
 async function lastFmTags(row: Row, key: string): Promise<Tags> {
-  const params = new URLSearchParams({ method: 'track.gettoptags', artist: row.artist.split(/\s*(?:,|&|\band\b|\boch\b|feat\.|ft\.)\s*/i)[0], track: row.title, autocorrect: '1', api_key: key, format: 'json' });
+  const params = new URLSearchParams({ method: 'track.gettoptags', artist: firstArtistOf(row.artist), track: row.title, autocorrect: '1', api_key: key, format: 'json' });
   const body = await getJson<{ toptags?: { tag?: { name: string; count: number }[] } }>(`https://ws.audioscrobbler.com/2.0/?${params}`, 250);
   return (body?.toptags?.tag ?? []).slice(0, 15).map((t) => [t.name, Number(t.count) || 0]);
 }

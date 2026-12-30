@@ -15,19 +15,18 @@
  * set this way: it stays the Melodifestivalen and Eurovision songs from `GENRE=schlager npm run source-songs`.
  * Costs no Spotify requests.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { songKey } from '../src/spotify/personalDeck';
 import { spotifyArtist } from './artist-names';
 import { chartSongs, type ChartSong } from './chart-tables';
+import { AGENT, readJson, sleep, songLines } from './lib';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const SONGS_FILE = file('../src/data/catalog/songs.json');
 const CANDIDATES_FILE = file('./candidates.json');
 const SKIPPED_FILE = file('./skipped.json');
 const PROGRESS_FILE = file('./spotify-progress.json');
-const agent = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Songs older than this are left out: the game's decades start in the 1950s. */
 const FIRST_YEAR = 1950;
@@ -79,7 +78,7 @@ async function page(title: string): Promise<string> {
   const url = `https://en.wikipedia.org/w/api.php?${new URLSearchParams({ action: 'parse', page: title, prop: 'text', format: 'json', formatversion: '2', redirects: '1' })}`;
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(url, { headers: agent, signal: AbortSignal.timeout(30_000) });
+      const res = await fetch(url, { headers: AGENT, signal: AbortSignal.timeout(30_000) });
       await sleep(1000);
       // Wikipedia answers "too many requests" (429, as text) when asked too fast: wait and try again.
       if (!res.ok) throw new Error(`Wikipedia answered ${res.status}`, { cause: Number(res.headers.get('retry-after')) || 0 });
@@ -107,8 +106,6 @@ function index(rows: { title: string; artist: string }[]) {
     return (byTitle.get(title) ?? []).some((a) => a === artist || a.startsWith(`${artist} `) || artist.startsWith(`${a} `));
   };
 }
-
-const readJson = <T,>(path: string, fallback: T): T => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback);
 
 async function main(): Promise<void> {
   const source = SOURCES[SOURCE];
@@ -173,8 +170,7 @@ async function main(): Promise<void> {
   console.log(`\n${songs.length} songs, ${fresh.length} new. Wrote scripts/sources/${name}.md.`);
 
   if (process.env.APPLY === '1') {
-    const lines = (list: object[]) => '[\n' + list.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n';
-    writeFileSync(CANDIDATES_FILE, lines([...candidates, ...fresh.map((s) => ({ title: s.title, artist: s.artist, year: s.year, genres: [] }))]));
+    writeFileSync(CANDIDATES_FILE, songLines([...candidates, ...fresh.map((s) => ({ title: s.title, artist: s.artist, year: s.year, genres: [] }))]));
     console.log(`Added ${fresh.length} songs to scripts/candidates.json. Next: npm run fill-songs`);
   }
 }

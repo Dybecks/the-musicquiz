@@ -12,11 +12,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { CatalogRow } from '../src/data/catalog';
 import { sameArtist } from '../src/youtube/years';
+import { AGENT, sleep } from './lib';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const FAME_FILE = file('./song-fame.json');
-const AGENT = { 'User-Agent': 'the-musicquiz-precompute/1.0 (https://github.com/Dybecks/the-musicquiz)' };
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function sparql<T>(query: string): Promise<T[]> {
   for (let attempt = 0; ; attempt++) {
