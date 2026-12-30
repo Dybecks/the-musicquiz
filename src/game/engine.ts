@@ -248,6 +248,8 @@ export interface GameState {
   missed?: Song[];
   /** Every song placed wrong so far and by which teams, oldest first. Never cleared during a game. */
   misses?: Miss[];
+  /** Everyone for themselves: each player is one person, not a team. */
+  solo?: boolean;
   /** Missing in games saved before there were modes: 'classic'. */
   mode?: GameMode;
   /** Where songs start playing; missing: 'beginning'. See startOf. */
@@ -519,6 +521,10 @@ export function decadeQuestion(year: number, rng: Rng = Math.random, thisYear = 
 
 export interface NewGameOptions {
   playerNames: string[];
+  /** Ids for the players, in the same order. Missing: p1, p2… */
+  playerIds?: readonly string[];
+  /** Everyone for themselves, without teams. */
+  solo?: boolean;
   /** Missing: 'classic'. */
   mode?: GameMode;
   /** Where songs start playing. Missing: 'beginning'. */
@@ -534,7 +540,7 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -544,7 +550,7 @@ export function createGame({ playerNames, targetCards, songs, mode = 'classic', 
   // Each player gets one face-up starting card. Try to give everyone a
   // different decade-ish start so the timelines don't all look the same.
   const players: Player[] = names.map((name, i) => ({
-    id: `p${i + 1}`,
+    id: playerIds?.[i] ?? `p${i + 1}`,
     name,
     timeline: [],
     ...(mode === 'powerups' ? { coins: START_COINS } : {}),
@@ -555,17 +561,12 @@ export function createGame({ playerNames, targetCards, songs, mode = 'classic', 
     for (const player of players) player.timeline = [first];
   }
   // Mode 'buzz' has no timelines to place on: every card is a song the team knew.
-  for (const player of mode === 'buzz' || together ? [] : players) {
-    const usedYears = new Set(players.flatMap((p) => p.timeline.map((s) => s.year)));
-    let idx = deck.findIndex((s) => !usedYears.has(s.year));
-    if (idx === -1) idx = 0;
-    const [start] = deck.splice(idx, 1);
-    player.timeline = [start];
-  }
+  for (const player of mode === 'buzz' || together ? [] : players) player.timeline = [takeStartCard(deck, players)];
 
   const current = deck.shift() ?? null;
   return withQuestion({
     mode,
+    ...(solo ? { solo } : {}),
     ...(takeTurns && mode === 'shared' ? { takeTurns } : {}),
     ...(start !== 'beginning' && mode !== 'intro' ? { start } : {}),
     players,
@@ -579,6 +580,30 @@ export function createGame({ playerNames, targetCards, songs, mode = 'classic', 
     round: 1,
     used: [...players.flatMap((p) => p.timeline.map(songKeyOf)), ...(current ? [songKeyOf(current)] : [])],
   }, rng);
+}
+
+/** Takes a starting card out of the deck: from a year nobody has yet, if there is one. */
+function takeStartCard(deck: Song[], players: readonly Player[]): Song {
+  const usedYears = new Set(players.flatMap((p) => p.timeline.map((s) => s.year)));
+  const idx = deck.findIndex((s) => !usedYears.has(s.year));
+  return deck.splice(Math.max(0, idx), 1)[0];
+}
+
+/** Whether someone can still join as a player of their own (everyone for themselves), with a card to start from. */
+export const canAddPlayer = (state: GameState): boolean =>
+  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || state.deck.length > 0);
+
+/** Someone joins a game of everyone for themselves after the start, last in the order. */
+export function addPlayer(state: GameState, id: string, name: string): GameState {
+  if (!canAddPlayer(state) || state.players.some((p) => p.id === id)) return state;
+  const deck = state.deck.slice();
+  const timeline = modeOf(state) === 'buzz' ? [] : [takeStartCard(deck, state.players)];
+  return {
+    ...state,
+    deck,
+    used: [...(state.used ?? []), ...timeline.map(songKeyOf)],
+    players: [...state.players, { id, name, timeline, ...(modeOf(state) === 'powerups' ? { coins: START_COINS } : {}) }],
+  };
 }
 
 /**

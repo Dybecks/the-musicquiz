@@ -1138,9 +1138,9 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           </div>
 
           {tv ? (
-            tvLayout !== 'hidden' && (
+            (tvAnswer || tvLayout !== 'hidden') && (
               <TvBoards
-                layout={tvAnswer ? 'recap' : tvLayout}
+                layout={tvAnswer || tvLayout === 'hidden' ? 'recap' : tvLayout}
                 targetCards={state.targetCards}
                 teams={state.players.map((p, i) => {
                   const active = sharedMode ? p.id === turnTeam?.id : !buzzMode && i === state.currentPlayerIndex;

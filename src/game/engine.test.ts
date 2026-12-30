@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, addSongs, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -871,5 +871,35 @@ describe('spreadSongs: decades and genres take turns', () => {
       g = addSongs(g, many(1990, 30, ['pop']), undefined, seeded(i));
       expect([...g.players[0].timeline, g.current!, ...g.deck.slice(0, 2)].map(decade).sort()).toEqual(DECADES);
     }
+  });
+});
+
+describe('joining a running game of everyone for themselves', () => {
+  const start = (more = {}) => createGame({ playerNames: ['Anna', 'Bo'], playerIds: ['a', 'b'], solo: true, targetCards: 5, songs, rng: noShuffle, ...more });
+
+  it('gives the new player a card from the deck, last in the order', () => {
+    const g = start();
+    const next = addPlayer(g, 'c', 'Cia');
+    expect(next.players.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(next.players[2].timeline).toHaveLength(1);
+    expect(next.deck).toHaveLength(g.deck.length - 1);
+    expect(next.used).toContain(songKeyOf(next.players[2].timeline[0]));
+    expect(next.current).toBe(g.current);
+  });
+  it('starts with coins, or without a card, where the others did', () => {
+    expect(addPlayer(start({ mode: 'powerups' }), 'c', 'Cia').players[2].coins).toBe(1);
+    expect(addPlayer(start({ mode: 'buzz' }), 'c', 'Cia').players[2].timeline).toEqual([]);
+  });
+  it('waits for the new player on the song everyone places', () => {
+    let g = addPlayer(placeFor(start({ mode: 'shared' }), 'a', 0), 'c', 'Cia');
+    g = placeFor(g, 'b', 0);
+    expect(g.phase).toBe('guessing');
+    expect(placeFor(g, 'c', 0).phase).toBe('revealed');
+  });
+  it('does nothing for someone already in, a game with teams, or an empty deck', () => {
+    const g = start();
+    expect(addPlayer(g, 'a', 'Anna')).toBe(g);
+    expect(canAddPlayer({ ...g, solo: undefined })).toBe(false);
+    expect(canAddPlayer({ ...g, deck: [] })).toBe(false);
   });
 });
