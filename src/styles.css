@@ -131,6 +131,15 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .mode-group h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 700; color: var(--accent-2); }
 .mode-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .mode-tile { align-content: start; gap: 2px; padding: 10px 12px; }
+.mode-extras .mode-tile { position: relative; }
+.mode-extras .mode-tile > span { padding-right: 24px; }
+.tick { position: absolute; bottom: 10px; right: 10px; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 5px; font-size: 0.75rem; font-style: normal; line-height: 14px; text-align: center; }
+.selected > .tick { border-color: var(--accent); background: var(--accent); color: #fff; }
+.mode-tile:disabled { opacity: 0.45; }
+.mode-extras { padding-top: 14px; border-top: 1px solid var(--panel-2); }
+.mode-extras > div:first-child > h3 { margin: 0 0 2px; font-size: 1rem; }
+.mode-extras .hint { margin: 0; }
+.mode-extras .mode-both { margin-top: 8px; }
 .mode-tile > span { font-size: 0.82rem; line-height: 1.3; }
 .mode-rules { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 10px 10px 0; font-size: 0.92rem; }
 .start-detail { margin: 0; }
@@ -247,6 +256,9 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .final-timeline { margin-bottom: 18px; }
 .buzz-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .buzz-buttons button { flex: 1 1 140px; }
+.verdict-status { flex: 1 0 100%; margin: 4px 0 0; text-align: center; color: var(--text); }
+.verdict-status.tie { color: var(--accent-2); font-weight: 700; }
+.buzz-fill .verdict-status { flex: none; margin: 0; font-size: min(6cqh, 4cqw); color: inherit; }
 .buzz-nobody { display: block; margin: 8px auto 0; }
 /* The buzzer itself: about half the screen, so nobody has to aim while the song plays.
    Several teams on one screen share that space. It stays in place rather than sticky,
@@ -513,7 +525,7 @@ button.link.small { font-size: 0.9rem; text-decoration: none; }
 /* Things scrolled to (focus, links) stop above the player bar, not under it. */
 html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--player-bottom) + 16px); }
 
-/* Bonus questions (game mode 'bonus') */
+/* Bonus questions (extras 'bonus' and 'decades') */
 .bonus-question { margin: 12px 0 4px; text-align: left; }
 .bonus-label { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.05em; }
 .bonus-question h3 { margin: 4px 0 10px; font-size: 1.05rem; }
@@ -562,7 +574,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .buzzed-first.urgent { background: var(--bad); }
 /* The TV screen: all of it under the scores, down to the footer. */
 .buzz-fill.tv-buzzed { position: fixed; z-index: 5; left: var(--gutter); right: var(--gutter); top: var(--tv-top, 110px); bottom: calc(1.5rem + 20px); width: auto; height: auto; border-radius: var(--radius); }
-/* It fills its place: there, or the covered video's on the normal screen. */
 .buzz-fill { width: 100%; height: 100%; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqh; padding: 0 3%; background: var(--accent-2); color: #14121f; text-align: center; }
 /* Wherever the layout has the footer, its buttons stay in reach below. */
 .game.tv:has(> .tv-buzzed) > .game-footer { position: fixed; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: 8px; margin: 0; }
@@ -574,7 +585,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .buzz-fill .buzzed-first .buzzed-clock { margin-top: 1cqh; font-size: min(24cqh, 16cqw); line-height: 1; }
 .buzz-fill .buzzed-first .buzzed-clock.up { font-size: min(16cqh, 11cqw); }
 /* The standings in the covered video's place (TvStandings.tsx): the rows share its height. */
-.tv-cover:has(.tv-standings, .buzz-fill) { container-type: size; display: block; }
+.tv-cover:has(.tv-standings) { container-type: size; display: block; }
 .tv-standings { --row: min(24cqh, (100cqh - 13cqh - 5cqh) / var(--rows)); width: 100%; height: 100%; padding: 2.5cqh 3cqw; display: flex; flex-direction: column; justify-content: center; }
 .tv-standings h2 { display: flex; align-items: center; gap: 1.5cqw; height: 11cqh; margin: 0 0 2cqh; font-size: 7cqh; }
 .game.tv .tv-standings h2 .vinyl { flex: none; width: 10cqh; font-size: 3.4cqh; }
@@ -630,6 +641,9 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .give-up { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .tv-stage { margin-bottom: 14px; }
 .tv-stage.hidden { display: none; }
+/* Nothing to see, but its player may be playing the song: out of sight at a real size, since browsers
+   can stop a player that isn't laid out. */
+.tv-stage.hidden.tucked { display: block; position: fixed; z-index: -1; left: 0; bottom: 0; width: min(320px, 100%); margin: 0; opacity: 0; pointer-events: none; }
 /* Music videos on the normal game screen: smaller than on the TV screen. */
 .game:not(.tv) .tv-stage { max-width: 640px; margin-inline: auto; }
 .game:not(.tv) .tv-cover .vinyl { width: clamp(100px, 12vw, 200px); }
@@ -860,6 +874,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   /* One line for the name; the points are at the top of the screen. */
   .tv-recap .years .tv-team h2 { flex-wrap: nowrap; align-items: center; font-size: max(10px, min(17px, 32cqh)); }
   .tv-recap .years .tv-team-score { display: none; }
+  .tv-recap .names-above .tv-team { flex-direction: column; }
+  .tv-recap .names-above .tv-team h2 { flex-wrap: nowrap; align-items: center; width: auto; height: 22px; padding: 0 4px; font-size: 16px; }
+  .tv-recap .names-above .tv-team-score { display: none; }
+  .tv-recap .names-above .timeline { align-content: flex-start; }
   /* Votes sit on the line between two cards, as in the columns. */
   .tv-strips .slot-cell { width: 0; z-index: 1; }
   .tv-strips .slot { position: absolute; left: -2px; top: 50%; transform: translate(-50%, -50%); width: max-content; min-height: 0; padding: 0; border: 0; background: none; }
@@ -990,8 +1008,6 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
     display: grid; grid-template-columns: var(--stage) minmax(0, 1fr); column-gap: 14px; align-items: start;
     grid-template-areas: "stage score" "stage turn" "stage ." "boards boards"; grid-template-rows: auto auto 1fr auto; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > * { grid-column: 1 / -1; }
-  /* No video to show for this song: a small stage is enough. */
-  .game.videos:has(> .tv-stage.no-video:not(.hidden)):not(:has(.buzz-list)) { --stage: min(40%, 52vh); }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .scoreboard { grid-area: score; flex-wrap: wrap; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) > .tv-stage { display: contents; }
   .game.videos:has(> .tv-stage:not(.hidden)):not(:has(.buzz-list)) .tv-screen { grid-area: stage; margin-bottom: 14px; }
@@ -1102,4 +1118,217 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 /* A phone's connection note: the line on what got through goes on a line of its own. */
 .status-note {
   white-space: pre-line;
+}
+
+/* The TV's scores, read from the sofa: big names, how far each team has come, and the team on turn in solid colour. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv > .scoreboard { gap: 10px; }
+  .game.tv > .scoreboard li { align-items: center; padding: 5px 16px; border: 0; background: linear-gradient(90deg, #43316b var(--done), var(--panel-2) var(--done)); }
+  .game.tv > .scoreboard .name { display: flex; align-items: center; color: var(--text); font-size: 1.35rem; font-weight: 700; }
+  .game.tv > .scoreboard .team { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .game.tv > .scoreboard .badge { flex: none; }
+  .game.tv > .scoreboard .count { font-size: 1.8rem; line-height: 1.2; }
+  .game.tv > .scoreboard li.active { background: linear-gradient(90deg, var(--accent) var(--done), #ff8fb6 var(--done)); }
+  .game.tv > .scoreboard li.active :is(.name, .count, .muted, .stars) { color: #1b1030; }
+  .game.tv > .scoreboard li.locked { background: var(--good); }
+  .game.tv > .scoreboard li.locked :is(.name, .count, .muted, .stars) { color: #062b14; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .name { font-size: 1.05rem; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .count { font-size: 1.3rem; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) li { padding: 5px 10px; }
+}
+
+/* Whose turn it is on the TV, and what to do: as big as the place beside or under the video allows. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv:not(.tv-answer) { --turn-size: 2.6rem; }
+  .game.tv.tv-side:not(.tv-answer) .tv-screen { max-width: max(240px, (var(--vh) - var(--tv-top, 110px) - var(--tv-foot) - 9.5rem - var(--qr-room, 0px) - var(--ask-room, 0px) - var(--note-room, 0px)) * 16 / 9); }
+  .game.tv:not(.tv-answer) .mystery { justify-items: start; text-align: left; }
+  .game.tv.tv-side:not(.tv-answer) .turn h1 { font-size: var(--turn-size); line-height: 1.1; }
+  .game.tv:is(.tv-under, .tv-hidden):not(.tv-answer) .turn h1 { font-size: min(var(--turn-size), 10cqw); line-height: 1.1; }
+  .game.tv:not(.tv-answer) .turn h1 .muted { color: var(--text); font-weight: inherit; }
+  .game.tv:not(.tv-answer) .tv-join { justify-content: flex-start; }
+  .game.tv:not(.tv-answer) .tv-join .hint { max-width: none; font-size: 1.5rem; line-height: 1.3; color: var(--text); text-align: left; }
+  /* Questions and bets under it need the room more. */
+  .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) { --turn-size: 1.5rem; }
+  .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) .turn .tv-join .hint { font-size: 1.1rem; }
+  .game.tv:not(.tv-answer) .tv-join .join-qr + .hint { max-width: 24ch; font-size: 1.2rem; }
+}
+
+/* The answer on the TV: how it went as one block of colour, then the year, the biggest thing on the screen. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv.tv-answer .turn h1 { display: none; }
+  .game.tv.tv-answer .verdict { margin: 0 0 14px; padding: 12px 20px; border-radius: 12px; font-size: 2.1rem; line-height: 1.2; color: #1b1030; }
+  .game.tv.tv-answer .reveal.right .verdict { background: var(--good); color: #062b14; }
+  .game.tv.tv-answer .reveal.wrong .verdict { background: var(--bad); color: #2b0709; }
+  .game.tv.tv-answer .reveal > p:not(.verdict) { margin-bottom: 6px; font-size: 1.35rem; }
+  .game.tv.tv-answer .reveal .mode-note.guessed { color: var(--text); font-weight: 500; }
+  /* The video is the picture already. */
+  .game.tv.tv-answer .tv-stage:not(.no-video) ~ .board .reveal-art { display: none; }
+  .game.tv.tv-answer .big-card { display: block; max-width: none; padding: 10px 0 0; background: none; text-align: center; }
+  .game.tv.tv-answer .big-card > span { display: block; }
+  .game.tv.tv-answer .big-card .year { font-size: 9.5rem; line-height: 0.95; letter-spacing: -0.03em; }
+  .game.tv.tv-answer .big-card .title { font-size: 2.6rem; line-height: 1.15; }
+  .game.tv.tv-answer .big-card .artist { font-size: 1.7rem; line-height: 1.3; }
+  .game.tv.tv-answer .fun-fact { max-width: 34em; margin-top: 24px; font-size: 1.25rem; }
+  /* Beside the biggest video there is no width for the title next to the year. */
+  .game.tv.tv-big-video .reveal .big-card { display: block; padding: 10px 0 0; background: none; text-align: center; }
+  .game.tv.tv-big-video .reveal .big-card > span { display: block; }
+  .game.tv.tv-big-video .reveal .big-card .year { font-size: 5rem; }
+  .game.tv.tv-big-video .reveal .big-card .title { font-size: 1.5rem; }
+  .game.tv.tv-big-video .reveal .big-card .artist { font-size: 1.15rem; }
+  /* Above the timelines the answer is low and wide. */
+  .game.tv.tv-answer.tv-hidden .big-card { padding: 0; }
+  .game.tv.tv-answer.tv-hidden .big-card .year { font-size: 6rem; }
+  .game.tv.tv-answer.tv-hidden .big-card .title { font-size: 1.9rem; }
+  .game.tv.tv-answer.tv-hidden .big-card .artist { font-size: 1.3rem; }
+  .game.tv.tv-answer.tv-hidden .verdict { font-size: 1.7rem; }
+  .game.tv.tv-answer.tv-hidden .reveal > p:not(.verdict) { font-size: 1.2rem; }
+  .game.tv.tv-answer.tv-hidden .fun-fact { margin-top: 10px; font-size: 1rem; }
+}
+
+/* The result on the TV: the winner's name fills the top, and their timeline stands out. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tv .finished { --row: clamp(24px, (var(--vh, 100vh) - var(--tv-top, 110px) - 23rem) / var(--cards), 58px); padding-top: 14px; }
+  .tv .finished h1 { font-size: clamp(2.4rem, 5vw, 5rem); line-height: 1.1; color: var(--accent-2); }
+  .tv .finished .last-song { font-size: 1.3rem; }
+  .tv .final-timeline { padding: 10px; border-radius: 14px; }
+  .tv .final-timeline h2 { font-size: 1.4rem; }
+  .tv .final-timeline.first { background: #43316b; }
+}
+
+/* The answer on a phone: the cover beside the year, so the fact and the next button fit without scrolling. */
+@media (max-width: 639px) {
+  .remote.game .reveal:has(> .reveal-art) { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; }
+  .remote.game .reveal:has(> .reveal-art) > * { grid-column: 1 / -1; }
+  .remote.game .reveal > .reveal-art { grid-column: 1; width: 104px; max-width: none; height: 104px; margin: 0; object-fit: cover; }
+  .remote.game .reveal > .reveal-art + .big-card { grid-column: 2; }
+  .remote.game .big-card { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; max-width: none; margin: 0; padding: 0; background: none; }
+  .remote.game .big-card .year { font-size: 2.9rem; line-height: 1; }
+  .remote.game .big-card .title { font-size: 1.15rem; line-height: 1.2; }
+  .remote.game .fun-fact { max-width: none; }
+  /* Longer answers go under the button without showing through. */
+  .remote.game .turn .action-bar:not(:has(.buzz-pad)) { bottom: 0; margin: 4px -14px -14px; padding: 18px 14px max(12px, env(safe-area-inset-bottom)); border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--panel) 16px); }
+}
+
+/* Placing on a phone: the cards sit close, and the gaps are lines between them, so more years are in view. */
+@media (max-width: 639px) {
+  .remote.game .turn.mine > h1 { margin: -14px -14px 12px; padding: 8px 14px; border-radius: var(--radius) var(--radius) 0 0; background: var(--accent); color: #1b1030; font-size: 1.6rem; font-weight: 800; }
+  .game:not(.tv) .timeline:has(> .slot-cell) { gap: 0; }
+  .game:not(.tv) .timeline:has(> .slot-cell) > .song-card { padding-block: 5px; }
+  .game:not(.tv) .timeline:has(> .slot-cell) > .song-card + .song-card { margin-top: 4px; }
+  .game:not(.tv) .slot-cell:not(.picked) > .slot { flex-wrap: nowrap; gap: 10px; padding: 0 4px; border: 0; border-radius: 8px; color: var(--text); }
+  .game:not(.tv) .slot-cell:not(.picked) > .slot::before, .game:not(.tv) .slot-cell:not(.picked) > .slot::after { content: ''; flex: 1; min-width: 12px; border-top: 2px dashed #6a6290; }
+  .game:not(.tv) .slot-cell:not(.picked) > .slot.voted::before, .game:not(.tv) .slot-cell:not(.picked) > .slot.voted::after { border-color: var(--accent-2); }
+  .game:not(.tv) .slot-cell.picked { margin-block: 6px; }
+}
+
+/* Team, music and own songs on a phone, closed until needed. */
+.remote-more > summary { text-align: center; }
+
+/* The first page: what the game is, shown as the game. */
+.start-hero { display: grid; gap: 22px; margin-bottom: 26px; }
+.start-hero h1 { font-size: 2.1rem; line-height: 1.1; text-wrap: balance; }
+.start-hero p { margin: 0; max-width: 46ch; }
+.start-example { display: grid; grid-template-columns: 1fr 0.9fr 1fr; align-items: center; gap: 8px; }
+.start-card { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 128px; padding: 10px 6px; border-radius: 12px; background: var(--panel-2); text-align: center; line-height: 1.2; }
+.start-card .year { font-size: 2.1rem; font-weight: 900; line-height: 1.1; color: var(--accent-2); }
+.start-card .title { font-size: 0.9rem; font-weight: 700; }
+.start-card .artist { font-size: 0.8rem; color: var(--muted); }
+.start-gap { display: grid; place-items: center; min-height: 128px; border: 2px dashed var(--accent); border-radius: 12px; }
+.start-gap .vinyl { width: 76%; max-width: 150px; }
+@media (min-width: 1000px) and (min-height: 560px) {
+  .start-page { padding-top: 5vh; }
+  .start-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; margin-bottom: 48px; }
+  .start-hero h1 { margin-bottom: 16px; font-size: 3.6rem; }
+  .start-hero p { font-size: 1.15rem; }
+  .start-example { gap: 12px; }
+  .start-card, .start-gap { min-height: 220px; }
+  .start-card .year { font-size: 3.4rem; }
+  .start-card .title { font-size: 1.15rem; }
+  .start-card .artist { font-size: 1rem; }
+  .start-page .choice { padding: 24px; }
+  .start-page .choice strong { font-size: 1.3rem; }
+}
+
+/* A narrow, heavy typeface for the years and the big words: they get larger in the same width.
+   Sofia Sans Extra Condensed, src/fonts (SIL Open Font License). */
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-weight: 1 1000; font-display: swap; src: url('./fonts/sofia-sans-extra-condensed-latin.woff2') format('woff2');
+  unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-weight: 1 1000; font-display: swap; src: url('./fonts/sofia-sans-extra-condensed-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1EFF; }
+.year, h1, .brand-name, .own-text strong, .buzzed-name, .buzz-pad button, .tv-standings li, .game.tv .verdict, .game.tv > .scoreboard li, .scoreboard .count { font-family: 'Sofia Sans Extra Condensed', system-ui, sans-serif; font-weight: 850; letter-spacing: 0; }
+/* The small tags beside the points keep the usual one. */
+.scoreboard .badge { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.timeline.compact .song-card .year { font-size: 1.7rem; }
+.buzz-pad button { font-size: clamp(2.4rem, 11vw, 4.4rem); }
+.year { letter-spacing: 0; font-variant-numeric: lining-nums; }
+h1 { font-size: 2.1rem; line-height: 1.05; }
+.brand-name { font-size: 1.6rem; line-height: 1; }
+.own-text strong { font-size: 2.4rem; line-height: 1; }
+.scoreboard .count { font-size: 1.7rem; line-height: 1.1; }
+.song-card .year { font-size: 2.1rem; line-height: 1; }
+.start-hero h1 { font-size: 3rem; line-height: 1; }
+.start-card .year { font-size: 3.3rem; line-height: 1; }
+.tv-standings li { font-size: min(var(--row) * 0.62, 7.5cqw); }
+@media (max-width: 639px) {
+  .remote.game .big-card .year { font-size: 4.4rem; line-height: 0.9; }
+  .remote.game .turn.mine > h1 { font-size: 2.1rem; }
+  .game:not(.tv) > .scoreboard .count { font-size: 1.5rem; line-height: 1.05; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .game.tv:not(.tv-answer) { --turn-size: 3.6rem; }
+  .game.tv:has(.turn :is(.turn-extra, .bonus-question, .powerups)) { --turn-size: 2.1rem; }
+  .game.tv:is(.tv-under, .tv-hidden):not(.tv-answer) .turn h1 { font-size: min(var(--turn-size), 16cqw); }
+  .game.tv > .scoreboard .name { font-size: 1.9rem; font-weight: 750; line-height: 1.2; }
+  .game.tv > .scoreboard .count { font-size: 2.3rem; line-height: 1; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .name { font-size: 1.5rem; }
+  .game.tv > .scoreboard:has(li:nth-child(5)) .count { font-size: 1.8rem; }
+  .game.tv.tv-answer .verdict { font-size: 2.9rem; line-height: 1.05; }
+  .game.tv.tv-answer .big-card .year { font-size: 14rem; line-height: 0.85; }
+  .game.tv.tv-answer.tv-hidden .big-card .year { font-size: 8.5rem; }
+  .game.tv.tv-answer.tv-hidden .verdict { font-size: 2.3rem; }
+  .game.tv.tv-big-video .reveal .big-card .year { font-size: 7.5rem; line-height: 0.9; }
+  .tv .finished h1 { font-size: clamp(3rem, 7vw, 7rem); line-height: 1; }
+  .tv .final-timeline .song-card .year { font-size: min(calc(var(--card) * 0.85), 2.2rem, 20cqw); }
+  .tv-columns .song-card .year { font-size: min(calc(var(--card) * 0.8), 19cqw); }
+  .tv-strips .song-card .year { font-size: max(12px, min(54cqh, var(--card-w) * 0.46)); }
+  .tv-strips.tv-recap .song-card .year { font-size: max(12px, min(var(--line) * 0.6, var(--card-w) * 0.46)); }
+  .tv-strips.tv-recap .years .song-card .year { font-size: max(12px, min(var(--line) * 0.9, var(--card-w) * 0.48)); }
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .game:not(.tv) .timeline:not(.missed-list) .year { font-size: clamp(1.9rem, 50cqw, 6.5rem); line-height: 0.95; }
+  .game:not(.tv) .reveal .big-card .year { font-size: 6rem; line-height: 0.9; }
+  .start-hero h1 { font-size: 5.4rem; line-height: 0.95; }
+  .start-card .year { font-size: 5.6rem; line-height: 0.9; }
+}
+
+/* The result page: a play button on every card, to hear the song again. */
+.replay { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--accent-2); font-size: 1rem; line-height: 1; }
+.replay.on { background: var(--accent-2); color: #1b1530; }
+.song-card:has(.replay.on) { outline: 2px solid var(--accent-2); }
+.song-card:has(.replay) { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.song-card:has(.replay):has(.card-art) { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+.song-card .replay { grid-column: -2; grid-row: 1 / span 2; }
+.replay-error { grid-column: 1 / -1; }
+/* The music video of the song playing, out of the way of the timelines. */
+.tv-stage.replaying.hidden { display: block; position: fixed; z-index: 8; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: min(340px, 56vw); margin: 0; border-radius: var(--radius); box-shadow: 0 8px 30px rgb(0 0 0 / 0.6); }
+@media (min-width: 900px) {
+  .tv .final-timeline .song-card:has(.replay) { grid-template-columns: auto minmax(0, 1fr) auto; padding-right: 4px; }
+  .tv .final-timeline .replay { width: calc(var(--card) - 6px); height: calc(var(--card) - 6px); font-size: min(calc(var(--card) * 0.4), 1rem); }
+  /* Many teams: the whole card is the button, so the title keeps its room. */
+  @container (max-width: 220px) {
+    .tv .final-timeline .song-card:has(.replay) { position: relative; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; padding: 0 16px 0 6px; }
+    .tv .final-timeline .song-card .replay { position: absolute; inset: 0; width: 100%; height: 100%; justify-content: end; padding-right: 4px; border-radius: 8px; background: none; color: var(--accent-2); font-size: 0.6rem; }
+  }
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .game:not(.tv) .final-timeline .replay { width: 100%; height: 34px; margin-top: auto; border-radius: 8px; }
+}
+/* Room to scroll the last cards and the footer out from under it. */
+.game:not(.tv):has(> .tv-stage.replaying) { padding-bottom: 220px; }
+/* On the TV the timelines fill the screen: the video goes beside the Play again button, above them. */
+@supports (top: anchor(--again top)) {
+  @media (min-width: 900px) {
+    .tv .finished .again { anchor-name: --again; }
+    .game.tv > .tv-stage.replaying.hidden { top: calc(anchor(--again top) - 44px); bottom: anchor(--again bottom); left: calc(anchor(--again right) + 24px); right: auto; width: auto; aspect-ratio: 16 / 9; }
+  }
 }

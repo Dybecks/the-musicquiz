@@ -25,6 +25,7 @@ export const soloEn: SoloMessages = {
     hintVote: 'Tap where the song belongs, then lock in your guess.',
   },
   modes: {
+    youAreOut: 'You’re out, but you can follow along to the end.',
     stealDetail: 'Place a song wrong and the next player can steal it by placing it right on their own timeline. Then they play their own turn.',
     powerupsDetail:
       'A right placement earns a 🪙 coin. Spend coins on a hint, a second chance, or attacks: freeze another player or grab one of their cards.',
@@ -71,6 +72,7 @@ export const soloEn: SoloMessages = {
     tapName: 'Tap a name to remove that phone.',
   },
   remote: {
+    more: 'Music and your own songs',
     onTeam: (player) => `You’re playing as **${player}**.`,
     voteHint: 'Tap where the song belongs, then lock in your guess.',
     otherAway: (player) => `${player} isn’t connected right now. The host can answer for them.`,
@@ -115,6 +117,7 @@ export const soloSv: SoloMessages = {
       speed: '30 sekunder per låt',
     },
     split: 'Rösterna är delade. Välj en plats och ett svar och lås igen.',
+    youAreOut: 'Du är ute, men du kan följa spelet till slutet.',
     stealDetail: 'Placerar någon fel får nästa spelare chansen att stjäla låten genom att placera den rätt på sin egen tidslinje. Sedan kommer spelarens vanliga tur.',
     powerupsDetail:
       'Rätt placering ger ett 🪙 mynt. Spendera mynten på en ledtråd, en andra chans eller attacker: frys en annan spelare eller sno ett av hens kort.',
@@ -179,6 +182,7 @@ export const soloSv: SoloMessages = {
     tapName: 'Tryck på ett namn för att ta bort den mobilen.',
   },
   remote: {
+    more: 'Musik och egna låtar',
     onTeam: (player) => `Du spelar som **${player}**.`,
     voteHint: 'Tryck där låten hör hemma och lås sedan din gissning.',
     otherAway: (player) => `${player} är inte ansluten just nu. Värden kan svara åt hen.`,

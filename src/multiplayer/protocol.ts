@@ -1,4 +1,4 @@
-import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, extrasOf, hasExtra, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type Extra, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
 import { msg } from '../i18n';
 
 /**
@@ -59,6 +59,10 @@ export interface Member {
   emoji?: string;
   /** The turn (`turnOf`) after whose reveal this member wants the next song. */
   next?: string;
+  /** The turn (`turnOf`) whose song this member wants to skip (mode 'buzz'). */
+  skip?: string;
+  /** This member's vote on the answer being judged: right (true) or wrong (mode 'buzz'). */
+  verdict?: boolean;
   /** Plays the music on their own device too, in step with the host (for example on a video call). */
   listen?: boolean;
   /** The host's own device while it is the TV screen: nobody answers on it, so the team doesn't wait for it. */
@@ -160,15 +164,19 @@ export interface GameView {
   winnerIds: string[];
   round: number;
   /** Missing from hosts older than game modes: 'classic'. */
-  mode?: GameMode;
+  mode?: GameMode | Extra;
+  /** What is added to the mode. Read both with modeOf and extrasOf: older hosts send an extra as the mode. */
+  extras?: Extra[];
   /** The bonus question while guessing, without its answer. */
   question?: PublicQuestion | null;
-  /** The team whose turn it is is stealing a song the previous team missed (mode 'steal'). */
+  /** The team whose turn it is is stealing a song the previous team missed (extra 'steal'). */
   stealing?: boolean;
-  /** Power-ups used this turn (mode 'powerups'), with the decade when a hint was bought. */
+  /** Power-ups used this turn (extra 'powerups'), with the decade when a hint was bought. */
   powers?: { hintDecade?: number; retry?: boolean; missedSlot?: number; attacked?: boolean };
-  /** The team's bet this turn (mode 'betting'). */
+  /** The team's bet this turn (extra 'betting'). */
   bet?: number;
+  /** The teams' bets (mode 'shared' with extra 'betting'). Phones get only their own team's (see viewFor). */
+  bets?: Record<string, number>;
   /** Time left when this view was made, once the clock runs: to lock in (mode 'speed') or to say the answer (mode 'buzz'). */
   timeLeftMs?: number;
   /** How long the clip plays (mode 'intro'). */
@@ -200,6 +208,8 @@ export interface Live {
   playing: boolean;
   /** The spot the host has tapped while not voting as a team member. */
   hostPick: number | null;
+  /** The game is over, and its songs can be heard again on the host's device. Missing when they can't, or not by the phones. */
+  replay?: { songs: string[]; id: string | null; playing: boolean; loading: boolean };
 }
 
 export const NO_LIVE: Live = { playing: false, hostPick: null };
@@ -230,9 +240,9 @@ export type ClientMessage =
   | { type: 'team'; teamId: string | null }
   | { type: 'vote'; slot: number | null }
   | { type: 'lock'; locked: boolean }
-  /** Set the team's bet for this turn (mode 'betting'). */
+  /** Set the team's bet for this turn (extra 'betting'). */
   | { type: 'bet'; amount: number }
-  /** Use a power-up on the team's turn (mode 'powerups'); `target` is the team an attack is aimed at. */
+  /** Use a power-up on the team's turn (extra 'powerups'); `target` is the team an attack is aimed at. */
   | { type: 'power'; power: Power; target?: string }
   /** Everyone for themselves: into the running game as a new player. */
   | { type: 'join' }
@@ -251,8 +261,12 @@ export type ClientMessage =
    * the `turnOf` the phone saw, so two taps don't skip a turn.
    */
   | { type: 'next'; turn: string; want?: boolean }
+  /** Mode 'buzz': the sender doesn't know the song and wants to skip it (`want: false` takes it back). */
+  | { type: 'skip'; turn: string; want: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
+  /** On the result page: play (or pause) a song from the timelines on the host's device. */
+  | { type: 'replay'; songId: string; playing: boolean }
   /**
    * Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer
    * stars. `turn` and `clipMs` are what the phone saw, so two taps don't cost two steps.
@@ -260,13 +274,13 @@ export type ClientMessage =
   | { type: 'intro'; longer: boolean; turn: string; clipMs: number }
   /** Buzz in for the sender's team: they know the song (mode 'buzz'). */
   | { type: 'buzz' }
-  /** The verdict on the answer of the team that buzzed in (mode 'buzz'). */
+  /** A vote on the answer of the team that buzzed in (mode 'buzz'): most of the judges decide. */
   | { type: 'judge'; right: boolean }
   /** Play the music on this phone too (true), or only on the host's device. */
   | { type: 'listen'; on: boolean };
 
 /** Something a phone asks the host's screen to do. */
-export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' } | { type: 'intro' }>;
+export type Command = Extract<ClientMessage, { type: 'next' } | { type: 'play' } | { type: 'replay' } | { type: 'intro' }>;
 
 /** Names one turn, for `next` messages. */
 export const turnOf = (game: Pick<GameState, 'round' | 'currentPlayerIndex' | 'stealing'>) =>
@@ -323,7 +337,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
   if (!game) return null;
   const { players, currentPlayerIndex, phase, targetCards, lastGuess, winnerIds, round } = game;
   const mode = modeOf(game);
-  const q = asksQuestion(mode) && phase === 'guessing' ? game.question : null;
+  const q = asksQuestion(game) && phase === 'guessing' ? game.question : null;
   const question = q ? { kind: q.kind, choices: q.choices } : null;
   const pw = phase === 'guessing' ? game.powers : undefined;
   const powers = pw
@@ -344,10 +358,11 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     winnerIds,
     round,
     mode,
+    ...(extrasOf(game).length ? { extras: extrasOf(game) } : {}),
     question,
     stealing: !!game.stealing,
     powers,
-    ...(mode === 'betting' && guessing ? { bet: game.bet ?? 0 } : {}),
+    ...(hasExtra(game, 'betting') && guessing ? (mode === 'shared' ? { bets: game.bets ?? {} } : { bet: game.bet ?? 0 }) : {}),
     ...((mode === 'speed' || (mode === 'buzz' && game.buzzer)) && guessing && game.deadline !== undefined ? { timeLeftMs: Math.max(0, game.deadline - now) } : {}),
     ...(mode === 'intro' && guessing ? { clipMs: clipMs(game) } : {}),
     ...(mode === 'shared' ? { picked: lockedTeams(game), passed: passedTeams(game) } : {}),
@@ -389,13 +404,39 @@ export function judgeRequest(room: Room, game: GameState | null, memberId: strin
   return typeof right === 'boolean' ? right : null;
 }
 
+/** Mode 'buzz': how the vote on the answer stands. */
+export interface VerdictVotes {
+  right: number;
+  wrong: number;
+  /** Everyone who judges, and how many of them have to agree: more than half. */
+  total: number;
+  needed: number;
+  /** What most of them say, or null while neither has enough. */
+  decided: boolean | null;
+  /** Everyone has voted and neither has enough: someone has to change their vote. */
+  tie: boolean;
+}
+
+/** Mode 'buzz': the votes of those who judge the answer of the team that buzzed in. */
+export function verdictVotes(members: readonly Member[], game: Parameters<typeof canJudge>[1]): VerdictVotes {
+  const judges = members.filter((m) => isPlaying(m) && canJudge(members, game, m.id));
+  const right = judges.filter((m) => m.verdict === true).length;
+  const wrong = judges.filter((m) => m.verdict === false).length;
+  const total = judges.length;
+  const needed = Math.floor(total / 2) + 1;
+  const decided = right >= needed ? true : wrong >= needed ? false : null;
+  return { right, wrong, total, needed, decided, tie: decided === null && total > 0 && right + wrong === total };
+}
+
 /** A member on the team whose turn it is, while it guesses. */
 const onTurn = (room: Room, game: GameState, memberId: string) =>
   game.phase === 'guessing' && room.members.find((m) => m.id === memberId)?.teamId === game.players[game.currentPlayerIndex]?.id;
 
-/** A bet a member may set now (mode 'betting'), or null. */
+export const teamOf = (room: Room, memberId: string): string | null => room.members.find((m) => m.id === memberId)?.teamId ?? null;
+
+/** A bet a member may set now (extra 'betting'), or null. */
 export function betRequest(room: Room, game: GameState | null, memberId: string, msg: unknown): number | null {
-  if (!game || modeOf(game) !== 'betting' || !msg || typeof msg !== 'object' || !onTurn(room, game, memberId)) return null;
+  if (!game || !hasExtra(game, 'betting') || !msg || typeof msg !== 'object' || !canPlace(game, teamOf(room, memberId))) return null;
   const { amount } = msg as Record<string, unknown>;
   return typeof amount === 'number' && Number.isFinite(amount) ? amount : null;
 }
@@ -406,7 +447,7 @@ export const mayReplayIntro = (room: Room, game: GameState | null, memberId: str
 
 /** A power-up a member may use now: theirs is the team whose turn it is, and the message is well formed. */
 export function powerRequest(room: Room, game: GameState | null, memberId: string, msg: unknown): { power: Power; target?: string } | null {
-  if (!game || game.phase !== 'guessing' || modeOf(game) !== 'powerups' || !msg || typeof msg !== 'object') return null;
+  if (!game || game.phase !== 'guessing' || !hasExtra(game, 'powerups') || !msg || typeof msg !== 'object') return null;
   const { power, target } = msg as Record<string, unknown>;
   if (typeof power !== 'string' || !POWERS.includes(power as Power)) return null;
   const member = room.members.find((m) => m.id === memberId);
@@ -441,10 +482,12 @@ export function roomView(room: Room, game: GameState | null, lobby: readonly Tea
  * same time, so a phone gets only its own team's votes; of the others, just who has locked in.
  */
 export function viewFor(view: RoomView, memberId: string): RoomView {
-  if (view.game?.mode !== 'shared') return view;
+  const { game } = view;
+  if (game?.mode !== 'shared') return view;
   const teamId = view.members.find((m) => m.id === memberId)?.teamId;
   return {
     ...view,
+    ...(game.bets ? { game: { ...game, bets: teamId && teamId in game.bets ? { [teamId]: game.bets[teamId] } : {} } } : {}),
     members: view.members.map((m) => (m.id === memberId || (teamId && m.teamId === teamId) ? m : { ...m, vote: null, answer: null })),
   };
 }
@@ -490,8 +533,8 @@ function mostVoted(votes: Map<number, string[]>): number | null {
 }
 
 /** The game has a bonus question for the current song. */
-export const hasQuestion = (game: Pick<GameState, 'mode' | 'question' | 'phase'>) =>
-  asksQuestion(modeOf(game)) && game.phase === 'guessing' && !!game.question;
+export const hasQuestion = (game: Pick<GameState, 'mode' | 'extras' | 'question' | 'phase'>) =>
+  asksQuestion(game) && game.phase === 'guessing' && !!game.question;
 
 /** A member has voted for everything the turn asks: a spot, and an answer when there is a bonus question. */
 export const readyToLock = (m: Pick<Member, 'vote' | 'answer'>, question: boolean) =>
@@ -521,12 +564,12 @@ export function teamDecision(room: Room, game: GameState, teamId = game.players[
   return { kind: 'place', slot, answer };
 }
 
-/** Mode 'shared': the spots of the teams where everyone has locked in, not placed in the game yet. */
-export function sharedPlacements(room: Room, game: GameState): { playerId: string; slot: number }[] {
+/** Mode 'shared': the spots (and answers) of the teams where everyone has locked in, not placed in the game yet. */
+export function sharedPlacements(room: Room, game: GameState): { playerId: string; slot: number; answer: number | null }[] {
   if (modeOf(game) !== 'shared') return [];
   return game.players.flatMap((p) => {
     const d = teamDecision(room, game, p.id);
-    return d.kind === 'place' ? [{ playerId: p.id, slot: d.slot }] : [];
+    return d.kind === 'place' ? [{ playerId: p.id, slot: d.slot, answer: d.answer }] : [];
   });
 }
 
@@ -544,7 +587,7 @@ export function setWatching(room: Room, watching: boolean): Room {
 
 /** Everyone's votes cleared, for a new song or turn. */
 export function clearVotes(room: Room): Room {
-  return { ...room, members: room.members.map(({ next: _, ...m }) => withoutVote(m)) };
+  return { ...room, members: room.members.map(({ next: _, skip: __, verdict: ___, ...m }) => withoutVote(m)) };
 }
 
 /** Records a member's vote for the next song after the reveal of `turn`. */
@@ -558,6 +601,31 @@ export function voteNext(room: Room, memberId: string, turn: string, want = true
       return rest;
     }),
   };
+}
+
+/** Mode 'buzz': records whether a member wants to skip the song of `turn`. */
+export function voteSkip(room: Room, memberId: string, turn: string, want: boolean): Room {
+  return {
+    ...room,
+    members: room.members.map((m) => {
+      if (m.id !== memberId) return m;
+      const { skip: _, ...rest } = m;
+      return want ? { ...rest, skip: turn } : rest;
+    }),
+  };
+}
+
+/** Mode 'buzz': how many of the players with phones want to skip the song, and how many they are. */
+export function skipVotes(members: readonly Member[], turn: string): { yes: number; total: number } {
+  const players = nextVoters(members);
+  return { yes: players.filter((m) => m.skip === turn).length, total: players.length };
+}
+
+/** Mode 'buzz': every player with a phone wants to skip the song, and nobody has buzzed in. */
+export function everyoneSkips(room: Room, game: GameState): boolean {
+  if (modeOf(game) !== 'buzz' || game.phase !== 'guessing' || game.buzzer) return false;
+  const { yes, total } = skipVotes(room.members, turnOf(game));
+  return yes > 0 && yes === total;
 }
 
 /** The phones that can start the next song: connected, and on a team (the others are still choosing one, and have no button for it). */
@@ -654,9 +722,13 @@ export function applyMessage(
     }
     return { ...room, members };
   }
-  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'play' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'judge' || msg.type === 'join') return room;
+  if (i === -1 || msg.type === 'songs' || msg.type === 'song-links' || msg.type === 'team-name' || msg.type === 'next' || msg.type === 'skip' || msg.type === 'play' || msg.type === 'replay' || msg.type === 'intro' || msg.type === 'power' || msg.type === 'bet' || msg.type === 'buzz' || msg.type === 'join') return room;
   const m = members[i];
-  if (msg.type === 'reroll') {
+  if (msg.type === 'judge') {
+    const right = judgeRequest(room, game, memberId, msg);
+    if (right === null || right === m.verdict) return room;
+    members[i] = { ...m, verdict: right };
+  } else if (msg.type === 'reroll') {
     members[i] = { ...m, emoji: pickAvatar(members, Math.random, m.emoji) };
   } else if (msg.type === 'listen') {
     if (!!m.listen === (msg.on === true)) return room;

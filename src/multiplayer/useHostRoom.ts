@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, judgeBuzz, modeOf, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
+import { addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, judgeBuzz, modeOf, nobodyKnows, placeCurrent, placeFor, setBet, type GameState, type Song } from '../game/engine';
 import { mergeSongs } from '../spotify/personalDeck';
 import { isLoggedIn } from '../spotify/auth';
 import { spotifyBlockedUntil } from '../spotify/api';
@@ -38,9 +38,12 @@ import {
   sharedPlacements,
   powerRequest,
   betRequest,
+  teamOf,
   mayReplayIntro,
   buzzRequest,
-  judgeRequest,
+  everyoneSkips,
+  voteSkip,
+  verdictVotes,
   teamRename,
   teamsOf,
   listeners,
@@ -195,7 +198,7 @@ export function useHostRoom(
             .catch(() => link.current?.sendTo(memberId, { type: 'songs-added', added: 0, skipped: ids.length }));
           return;
         }
-        if (msg.type === 'next' || msg.type === 'play') {
+        if (msg.type === 'next' || msg.type === 'play' || msg.type === 'replay') {
           const r = latest.current.room;
           // Only members in the room, not just anyone who connects, and as the host allows.
           if (!r?.members.some((m) => m.id === memberId)) return;
@@ -208,10 +211,15 @@ export function useHostRoom(
           commandHandler.current?.(msg, memberId);
           return;
         }
+        if (msg.type === 'skip') {
+          if (typeof msg.turn === 'string') setRoom((r) => (r ? voteSkip(r, memberId, msg.turn, msg.want === true) : r));
+          return;
+        }
         if (msg.type === 'bet') {
           const r = latest.current.room;
           const amount = r ? betRequest(r, latest.current.game, memberId, msg) : null;
-          if (amount !== null) setGame((g) => (g ? setBet(g, amount) : g));
+          const teamId = r && teamOf(r, memberId);
+          if (amount !== null && teamId) setGame((g) => (g ? setBet(g, amount, teamId) : g));
           return;
         }
         if (msg.type === 'intro') {
@@ -229,12 +237,6 @@ export function useHostRoom(
           const r = latest.current.room;
           const req = r && buzzRequest(r, latest.current.game, memberId);
           if (req) setGame((g) => (g ? buzzIn(g, req.playerId, req.by) : g));
-          return;
-        }
-        if (msg.type === 'judge') {
-          const r = latest.current.room;
-          const right = r ? judgeRequest(r, latest.current.game, memberId, msg) : null;
-          if (right !== null) setGame((g) => (g ? judgeBuzz(g, right) : g));
           return;
         }
         if (msg.type === 'team-name') {
@@ -305,6 +307,20 @@ export function useHostRoom(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextNow]);
 
+  // Name that song: every player with a phone wants to skip it. Never with votes left from the song before.
+  const skipNow = !!room && !!game && votesFor === turnKey && everyoneSkips(room, game);
+  const songId = game?.current?.id;
+  useEffect(() => {
+    // Someone may have buzzed in at the same moment: that goes first.
+    if (skipNow) setGame((g) => (g && g.current?.id === songId && !g.buzzer ? nobodyKnows(g) : g));
+  }, [skipNow, songId, setGame]);
+
+  // Name that song: most of those who judge agree on the answer. Never with votes from another song.
+  const verdict = room && game?.buzzer && votesFor === turnKey ? verdictVotes(room.members, game).decided : null;
+  useEffect(() => {
+    if (verdict !== null) setGame((g) => (g && g.current?.id === songId ? judgeBuzz(g, verdict) : g));
+  }, [verdict, songId, setGame]);
+
   const decision: Decision = room && game && modeOf(game) !== 'shared' ? teamDecision(room, game) : { kind: 'none' };
 
   // The whole team locked in: that's the guess. Only when the decision changes, not when the
@@ -319,9 +335,9 @@ export function useHostRoom(
   // Same song for every team: each team's guess goes in as soon as that team has locked in,
   // whatever the others do. Never with votes left from the song before.
   const placements = room && game && votesFor === turnKey ? sharedPlacements(room, game) : [];
-  const placementsKey = placements.map((p) => `${p.playerId}:${p.slot}`).join(',');
+  const placementsKey = placements.map((p) => `${p.playerId}:${p.slot}:${p.answer}`).join(',');
   useEffect(() => {
-    if (placements.length) setGame((g) => g && placements.reduce((s, p) => placeFor(s, p.playerId, p.slot), g));
+    if (placements.length) setGame((g) => g && placements.reduce((s, p) => placeFor(s, p.playerId, p.slot, p.answer), g));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placementsKey, turnKey, setGame]);
 
@@ -405,7 +421,7 @@ export function useHostRoom(
   const watch = useCallback((on: boolean) => setRoom((r) => (r ? setWatching(r, on) : r)), []);
 
   const setLive = useCallback(
-    (next: Live) => setLiveState((cur) => (cur.playing === next.playing && cur.hostPick === next.hostPick ? cur : next)),
+    (next: Live) => setLiveState((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? cur : next)),
     [],
   );
 

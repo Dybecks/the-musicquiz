@@ -27,7 +27,8 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
    year as a neighbouring card count as correct on either side.
 6. Play passes to the next player. The first to reach the target (10 cards by default)
    wins, in every game mode, and the winning placement goes straight to the final standings,
-   with the last song's title and year at the top. Games from Spotify playlists keep fetching new songs from the
+   with the last song's title and year at the top. Every song there has a play button to hear it again,
+   on the phones too (it plays on the host's device, unless only the host may move on). Games from Spotify playlists keep fetching new songs from the
    chosen playlists as the deck runs low, and if the deck empties before they arrive the
    next song waits for them. Ready-made and genre lists put all their songs in the deck
    from the start. Only when a list has no new songs left are the songs that were placed
@@ -39,7 +40,8 @@ without using up the turn. The game is saved in the browser, so a reload doesn't
 
 ## Game modes
 
-On the **Players & play** screen the host picks a game mode, in four groups:
+On the **Players & play** screen the host picks a game mode. **Classic** and **Same song** can
+also have extras added to them, as many as the host likes.
 
 ### Start here
 
@@ -55,7 +57,34 @@ On the **Players & play** screen the host picks a game mode, in four groups:
   back in the pile for later. **Starting card** picks whether every team begins with the same card
   (the default) or one each.
 
-### Extra points
+### Quick ears
+
+- **Name that song**: no timelines to place on. Everyone listens to the same song, and the first to
+  buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
+  host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
+  and the other teams judge the answer on their phones, where they see the right one (playing alone,
+  the team judges itself). It is a vote: more than half of those who judge have to agree, and at a tie
+  someone changes their vote. A host who isn't on a team decides at once on the host's screen. **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
+  so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
+  as a point; a wrong one gives nobody anything, or with **Wrong answer: One point less** (chosen in setup or
+  behind the gear, off from the start) costs the team a point, also below zero. The host can change a verdict
+  that came out wrong: right under the answer, for any earlier song behind the gear, and on the result page, where
+  the game goes on if the win no longer holds. Whoever buzzed in first is shown big on every screen, and
+  in the TV screen it covers everything under the scores. **Time to say the answer** (5, 10, 15, 20 or 30
+  seconds, or no limit; 10 from the start) counts down there from the buzz. When it runs out the screens say
+  so, and the others still give the verdict. The gear changes it during the game. **Nobody knows it** on the
+  host's screen shows the answer. The phones have a **Skip the song** button too: when
+  everyone with a phone has tapped it, the answer shows and nobody gets a point. While the TV screen waits for a buzz, the standings are shown big where the
+  video comes at the answer; then the video takes most of the screen, with the answer beside it. First to the target wins.
+- **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
+  of the card. The host, or the team on turn from a phone, can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
+- **Speed round**: 30 seconds to lock in from when the song starts. When the time runs out
+  the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
+
+### Extras: extra points
+
+Extras can be combined freely. **Classic** can have all six. **Same song** can have all but steal and
+power-ups, since every team places every song: there is no next team to steal, and no turn of one's own.
 
 - **Bonus questions**: while the song plays, the team also answers a multiple-choice
   question about it: who performs it, what it's called, or for soundtrack songs which film,
@@ -69,47 +98,31 @@ On the **Players & play** screen the host picks a game mode, in four groups:
 - **Betting**: before locking in, the team bets 0 to 3 ⭐ on how sure it is. A right placement
   wins the bet, a wrong one loses it (stars can go below zero).
 
-### Against each other
+- With both bonus questions and the decade duel, each song asks one of the two.
+- In **Same song**, every team answers and bets for itself. The other phones don't see its bet or votes.
+
+### Extras: against each other
 
 - **Steal**: a song placed wrong goes to the next team, who can steal it by placing it right
   on their own timeline. Which song it was, and where it belonged, stays secret on every screen until the
-  steal is over. Then they play their own turn as usual.
+  steal is over. Then they play their own turn as usual. With a question on, only the first team answers it,
+  and how it went (and its ⭐) shows when the steal is over.
 - **Power-ups**: every team starts with one 🪙 coin and earns one per right placement. On
   their turn, before locking in, they can buy a 💡 hint (the song's decade, 1 coin), a 🔁
   second chance (one more try after a miss, 2), or one attack: 🧊 freeze another team so it
   misses its next turn (2), or 🫳 grab a random card from another team's timeline (3; they
   keep at least one). Phones on the team whose turn it is can buy them too.
+  The hint isn't for sale while the question is about the decade.
 - **Sudden death**: one wrong placement and the team is out. The last team left wins, or the
-  first to reach the target.
-
-### Quick ears
-
-- **Name that song**: no timelines to place on. Everyone listens to the same song, and the first to
-  buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
-  host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
-  and the other teams judge the answer on their phones, where they see the right one (playing alone,
-  the team judges itself). **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
-  so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
-  as a point; a wrong one gives nobody anything, or with **Wrong answer: One point less** (chosen in setup or
-  behind the gear, off from the start) costs the team a point, also below zero. The host can change a verdict
-  that came out wrong: right under the answer, for any earlier song behind the gear, and on the result page, where
-  the game goes on if the win no longer holds. Whoever buzzed in first is shown big on every screen, and
-  in the TV screen it covers everything under the scores. **Time to say the answer** (5, 10, 15, 20 or 30
-  seconds, or no limit; 10 from the start) counts down there from the buzz. When it runs out the screens say
-  so, and the others still give the verdict. The gear changes it during the game. **Nobody knows it** on the
-  host's screen shows the answer. While the TV screen waits for a buzz, the standings are shown big where the
-  video comes at the answer; then the video takes most of the screen, with the answer beside it. First to the target wins.
-- **Intro challenge**: only the first 2 seconds play, and a right placement gives 2 ⭐ on top
-  of the card. The host, or the team on turn from a phone, can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
-- **Speed round**: 30 seconds to lock in from when the song starts. When the time runs out
-  the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
+  first to reach the target. A missed steal puts nobody out. In **Same song**, nobody goes out on a song
+  that no team got right, or for a song the host didn't wait for them on.
 
 ### In every mode
 
 When the answer shows, a song that had stopped (after a buzz, the intro clip or a tap on pause) goes on by
 itself. A pause after that stays.
 
-In the modes with ⭐, cards plus stars count toward the target.
+In the modes and extras with ⭐, cards plus stars count toward the target.
 
 Under the modes, **Where songs start** picks where each song starts playing: from the beginning
 (as before), in the middle (halfway in, often right in a chorus), or anywhere (a random spot 15–75%
@@ -120,8 +133,8 @@ play command (the length comes from the search, or one track lookup), the hidden
 song to start there, and YouTube stays muted until it is there. Phones that play the music themselves
 start where the host is the same way.
 
-The rules are in `src/game/engine.ts` (`GameMode`, `makeQuestion`, `scoreOf`, `applyPower`, `nextTurn`),
-and the groups in `MODE_GROUPS`.
+The rules are in `src/game/engine.ts` (`GameMode`, `Extra`, `EXTRAS_FOR`, `makeQuestion`, `scoreOf`, `applyPower`, `nextTurn`),
+and the groups in `MODE_GROUPS` and `EXTRA_GROUPS`.
 
 ## Playing together on phones
 
@@ -223,7 +236,8 @@ Until the host has picked, the TV screen shows music videos and the normal scree
 in that browser. With music videos, **Show the video: All the time / After a
 countdown / Only at the answer** decides when the video shows (all the time by default); until then a vinyl
 covers it, while the sound plays. Name that song, the intro challenge and bonus questions always wait for the
-answer. The code: `tv` in `Game.tsx`.
+answer. On the normal screen the video's place is taken only when there is something to see in it: it is left out
+until the answer when the video waits for that, and for songs without a video. The code: `tv` and `stageHidden` in `Game.tsx`.
 
 On both screens, so the video doesn't give the song away before the answer with **After a countdown**
 (`src/youtube/videoCover.ts`; the record counts down to the video, and the cover says why it is covered):
@@ -358,7 +372,8 @@ How playback, logins, limits and playlists work: [docs/music-playback.md](docs/m
 Decades and genres take turns (`spreadSongs` in `src/game/engine.ts`), so a list that is
 mostly recent pop still brings up older songs and other genres:
 
-1. every decade comes up once, in random order, before any decade comes up again;
+1. in a round, every decade comes up once and those from 1995 on three times (1995–1999 counts as its own), in random
+   order but never the same decade twice in a row;
 2. within that decade, the genre heard longest ago gets the turn (with **By genre**, only the genres you picked);
 3. of those songs, a random one from a year that hasn't been played yet.
 
@@ -366,6 +381,14 @@ A decade with less than 1% of the songs is drawn together with the next one, and
 only a few songs in a decade gets no turn of its own there, so **Play everything** doesn't keep
 playing the same rare songs. Songs with no known genre, such as those from your own playlists, come up as often
 as their share of the decade.
+
+**Ready-made lists** take turns themselves, instead of the genres (`spreadLists`): the list heard longest
+ago gets the turn, so a short list comes up as often as a long one. In it, the song comes from a decade
+that hasn't been heard for a while, 7 of 10 times from 1995 on, and from a new year if there is one. With just one list, only the
+decades and years are spread. **Play everything** isn't a list like the others: there the genres take turns.
+
+About 7 of 10 songs in a game are from 1995 on (`RECENT_FROM`, `RECENT_SHARE` and `RECENT_TURNS`). By genre it is
+fewer when few of the chosen years are that recent, and more when most are.
 
 ## Fun facts
 

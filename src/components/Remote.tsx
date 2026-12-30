@@ -8,10 +8,12 @@ import {
   HOST_ID,
   KICKED_REASON,
   canJudge,
+  verdictVotes,
   freePlayers,
   isPlaying,
   MAX_TEAM_NAME,
   nextVotes,
+  skipVotes,
   turnOf,
   isValidCode,
   label,
@@ -31,9 +33,9 @@ import { ListenHere } from './ListenHere';
 import { AnswerCard, BuzzBoard, Finished, nextLabel, Reveal, Scoreboard } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
-import { VerdictButtons } from './VerdictButtons';
+import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { isSecret, upNext } from '../game/engine';
+import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useSoloTexts, useT } from '../i18n';
@@ -516,24 +518,28 @@ function Joined({
     return (
       <main className="remote game">
         {header}
-        <Finished state={game} ownTeamId={myTeam.id} />
+        <Finished state={game} ownTeamId={myTeam.id} replay={view.live.replay && { ...view.live.replay, onToggle: (song) => send({ type: 'replay', songId: song.id, playing: !(view.live.replay!.id === song.id && (view.live.replay!.playing || view.live.replay!.loading)) }) }} />
+        {view.live.replay && <p className="hint center">{t.replayHint}</p>}
         <p className="hint center">{t.stayHere}</p>
       </main>
     );
   }
 
   // With the same song for every team, each phone shows its own team.
-  const active = (game.mode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
+  const gameMode = modeOf(game);
+  const active = (gameMode === 'shared' && game.players.find((p) => p.id === myTeam.id)) || game.players[game.currentPlayerIndex];
   const teamMembers = view.members.filter((m) => m.teamId === active.id && isPlaying(m));
   /** Nobody else on the team to agree with: the guess is theirs alone. */
   const solo = teamMembers.length === 1 && teamMembers[0].id === me;
   /** Mode 'buzz': no turns; anyone buzzes in, and the others judge. */
-  const buzz = game.mode === 'buzz';
+  const buzz = gameMode === 'buzz';
   /** Mode 'shared': no turns either; every team places the song at the same time. */
-  const shared = game.mode === 'shared';
+  const shared = gameMode === 'shared';
+  /** Out of the game (extra 'sudden'): this phone only follows along. */
+  const out = !!game.players.find((p) => p.id === myTeam.id)?.out;
   /** Unless they take turns: then this is the team placing now. */
   const turnTeam = shared ? game.players.find((p) => p.id === game.sharedTurn) : undefined;
-  const myTurn = !buzz && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) && (!game.sharedTurn || game.sharedTurn === myTeam.id) : myTeam.id === active.id);
+  const myTurn = !buzz && !out && game.phase === 'guessing' && (shared ? !game.picked?.includes(myTeam.id) && (!game.sharedTurn || game.sharedTurn === myTeam.id) : myTeam.id === active.id);
   const host = view.members.find((m) => m.id === HOST_ID);
   const question = game.phase === 'guessing' ? game.question ?? null : null;
   /** When the clock runs out, on this device: to lock in, or to say the answer after a buzz. */
@@ -560,7 +566,7 @@ function Joined({
       <Scoreboard state={game} ownTeamId={myTeam.id} />
       <div className="board">
         <div className="board-main">
-          <section className="panel turn">
+          <section className={`panel turn ${myTurn ? 'mine' : ''}`}>
             {buzz || (shared && !turnTeam) ? (
               <h1>{game.phase === 'revealed' ? tt.game.answerHeading : buzz ? tt.modes.buzzHeading : tt.modes.sharedHeading}</h1>
             ) : game.phase === 'revealed' ? (
@@ -595,19 +601,21 @@ function Joined({
                   <BuzzPhone view={view} me={me} myTeamId={myTeam.id} deadline={deadline} send={send} />
                 ) : myTurn ? (
                   <p>{solo ? t.soloHint : t.voteHint}</p>
+                ) : out ? (
+                  <p className="hint">{tt.modes.youAreOut}</p>
                 ) : shared ? (
                   <p className="hint">{turnTeam && !game.picked?.includes(myTeam.id) ? tt.modes.sharedWaitTurn(turnTeam.name) : game.passed?.includes(myTeam.id) ? tt.modes.sharedPassedYou : tt.modes.sharedWaitOthers}</p>
                 ) : (
                   <p className="hint">{(teamMembers.length ? t.otherVoting : t.otherAway)(active.name)}</p>
                 )}
-                {shared && <p className="steal-banner">{tt.modes.sharedCount(game.picked?.length ?? 0, game.players.length)}</p>}
+                {shared && <p className="steal-banner">{tt.modes.sharedCount(game.picked?.length ?? 0, teamsIn(game.players).length)}</p>}
                 {game.stealing && <p className="steal-banner">{tt.modes.stealBanner}</p>}
-                {game.mode === 'betting' && game.bet !== undefined && (
-                  <BetPicker bet={game.bet} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
+                {hasExtra(game, 'betting') && (shared ? !out : game.bet !== undefined) && (
+                  <BetPicker bet={(shared ? game.bets?.[myTeam.id] : game.bet) ?? 0} onSet={myTurn ? (amount) => send({ type: 'bet', amount }) : undefined} />
                 )}
                 {game.mode === 'speed' && <SpeedClock deadline={deadline} />}
                 {game.mode === 'intro' && game.clipMs !== undefined && <IntroInfo clipMs={game.clipMs} onReplay={myTurn ? () => send({ type: 'intro', longer: false, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} onLonger={myTurn ? () => send({ type: 'intro', longer: true, turn: turnOf(game), clipMs: game.clipMs! }) : undefined} />}
-                {game.mode === 'powerups' && (
+                {hasExtra(game, 'powerups') && (
                   <PowerUps game={game} onUse={myTurn ? (power, target) => send({ type: 'power', power, ...(target ? { target } : {}) }) : undefined} />
                 )}
                 {question && (
@@ -667,22 +675,26 @@ function Joined({
                   : undefined
               }
               highlightId={game.phase === 'revealed' && shownRight ? game.lastGuess!.song.id : undefined}
-              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight && !isSecret(game.lastGuess) ? game.lastGuess.song : undefined}
+              wrongCard={game.phase === 'revealed' && game.lastGuess && !shownRight && !(shared && !resultFor(game.lastGuess, active.id)) && !isSecret(game.lastGuess) ? game.lastGuess.song : undefined}
             />
           </section>
         )}
       </div>
-      <p className="hint center">
-        <Rich text={t.onTeam(myTeam.name)} />{' '}
-        {!eachAlone && (
-          <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
-            {t.changeTeam}
-          </button>
-        )}
-      </p>
-      {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
-      {asked && !listenHere && listenPanel}
-      {addMusic}
+      {/* Seldom needed while playing, so it opens on a tap. */}
+      <details className="share-more remote-more">
+        <summary>{t.more}</summary>
+        <p className="hint center">
+          <Rich text={t.onTeam(myTeam.name)} />{' '}
+          {!eachAlone && (
+            <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
+              {t.changeTeam}
+            </button>
+          )}
+        </p>
+        {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
+        {asked && !listenHere && listenPanel}
+        {addMusic}
+      </details>
       {/* On phones the header makes room for the game (styles.css). */}
       <div className="remote-lang">
         <LanguagePicker />
@@ -831,6 +843,9 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
   const songId = buzzer?.song.id;
   useEffect(() => setPeek(false), [songId]);
   if (!buzzer) {
+    const turn = turnOf(game);
+    const wantsSkip = view.members.find((m) => m.id === me)?.skip === turn;
+    const skips = skipVotes(view.members, turn);
     return (
       <>
         <p>{tm.buzzHint}</p>
@@ -840,18 +855,26 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
               {tm.buzzButton}
             </button>
           </div>
+          <button className="ghost buzz-nobody" aria-pressed={wantsSkip} onClick={() => send({ type: 'skip', turn, want: !wantsSkip })}>
+            {wantsSkip ? tm.skipTakeBack : tm.skipVote}
+          </button>
+          <p className="hint center vote-status">{tm.skipCount(skips.yes, skips.total)}</p>
         </div>
       </>
     );
   }
   const team = game.players.find((p) => p.id === buzzer.playerId)?.name ?? '';
-  const judge = canJudge(view.members, { mode: game.mode, phase: game.phase, buzzer }, me);
+  const judge = canJudge(view.members, game, me);
+  const votes = verdictVotes(view.members, game);
   const ownTeam = buzzer.playerId === myTeamId;
   return (
     <>
       <BuzzedFirst team={team} by={buzzer.by} solo={!!view.solo} deadline={deadline} own={ownTeam} />
       {!judge ? (
-        <p>{tm.buzzYouBuzzed}</p>
+        <>
+          <p>{tm.buzzYouBuzzed}</p>
+          {votes.total > 1 && <VerdictStatus votes={votes} />}
+        </>
       ) : (
         <>
           <p>{ownTeam ? tm.buzzSelfJudge : tm.buzzJudgeHint}</p>
@@ -863,7 +886,7 @@ function BuzzPhone({ view, me, myTeamId, deadline, send }: { view: RoomView; me:
             <AnswerCard song={buzzer.song} />
           )}
           <div className="action-bar buzz-buttons">
-            <VerdictButtons onJudge={(right) => send({ type: 'judge', right })} />
+            <VerdictButtons onJudge={(right) => send({ type: 'judge', right })} votes={votes} mine={view.members.find((m) => m.id === me)?.verdict} />
           </div>
         </>
       )}

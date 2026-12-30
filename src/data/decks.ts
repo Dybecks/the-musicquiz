@@ -90,9 +90,16 @@ export interface DeckOptions {
   loggedIn: boolean;
 }
 
-/** All playable songs from the chosen decks, without duplicates. */
+/**
+ * All playable songs from the chosen decks, without duplicates. They say which
+ * of the decks they are in, so the decks take turns in the game. With every
+ * song in the game ('all') the genres do instead.
+ */
 export function chooseSongs({ decks, mode, loggedIn }: DeckOptions): Song[] {
-  return mergeSongs(...decks.map((id) => playableSongs(deckSongs(id), mode, loggedIn)));
+  const songs = mergeSongs(...decks.map((id) => playableSongs(deckSongs(id), mode, loggedIn)));
+  if (decks.includes('all')) return songs;
+  const ids = decks.map((id) => ({ id, songs: new Set(deckSongs(id).map((s) => s.id)) }));
+  return songs.map(({ genres: _, ...song }) => ({ ...song, lists: ids.filter((d) => d.songs.has(song.id)).map((d) => d.id) }));
 }
 
 /**
