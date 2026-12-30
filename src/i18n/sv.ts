@@ -483,7 +483,7 @@ export const sv: Messages = {
     layout: 'Tidslinjer:',
     layoutSide: 'Bredvid videon',
     layoutUnder: 'Under en större video',
-    layoutHidden: 'Dolda, störst video',
+    layoutHidden: 'Dolda till svaret, störst video',
     videoWhen: 'Visa videon:',
     videoAlways: 'Hela tiden',
     videoCountdown: 'Efter nedräkning',

@@ -728,22 +728,25 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:is(.tv-under, .tv-hidden) .fun-fact a { display: none; }
 
   /* The answer, in every layout: beside the video, half the screen each, where the timelines were.
-     They are small under the video meanwhile (unless hidden), and big again with the next song. */
+     They are small under the video meanwhile, also when hidden until then, and back with the next song. */
   .game.tv.tv-answer { --left: calc(var(--vh) - var(--tv-top, 110px) - var(--tv-foot)); --video-h: var(--left);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "score score" "stage turn" "rest rest"; grid-template-rows: auto; }
-  /* Without timelines under it, the video keeps more of the width: that is what this layout is for. */
-  .game.tv.tv-answer.tv-hidden { grid-template-columns: min(var(--video-h) * 16 / 9, 62%) minmax(0, 1fr); }
   .game.tv.tv-answer .board-main { z-index: 1; margin: 0; display: flex; flex-direction: column; height: var(--left); max-height: none; }
   .game.tv.tv-answer .turn { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
   .game.tv.tv-answer .board-main .action-bar { flex: none; margin: 10px 0 0; }
   /* The timelines get what is left under the video, which gives up some width when that is too little. */
   @media (min-height: 560px) {
-    .game.tv.tv-answer:not(.tv-hidden) { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
+    .game.tv.tv-answer { --video-h: calc(var(--left) - min(var(--teams) * 34px + 28px, var(--left) * 0.42));
       --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) / 2);
       grid-template-columns: var(--video-w) minmax(0, 1fr);
       grid-template-areas: "score score" "stage turn" "boards turn" "rest rest"; grid-template-rows: auto; }
     .game.tv.tv-answer .tv-boards-place { height: calc(var(--left) - var(--video-w) * 9 / 16 - 12px); margin: 12px 0 0; }
+    /* Hidden while guessing, so this is when everyone looks at them: about half the height, and the video is smaller. */
+    .game.tv.tv-answer.tv-hidden { --video-h: calc(var(--left) - min(var(--teams) * max(64px, 9vh) + 28px, var(--left) * 0.5));
+      --video-w: min(var(--video-h) * 16 / 9, (var(--tv-width, 100vw) - 18px) * 0.56);
+      grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); }
+    .game.tv.tv-answer.tv-hidden .tv-screen { width: var(--video-w); justify-self: center; }
   }
   /* On a phone held sideways, or a very low window, they would be too small to read: the video keeps its size instead. */
   @media not all and (min-height: 560px) { .game.tv.tv-answer .tv-boards-place { display: none; } }
