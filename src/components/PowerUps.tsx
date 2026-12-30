@@ -1,19 +1,19 @@
 import { useState } from 'react';
-import { POWERS, POWER_COST, attackTargets, isAttack, type Player, type Power } from '../game/engine';
+import { POWERS, POWER_COST, attackTargets, canHint, isAttack, type Player, type Power } from '../game/engine';
 import type { GameView } from '../multiplayer/protocol';
 import { useT } from '../i18n';
 
 const ICON: Record<Power, string> = { hint: '💡', retry: '🔁', freeze: '🧊', grab: '🫳' };
 
 /**
- * The power-ups the team whose turn it is can buy (mode 'powerups'), and what
+ * The power-ups the team whose turn it is can buy (extra 'powerups'), and what
  * is already in use this turn. Without `onUse` (everyone else) only what is in use shows.
  */
 export function PowerUps({
   game,
   onUse,
 }: {
-  game: Pick<GameView, 'players' | 'currentPlayerIndex' | 'powers'>;
+  game: Pick<GameView, 'players' | 'currentPlayerIndex' | 'powers' | 'question'>;
   onUse?: (power: Power, target?: string) => void;
 }) {
   const t = useT();
@@ -23,14 +23,14 @@ export function PowerUps({
   const coins = me.coins ?? 0;
   const used = game.powers ?? {};
   const names: Record<Power, [string, string]> = {
-    hint: [tm.hint, tm.hintDetail],
+    hint: [tm.hint, canHint(game) ? tm.hintDetail : tm.hintNotNow],
     retry: [tm.retry, tm.retryDetail],
     freeze: [tm.freeze, tm.freezeDetail],
     grab: [tm.grab, tm.grabDetail],
   };
   const available = (power: Power): boolean => {
     if (coins < POWER_COST[power]) return false;
-    if (power === 'hint') return used.hintDecade === undefined;
+    if (power === 'hint') return used.hintDecade === undefined && canHint(game);
     if (power === 'retry') return !used.retry;
     return !used.attacked && attackTargets(game, power).length > 0;
   };

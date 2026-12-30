@@ -38,6 +38,7 @@ import {
   sharedPlacements,
   powerRequest,
   betRequest,
+  teamOf,
   mayReplayIntro,
   buzzRequest,
   everyoneSkips,
@@ -217,7 +218,8 @@ export function useHostRoom(
         if (msg.type === 'bet') {
           const r = latest.current.room;
           const amount = r ? betRequest(r, latest.current.game, memberId, msg) : null;
-          if (amount !== null) setGame((g) => (g ? setBet(g, amount) : g));
+          const teamId = r && teamOf(r, memberId);
+          if (amount !== null && teamId) setGame((g) => (g ? setBet(g, amount, teamId) : g));
           return;
         }
         if (msg.type === 'intro') {
@@ -333,9 +335,9 @@ export function useHostRoom(
   // Same song for every team: each team's guess goes in as soon as that team has locked in,
   // whatever the others do. Never with votes left from the song before.
   const placements = room && game && votesFor === turnKey ? sharedPlacements(room, game) : [];
-  const placementsKey = placements.map((p) => `${p.playerId}:${p.slot}`).join(',');
+  const placementsKey = placements.map((p) => `${p.playerId}:${p.slot}:${p.answer}`).join(',');
   useEffect(() => {
-    if (placements.length) setGame((g) => g && placements.reduce((s, p) => placeFor(s, p.playerId, p.slot), g));
+    if (placements.length) setGame((g) => g && placements.reduce((s, p) => placeFor(s, p.playerId, p.slot, p.answer), g));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placementsKey, turnKey, setGame]);
 

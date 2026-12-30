@@ -299,6 +299,18 @@ export const en = {
   modes: {
     title: 'Game mode',
     groups: { basics: 'Start here', points: 'Extra points', rivals: 'Against each other', quick: 'Quick ears' },
+    extrasTitle: 'Extras',
+    extrasHint: (mode: string) => `Add as many as you like to ${mode}, or none.`,
+    notWith: (mode: string) => `Not with ${mode}`,
+    bothQuestions: 'With both, each song asks one of the two.',
+    sharedSuddenDetail: 'If nobody gets a song right, nobody goes out.',
+    youAreOut: 'Your team is out, but you can follow along to the end.',
+    hintNotNow: 'Not while the question is about the decade',
+    bonusBy: (team: string) => `${team} and the question:`,
+    sharedBonus: (answer: string, teams: string[]) => `The question: **${answer}**. ${teams.length ? `⭐ to ${teams.join(', ')}.` : 'Nobody got it right.'}`,
+    sharedBets: (bets: string[]) => `🎲 Bets: ${bets.join(', ')}`,
+    sharedSpared: '💀 Nobody got it right, so nobody goes out.',
+    sharedAnswerFor: (team: string) => `Answering for ${team}`,
     /** A few words on each mode in the picker; the full rules (…Detail) show for the chosen one. */
     short: {
       classic: 'Place songs on your timeline',

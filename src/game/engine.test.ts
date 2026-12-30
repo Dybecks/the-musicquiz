@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, canPlace, canUsePower, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -134,7 +134,7 @@ describe('game flow', () => {
   });
 
   it('plays on until a team reaches the target, however small the deck', () => {
-    for (const mode of GAME_MODES) {
+    for (const mode of [...GAME_MODES, ...EXTRAS]) {
       let g = createGame({ playerNames: ['A', 'B'], targetCards: 4, songs: songs.slice(0, 6), mode, rng: noShuffle });
       for (let turn = 0; turn < 200 && g.phase !== 'finished'; turn++) {
         if (g.phase === 'guessing') {
@@ -792,6 +792,7 @@ describe('where songs start', () => {
 describe('the mode picker', () => {
   it('has every game mode in exactly one group', () => {
     expect(MODE_GROUPS.flatMap((g) => g.modes).sort()).toEqual([...GAME_MODES].sort());
+    expect(EXTRA_GROUPS.flatMap((g) => g.extras).sort()).toEqual([...EXTRAS].sort());
   });
 });
 
@@ -956,6 +957,122 @@ describe('joining a running game of everyone for themselves', () => {
     expect(addPlayer(g, 'a', 'Anna')).toBe(g);
     expect(canAddPlayer({ ...g, solo: undefined })).toBe(false);
     expect(canAddPlayer({ ...g, deck: [] })).toBe(false);
+  });
+});
+
+describe('extras', () => {
+  const many = Array.from({ length: 40 }, (_, i): Song => ({ id: `x${i}`, title: `X${i}`, artist: `D${i}`, year: 1950 + i }));
+  const slotOf = (g: GameState, id: string, right: boolean) => {
+    const tl = g.players.find((p) => p.id === id)!.timeline;
+    for (let i = 0; i <= tl.length; i++) if (isCorrectPlacement(tl, i, g.current!.year) === right) return i;
+    return 99;
+  };
+  const game = (mode: 'classic' | 'shared', extras: Extra[], n = 3, targetCards = 9) =>
+    createGame({ playerNames: ['A', 'B', 'C'].slice(0, n), targetCards, songs: many, mode, extras });
+  const turn = (g: GameState, right: boolean, pick: number | null = null) => placeCurrent(g, slotOf(g, currentPlayer(g).id, right), pick);
+  const place = (g: GameState, id: string, right: boolean, pick: number | null = null) => placeFor(g, id, slotOf(g, id, right), pick);
+  const starsOf = (g: GameState) => g.players.map((p) => p.stars ?? 0);
+
+  it('leaves out those the mode can’t have', () => {
+    expect(game('shared', EXTRAS).extras).toEqual(['bonus', 'decades', 'betting', 'sudden']);
+    expect(createGame({ playerNames: ['A'], targetCards: 5, songs: many, mode: 'buzz', extras: EXTRAS }).extras).toBeUndefined();
+    expect(usesStars({ mode: 'buzz', extras: ['bonus'] })).toBe(false);
+  });
+
+  it('reads an extra saved as a mode, from before they could be combined', () => {
+    expect(modeOf({ mode: 'steal' })).toBe('classic');
+    expect(extrasOf({ mode: 'steal' })).toEqual(['steal']);
+  });
+
+  it('plays to the end with every combination', () => {
+    for (const mode of ['classic', 'shared'] as const) {
+      const all = EXTRAS_FOR[mode];
+      for (let bits = 0; bits < 1 << all.length; bits++) {
+        const extras = all.filter((_, i) => bits & (1 << i));
+        let g = game(mode, extras, 3, 6);
+        for (let i = 0; i < 2000 && g.phase !== 'finished'; i++) {
+          if (g.phase === 'revealed') g = nextTurn(g);
+          else if (mode === 'classic') {
+            g = applyPower(setBet(g, i % 4), (['hint', 'retry', 'freeze', 'grab'] as const)[i % 4], g.players[i % 3].id);
+            g = turn(g, i % 3 !== 0, i % 4);
+          } else for (const p of teamsIn(g.players)) g = place(setBet(g, i % 4, p.id), p.id, (i + Number(p.id[1])) % 3 !== 0, i % 4);
+        }
+        expect(g.phase, `${mode} + ${extras.join(', ')}`).toBe('finished');
+        expect(g.winnerIds.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('asks one question a song, about the song or its decade, with both kinds on', () => {
+    const kinds = new Set(Array.from({ length: 60 }, () => game('classic', ['bonus', 'decades']).question!.kind === 'decade'));
+    expect(kinds).toEqual(new Set([true, false]));
+  });
+
+  it('keeps the answer and its star secret until a steal is over', () => {
+    let g = game('classic', ['steal', 'decades']);
+    g = turn(g, false, g.question!.answer);
+    expect(g.lastGuess!.stealNext).toBe('p2');
+    expect(g.lastGuess!.bonus).toBeUndefined();
+    expect(starsOf(g)).toEqual([0, 0, 0]);
+    g = nextTurn(g);
+    // The stealing team isn't asked.
+    expect(g.question ?? null).toBeNull();
+    const stolen = turn(g, true);
+    expect(stolen.lastGuess).toMatchObject({ steal: true, bonusBy: 'p1', bonus: { correct: true } });
+    expect(starsOf(stolen)).toEqual([1, 0, 0]);
+    expect(nextTurn(stolen).question).toBeTruthy();
+    // Also when the song is skipped.
+    expect(starsOf(skipSong(g))).toEqual([1, 0, 0]);
+  });
+
+  it('puts nobody out for a missed steal, and reveals the song that ends the game', () => {
+    let g = nextTurn(turn(game('classic', ['steal', 'sudden']), false));
+    expect(g.players[0].out).toBe(true);
+    g = turn(g, false);
+    expect(g.players[1].out).toBeUndefined();
+    const last = turn(game('classic', ['steal', 'sudden'], 2), false);
+    expect(last.winnerIds).toEqual(['p2']);
+    expect(last.lastGuess!.stealNext).toBeUndefined();
+  });
+
+  it('lets a frozen team miss only one turn when a steal passes it', () => {
+    let g = game('classic', ['steal', 'powerups']);
+    g = { ...g, players: g.players.map((p, i) => (i === 1 ? { ...p, frozen: true } : p)) };
+    g = nextTurn(turn(g, false));
+    expect(g.currentPlayerIndex).toBe(2);
+    expect(g.players[1].frozen).toBe(false);
+  });
+
+  it('sells no decade hint while the question is about the decade', () => {
+    expect(canUsePower(game('classic', ['decades', 'powerups']), 'hint')).toBe(false);
+    expect(canUsePower(game('classic', ['bonus', 'powerups']), 'hint')).toBe(true);
+  });
+
+  it('gives every team its own answer and bet on the same song', () => {
+    let g = game('shared', ['decades', 'betting']);
+    const { answer } = g.question!;
+    g = setBet(setBet(g, 3, 'p1'), 2, 'p2');
+    g = place(g, 'p1', true, answer);
+    expect(setBet(g, 0, 'p1')).toBe(g);
+    g = place(place(g, 'p2', false, answer), 'p3', true, (answer + 1) % 4);
+    expect(starsOf(g)).toEqual([4, -1, 0]);
+    expect(nextTurn(g).bets).toBeUndefined();
+  });
+
+  it('puts out the teams that were wrong on the same song, unless all were', () => {
+    let g = game('shared', ['sudden']);
+    g = place(place(place(g, 'p1', false), 'p2', false), 'p3', false);
+    expect(g.lastGuess!.spared).toBe(true);
+    expect(teamsIn(g.players)).toHaveLength(3);
+    g = nextTurn(g);
+    // The host doesn't wait for C, which only misses the song.
+    g = placeFor(place(place(g, 'p1', false), 'p2', true), 'p3', -1);
+    expect(teamsIn(g.players).map((p) => p.id)).toEqual(['p2', 'p3']);
+    g = nextTurn(g);
+    expect(canPlace(g, 'p1')).toBe(false);
+    g = place(place(g, 'p2', true), 'p3', false);
+    expect(g.phase).toBe('finished');
+    expect(g.winnerIds).toEqual(['p2']);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPower, buzzIn, createGame, placeCurrent, placeFor, type GameState, type Song } from '../game/engine';
+import { setBet, applyPower, buzzIn, createGame, placeCurrent, placeFor, type GameState, type Song } from '../game/engine';
 import {
   AVATARS,
   HOST_ID,
@@ -575,12 +575,12 @@ describe('same song: every team votes at the same time', () => {
     room = vote(room, g, 'bob', 1);
     expect(sharedPlacements(room, g)).toEqual([]);
     room = vote(room, g, 'cia', 1);
-    expect(sharedPlacements(room, g)).toEqual([{ playerId: 'p2', slot: 1 }]);
+    expect(sharedPlacements(room, g)).toEqual([{ playerId: 'p2', slot: 1, answer: null }]);
     const after = placeFor(g, 'p2', 1);
     expect(sharedPlacements(room, after)).toEqual([]);
     // Locked in: no more changes, while the other team can still vote.
     expect(applyMessage(room, after, 'bob', { type: 'vote', slot: 0 })).toBe(room);
-    expect(sharedPlacements(vote(room, after, 'ann', 0), after)).toEqual([{ playerId: 'p1', slot: 0 }]);
+    expect(sharedPlacements(vote(room, after, 'ann', 0), after)).toEqual([{ playerId: 'p1', slot: 0, answer: null }]);
   });
 
   it('takes votes only from the team whose turn it is, when they take turns', () => {
@@ -588,10 +588,25 @@ describe('same song: every team votes at the same time', () => {
     const room = roomWith(g, ['ann', 'p1'], ['bob', 'p2']);
     expect(gameView(g)!.sharedTurn).toBe('p1');
     expect(vote(room, g, 'bob', 1)).toEqual(room);
-    expect(sharedPlacements(vote(room, g, 'ann', 1), g)).toEqual([{ playerId: 'p1', slot: 1 }]);
+    expect(sharedPlacements(vote(room, g, 'ann', 1), g)).toEqual([{ playerId: 'p1', slot: 1, answer: null }]);
     const after = placeFor(g, 'p1', 1);
     expect(gameView(after)!.sharedTurn).toBe('p2');
-    expect(sharedPlacements(vote(room, after, 'bob', 0), after)).toEqual([{ playerId: 'p2', slot: 0 }]);
+    expect(sharedPlacements(vote(room, after, 'bob', 0), after)).toEqual([{ playerId: 'p2', slot: 0, answer: null }]);
+  });
+
+  it('takes each team’s answer and bet too, and keeps them from the other teams', () => {
+    const g = createGame({ playerNames: ['Red', 'Blue'], targetCards: 5, songs, mode: 'shared', extras: ['decades', 'betting'] });
+    const room = roomWith(g, ['ann', 'p1'], ['bob', 'p2']);
+    // Not without an answer.
+    expect(sharedPlacements(vote(room, g, 'ann', 1), g)).toEqual([]);
+    const answered = vote(applyMessage(room, g, 'ann', { type: 'answer', choice: 2 }), g, 'ann', 1);
+    expect(sharedPlacements(answered, g)).toEqual([{ playerId: 'p1', slot: 1, answer: 2 }]);
+    expect(betRequest(room, g, 'bob', { type: 'bet', amount: 2 })).toBe(2);
+    const bets = setBet(setBet(g, 2, 'p2'), 3, 'p1');
+    expect(viewFor(roomView(room, bets), 'bob').game!.bets).toEqual({ p2: 2 });
+    const placed = placeFor(bets, 'p1', 1, 2);
+    expect(betRequest(room, placed, 'ann', { type: 'bet', amount: 1 })).toBeNull();
+    expect(JSON.stringify(roomView(room, placed))).not.toContain('answers');
   });
 
   it('says which team is split', () => {

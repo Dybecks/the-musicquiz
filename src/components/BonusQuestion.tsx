@@ -17,7 +17,7 @@ function useChoiceLabel(): (kind: QuestionKind, choice: string) => string {
 }
 
 /**
- * The bonus question while the song plays (game mode 'bonus'): four answers
+ * The bonus question while the song plays (extras 'bonus' and 'decades'): four answers
  * to tap, with the team's votes on them. Without `onSelect` it is only shown.
  */
 export function BonusQuestion(props: {
@@ -56,14 +56,26 @@ export function BonusQuestion(props: {
   );
 }
 
-/** How the bonus question went, under the revealed song. */
-export function BonusOutcome({ result }: { result: BonusResult }) {
+/** How the bonus question went, under the revealed song. `team` says whose answer it was, when that isn't clear. */
+export function BonusOutcome({ result, team }: { result: BonusResult; team?: string }) {
   const tm = useT().modes;
   const labelOf = useChoiceLabel();
   const right = labelOf(result.question.kind, result.question.choices[result.question.answer]);
   return (
     <p className={`bonus-outcome ${result.correct ? 'right' : 'wrong'}`}>
+      {team && <>{tm.bonusBy(team)} </>}
       {result.correct ? tm.bonusRight : <Rich text={result.pick === null ? tm.bonusNone(right) : tm.bonusWrong(right)} />}
+    </p>
+  );
+}
+
+/** Mode 'shared': the right answer, and the teams that had it. */
+export function SharedBonusOutcome({ question, teams }: { question: BonusResult['question']; teams: string[] }) {
+  const tm = useT().modes;
+  const labelOf = useChoiceLabel();
+  return (
+    <p className={`bonus-outcome ${teams.length ? 'right' : 'wrong'}`}>
+      <Rich text={tm.sharedBonus(labelOf(question.kind, question.choices[question.answer]), teams)} />
     </p>
   );
 }
