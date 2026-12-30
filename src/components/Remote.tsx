@@ -47,17 +47,11 @@ import { Score } from './Score';
 const REMOTE_KEY = 'mq.remote';
 const MEMBER_KEY = 'mq.memberId';
 const NAME_KEY = 'mq.remoteName';
-/** '1': the music plays on this phone too; '0': only on the host's device. Missing: not asked yet. */
+/** '1': the music plays on this phone too, also after a reload. */
 const LISTEN_KEY = 'mq.listenHere';
 
-function savedListen(): boolean | null {
-  const v = readStored(LISTEN_KEY);
-  return v === '1' ? true : v === '0' ? false : null;
-}
-
-function saveListen(on: boolean) {
-  writeStored(LISTEN_KEY, on ? '1' : '0');
-}
+const savedListen = () => readStored(LISTEN_KEY) === '1';
+const saveListen = (on: boolean) => writeStored(LISTEN_KEY, on ? '1' : '0');
 
 /** A tap the host hasn't confirmed in this long is taken back on this phone. */
 const AHEAD_MS = 3000;
@@ -146,7 +140,6 @@ function JoinForm({
   const t = useT().remote;
   const [code, setCode] = useState(initialCode ?? '');
   const [name, setName] = useState(() => readStored(NAME_KEY) ?? '');
-  const [listen, setListen] = useState<boolean>(() => savedListen() ?? false);
   useEffect(warmUp, []);
   const ok = isValidCode(code) && name.trim().length > 0;
   return (
@@ -162,7 +155,8 @@ function JoinForm({
         onSubmit={(e) => {
           e.preventDefault();
           if (!ok) return;
-          saveListen(listen);
+          // Silent until asked for: most are in the same room as the host's screen.
+          saveListen(false);
           onJoin({ code, name: name.trim() });
         }}
       >
@@ -184,10 +178,6 @@ function JoinForm({
           <span>{t.yourName}</span>
           <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="nickname" autoFocus={!!initialCode && !name} placeholder={t.namePlaceholder} />
         </label>
-        <fieldset className="field hear">
-          <legend>{t.hearWhere}</legend>
-          <HearChoice value={listen} onChoose={setListen} />
-        </fieldset>
         {notice && <p className="warn">{notice}</p>}
         <button className="primary big" type="submit" disabled={!ok}>
           {t.join}
@@ -195,27 +185,6 @@ function JoinForm({
       </form>
       <p className="hint center">{t.joinHint}</p>
     </main>
-  );
-}
-
-/** Where this phone hears the music: from the host's device (false) or here (true). */
-function HearChoice({ value, onChoose }: { value: boolean | null; onChoose: (here: boolean) => void }) {
-  const t = useT().remote;
-  return (
-    <div className="choices hear-choices">
-      {[false, true].map((here) => (
-        <button
-          key={String(here)}
-          type="button"
-          className={`choice ${value === here ? 'selected' : ''}`}
-          aria-pressed={value === here}
-          onClick={() => onChoose(here)}
-        >
-          <strong>{here ? t.hearHere : t.hearHost}</strong>
-          <span>{here ? t.hearHereHint : t.hearHostHint}</span>
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -259,9 +228,7 @@ function Joined({
   const [viewAt, setViewAt] = useState(0);
   const [added, setAdded] = useState<SongsAdded | null>(null);
   /** The music plays on this phone too, in step with the host. */
-  const [listenHere, setListenHere] = useState(() => savedListen() === true);
-  /** Asked where to hear the music. Phones that joined before the question (or carried on a saved game) are asked here. */
-  const [asked, setAsked] = useState(() => savedListen() !== null);
+  const [listenHere, setListenHere] = useState(savedListen);
   const [audio, setAudio] = useState<Audio | null>(null);
   const link = useRef<ClientLink | null>(null);
   const me = useRef(memberId()).current;
@@ -329,7 +296,6 @@ function Joined({
   }, [hostKnows, listenHere, view]);
   const chooseListen = (on: boolean) => {
     saveListen(on);
-    setAsked(true);
     setListenHere(on);
     if (!on) setAudio(null);
     send({ type: 'listen', on });
@@ -398,25 +364,26 @@ function Joined({
 
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
-  const listenPanel = !asked ? (
-    <section className="panel">
-      <h2>{t.hearWhere}</h2>
-      <HearChoice value={null} onChoose={chooseListen} />
-    </section>
-  ) : (
+  const listenPanel = listenHere ? (
     <>
-      {/* Switch any time, before or during the game. */}
-      <div className="hear-toggle" role="group" aria-label={t.hearWhere}>
-        <span className="muted">{t.musicLabel}</span>
-        <button className={!listenHere ? 'selected' : ''} aria-pressed={!listenHere} onClick={() => listenHere && chooseListen(false)}>
-          {t.hearHostShort}
-        </button>
-        <button className={listenHere ? 'selected' : ''} aria-pressed={listenHere} onClick={() => !listenHere && chooseListen(true)}>
-          {t.hearHereShort}
+      <div className="hear-row">
+        <strong>{t.musicHere}</strong>
+        <button className="link" onClick={() => chooseListen(false)}>
+          {t.musicHereOff}
         </button>
       </div>
-      {game && game.phase !== 'finished' && listenHere && <ListenHere audio={audio} />}
+      {game && game.phase !== 'finished' && <ListenHere audio={audio} />}
     </>
+  ) : (
+    <section className="panel hear">
+      <p>
+        <strong>{t.musicAtHost}</strong>
+      </p>
+      <p className="hint">{t.musicAtHostHint}</p>
+      <button className="ghost" onClick={() => chooseListen(true)}>
+        {t.musicHereToo}
+      </button>
+    </section>
   );
   const addMusic = <AddMyMusic
       profile={profile}
@@ -562,7 +529,7 @@ function Joined({
     <main className="remote game">
       {header}
       {noteLine}
-      {(listenHere || !asked) && listenPanel}
+      {listenHere && listenPanel}
       <Scoreboard state={game} ownTeamId={myTeam.id} />
       <div className="board">
         <div className="board-main">
@@ -692,7 +659,7 @@ function Joined({
           )}
         </p>
         {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
-        {asked && !listenHere && listenPanel}
+        {!listenHere && listenPanel}
         {addMusic}
       </details>
       {/* On phones the header makes room for the game (styles.css). */}
