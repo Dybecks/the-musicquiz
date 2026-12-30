@@ -47,6 +47,8 @@ export interface SetupValues {
   takeTurns: boolean;
   /** Mode 'buzz': seconds to say the answer after a buzz; 0 is no limit. */
   answerSeconds: number;
+  /** Mode 'buzz': a wrong answer costs a point. */
+  wrongCosts: boolean;
   mode: PlaybackKind;
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
@@ -100,6 +102,7 @@ const SONG_START_KEY = 'mq.songStart';
 const SAME_CARD_KEY = 'mq.sameCard';
 const TAKE_TURNS_KEY = 'mq.takeTurns';
 const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
+const WRONG_COSTS_KEY = 'mq.wrongCosts';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -167,6 +170,7 @@ export function Setup(props: Props) {
   const [sameCard, setSameCard] = useState<boolean>(() => loadJson<boolean>(SAME_CARD_KEY, true, (v) => typeof v === 'boolean'));
   const [takeTurns, setTakeTurns] = useState<boolean>(() => loadJson<boolean>(TAKE_TURNS_KEY, false, (v) => typeof v === 'boolean'));
   const [answerSeconds, setAnswerSeconds] = useState<number>(() => loadJson<number>(ANSWER_SECONDS_KEY, 10, (v) => ANSWER_SECONDS.includes(v as number)));
+  const [wrongCosts, setWrongCosts] = useState<boolean>(() => loadJson<boolean>(WRONG_COSTS_KEY, false, (v) => typeof v === 'boolean'));
   const [clientIdOverride, setClientIdOverride] = useState(getClientIdOverride);
   const clientId = clientIdOverride.trim() || BUILT_IN_CLIENT_ID;
   const [error, setError] = useState<string | null>(null);
@@ -224,6 +228,7 @@ export function Setup(props: Props) {
   useEffect(() => writeJson(SAME_CARD_KEY, sameCard), [sameCard]);
   useEffect(() => writeJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
   useEffect(() => writeJson(ANSWER_SECONDS_KEY, answerSeconds), [answerSeconds]);
+  useEffect(() => writeJson(WRONG_COSTS_KEY, wrongCosts), [wrongCosts]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -467,6 +472,7 @@ export function Setup(props: Props) {
       sameCard,
       takeTurns,
       answerSeconds,
+      wrongCosts,
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
@@ -1070,14 +1076,24 @@ export function Setup(props: Props) {
           </>
         )}
         {gameMode === 'buzz' && (
-          <OptionRow
-            title={t.modes.answerTimeTitle}
-            options={ANSWER_SECONDS}
-            value={answerSeconds}
-            onSelect={setAnswerSeconds}
-            nameOf={t.modes.answerTime}
-            detail={answerSeconds ? t.modes.answerTimeDetail : t.modes.answerTimeNoneDetail}
-          />
+          <>
+            <OptionRow
+              title={t.modes.answerTimeTitle}
+              options={ANSWER_SECONDS}
+              value={answerSeconds}
+              onSelect={setAnswerSeconds}
+              nameOf={t.modes.answerTime}
+              detail={answerSeconds ? t.modes.answerTimeDetail : t.modes.answerTimeNoneDetail}
+            />
+            <OptionRow
+              title={t.modes.wrongTitle}
+              options={[false, true]}
+              value={wrongCosts}
+              onSelect={setWrongCosts}
+              nameOf={t.modes.wrongName}
+              detail={wrongCosts ? t.modes.wrongCostsDetail : t.modes.wrongFreeDetail}
+            />
+          </>
         )}
         {gameMode !== 'intro' && (
           <OptionRow

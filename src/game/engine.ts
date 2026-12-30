@@ -30,6 +30,8 @@ export interface Player {
   timeline: Song[];
   /** Bonus points from bonus questions (game mode 'bonus'). Count toward the target like cards. */
   stars?: number;
+  /** Points lost for wrong answers (game mode 'buzz' with `wrongCosts`). The score can go below zero. */
+  minus?: number;
   /** Coins to spend on power-ups (game mode 'powerups'). */
   coins?: number;
   /** Frozen by another team: misses their next turn (game mode 'powerups'). */
@@ -211,6 +213,20 @@ export interface BuzzResult {
   playerId: string | null;
   by?: string;
   right: boolean;
+  /** The wrong answer cost a point. */
+  minus?: boolean;
+  /** Which of the game's `verdicts` this is. */
+  verdict?: number;
+}
+
+/** The verdict on one answer (mode 'buzz'), kept so the host can change it afterwards: see changeVerdict. */
+export interface Verdict {
+  song: Song;
+  playerId: string;
+  by?: string;
+  right: boolean;
+  /** A wrong answer cost a point when this was judged, so it does if the verdict is changed to wrong too. */
+  costs?: boolean;
 }
 
 /** A song placed wrong, and the teams that placed it wrong. */
@@ -269,6 +285,10 @@ export interface GameState {
   bet?: number;
   /** Seconds the team that buzzed in has to say its answer (mode 'buzz'); missing or 0: no limit. */
   answerSeconds?: number;
+  /** A wrong answer costs the team a point (mode 'buzz'). */
+  wrongCosts?: boolean;
+  /** Every verdict so far, oldest first (mode 'buzz'). */
+  verdicts?: Verdict[];
   /**
    * When the time runs out, as Date.now() on the host: to lock in (mode 'speed', missing until the
    * song starts), or to say the answer after a buzz (mode 'buzz', missing without a limit).
@@ -290,8 +310,8 @@ const FRESH_TURN = { powers: undefined, bet: undefined, deadline: undefined, cli
 export const modeOf = (state: Pick<GameState, 'mode'>): GameMode =>
   state.mode && GAME_MODES.includes(state.mode) ? state.mode : 'classic';
 
-/** A player's score: cards on the timeline plus bonus stars. */
-export const scoreOf = (p: Pick<Player, 'timeline' | 'stars'>) => p.timeline.length + (p.stars ?? 0);
+/** A player's score: cards on the timeline plus bonus stars, less the points lost for wrong answers. */
+export const scoreOf = (p: Pick<Player, 'timeline' | 'stars' | 'minus'>) => p.timeline.length + (p.stars ?? 0) - (p.minus ?? 0);
 
 /** Identifies a song across releases: same title and artist. */
 export const songKeyOf = (s: Pick<Song, 'title' | 'artist'>) => `${s.title}|${s.artist}`.toLowerCase();
@@ -543,6 +563,8 @@ export interface NewGameOptions {
   takeTurns?: boolean;
   /** Mode 'buzz': seconds to say the answer after a buzz. Missing or 0: no limit. */
   answerSeconds?: number;
+  /** Mode 'buzz': a wrong answer costs a point. */
+  wrongCosts?: boolean;
   targetCards: number;
   songs: readonly Song[];
   /** 'decades' lets decades and genres take turns (see spreadSongs); 'random' (default) is a plain shuffle. */
@@ -550,7 +572,7 @@ export interface NewGameOptions {
   rng?: Rng;
 }
 
-export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, answerSeconds = 0, order = 'random', rng = Math.random }: NewGameOptions): GameState {
+export function createGame({ playerNames, playerIds, solo = false, targetCards, songs, mode = 'classic', start = 'beginning', sameCard = false, takeTurns = false, answerSeconds = 0, wrongCosts = false, order = 'random', rng = Math.random }: NewGameOptions): GameState {
   const names = playerNames.map((n) => n.trim()).filter(Boolean);
   if (names.length === 0) throw new Error(msg().setup.addPlayer);
   if (targetCards < 2) throw new Error(msg().errors.targetTooLow);
@@ -579,6 +601,7 @@ export function createGame({ playerNames, playerIds, solo = false, targetCards, 
     ...(solo ? { solo } : {}),
     ...(takeTurns && mode === 'shared' ? { takeTurns } : {}),
     ...(answerSeconds && mode === 'buzz' ? { answerSeconds } : {}),
+    ...(wrongCosts && mode === 'buzz' ? { wrongCosts } : {}),
     ...(start !== 'beginning' && mode !== 'intro' ? { start } : {}),
     players,
     currentPlayerIndex: 0,
@@ -797,7 +820,10 @@ export function buzzIn(state: GameState, playerId: string, by?: string, now: num
   return { ...state, buzzer: { playerId, ...(by ? { by } : {}) }, deadline: state.answerSeconds ? now + state.answerSeconds * 1000 : undefined };
 }
 
-/** Mode 'buzz': the others' verdict on the answer of the team that buzzed in. Right gives it the song as a point. */
+/**
+ * Mode 'buzz': the others' verdict on the answer of the team that buzzed in. Right gives it the
+ * song as a point; wrong costs it one when the game is played that way (`wrongCosts`).
+ */
 export function judgeBuzz(state: GameState, right: boolean): GameState {
   if (modeOf(state) !== 'buzz' || state.phase !== 'guessing' || !state.buzzer) return state;
   return revealBuzz(state, state.buzzer, right);
@@ -812,22 +838,92 @@ export function nobodyKnows(state: GameState): GameState {
 function revealBuzz(state: GameState, buzzer: Buzzer | null, right: boolean): GameState {
   const song = state.current!;
   const scorer = right && buzzer ? buzzer.playerId : null;
-  const players = state.players.map((p) => (p.id === scorer ? { ...p, timeline: insertSorted(p.timeline, song) } : p));
+  const verdict: Verdict | null = buzzer && { song, ...buzzer, right, ...(state.wrongCosts ? { costs: true } : {}) };
+  const players = verdict ? state.players.map((p) => (p.id === verdict.playerId ? withVerdict(p, verdict) : p)) : state.players;
   return {
     ...state,
     players,
+    ...(verdict ? { verdicts: [...(state.verdicts ?? []), verdict] } : {}),
     ...missesAfter(state, song, !scorer, buzzer && !right ? [buzzer.playerId] : []),
     buzzer: undefined,
     deadline: undefined,
     ...outcomeOf(state, players),
-    lastGuess: {
-      playerId: buzzer?.playerId ?? currentPlayer(state).id,
-      song,
-      slot: -1,
-      correct: !!scorer,
-      buzz: { playerId: buzzer?.playerId ?? null, ...(buzzer?.by ? { by: buzzer.by } : {}), right: !!scorer },
-    },
+    lastGuess: verdict
+      ? guessOf(verdict, state.verdicts?.length ?? 0)
+      : { playerId: currentPlayer(state).id, song, slot: -1, correct: false, buzz: { playerId: null, right: false } },
   };
+}
+
+/** What the answer shows for a verdict, number `index` of the game's. */
+const guessOf = ({ song, playerId, by, right, costs }: Verdict, index: number): LastGuess => ({
+  playerId,
+  song,
+  slot: -1,
+  correct: right,
+  buzz: { playerId, ...(by ? { by } : {}), right, ...(costs && !right ? { minus: true } : {}), verdict: index },
+});
+
+/** The team with what a verdict on its answer gives: the song, or a point less. */
+function withVerdict(p: Player, { song, right, costs }: Verdict): Player {
+  if (right) return { ...p, timeline: insertSorted(p.timeline, song) };
+  return costs ? { ...p, minus: (p.minus ?? 0) + 1 } : p;
+}
+
+/** The team as it was before a verdict on its answer. */
+function withoutVerdict(p: Player, { song, right, costs }: Verdict): Player {
+  if (right) {
+    const at = p.timeline.findIndex((s) => s.id === song.id);
+    return at < 0 ? p : { ...p, timeline: p.timeline.filter((_, i) => i !== at) };
+  }
+  return costs ? { ...p, minus: Math.max(0, (p.minus ?? 0) - 1) } : p;
+}
+
+/**
+ * Mode 'buzz': the host changes a verdict that came out wrong, number `index` of the game's
+ * `verdicts`, now or later in the game. The score is as if it had been judged so at once: a team
+ * that reaches the target wins, and a win that no longer holds takes the game back to the answer.
+ */
+export function changeVerdict(state: GameState, index: number, right: boolean): GameState {
+  const old = state.verdicts?.[index];
+  if (modeOf(state) !== 'buzz' || !old || old.right === right) return state;
+  const verdict: Verdict = { ...old, right };
+  const { song, playerId } = verdict;
+  const key = songKeyOf(song);
+  const players = state.players.map((p) => (p.id === playerId ? withVerdict(withoutVerdict(p, old), verdict) : p));
+  const next: GameState = {
+    ...state,
+    players,
+    verdicts: state.verdicts!.map((v, i) => (i === index ? verdict : v)),
+    lastGuess: state.lastGuess?.buzz?.verdict === index ? guessOf(verdict, index) : state.lastGuess,
+    // The song is on a timeline now, so it isn't played again, or it has been missed after all.
+    ...(right
+      ? {
+          misses: withoutLast(state.misses ?? [], (m) => m.song.id === song.id && m.playerIds.includes(playerId)),
+          missed: (state.missed ?? []).filter((s) => songKeyOf(s) !== key),
+          deck: state.deck.some((s) => songKeyOf(s) === key) ? state.deck.filter((s) => songKeyOf(s) !== key) : state.deck,
+        }
+      : missesAfter(state, song, true, [playerId])),
+  };
+  const winnerIds = winnersOf(next, players);
+  if (state.phase === 'finished') {
+    if (winnerIds.length) return { ...next, winnerIds };
+    // The songs had run out: still the end, but maybe with another winner.
+    if (!winnersOf(state, state.players).length) return finishByMostCards(next);
+    return { ...next, winnerIds, phase: 'revealed', current: next.lastGuess?.song ?? null };
+  }
+  if (!winnerIds.length) return next;
+  const won: GameState = { ...next, winnerIds, phase: 'finished', current: null, question: null, buzzer: undefined, deadline: undefined };
+  if (state.phase !== 'guessing' || !state.current) return won;
+  // Decided in the middle of another song. That one waits in the deck, and the result tells of the
+  // song that decided it: that is what the game goes back to if this is changed once more.
+  const playing = songKeyOf(state.current);
+  return { ...won, deck: [state.current, ...next.deck], used: state.used?.filter((k) => k !== playing), lastGuess: guessOf(verdict, index) };
+}
+
+/** The list without the last item that fits. */
+function withoutLast<T>(items: readonly T[], fits: (item: T) => boolean): T[] {
+  const at = items.map(fits).lastIndexOf(true);
+  return items.filter((_, i) => i !== at);
 }
 
 /** What a reveal adds to the lists of missed songs: `nobody` got it, and these teams had it wrong. */
@@ -1114,7 +1210,7 @@ const clipOf = (state: Pick<GameState, 'clip'>) => Math.max(0, Math.min(CLIPS_MS
 /**
  * The teams as they finished: the winners first, then by score. Teams with the same score share a place.
  */
-export function standings<P extends Pick<Player, 'id' | 'timeline' | 'stars'>>(players: readonly P[], winnerIds: readonly string[]): { player: P; place: number }[] {
+export function standings<P extends Pick<Player, 'id' | 'timeline' | 'stars' | 'minus'>>(players: readonly P[], winnerIds: readonly string[]): { player: P; place: number }[] {
   const won = (p: P) => winnerIds.includes(p.id);
   const ahead = (a: P, b: P) => (won(a) !== won(b) ? won(a) : !won(a) && scoreOf(a) > scoreOf(b));
   return players
