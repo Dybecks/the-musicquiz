@@ -863,11 +863,11 @@ describe('spreadSongs: decades and genres take turns', () => {
     for (const d of old) expect(order.slice(0, 40).filter((s) => decade(s) === d).length, String(d)).toBeGreaterThanOrEqual(9);
   });
 
-  it('plays decades from 1995 on about twice as often, never the same decade twice in a row', () => {
+  it('plays decades from 1995 on three times as often, never the same decade twice in a row', () => {
     const order = spreadSongs([1960, 1970, 1980, 2000, 2010, 2020].flatMap((d) => many(d, 100, ['pop'])), seeded(5)).slice(0, 90);
     const recent = order.filter((s) => s.year >= 1995).length;
-    expect(recent).toBeGreaterThan(54);
-    expect(recent).toBeLessThan(66);
+    expect(recent).toBeGreaterThan(60);
+    expect(recent).toBeLessThan(72);
     for (let i = 1; i < order.length; i++) expect(decade(order[i])).not.toBe(decade(order[i - 1]));
   });
 
@@ -970,11 +970,11 @@ describe('spreadSongs: ready-made lists take turns', () => {
     expect(new Set(order.map((s) => s.year)).size).toBeGreaterThan(25);
   });
 
-  it('plays songs from 1995 on more often in every list', () => {
-    // Four of the seven and a half periods from 1960 on are recent: evenly, about 15 of 30.
+  it('plays 7 of 10 songs from 1995 on', () => {
     let recent = 0;
     for (let i = 1; i <= 50; i++) recent += spreadSongs([...of('a', 240, ['a']), ...of('b', 120, ['b'])], seeded(i)).slice(0, 30).filter((s) => s.year >= 1995).length / 50;
-    expect(recent).toBeGreaterThan(17);
+    expect(recent).toBeGreaterThan(19);
+    expect(recent).toBeLessThan(23);
   });
 
   it('plays songs in no list as often as their share', () => {

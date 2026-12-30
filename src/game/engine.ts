@@ -311,9 +311,16 @@ export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   return out;
 }
 
-/** Songs from this year on come up more often: their decades get this many turns for every turn of an older decade. */
+/**
+ * Songs from this year on come up more often: about 7 of 10 songs. In ready-made
+ * lists that share is drawn directly. Otherwise their decades get three turns for
+ * every turn of an older one, which gives the same share from the 1950s until now,
+ * and less when only a few of the years to choose from are recent.
+ */
 const RECENT_FROM = 1995;
-const RECENT_TURNS = 2;
+const RECENT_SHARE = 0.7;
+const RECENT_TURNS = 3;
+const isRecent = (song: { year: number }) => song.year >= RECENT_FROM;
 
 /** The decade of a year, as its first year, with 1995–1999 apart from the early nineties (see RECENT_FROM). */
 const periodOf = (year: number) => (decadeOf(year) === decadeOf(RECENT_FROM) && year >= RECENT_FROM ? RECENT_FROM : decadeOf(year));
@@ -332,7 +339,7 @@ export function byPeriod<T extends { year: number }>(songs: readonly T[]): Map<n
 
 /** How many turns a group of songs gets: more when most of them are recent. */
 const turnsOf = (group: readonly { year: number }[]): number =>
-  group.filter((s) => s.year >= RECENT_FROM).length * 2 >= group.length ? RECENT_TURNS : 1;
+  group.filter(isRecent).length * 2 >= group.length ? RECENT_TURNS : 1;
 
 /** Takes up to `want` songs out of `lists`, each from the end of a random list that has any left. Recent lists are more likely (see turnsOf). */
 export function drawByTurns<T extends { year: number }>(lists: T[][], want: number, rng: Rng): T[] {
@@ -399,7 +406,7 @@ function takeOut(song: Song, from: DecadeSongs): void {
 /**
  * Orders songs so that decades and genres take turns (round robin), however
  * many songs each of them has:
- *  - in a round, every decade comes up once and those from 1995 on twice (see RECENT_FROM),
+ *  - in a round, every decade comes up once and those from 1995 on three times (see RECENT_FROM),
  *    in random order but never the same decade twice in a row;
  *  - within the decade, it is the genre heard longest ago that gets the turn;
  *  - of those songs, it is a random one from a year not heard yet, if there is one.
@@ -463,15 +470,17 @@ export function spreadSongs(songs: readonly Song[], rng: Rng = Math.random, hear
 
 /**
  * Orders songs from ready-made lists so that the lists take turns, however many
- * songs each of them has: the list heard longest ago gets the turn. In it, a
- * decade is more likely the longer ago it was heard, and more likely from
- * 1995 on (see RECENT_FROM). It is never the decade just heard, if there is
+ * songs each of them has: the list heard longest ago gets the turn. In it, 7
+ * of 10 songs are from 1995 on (see RECENT_FROM), and a decade is more likely
+ * the longer ago it was heard. It is never the decade just heard, if there is
  * another. The song is a random one from a year not heard yet, if there is one. Songs in no
  * list, such as those sent from phones, come up as often as their share.
  */
 function spreadLists(songs: readonly Song[], rng: Rng, heard: readonly Song[]): Song[] {
   const names = [...new Set(songs.flatMap((s) => s.lists ?? []))];
-  const decadesOf = (list: readonly Song[]) => decadeGroups(list, TINY_LIST_DECADE).map((group) => shuffle(group, rng));
+  // Recent and older songs are never in the same group.
+  const decadesOf = (list: readonly Song[]) =>
+    [list.filter(isRecent), list.filter((s) => !isRecent(s))].flatMap((part) => decadeGroups(part, TINY_LIST_DECADE)).map((group) => shuffle(group, rng));
   const lists = new Map(names.map((name) => [name, decadesOf(songs.filter((s) => s.lists?.includes(name)))] as const));
   const unlisted = songs.filter((s) => !s.lists?.length);
   let rest = decadesOf(unlisted);
@@ -490,11 +499,8 @@ function spreadLists(songs: readonly Song[], rng: Rng, heard: readonly Song[]): 
   };
   heard.forEach(hear);
   const lastList = (name: string) => listHeard.get(name) ?? 0;
-  const chanceOf = (group: readonly Song[]) => {
-    const wait = count - Math.max(...group.map((s) => decadeHeard.get(decadeOf(s.year)) ?? -1));
-    // Squared, because a decade that comes up often never waits long: this makes it about twice as often.
-    return wait * turnsOf(group) ** 2;
-  };
+  /** How many songs ago the group's decade was heard; 0 for the one just heard. */
+  const waitOf = (group: readonly Song[]) => count - Math.max(...group.map((s) => decadeHeard.get(decadeOf(s.year)) ?? -1));
 
   const out: Song[] = [];
   while (out.length < songs.length) {
@@ -504,9 +510,13 @@ function spreadLists(songs: readonly Song[], rng: Rng, heard: readonly Song[]): 
       from = lists.get(name)!;
     } else restLeft--;
     // The decade just heard has no chance, unless it is the only one.
-    const chances = from.map(chanceOf);
-    let at = rng() * chances.reduce((sum, c) => sum + c, 0);
-    const group = from.find((_, i) => (at -= chances[i]) < 0) ?? from[0];
+    const others = from.filter((group) => waitOf(group) > 0);
+    const canPlay = others.length ? others : from;
+    const recent = rng() < RECENT_SHARE;
+    const inShare = canPlay.filter((group) => isRecent(group[0]) === recent);
+    const choices = inShare.length ? inShare : canPlay;
+    let at = rng() * choices.reduce((sum, group) => sum + waitOf(group), 0);
+    const group = choices.find((g) => (at -= waitOf(g)) < 0) ?? choices[0];
     // The groups are shuffled, so the first song is a random one.
     const song = group.find((s) => !yearsHeard.has(s.year)) ?? group[0];
     out.push(song);

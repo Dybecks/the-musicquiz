@@ -201,7 +201,7 @@ function yearWithoutSearch(t: PoolTrack, yearCache: Record<string, number | null
  * Picks up to `want` of `dated` spread over the decades: each pick takes a
  * random song from a random decade, so a decade with a handful of songs comes
  * up as often as one with hundreds, until it runs out. Decades from 1995 on
- * come up twice as often (see RECENT_FROM in src/game/engine.ts).
+ * come up three times as often (see RECENT_FROM in src/game/engine.ts).
  */
 export function spreadPick<T extends { year: number }>(dated: readonly T[], want: number, rng: Rng = Math.random): { picked: T[]; left: T[] } {
   const lists = [...byPeriod(shuffle(dated, rng)).values()];

@@ -351,7 +351,7 @@ How playback, logins, limits and playlists work: [docs/music-playback.md](docs/m
 Decades and genres take turns (`spreadSongs` in `src/game/engine.ts`), so a list that is
 mostly recent pop still brings up older songs and other genres:
 
-1. in a round, every decade comes up once and those from 1995 on twice (1995–1999 counts as its own), in random
+1. in a round, every decade comes up once and those from 1995 on three times (1995–1999 counts as its own), in random
    order but never the same decade twice in a row;
 2. within that decade, the genre heard longest ago gets the turn (with **By genre**, only the genres you picked);
 3. of those songs, a random one from a year that hasn't been played yet.
@@ -363,8 +363,11 @@ as their share of the decade.
 
 **Ready-made lists** take turns themselves, instead of the genres (`spreadLists`): the list heard longest
 ago gets the turn, so a short list comes up as often as a long one. In it, the song comes from a decade
-that hasn't been heard for a while, more often from 1995 on, and from a new year if there is one. With just one list, only the
+that hasn't been heard for a while, 7 of 10 times from 1995 on, and from a new year if there is one. With just one list, only the
 decades and years are spread. **Play everything** isn't a list like the others: there the genres take turns.
+
+About 7 of 10 songs in a game are from 1995 on (`RECENT_FROM`, `RECENT_SHARE` and `RECENT_TURNS`). By genre it is
+fewer when few of the chosen years are that recent, and more when most are.
 
 ## Fun facts
 
