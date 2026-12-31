@@ -190,6 +190,8 @@ describe('streams', () => {
     const counted = chart.map((m) => ({ ...m, streams: [300, 200, null] }));
     let g = startYear(createNewYearGame({ players, chart: counted }));
     expect(newYearView(g)!.streams).toBeNull();
+    expect(newYearView(g)!.byStreams).toBe(true);
+    expect(newYearView(newGame())!.byStreams).toBe(false);
     g = playMonth(g, (p) => ({ p1: p }));
     const { places, streams } = newYearView(g)!;
     expect(places!.map((p) => [300, 200, null][p - 1])).toEqual(streams);

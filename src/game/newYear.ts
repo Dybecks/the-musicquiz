@@ -65,6 +65,8 @@ export interface NewYearView {
   step: number;
   songs: Song[];
   places: number[] | null;
+  /** The month's order is by streams on Spotify, not by places on Sverigetopplistan. Shown with the question. */
+  byStreams: boolean;
   /** Streams that month for each of the songs, with the places. */
   streams: (number | null)[] | null;
   points: Record<string, number>;
@@ -257,6 +259,7 @@ export function newYearView(state: Pick<GameState, 'phase' | 'newYear'>): NewYea
     step: ny.step,
     songs: ny.welcome ? [] : songs.slice(0, shown ? SONGS_A_MONTH : ny.step + 1),
     places: shown ? places : null,
+    byStreams: !!streams?.some(Boolean),
     streams: (shown && streams) || null,
     points: ny.points,
     results: ny.results,

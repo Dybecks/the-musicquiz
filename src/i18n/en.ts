@@ -517,11 +517,11 @@ export const en = {
     heading: 'Now for the hits of 2026',
     how: [
       'Every month has three songs, in mixed order.',
-      'Say which was the biggest in Sweden then, which was second and which third.',
+      'Say which was streamed the most in Sweden then, which was second and which third.',
       'A song can come back in several months.',
       'When everyone has locked in, the next song starts.',
     ] as string[],
-    rules: 'The right number one gives 2 points, the right two and three 1 each, and all three right 1 more. December counts double.',
+    rules: 'The right number one gives 2 points, the right two and three 1 each, and all three right 1 more. December counts double. “Olyckligt kär” by ALEX had many streams too, but isn\'t in the quiz: it isn\'t on Sverigetopplistan, the Swedish chart.',
     start: 'Start the year',
     waitForStart: 'Look at the big screen. The year starts soon.',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as string[],
@@ -536,6 +536,8 @@ export const en = {
     moveDown: (song: string) => `Move ${song} down`,
     question: (month: string) => `How big was it in ${month}?`,
     questionLast: (month: string) => `Is this how ${month} ended?`,
+    byStreams: (month: string) => `Most streams on Spotify in Sweden in ${month} decides. Children\'s music isn\'t counted.`,
+    byChart: (month: string) => `The places on Sverigetopplistan, the Swedish chart, in ${month} decide. Children\'s music isn\'t counted.`,
     lock: 'Lock in',
     lockMonth: (month: string) => `Lock in ${month}`,
     pickFirst: 'Pick a place first',
@@ -582,7 +584,7 @@ export const en = {
     finalGreeting: 'Happy New Year 2027!',
     noSound: 'This song can’t be played right now. Go by the title, or try again.',
     tryAgain: 'Try again',
-    source: 'The three most streamed songs each month on Spotify in Sweden, from the weekly charts (kworb.net). January is from Sverigetopplistan. Children\'s music is left out.',
+    source: 'The three most streamed songs each month on Spotify in Sweden, from the weekly charts (kworb.net). January is from Sverigetopplistan. Children\'s music is left out, and so is “Olyckligt kär” by ALEX, which isn\'t on Sverigetopplistan.',
   },
 
   sound: {

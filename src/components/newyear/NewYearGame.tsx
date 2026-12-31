@@ -228,6 +228,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
         <section key={ny.at} className="ny-month-card" role="status">
           <h1>{month}</h1>
           {isFinalMonth(ny) && <p>{t.double}</p>}
+          <p className="ny-measure">{(view.byStreams ? t.byStreams : t.byChart)(month)}</p>
         </section>
       )}
 
@@ -287,6 +288,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
           ) : (
             <h2 className="ny-question">{(view.step === 2 ? t.questionLast : t.question)(month)}</h2>
           )}
+          <p className="ny-measure">{(view.byStreams ? t.byStreams : t.byChart)(month)}</p>
           <ul className="ny-teams">
             {teams.map((x) => (
               <li key={x.playerId} className={x.ready ? 'ready' : x.waited ? '' : 'away'}>

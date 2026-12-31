@@ -505,11 +505,11 @@ export const sv: Messages = {
     heading: 'Nu kör vi hitsen 2026',
     how: [
       'Varje månad har tre låtar, i blandad ordning.',
-      'Vilken var störst i Sverige då, vilken kom tvåa och vilken trea?',
+      'Vilken streamades mest i Sverige då, vilken kom tvåa och vilken trea?',
       'En låt kan komma tillbaka i flera månader.',
       'När alla har låst startar nästa låt.',
     ],
-    rules: 'Rätt etta ger 2 poäng, rätt tvåa och trea 1 poäng var, och alla tre rätt 1 poäng till. December ger dubbla poäng.',
+    rules: 'Rätt etta ger 2 poäng, rätt tvåa och trea 1 poäng var, och alla tre rätt 1 poäng till. December ger dubbla poäng. ”Olyckligt kär” med ALEX streamades också mycket, men är inte med: den finns inte på Sverigetopplistan.',
     start: 'Starta året',
     waitForStart: 'Titta på storskärmen. Året drar snart igång.',
     months: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
@@ -524,6 +524,8 @@ export const sv: Messages = {
     moveDown: (song) => `Flytta ner ${song}`,
     question: (month) => `Hur stor var den i ${month.toLowerCase()}?`,
     questionLast: (month) => `Slutade ${month.toLowerCase()} så här?`,
+    byStreams: (month) => `Flest streams på Spotify i Sverige i ${month.toLowerCase()} avgör. Barnmusik räknas inte.`,
+    byChart: (month) => `Placeringarna på Sverigetopplistan i ${month.toLowerCase()} avgör. Barnmusik räknas inte.`,
     lock: 'Lås in',
     lockMonth: (month) => `Lås in ${month.toLowerCase()}`,
     pickFirst: 'Välj en plats först',
@@ -570,7 +572,7 @@ export const sv: Messages = {
     finalGreeting: 'Gott nytt 2027!',
     noSound: 'Låten går inte att spela just nu. Gå på titeln, eller försök igen.',
     tryAgain: 'Försök igen',
-    source: 'Månadens tre mest streamade låtar på Spotify i Sverige, enligt veckolistorna (kworb.net). Januari är från Sverigetopplistan. Barnmusik är borttagen.',
+    source: 'Månadens tre mest streamade låtar på Spotify i Sverige, enligt veckolistorna (kworb.net). Januari är från Sverigetopplistan. Barnmusik är borttagen, och även ”Olyckligt kär” med ALEX, som inte finns på Sverigetopplistan.',
   },
 
   sound: {
