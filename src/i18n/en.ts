@@ -512,13 +512,13 @@ export const en = {
     cardTitle: 'New Year quiz: the hits of 2026',
     cardDetail: 'Twelve months with three big songs each. Which was played the most in Sweden? The music and the rules are ready.',
     setupTitle: 'The hits of 2026',
-    setupDetail: '12 months, 36 songs. About 40 minutes.',
+    setupDetail: '12 months, three songs in each. About 40 minutes.',
     greeting: 'Happy New Year!',
     heading: 'Now for the hits of 2026',
     how: [
       'Every month has three songs, in mixed order.',
       'Say which was the biggest in Sweden then, which was second and which third.',
-      'A song big in several months is only in one of them.',
+      'A song can come back in several months.',
       'When everyone has locked in, the next song starts.',
     ] as string[],
     rules: 'The right number one gives 2 points, the right two and three 1 each, and all three right 1 more. December counts double.',
@@ -550,7 +550,7 @@ export const en = {
     goOn: 'Go on without the rest',
     topOf: (month: string) => `The biggest in ${month}`,
     streams: (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)} million streams` : `${Math.round(n / 1e3)},000 streams`),
-    streamsUnknown: 'Number not known',
+    streamsNone: 'No numbers from Spotify this month. The order is from Sverigetopplistan.',
     streamsAbout: 'Streams on Spotify in Sweden during the month\'s chart weeks.',
     allRight: 'All three right!',
     noneRight: 'None right this time',
@@ -582,7 +582,7 @@ export const en = {
     finalGreeting: 'Happy New Year 2027!',
     noSound: 'This song can’t be played right now. Go by the title, or try again.',
     tryAgain: 'Try again',
-    source: 'The songs come from Sverigetopplistan\'s weekly charts, the streams from Spotify\'s weekly chart for Sweden (kworb.net). Each song is in one month only, so a month\'s three aren\'t always its top three. Children\'s music is left out.',
+    source: 'The three most streamed songs each month on Spotify in Sweden, from the weekly charts (kworb.net). January is from Sverigetopplistan. Children\'s music is left out.',
   },
 
   sound: {

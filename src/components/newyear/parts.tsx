@@ -51,7 +51,7 @@ export function SongFace({ song, streams }: { song: Song; streams?: number | nul
       <span className="ny-song-text">
         <strong>{song.title}</strong>
         <span>{song.artist}</span>
-        {streams !== undefined && <span className="ny-streams">{streams === null ? t.streamsUnknown : t.streams(streams)}</span>}
+        {!!streams && <span className="ny-streams">{t.streams(streams)}</span>}
       </span>
     </>
   );

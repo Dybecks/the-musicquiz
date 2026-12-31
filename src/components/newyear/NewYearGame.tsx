@@ -343,7 +343,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
               );
             })}
           </ol>
-          {view.streams?.some(Boolean) && <p className={`ny-streams-about ${listShown >= 3 ? 'shown' : ''}`}>{t.streamsAbout}</p>}
+          {view.streams && <p className={`ny-streams-about ${listShown >= 3 ? 'shown' : ''}`}>{view.streams.some(Boolean) ? t.streamsAbout : t.streamsNone}</p>}
           <ul className={`ny-scores ${listShown >= 4 ? 'shown' : ''}`}>
             {rows.map(({ player: p, points }) => {
               const r = ny.results!.find((x) => x.playerId === p.id);

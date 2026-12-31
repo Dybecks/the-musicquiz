@@ -9,9 +9,10 @@ describe('the hits of 2026', () => {
     expect(CHART_2026.every((m) => m.songs.length === 3)).toBe(true);
   });
 
-  it('has every song once, playable on Spotify and YouTube', () => {
-    const all = [...songs, GREETING_SONG];
-    for (const key of ['title', 'spotifyId', 'youtubeId'] as const) expect(new Set(all.map((s) => s[key])).size).toBe(37);
+  it('has three different songs a month, playable on Spotify and YouTube', () => {
+    for (const m of CHART_2026) expect(new Set(m.songs.map((s) => s.title)).size).toBe(3);
+    const all = [...new Set([...songs, GREETING_SONG])];
+    for (const key of ['title', 'spotifyId', 'youtubeId'] as const) expect(new Set(all.map((s) => s[key])).size).toBe(all.length);
     for (const s of all) {
       expect(s.spotifyId).toMatch(/^\w{22}$/);
       expect(s.youtubeId).toMatch(/^[\w-]{11}$/);
@@ -19,10 +20,10 @@ describe('the hits of 2026', () => {
   });
 
   it('has the most streamed first', () => {
-    for (const { streams } of CHART_2026) {
-      expect(streams).toHaveLength(3);
+    for (const { month, streams } of CHART_2026) {
       const known = streams.filter((n) => n !== null);
-      expect(known.length).toBeGreaterThan(1);
+      // January's order is from another source, without numbers.
+      expect(known).toHaveLength(month === 1 ? 0 : 3);
       expect(known).toEqual([...known].sort((a, b) => b - a));
     }
   });

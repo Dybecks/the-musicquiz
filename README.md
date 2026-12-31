@@ -140,7 +140,7 @@ and the groups in `MODE_GROUPS` and `EXTRA_GROUPS`.
 ## The New Year quiz
 
 **🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 20 December to the end of January) is a
-game of its own: no timelines, but the year month by month. Each month has three big hits, played in
+game of its own: no timelines, but the year month by month. Each month has its three most streamed songs in Sweden, played in
 a mixed order. After each song every team gives it a place, 1 to 3, on their phone and locks in; when
 all have locked in, the next song starts by itself, and after the third the teams come
 up on the big screen one at a time: their own podium, then what was right and wrong, with fireworks for

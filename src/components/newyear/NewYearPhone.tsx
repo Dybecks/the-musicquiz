@@ -115,7 +115,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
                   );
                 })}
               </ol>
-              {ny.streams?.some(Boolean) && <p className="ny-streams-about">{t.streamsAbout}</p>}
+              {ny.streams && <p className="ny-streams-about">{ny.streams.some(Boolean) ? t.streamsAbout : t.streamsNone}</p>}
               {place && <p className="ny-own-place">{t.yourPlace(place.place, place.points)}</p>}
             </section>
           )}

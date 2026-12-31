@@ -195,3 +195,11 @@ describe('streams', () => {
     expect(places!.map((p) => [300, 200, null][p - 1])).toEqual(streams);
   });
 });
+
+it('never plays a song twice in a row, also when it is in two months', () => {
+  const twice = [1, 2, 3].map((month) => ({ month, songs: [song('same'), song(`a${month}`), song(`b${month}`)] }));
+  for (let i = 0; i < 60; i++) {
+    const ids = createNewYearGame({ players, chart: twice }).newYear!.months.flatMap((m) => m.songs.map((s) => s.id));
+    expect(ids.every((id, n) => id !== ids[n + 1])).toBe(true);
+  }
+});

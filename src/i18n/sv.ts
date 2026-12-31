@@ -500,13 +500,13 @@ export const sv: Messages = {
     cardTitle: 'Nyårsquiz: hitsen 2026',
     cardDetail: 'Tolv månader med tre stora låtar i varje. Vilken spelades mest i Sverige? Musik och regler är klara.',
     setupTitle: 'Hitsen 2026',
-    setupDetail: '12 månader, 36 låtar. Ungefär 40 minuter.',
+    setupDetail: '12 månader, tre låtar i varje. Ungefär 40 minuter.',
     greeting: 'Gott nytt år!',
     heading: 'Nu kör vi hitsen 2026',
     how: [
       'Varje månad har tre låtar, i blandad ordning.',
       'Vilken var störst i Sverige då, vilken kom tvåa och vilken trea?',
-      'En låt som var stor i flera månader är bara med i en av dem.',
+      'En låt kan komma tillbaka i flera månader.',
       'När alla har låst startar nästa låt.',
     ],
     rules: 'Rätt etta ger 2 poäng, rätt tvåa och trea 1 poäng var, och alla tre rätt 1 poäng till. December ger dubbla poäng.',
@@ -538,7 +538,7 @@ export const sv: Messages = {
     goOn: 'Gå vidare utan resten',
     topOf: (month) => `Störst i ${month.toLowerCase()}`,
     streams: (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2).replace('.', ',')} miljoner streams` : `${Math.round(n / 1e3)} 000 streams`),
-    streamsUnknown: 'Siffra saknas',
+    streamsNone: 'Spotifysiffror saknas för den här månaden. Ordningen är från Sverigetopplistan.',
     streamsAbout: 'Streams på Spotify i Sverige under månadens listveckor.',
     allRight: 'Alla tre rätt!',
     noneRight: 'Inget rätt den här gången',
@@ -570,7 +570,7 @@ export const sv: Messages = {
     finalGreeting: 'Gott nytt 2027!',
     noSound: 'Låten går inte att spela just nu. Gå på titeln, eller försök igen.',
     tryAgain: 'Försök igen',
-    source: 'Låtarna kommer från Sverigetopplistans veckolistor och antalet streams från Spotifys svenska veckolista (kworb.net). Varje låt är bara med en månad, så månadens tre är inte alltid topp tre. Barnmusik är borttagen.',
+    source: 'Månadens tre mest streamade låtar på Spotify i Sverige, enligt veckolistorna (kworb.net). Januari är från Sverigetopplistan. Barnmusik är borttagen.',
   },
 
   sound: {

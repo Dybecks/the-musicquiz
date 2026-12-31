@@ -148,8 +148,12 @@ interface NewGame {
 }
 
 export function createNewYearGame({ players, chart, solo = false, rng = Math.random }: NewGame): GameState {
+  let before: string | undefined;
   const months = chart.map(({ month, songs, streams }) => {
     const mixed = shuffle(songs.map((song, i) => ({ song, place: i + 1, streams: streams?.[i] ?? null })), rng);
+    // A song can be in two months in a row: not twice in a row, though.
+    if (mixed[0].song.id === before) mixed.push(mixed.shift()!);
+    before = mixed[mixed.length - 1].song.id;
     return { month, songs: mixed.map((s) => s.song), places: mixed.map((s) => s.place), streams: mixed.map((s) => s.streams) };
   });
   return {
