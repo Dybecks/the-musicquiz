@@ -27,6 +27,7 @@ import { ModePicker } from './ModePicker';
 import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
 import { EveTitle } from './newyear/Eve';
+import { isNewYearSeason } from './newyear/partyDays';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
 import { MAX_TEAM_NAME, type Team } from '../multiplayer/protocol';
@@ -113,6 +114,7 @@ const SAME_CARD_KEY = 'mq.sameCard';
 const TAKE_TURNS_KEY = 'mq.takeTurns';
 const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
 const WRONG_COSTS_KEY = 'mq.wrongCosts';
+const YEAR_QUIZ_KEY = 'mq.yearQuiz';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -164,8 +166,21 @@ export function Setup(props: Props) {
     writeStored(TV_KEY, on ? 'on' : 'off');
     setTvScreen(on);
   };
+  /** Outside New Year the quiz is picked among the game modes, instead of on the first page. */
+  const [yearQuizMode, setYearQuizMode] = useState(() => readStored(YEAR_QUIZ_KEY) === '1');
+  const [season] = useState(() => isNewYearSeason());
+  const pickYearQuiz = (on: boolean) => {
+    writeStored(YEAR_QUIZ_KEY, on ? '1' : null);
+    setYearQuizMode(on);
+  };
+  const pickMode = (picked: GameMode) => {
+    pickYearQuiz(false);
+    setGameMode(picked);
+  };
+  /** The New Year quiz is what starts, from the first page or as a mode. */
+  const yearQuiz = props.newYear || (yearQuizMode && !season);
   // The New Year quiz has one screen for everybody, with videos only when asked for.
-  const videoMode = showsVideos(videos, tvScreen && !props.newYear);
+  const videoMode = showsVideos(videos, tvScreen && !yearQuiz);
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
   const [step, setStep] = useState<Step>(() => {
@@ -486,7 +501,7 @@ export function Setup(props: Props) {
   const start = () => {
     setError(null);
     if (names.length === 0) return setError(ts.addPlayer);
-    if (props.newYear) return props.onStartNewYear(mode);
+    if (yearQuiz) return props.onStartNewYear(mode);
     if (songs.length < names.length + 1) return setError(ts.tooFewSongs);
     props.onStart({
       players: names,
@@ -1030,15 +1045,25 @@ export function Setup(props: Props) {
       ) : (
       <div className="music-summary">
         <span>
-          <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
+          {yearQuiz ? (
+            <>
+              <strong>{t.newYear.setupTitle}</strong> · {t.newYear.ownMusic}
+            </>
+          ) : (
+            <>
+              <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
+            </>
+          )}
         </span>
-        <button className="link" onClick={() => go(source === 'own' ? 'own' : 'source')}>
-          {ts.change}
-        </button>
+        {!yearQuiz && (
+          <button className="link" onClick={() => go(source === 'own' ? 'own' : 'source')}>
+            {ts.change}
+          </button>
+        )}
       </div>
       )}
-      {!props.newYear && ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
-      {!props.newYear && ownSource && summary.decades.length > 1 && (
+      {!yearQuiz && ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
+      {!yearQuiz && ownSource && summary.decades.length > 1 && (
         <ul className="decades" aria-label={ts.perDecade}>
           {summary.decades.map(([decade, count]) => (
             <li key={decade}>
@@ -1084,14 +1109,14 @@ export function Setup(props: Props) {
       {!props.newYear && (
       <section className="panel modes">
         <h2>{t.modes.title}</h2>
-        <ModePicker mode={gameMode} onSelect={setGameMode} extras={extras} onToggle={(e) => setChosenExtras((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]))} />
+        <ModePicker mode={gameMode} onSelect={pickMode} yearQuiz={season ? undefined : { chosen: yearQuiz, onSelect: () => pickYearQuiz(true) }} extras={extras} onToggle={(e) => setChosenExtras((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]))} />
       </section>
       )}
 
       <section className="panel rules">
         <h2>{ts.rulesTitle}</h2>
         <div className="options">
-          {!props.newYear && (
+          {!yearQuiz && (
           <>
           <div className="option">
         <label className="field">
@@ -1163,7 +1188,7 @@ export function Setup(props: Props) {
             nameOf={(on) => (on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify)}
             detail={
               <>
-                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {!props.newYear && t.sound.changeLater}
+                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {!yearQuiz && t.sound.changeLater}
               </>
             }
           >
@@ -1179,7 +1204,7 @@ export function Setup(props: Props) {
               : ts.playsGuest}
         </p>
           </OptionRow>
-          {!props.newYear && (
+          {!yearQuiz && (
           <OptionRow
             title={t.tv.screenTitle}
             options={[false, true]}
@@ -1195,7 +1220,7 @@ export function Setup(props: Props) {
       <div className="start-bar">
         {/* In the bar, as the button is in reach far from the end of the page. */}
         {errorLine}
-        <p className="hint">{ts.ready(props.newYear ? t.newYear.setupTitle : [gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
+        <p className="hint">{ts.ready(yearQuiz ? t.newYear.setupTitle : [gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
         <button className="primary big" onClick={start}>
           {ts.startGame}
         </button>

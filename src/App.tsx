@@ -119,7 +119,7 @@ export function App() {
   const [personal, setPersonal] = useState<PersonalDeck | null>(loadPersonalDeck);
   const [returnedFromLogin, setReturnedFromLogin] = useState(false);
   const [hosting, setHosting] = useState(returningFromSpotify);
-  const [newYear, setNewYearState] = useState(() => readStored(NEW_YEAR_KEY) === '1');
+  const [newYear, setNewYearState] = useState(() => isNewYearSeason() && readStored(NEW_YEAR_KEY) === '1');
   const setNewYear = (on: boolean) => {
     writeStored(NEW_YEAR_KEY, on ? '1' : null);
     setNewYearState(on);

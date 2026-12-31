@@ -19,9 +19,10 @@ const ICON: Record<GameMode | Extra, string> = {
  * The game modes by kind, each with a few words, and under them the extras to add to a mode that
  * can have them, as many as wanted. The full rules of what is chosen show under its group.
  */
-export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMode; onSelect: (mode: GameMode) => void; extras: Extra[]; onToggle: (extra: Extra) => void }) {
-  const t = useT().modes;
-  const allowed = EXTRAS_FOR[mode];
+export function ModePicker({ mode, onSelect, extras, onToggle, yearQuiz }: { mode: GameMode; onSelect: (mode: GameMode) => void; extras: Extra[]; onToggle: (extra: Extra) => void; yearQuiz?: { chosen: boolean; onSelect: () => void } }) {
+  const { modes: t, newYear } = useT();
+  const inYearQuiz = !!yearQuiz?.chosen;
+  const allowed = inYearQuiz ? [] : EXTRAS_FOR[mode];
   return (
     <div className="mode-picker">
       <div className="mode-picker" role="radiogroup" aria-label={t.title}>
@@ -30,16 +31,35 @@ export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMod
             <h3>{t.groups[id]}</h3>
             <div className="mode-tiles">
               {modes.map((m) => (
-                <Tile key={m} id={m} role="radio" chosen={m === mode} onPress={() => onSelect(m)} />
+                <Tile key={m} id={m} role="radio" chosen={m === mode && !inYearQuiz} onPress={() => onSelect(m)} />
               ))}
             </div>
-            {modes.includes(mode) && (
+            {modes.includes(mode) && !inYearQuiz && (
               <p id={`rules-${mode}`} className="mode-rules" aria-live="polite">
                 {t[`${mode}Detail`]}
               </p>
             )}
           </div>
         ))}
+        {/* The New Year quiz, when it isn't New Year: no GameMode, but picked like one. */}
+        {yearQuiz && (
+          <div className="mode-group" role="group" aria-label={t.groups.hits}>
+            <h3>{t.groups.hits}</h3>
+            <div className="mode-tiles">
+              <button role="radio" aria-checked={inYearQuiz} aria-describedby={inYearQuiz ? 'rules-year-quiz' : undefined} className={`mode mode-tile ${inYearQuiz ? 'selected' : ''}`} onClick={yearQuiz.onSelect}>
+                <strong>
+                  <span aria-hidden="true">🏆</span> {newYear.setupTitle}
+                </strong>
+                <span>{newYear.modeShort}</span>
+              </button>
+            </div>
+            {inYearQuiz && (
+              <p id="rules-year-quiz" className="mode-rules" aria-live="polite">
+                {newYear.modeDetail}
+              </p>
+            )}
+          </div>
+        )}
       </div>
       {allowed.length > 0 && (
         <div className="mode-picker mode-extras" role="group" aria-label={t.extrasTitle}>

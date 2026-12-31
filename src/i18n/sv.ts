@@ -290,7 +290,7 @@ export const sv: Messages = {
 
   modes: {
     title: 'Spelläge',
-    groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron' },
+    groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron', hits: 'Hur stor var hiten?' },
     extrasTitle: 'Extraregler',
     extrasHint: (mode) => `Lägg till så många du vill i ${mode}, eller inget alls.`,
     notWith: (mode) => `Går inte med ${mode}`,
@@ -501,6 +501,9 @@ export const sv: Messages = {
     cardDetail: 'Tolv månader med tre stora låtar i varje. Vilken spelades mest i Sverige? Musik och regler är klara.',
     setupTitle: 'Hitsen 2026',
     setupDetail: '12 månader, tre låtar i varje. Ungefär 40 minuter.',
+    modeShort: 'Årets största, månad för månad',
+    modeDetail: 'Tre stora låtar för varje månad 2026. Vilken streamades mest i Sverige, vilken kom tvåa och vilken trea? Flest poäng efter december vinner. Ungefär 40 minuter.',
+    ownMusic: 'Quizet har egna låtar, så den valda musiken används inte.',
     greeting: 'Gott nytt år!',
     heading: 'Nu kör vi hitsen 2026',
     how: [

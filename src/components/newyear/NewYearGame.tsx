@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { GameState } from '../../game/engine';
 import { answerHere, finalOrder, isFinalMonth, isRanking, newYearStandings, newYearView, nextMonth, presentationOrder, startYear } from '../../game/newYear';
 import { GREETING_SONG } from '../../data/newYear2026';
+import { isNewYearSeason } from './partyDays';
 import { useT } from '../../i18n';
 import { finishSong, HOST_ID, rankingTeams, turnOf } from '../../multiplayer/protocol';
 import type { HostRoom } from '../../multiplayer/useHostRoom';
@@ -46,6 +47,8 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   const t = tt.newYear;
   const ny = state.newYear!;
   const view = useMemo(() => newYearView(state)!, [state]);
+  /** The rest of the year the quiz is a game mode like the others, without New Year wishes. */
+  const [season] = useState(() => isNewYearSeason());
   const { room } = host;
   const month = t.months[view.month - 1];
   const finished = state.phase === 'finished';
@@ -74,7 +77,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
     mode,
     onModeChange,
     videos,
-    song: view.welcome || finished ? GREETING_SONG : state.current,
+    song: view.welcome || finished ? (season ? GREETING_SONG : null) : state.current,
     go: !card,
     hiddenHost,
     videoHost,
@@ -195,13 +198,13 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
       {view.welcome && (
         <section className="ny-welcome">
           <h1 className="ny-greeting">
-            {t.greeting.split(' ').map((word) => (
+            {(season ? t.greeting : t.setupTitle).split(' ').map((word) => (
               <span key={word}>{word} </span>
             ))}
           </h1>
           <div className="ny-welcome-below">
             <div>
-              <h2>{t.heading}</h2>
+              {season && <h2>{t.heading}</h2>}
               <ol className="ny-how">
                 {t.how.map((line) => (
                   <li key={line}>{line}</li>
@@ -401,7 +404,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
             </ol>
           )}
           <div className={`ny-after ${allShown ? 'shown' : ''}`}>
-            <p className="ny-goodbye">{t.finalGreeting}</p>
+            {season && <p className="ny-goodbye">{t.finalGreeting}</p>}
             <div className="ny-buttons">
               <button className="ny-go" onClick={onPlayAgain}>
                 {tt.game.playAgain}

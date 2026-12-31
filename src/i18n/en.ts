@@ -296,7 +296,7 @@ export const en = {
 
   modes: {
     title: 'Game mode',
-    groups: { basics: 'Start here', points: 'Extra points', rivals: 'Against each other', quick: 'Quick ears' },
+    groups: { basics: 'Start here', points: 'Extra points', rivals: 'Against each other', quick: 'Quick ears', hits: 'How big was the hit?' },
     extrasTitle: 'Extras',
     extrasHint: (mode: string) => `Add as many as you like to ${mode}, or none.`,
     notWith: (mode: string) => `Not with ${mode}`,
@@ -513,6 +513,10 @@ export const en = {
     cardDetail: 'Twelve months with three big songs each. Which was played the most in Sweden? The music and the rules are ready.',
     setupTitle: 'The hits of 2026',
     setupDetail: '12 months, three songs in each. About 40 minutes.',
+    /** As a game mode, outside New Year. */
+    modeShort: 'The year’s biggest, month by month',
+    modeDetail: 'Three big songs for each month of 2026. Which was streamed the most in Sweden, which came second and which third? The most points after December wins. About 40 minutes.',
+    ownMusic: 'It brings its own songs, so the music you picked isn’t used.',
     greeting: 'Happy New Year!',
     heading: 'Now for the hits of 2026',
     how: [
