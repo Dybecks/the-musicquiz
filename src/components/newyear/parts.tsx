@@ -37,7 +37,7 @@ export function useMoments(key: string | null, times: readonly number[]): number
 
 export const lookOf = (view: Pick<NewYearView, 'welcome' | 'month'>, finished: boolean): SkyLook => (view.welcome || finished ? NIGHT : MONTH_SKIES[view.month - 1]);
 
-export const lightOf = (look: SkyLook) => ({ '--light': look.light }) as CSSProperties;
+export const lightOf = (look: SkyLook) => ({ '--light': look.light, '--deep': look.sky[1] }) as CSSProperties;
 
 /** The song: its cover, title and artist. */
 export function SongFace({ song }: { song: Song }) {

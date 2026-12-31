@@ -31,7 +31,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
 
   return (
     <div className="ny-phone-game" style={lightOf(look)}>
-      <Sky look={look} fireworks={ny.welcome || (crowned && won)} volley={listed && rightCount === 3 ? ny.month : 0} />
+      <Sky look={look} fireworks={ny.welcome || (crowned && won)} quiet volley={listed && rightCount === 3 ? ny.month : 0} />
 
       {ny.welcome ? (
         <section className="ny-phone-wait">
