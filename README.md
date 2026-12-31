@@ -151,8 +151,7 @@ The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right on
 gives double. After December the teams are presented from last place up to the winner.
 
 On 31 December 2026 and 1 January 2027 (Swedish time) the pages before a game have fireworks too
-(`Eve.tsx`), and a greeting with two photos shows around the QR code and on the phones that wait
-(`src/components/newyear/dybeck/`).
+(`Eve.tsx`).
 
 The songs and where the places come from are in `src/data/newYear2026.ts`, the rules in
 `src/game/newYear.ts`, and the screens in `src/components/newyear/`. It isn't a `GameMode`: a game
