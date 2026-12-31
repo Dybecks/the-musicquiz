@@ -252,11 +252,11 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .buzz-fill .verdict-status { flex: none; margin: 0; font-size: min(6cqh, 4cqw); color: inherit; }
 .buzz-nobody { display: block; margin: 8px auto 0; }
 /* The buzzer itself: about half the screen, so nobody has to aim while the song plays.
-   Several teams on one screen share that space. It stays in place rather than sticky,
-   so it never covers the rest of the page. */
+   Several teams on one screen share that space. */
 .buzz-pad { min-height: max(240px, 45dvh); align-content: stretch; }
 .buzz-pad button { min-height: 96px; border-radius: 28px; font-size: clamp(1.4rem, 6vw, 2.4rem); }
-.action-bar:has(.buzz-pad) { position: static; }
+/* The buzzer, and Right and Wrong after it, stay in place rather than sticky: they never cover the rest of the page. */
+.action-bar:is(.buzz-buttons, :has(.buzz-buttons)) { position: static; }
 .action-bar:has(.buzz-pad) button { box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
 .game-footer { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; font-size: 0.9rem; }
 
@@ -1317,21 +1317,22 @@ h1 { font-size: 2.1rem; line-height: 1.05; }
 }
 
 /* Name that song, waiting for a buzz: the buzzer in the middle of the screen, first and biggest.
-   Everyone knows the rules by then, so the text above it and the songs below it are small. */
+   Everyone knows the rules by then, so the text above it and the songs below it are small.
+   Right and Wrong take the buzzer's place, above the same small songs. */
 .game:not(.tv) .board:has(.buzz-pad) .turn { padding: 0; background: none; border: 0; box-shadow: none; }
 .game:not(.tv) .board:has(.buzz-pad) .turn h1 { margin: 0; font-size: 1.15rem; text-align: center; }
 .buzz-rules { margin: 0; font-size: 0.78rem; line-height: 1.35; color: var(--muted); }
 .game:not(.tv) .board:has(.buzz-pad) .mystery { justify-items: center; gap: 2px; text-align: center; }
-.game:not(.tv) .board:has(.buzz-pad) .action-bar { order: 2; margin-top: 10px; }
-.game:not(.tv) .board:has(.buzz-pad) .buzz-list { order: 3; padding: 12px 14px; }
-.game:not(.tv) .board:has(.buzz-pad) .buzz-list h2 { margin: 0 0 6px; font-size: 0.85rem; color: var(--muted); }
-.game:not(.tv) .board:has(.buzz-pad) .buzz-list h3 { margin: 6px 0 4px; font-size: 0.85rem; }
+.game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .action-bar { order: 2; margin-top: 10px; }
+.game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .buzz-list { order: 3; padding: 12px 14px; }
+.game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .buzz-list h2 { margin: 0 0 6px; font-size: 0.85rem; color: var(--muted); }
+.game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .buzz-list h3 { margin: 6px 0 4px; font-size: 0.85rem; }
 .remote .board:has(.buzz-pad) .now-playing .vinyl { display: none; }
 .remote .buzz-rules { text-align: center; }
 @media (max-width: 899px) {
-  .game:not(.tv) .board:has(.buzz-pad) .buzz-list .song-card { padding: 4px 10px; }
-  .game:not(.tv) .board:has(.buzz-pad) .buzz-list .year { font-size: 1.3rem; }
-  .game:not(.tv) .board:has(.buzz-pad) .buzz-list :is(.title, .artist) { font-size: 0.8rem; line-height: 1.2; }
+  .game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .buzz-list .song-card { padding: 4px 10px; }
+  .game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .buzz-list .year { font-size: 1.3rem; }
+  .game:not(.tv) .board:has(.buzz-list):not(:has(.reveal)) .buzz-list :is(.title, .artist) { font-size: 0.8rem; line-height: 1.2; }
 }
 /* A phone on its side: only the buzzer fits. */
 @media (orientation: landscape) and (max-height: 520px) {
