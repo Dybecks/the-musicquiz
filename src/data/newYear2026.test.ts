@@ -18,6 +18,15 @@ describe('the hits of 2026', () => {
     }
   });
 
+  it('has the most streamed first', () => {
+    for (const { streams } of CHART_2026) {
+      expect(streams).toHaveLength(3);
+      const known = streams.filter((n) => n !== null);
+      expect(known.length).toBeGreaterThan(1);
+      expect(known).toEqual([...known].sort((a, b) => b - a));
+    }
+  });
+
   it("has no children's music", () => {
     expect(songs.filter((s) => /babblarna|djojj|götestam/i.test(s.artist))).toEqual([]);
   });

@@ -154,7 +154,8 @@ On 31 December 2026 and 1 January 2027 (Swedish time) the pages before a game ha
 (`Eve.tsx`), and a greeting with two photos shows around the QR code and on the phones that wait
 (`src/components/newyear/dybeck/`).
 
-The songs and where the places come from are in `src/data/newYear2026.ts`, the rules in
+Each month's result shows how much the songs were streamed on Spotify in Sweden that month. The
+songs, the streams and their sources are in `src/data/newYear2026.ts`, the rules in
 `src/game/newYear.ts`, and the screens in `src/components/newyear/`. It isn't a `GameMode`: a game
 with `newYear` in its state is this quiz.
 

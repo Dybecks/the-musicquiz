@@ -505,7 +505,8 @@ export const sv: Messages = {
     heading: 'Nu kör vi hitsen 2026',
     how: [
       'Varje månad har tre låtar, i blandad ordning.',
-      'Vilken var störst i Sverige den månaden, vilken kom tvåa och vilken kom trea?',
+      'Vilken var störst i Sverige då, vilken kom tvåa och vilken trea?',
+      'En låt som var stor i flera månader är bara med i en av dem.',
       'När alla har låst startar nästa låt.',
     ],
     rules: 'Rätt etta ger 2 poäng, rätt tvåa och trea 1 poäng var, och alla tre rätt 1 poäng till. December ger dubbla poäng.',
@@ -536,6 +537,9 @@ export const sv: Messages = {
     answerFor: (name) => `Svara för ${name}`,
     goOn: 'Gå vidare utan resten',
     topOf: (month) => `Störst i ${month.toLowerCase()}`,
+    streams: (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2).replace('.', ',')} miljoner streams` : `${Math.round(n / 1e3)} 000 streams`),
+    streamsUnknown: 'Siffra saknas',
+    streamsAbout: 'Streams på Spotify i Sverige under månadens listveckor.',
     allRight: 'Alla tre rätt!',
     noneRight: 'Inget rätt den här gången',
     someRight: (n) => `${n} av 3 rätt`,
@@ -566,7 +570,7 @@ export const sv: Messages = {
     finalGreeting: 'Gott nytt 2027!',
     noSound: 'Låten går inte att spela just nu. Gå på titeln, eller försök igen.',
     tryAgain: 'Försök igen',
-    source: 'Placeringar enligt Sverigetopplistans veckolistor. Varje låt är med en månad, och barnmusik är borttagen.',
+    source: 'Låtarna kommer från Sverigetopplistans veckolistor och antalet streams från Spotifys svenska veckolista (kworb.net). Varje låt är bara med en månad, så månadens tre är inte alltid topp tre. Barnmusik är borttagen.',
   },
 
   sound: {

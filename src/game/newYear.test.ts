@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allRanked, applyMessage, finishSong, roomView, unlockAnswers, viewFor, type Member, type Room } from '../multiplayer/protocol';
-import { answerCode, answerHere, answerPlaces, answersAll, createNewYearGame, finalOrder, isAnswer, nextMonth, pointsFor, presentationOrder, songDone, startYear, teamAnswer, withLastPlace, withPlace } from './newYear';
+import { answerCode, answerHere, answerPlaces, answersAll, createNewYearGame, finalOrder, isAnswer, newYearView, nextMonth, pointsFor, presentationOrder, songDone, startYear, teamAnswer, withLastPlace, withPlace } from './newYear';
 import { addPlayer, canAddPlayer, type GameState, type Song } from './engine';
 
 const song = (id: string): Song => ({ id, title: id, artist: 'A', year: 2026 });
@@ -182,5 +182,16 @@ describe('the presentation', () => {
     const teams = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
     expect(finalOrder(teams, { a: 7, b: 2, c: 7, d: 4 }).map((r) => [r.player.id, r.place])).toEqual([['b', 4], ['d', 3]]);
     expect(finalOrder(teams, {})).toEqual([]);
+  });
+});
+
+describe('streams', () => {
+  it('follow their songs, and reach phones only with the places', () => {
+    const counted = chart.map((m) => ({ ...m, streams: [300, 200, null] }));
+    let g = startYear(createNewYearGame({ players, chart: counted }));
+    expect(newYearView(g)!.streams).toBeNull();
+    g = playMonth(g, (p) => ({ p1: p }));
+    const { places, streams } = newYearView(g)!;
+    expect(places!.map((p) => [300, 200, null][p - 1])).toEqual(streams);
   });
 });

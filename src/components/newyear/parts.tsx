@@ -39,8 +39,9 @@ export const lookOf = (view: Pick<NewYearView, 'welcome' | 'month'>, finished: b
 
 export const lightOf = (look: SkyLook) => ({ '--light': look.light, '--deep': look.sky[1] }) as CSSProperties;
 
-/** The song: its cover, title and artist. */
-export function SongFace({ song }: { song: Song }) {
+/** The song: its cover, title and artist, and in the result how much it was streamed that month. */
+export function SongFace({ song, streams }: { song: Song; streams?: number | null }) {
+  const t = useT().newYear;
   return (
     <>
       <span className="ny-cover" aria-hidden>
@@ -50,6 +51,7 @@ export function SongFace({ song }: { song: Song }) {
       <span className="ny-song-text">
         <strong>{song.title}</strong>
         <span>{song.artist}</span>
+        {streams !== undefined && <span className="ny-streams">{streams === null ? t.streamsUnknown : t.streams(streams)}</span>}
       </span>
     </>
   );

@@ -107,7 +107,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
                   return (
                     <li key={at} className={right[at - 1] ? 'right' : 'wrong'}>
                       <span className="ny-number">{at}</span>
-                      <SongFace song={ny.songs[i]} />
+                      <SongFace song={ny.songs[i]} streams={ny.streams?.[i]} />
                       <span className="ny-said" aria-hidden>
                         {right[at - 1] ? '✓' : said || '–'}
                       </span>
@@ -115,6 +115,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
                   );
                 })}
               </ol>
+              {ny.streams?.some(Boolean) && <p className="ny-streams-about">{t.streamsAbout}</p>}
               {place && <p className="ny-own-place">{t.yourPlace(place.place, place.points)}</p>}
             </section>
           )}

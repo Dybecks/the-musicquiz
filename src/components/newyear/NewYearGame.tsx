@@ -334,15 +334,16 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
           <h1>{t.topOf(month)}</h1>
           <ol className="ny-top">
             {[1, 2, 3].map((place) => {
-              const it = view.songs[view.places!.indexOf(place)];
+              const i = view.places!.indexOf(place);
               return (
                 <li key={place} className={`place-${place} ${listShown >= 4 - place ? 'shown' : ''}`}>
                   <span className="ny-number">{place}</span>
-                  <SongFace song={it} />
+                  <SongFace song={view.songs[i]} streams={view.streams?.[i]} />
                 </li>
               );
             })}
           </ol>
+          {view.streams?.some(Boolean) && <p className={`ny-streams-about ${listShown >= 3 ? 'shown' : ''}`}>{t.streamsAbout}</p>}
           <ul className={`ny-scores ${listShown >= 4 ? 'shown' : ''}`}>
             {rows.map(({ player: p, points }) => {
               const r = ny.results!.find((x) => x.playerId === p.id);
