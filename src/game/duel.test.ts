@@ -88,6 +88,23 @@ describe('a game', () => {
     expect(next.current!.id).toBe(next.duel!.pair[0].id);
   });
 
+  it('lets the host answer with their team, unless their screen is only for watching', () => {
+    const g = game();
+    const withHost = (watching: boolean): Room => ({ code: 'ABCD', members: [member(HOST_ID, 'p1', watching ? { watching } : {}), member('a', 'p1', { vote: 0, locked: true })] });
+    const here = duelHere(g, 'p2', 0);
+    expect(allDueled(withHost(true), here)).toBe(true);
+    let r = withHost(false);
+    expect(allDueled(r, here)).toBe(false);
+    r = applyMessage(r, here, HOST_ID, { type: 'vote', slot: 1 });
+    r = applyMessage(r, here, HOST_ID, { type: 'lock', locked: true });
+    expect(duelTeams(r.members, g.players, ['p2'])[0]).toMatchObject({ split: true, here: false });
+    r = applyMessage(r, here, HOST_ID, { type: 'lock', locked: false });
+    r = applyMessage(r, here, HOST_ID, { type: 'vote', slot: 0 });
+    r = applyMessage(r, here, HOST_ID, { type: 'lock', locked: true });
+    expect(allDueled(r, here)).toBe(true);
+    expect(finishDuel(r, here).duel!.results!.find((x) => x.playerId === 'p1')!.pick).toBe(0);
+  });
+
   it('keeps the pairs for the end, and says nothing of them to the phones before', () => {
     let g = game(60, 2);
     const first = g.duel!.pair;

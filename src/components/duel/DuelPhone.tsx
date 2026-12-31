@@ -14,7 +14,7 @@ export function DuelPhone({ view, me, send, replay, next }: { view: RoomView; me
   const duel = game.duel!;
   const mine = view.members.find((m) => m.id === me)!;
   const revealed = game.phase === 'revealed';
-  // The big screen counts first: a quicker phone would give it away to the room.
+  // The host's screen counts first: a quicker phone would give it away to the room.
   const done = useCountUp(revealed ? `${game.round}` : null, COUNT_MS);
   const told = revealed && done === 1;
   const teams = duelTeams(view.members, game.players, duel.here);
@@ -49,7 +49,7 @@ export function DuelPhone({ view, me, send, replay, next }: { view: RoomView; me
                 <DuelSong song={song} />
                 {told && <DuelCount view={duel} side={i as Side} done={1} />}
               </button>
-              {/* Which of the two plays on the big screen: anyone's choice now that nobody is guessing. */}
+              {/* Which of the two plays on the host's screen: anyone's choice now that nobody is guessing. */}
               {told && replay?.songs.includes(song.id) && <ReplayButton song={song} replay={replay} />}
               </div>
             );

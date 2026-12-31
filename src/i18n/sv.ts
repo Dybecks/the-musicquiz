@@ -607,7 +607,7 @@ export const sv: Messages = {
     splitTeams: (teams) => `Rösterna är delade: ${teams.join(', ')}. Kom överens om en låt och lås igen.`,
     lockedCount: (locked, total) => `${locked} av ${total} har låst.`,
     mate: (name, song, locked) => `${name}: ${song ?? 'funderar'}${locked ? ' ✓' : ''}`,
-    lookUp: 'Titta på stora skärmen',
+    lookUp: 'Titta på värdens skärm',
     pickedThis: 'Valde den här låten',
     next: 'Nästa duell',
     winnerSoon: 'Där avgjordes det! Slutställningen kommer strax.',

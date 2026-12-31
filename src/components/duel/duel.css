@@ -40,10 +40,12 @@
 
 .du-answers, .du-next { max-width: 860px; margin: 0 auto; }
 .du-here { display: grid; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
-.du-here li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--panel); }
+.du-here li { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--panel); }
 .du-team { grid-column: 1 / -1; font-weight: 700; }
 .du-team .badge { margin-left: 6px; color: var(--good); font-size: 0.8rem; }
 .du-here button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 12px; }
+.du-here button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--accent); }
+.du-here .du-lock { grid-column: 1 / -1; }
 .du-qr { width: min(100%, 200px); justify-self: center; }
 
 /* The phone: the two songs side by side, big enough to hit. */

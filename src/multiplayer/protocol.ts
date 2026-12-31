@@ -649,12 +649,14 @@ export interface DuelTeam {
   here: boolean;
 }
 
+/** Mode 'duel': who answers for a team that has phones. The host is one of them, unless their screen is only for watching. */
+const duelers = (members: readonly Member[], teamId: string) => members.filter((m) => m.teamId === teamId && (m.id !== HOST_ID || !m.watching));
+
 /** Mode 'duel': the teams, and which of them the reveal waits for. `here` is who has answered on the host's screen. */
 export function duelTeams(members: readonly Member[], players: readonly Pick<Player, 'id'>[], here: readonly string[]): DuelTeam[] {
   return players.map(({ id }) => {
-    const phones = members.filter((m) => m.teamId === id && m.id !== HOST_ID);
-    if (!phones.length) return { playerId: id, here: true, waited: true, split: false, ready: here.includes(id) };
-    const voters = phones.filter(isPlaying);
+    if (!members.some((m) => m.teamId === id && m.id !== HOST_ID)) return { playerId: id, here: true, waited: true, split: false, ready: here.includes(id) };
+    const voters = duelers(members, id).filter(isPlaying);
     const locked = voters.length > 0 && voters.every((m) => m.locked);
     // Another team's votes are hidden from phones: then nothing is said about them.
     const split = locked && voters.every((m) => m.vote !== null) && mostVoted(votesBySlot(voters)) === null;
@@ -677,7 +679,7 @@ export function finishDuel(room: Room | null, game: GameState): GameState {
   const picks = Object.fromEntries(
     teamsInDuel(room, game).map(({ playerId, here }) => {
       if (here) return [playerId, game.duel!.here[playerId] ?? null];
-      const pick = mostVoted(votesBySlot(room!.members.filter((m) => m.teamId === playerId && m.id !== HOST_ID)));
+      const pick = mostVoted(votesBySlot(duelers(room!.members, playerId)));
       return [playerId, isSide(pick) ? pick : null];
     }),
   );

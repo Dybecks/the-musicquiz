@@ -620,7 +620,7 @@ export const en = {
     splitTeams: (teams: string[]) => `Votes are split: ${teams.join(', ')}. Agree on a song and lock in again.`,
     lockedCount: (locked: number, total: number) => `${locked} of ${total} locked in.`,
     mate: (name: string, song: string | null, locked: boolean) => `${name}: ${song ?? 'thinking'}${locked ? ' ✓' : ''}`,
-    lookUp: 'Look at the big screen',
+    lookUp: 'Look at the host’s screen',
     pickedThis: 'Picked this song',
     next: 'Next duel',
     winnerSoon: 'That decides it! The final standings are coming up.',

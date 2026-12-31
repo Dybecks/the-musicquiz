@@ -54,12 +54,15 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
   useWakeLock(true);
   useTopOfPage(finished ? 'finished' : 'game');
 
-  // This screen is for everyone to watch: nobody votes as the host.
+  // On a phone the host plays along with their team. A bigger screen is for everyone to watch:
+  // there the host only answers when they ask to.
+  const [joins, setJoins] = useState(() => window.matchMedia?.('(max-width: 759px)').matches ?? false);
   const { watch, setLive, setAudio, onCommand } = host;
-  const hostHere = !!room?.members.some((m) => m.id === HOST_ID);
+  const hostMember = room?.members.find((m) => m.id === HOST_ID);
+  const hostHere = !!hostMember;
   useEffect(() => {
-    if (hostHere) watch(true);
-  }, [watch, hostHere]);
+    if (hostHere) watch(!joins);
+  }, [watch, hostHere, joins]);
   useEffect(() => () => watch(false), [watch]);
 
   // ---- The two songs: the first, and after a while the other. A tap on one of them plays it.
@@ -142,6 +145,8 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
   const waited = teams.filter((x) => x.waited);
   const ready = waited.filter((x) => x.ready);
   const here = teams.filter((x) => x.here);
+  /** The host's own team, when others on it have phones: the host is one more to answer for it. */
+  const hostTeam = teams.find((x) => !x.here && x.playerId === hostMember?.teamId)?.playerId;
   const split = teams.filter((x) => x.split);
   const bigger = view.counts ? biggerSide(view.counts) : null;
 
@@ -222,8 +227,21 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
 
         {guessing && (
           <section className="du-answers">
-            {here.length > 0 && (
+            {(here.length > 0 || (hostTeam && joins)) && (
               <ul className="du-here">
+                {hostTeam && joins && (
+                  <li>
+                    <span className="du-team">{nameOf(hostTeam)}</span>
+                    {SIDES.map((i) => (
+                      <button key={i} aria-pressed={hostMember!.vote === i} disabled={hostMember!.locked} onClick={() => host.act({ type: 'vote', slot: i })}>
+                        {view.pair[i].title}
+                      </button>
+                    ))}
+                    <button className={`du-lock ${hostMember!.locked ? 'ghost' : 'primary'}`} disabled={hostMember!.vote === null} onClick={() => host.act({ type: 'lock', locked: !hostMember!.locked })}>
+                      {hostMember!.locked ? t.unlock : hostMember!.vote === null ? t.pickFirst : t.lock}
+                    </button>
+                  </li>
+                )}
                 {here.map((x) => (
                   <li key={x.playerId}>
                     <span className="du-team">
@@ -239,6 +257,13 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
               </ul>
             )}
             {split.length > 0 && <p className="warn center">{t.splitTeams(split.map((x) => nameOf(x.playerId)))}</p>}
+            {hostTeam && !joins && (
+              <p className="hint center">
+                <button className="link" onClick={() => setJoins(true)}>
+                  {tt.newYear.answerFor(nameOf(hostTeam))}
+                </button>
+              </p>
+            )}
             <p className="hint center" role="status">
               {t.lockedCount(ready.length, waited.length)}{' '}
               {ready.length > 0 && ready.length < waited.length && (
