@@ -150,9 +150,6 @@ phone answers on the host's screen.
 The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right one more. December
 gives double. After December the teams are presented from last place up to the winner.
 
-On 31 December 2026 and 1 January 2027 (Swedish time) the welcome also has a greeting with two photos
-around the QR code (`src/components/newyear/dybeck/`).
-
 The songs and where the places come from are in `src/data/newYear2026.ts`, the rules in
 `src/game/newYear.ts`, and the screens in `src/components/newyear/`. It isn't a `GameMode`: a game
 with `newYear` in its state is this quiz.
