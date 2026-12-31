@@ -11,7 +11,7 @@ export type SoloMessages = { [Group in keyof Messages]?: Partial<Messages[Group]
 
 export const soloEn: SoloMessages = {
   setup: {
-    hostDetail: 'Run the game on this screen. You pick the music and the game mode, and the others can join from their phones.',
+    hostDetail: 'This screen runs the game and plays the music, so use a TV or a computer if you can. You pick the music and the game mode, and the others join on their phones.',
     sameAsLastDetail: (what, n) => `${what} · ${n} songs. Straight to players and game mode.`,
     addPlayer: 'Nobody is playing yet. Let someone join on a phone, or add a player.',
     ready: (mode, players) => `${mode} · ${players} ${players === 1 ? 'player' : 'players'}`,
@@ -35,9 +35,8 @@ export const soloEn: SoloMessages = {
     freezeDetail: 'Another player misses their next turn',
     grabDetail: 'Take a random card from another player',
     pickTarget: 'Which player?',
-    sharedDetail:
-      'Everyone places the same song, each on their own timeline. The spots stay hidden until all have locked in, and everyone who’s right gets the card.',
-    sharedBanner: (locked, total) => `🎶 Same song for everyone: ${locked} of ${total} locked in. The spots stay hidden until everyone has.`,
+    sharedDetail: 'Everyone places the same song, each on their own timeline. Nobody sees where the others put it until all have locked in, and everyone who’s right gets the card.',
+    sharedBanner: (locked, total) => `🎶 Same song for everyone: ${locked} of ${total} locked in. The answers show when everyone is done.`,
     sharedAllRight: '🎶 Everybody got it right!',
     sharedSomeRight: (right, total) => `🎶 ${right} of ${total} players got it right.`,
     sharedDecide: 'Lock in the guess',
@@ -53,11 +52,8 @@ export const soloEn: SoloMessages = {
     buzzedLabelOwn: '🎤 You answer now!',
     buzzYouBuzzed: 'You buzzed in first! Say the answer out loud while the others judge it.',
     buzzKnown: 'Songs the players knew',
-    buzzShowAll: 'Show every player (as host)',
-    buzzOnlyMine: 'Only me',
-  },
-  sound: {
-    confirmSkip: 'This song can’t be played from there, so it will be skipped, and what the players have answered so far is lost. Switch anyway?',
+    buzzShowAll: 'Show the buttons for every player',
+    buzzOnlyMine: 'Show only my button',
   },
   tv: {
     screenTvDetail: 'Made for a TV: the video and every player’s timeline, big. Everyone answers on their phones.',
@@ -66,13 +62,12 @@ export const soloEn: SoloMessages = {
   },
   share: {
     playersAndTeams: (phones) => (phones ? `Players · ${phones} phone${phones === 1 ? '' : 's'} connected` : 'Players'),
-    intro:
-      'Share a code so everyone can join on their own phone or computer, each as a player of their own. They can also add songs from their own Spotify if they like. The music still plays here.',
+    intro: 'Show a code, and the others can join on their own phones, each as a player of their own. The music keeps playing from this screen.',
     choosingTeam: 'Not playing right now',
     tapName: 'Tap a name to remove that phone.',
   },
   remote: {
-    more: 'Music and your own songs',
+    more: 'Hear the music here or add songs',
     onTeam: (player) => `You’re playing as **${player}**.`,
     voteHint: 'Tap where the song belongs, then lock in your guess.',
     otherAway: (player) => `${player} isn’t connected right now. The host can answer for them.`,
@@ -83,11 +78,10 @@ export const soloEn: SoloMessages = {
 export const soloSv: SoloMessages = {
   setup: {
     steps: ['Ljud', 'Musik', 'Spelare & spel'],
-    hostDetail: 'Spelet körs på den här skärmen. Du väljer musik och spelläge, och de andra kan hänga på från sina mobiler.',
+    hostDetail: 'Den här skärmen visar spelet och spelar musiken, så ta gärna en TV eller dator. Du väljer musik och spelläge, och de andra går med på sina mobiler.',
     sameAsLastDetail: (what, n) => `${what} · ${n} låtar. Direkt till spelare och spelläge.`,
     moreFetched: 'Fler låtar hämtas från Spotify under spelets gång.',
-    playlistFetchInfo:
-      'Låtarna läses några i taget under spelets gång, i slumpvis ordning från spellistorna du valt: ungefär **1 anrop** per 20 låtar.',
+    playlistFetchInfo: 'Låtarna hämtas några i taget under spelets gång, i slumpvis ordning från spellistorna du valt.',
     addPlayer: 'Ingen är med än. Låt någon gå med på mobilen, eller lägg till en spelare.',
     ready: (mode, players) => `${mode} · ${players} spelare`,
     addPlayerButton: '+ Lägg till spelare utan mobil',
@@ -131,9 +125,10 @@ export const soloSv: SoloMessages = {
     freezeDetail: 'En annan spelare står över nästa tur',
     grabDetail: 'Ta ett slumpat kort från en annan spelare',
     pickTarget: 'Vilken spelare?',
-    bettingDetail: 'Satsa 0 till 3 ⭐ på hur säker du är innan du låser. Rätt placering vinner insatsen, fel förlorar den.',
-    speedDetail: '30 sekunder att låsa från att låten börjar. Tar tiden slut förlorar du turen; rätt med halva tiden kvar ger en ⭐.',
+    bettingDetail: 'Satsa 0 till 3 ⭐ på ditt svar innan du låser. Hamnar låten rätt vinner du lika många ⭐, hamnar den fel förlorar du dem.',
+    speedDetail: 'Du har 30 sekunder på dig att låsa, från att låten börjar. Tar tiden slut förlorar du turen. Rätt med minst 15 sekunder kvar ger en ⭐.',
     betTitle: 'Din insats',
+    betHint: 'Hamnar låten rätt vinner du stjärnorna du satsat. Hamnar den fel förlorar du dem.',
     starsWon: (n, player) => `${player ?? 'Du'} vinner ${n} ⭐.`,
     starsLost: (n, player) => `${player ?? 'Du'} förlorar ${n} ⭐.`,
     sharedDetail:
@@ -151,7 +146,6 @@ export const soloSv: SoloMessages = {
     sharedConfirmPass: (player) => `Gå vidare utan ${player}? Hen missar den här låten.`,
     sharedPassedYou: 'Värden väntade inte på dig den här gången. Du är med igen på nästa låt.',
     sharedWaitTurn: (player) => `${player} placerar låten. Du får din tur innan svaret visas.`,
-    orderTitle: 'När spelarna placerar',
     orderAtOnceDetail: 'Spelarna placerar låten samtidigt och låser när de är klara.',
     orderTurnsDetail: 'Spelarna placerar låten en i taget. En ny spelare börjar för varje låt.',
     cardSameDetail: 'Alla börjar med samma kort på tidslinjen.',
@@ -162,34 +156,28 @@ export const soloSv: SoloMessages = {
     buzzYouBuzzed: 'Du buzzade först! Säg svaret högt medan de andra bedömer det.',
     buzzJudgeHint: 'Stämde svaret? Här är det rätta:',
     buzzKnown: 'Låtarna spelarna kunde',
-    buzzShowAll: 'Visa alla spelare (som värd)',
-    buzzOnlyMine: 'Bara jag',
-  },
-  sound: {
-    confirmSkip: 'Den här låten går inte att spela därifrån, så den hoppas över och det spelarna hunnit svara försvinner. Byta ändå?',
+    buzzShowAll: 'Visa knapparna för alla spelare',
+    buzzOnlyMine: 'Visa bara min knapp',
   },
   tv: {
     whenAnswer: 'Bara musiken medan alla gissar; videon visas med svaret.',
-    screenTvDetail: 'Gjort för en tv: videon och alla spelares tidslinjer i stort format. Alla svarar på mobilen.',
+    screenTvDetail: 'Gjort för en TV: videon och alla spelares tidslinjer i stort format. Alla svarar på mobilen.',
     screenUsualDetail: 'För att spela på den här datorn eller mobilen. Spelare utan mobil placerar sina låtar här.',
     teamWithoutPhone: (player) => `**${player}** har ingen mobil ansluten.`,
   },
   share: {
     playersAndTeams: (phones) => (phones ? `Spelare · ${phones} ${phones === 1 ? 'mobil ansluten' : 'mobiler anslutna'}` : 'Spelare'),
-    intro:
-      'Dela en kod så att alla kan gå med på sin egen mobil eller dator, var och en som egen spelare. De kan också lägga till låtar från sitt eget Spotify om de vill. Musiken spelas fortfarande här.',
+    intro: 'Visa en kod, så kan de andra gå med på sina egna mobiler, var och en som egen spelare. Musiken spelas fortfarande från den här skärmen.',
     choosingTeam: 'Inte med just nu',
     tapName: 'Tryck på ett namn för att ta bort den mobilen.',
   },
   remote: {
-    more: 'Musik och egna låtar',
+    more: 'Hör musiken här eller lägg till låtar',
     onTeam: (player) => `Du spelar som **${player}**.`,
     voteHint: 'Tryck där låten hör hemma och lås sedan din gissning.',
     otherAway: (player) => `${player} är inte ansluten just nu. Värden kan svara åt hen.`,
     otherVoting: (player) => `${player} funderar. Lyssna med och se var låten hamnar.`,
     voted: 'har valt',
-    joinHint: 'Din mobil visar spelet och låter dig svara. Musiken spelas på värdens enhet, eller på din om du väljer det.',
-    hearHereHint: 'Till exempel när du spelar över videosamtal. Musiken följer värdens spelare.',
     yourTurn: 'Din tur!',
     you1st: 'Du vann!',
     youPlaced: (place, players) => `Du kom ${place}:${/(^|[^1])[12]$/.test(String(place)) ? 'a' : 'e'} av ${players}`,

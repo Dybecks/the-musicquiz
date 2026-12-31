@@ -63,7 +63,8 @@ also have extras added to them, as many as the host likes.
   buzz in says the artist and title (or the film, show or game it's from) out loud. Without phones the
   host taps the team that called out first; with phones everyone has a **Buzz!** button. The song pauses,
   and the other teams judge the answer on their phones, where they see the right one (playing alone,
-  the team judges itself). It is a vote: more than half of those who judge have to agree, and at a tie
+  the team judges itself). Whoever buzzed in never gets to see the answer before the verdict: not on a phone that judges itself, and
+  on the host's screen only a host on another team can show it. It is a vote: more than half of those who judge have to agree, and at a tie
   someone changes their vote. A host who isn't on a team decides at once on the host's screen. **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
   so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
   as a point; a wrong one gives nobody anything, or with **Wrong answer: One point less** (chosen in setup or
@@ -143,36 +144,35 @@ Playing over a video call? Each phone can play the music too (see step 2).
 
 1. A QR code and a four-letter code show on the **Players & play** screen. Point a phone's camera at the
    QR code to join; the 📺 TV screen shows it too, until the first phone is there. **Share link** sends the same `?join=CODE` link.
-   The screens of the host and the phones stay on for as long as they are in the game, where the browser allows it. (After **Stop sharing**, **Share a game code**
+   The screens of the host and the phones stay on for as long as they are in the game, where the browser allows it. (After **Disconnect all phones**, **Show a game code**
    brings a new one.) The room stays open from game to game
-   (**Play again** goes straight to the players step, with the same music, teams and code) until **Stop sharing** or **End game**, which sends every phone
+   (**Play again** goes straight to the players step, with the same music, teams and code) until **Disconnect all phones** or **End game**, which sends every phone
    out of the game right away.
 2. On a phone, open the game, tap **Join a game**, type the code and a name,
    or just open the link. Everyone gets a random emoji as a profile picture (tap it for
-   another one), shown next to their name, also on their votes. Joining asks **Where will
-   you hear the music?**: **From the host's device** (same room) or **On this device**
-   (for example on a video call). On this device the phone plays the same song in a hidden
-   Spotify or YouTube player and follows the host's player: play, pause, and where in the
+   another one), shown next to their name, also on their votes. The music plays from
+   the host's screen, and joining doesn't ask about it. Someone who is somewhere else (on a video call, say)
+   taps **Play the music here too**, in the lobby or, during the game, in the section under the timeline. Then the
+   phone plays the same song in a hidden Spotify or YouTube player and follows the host's player: play, pause, and where in the
    song it is (the host sends its position on every change and every 10 seconds; a phone
-   more than 2 seconds off jumps there). It can be switched any time on the phone with the **Music: Host’s device / This device** buttons (under the timeline during the game), and the
+   more than 2 seconds off jumps there). **Turn off the music here** stops it, joining a game again starts out silent, and the
    host's share panel marks those phones with 🎧. A browser that isn't logged in to Spotify
    only plays a 30-second clip from the Spotify embed, which can't follow the host's spot;
-   the phone says so. Some phones won't start sound by themselves: then a **Start the sound
-   here** button appears. With YouTube music the phone has a volume slider; Spotify's embed
+   the phone says so. Some phones won't start sound by themselves: then a **Start the
+   music** button appears. With YouTube music the phone has a volume slider; Spotify's embed
    can't be turned down from the page, so there the device's own buttons are the volume.
-   A phone that joined without being asked (a saved game from before) is asked on its game screen.
 3. Pick a team. Before the start the teams are the names typed in setup, so a renamed or
    added team shows up on the phones right away. The host picks a team too (or
-   **Just running the game**) in the same panel.
+   **No, I’m just running the game**) in the same panel.
 4. When it's your team's turn, tap the spot on the timeline where you think the song
    belongs. Everyone sees the team's votes as emoji-and-name tags on the spots.
 5. Each team member, the host included, taps **Lock in my vote**. When everyone on the
    team who is connected has locked in, the spot with the most votes is the guess. If the
    votes are split evenly, the team agrees on one spot and locks in again. Changing a vote
    unlocks it.
-6. After the reveal, the next song starts as the host chose under **Who starts the next
-   song**: **Most players** (more than half of the connected phones that are on a team tap **Next song**; the
-   default), **Any player** (one tap is enough) or **Only me**. With the first two, phones
+6. After the reveal, the next song starts as the host chose under **Who can start the next
+   song**: **More than half** (more than half of the connected phones that are on a team tap **Next song**; the
+   default), **Anyone** (one tap is enough) or **Only me**. With the first two, phones
    can also play and pause the song. The host's own **Next** button always works.
 
 **Everyone for themselves** (chosen under **Who is playing?** in setup) has no teams to pick: each phone that

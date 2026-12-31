@@ -184,8 +184,7 @@ export function ListenHere({ audio }: { audio: Audio | null }) {
               : tr.listenPaused;
 
   return (
-    <section className="panel listen-here">
-      <h2>{tr.listenTitle}</h2>
+    <section className="panel listen-here" aria-label={tr.musicHere}>
       <div className="now-playing">
         <div className={`vinyl mini ${playing ? 'spinning' : ''}`} aria-hidden>
           ♪
