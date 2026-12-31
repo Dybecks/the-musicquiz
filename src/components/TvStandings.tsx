@@ -20,7 +20,7 @@ export function TvStandings({ players, targetCards, playing }: { players: readon
         {standings(players, []).map(({ player, place }) => {
           const score = scoreOf(player);
           return (
-            <li key={player.id} className={place === 1 && score > 0 ? 'first' : ''} style={{ '--done': `${Math.min(100, (score / targetCards) * 100)}%` } as CSSProperties}>
+            <li key={player.id} className={place === 1 && score > 0 ? 'first' : ''} style={{ '--done': `${Math.max(0, Math.min(100, (score / targetCards) * 100))}%` } as CSSProperties}>
               <span className="tv-standings-name">{player.name}</span>
               <span className="tv-standings-score">
                 {score}

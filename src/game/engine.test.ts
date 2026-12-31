@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, changeVerdict, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -703,7 +703,7 @@ describe('buzz (name that song)', () => {
     expect(g.phase).toBe('revealed');
     expect(g.players[1].timeline).toEqual([song]);
     expect(scoreOf(g.players[1])).toBe(1);
-    expect(g.lastGuess?.buzz).toEqual({ playerId: 'p2', by: '🦊 Anna', right: true });
+    expect(g.lastGuess?.buzz).toEqual({ playerId: 'p2', by: '🦊 Anna', right: true, verdict: 0 });
     expect(g.buzzer).toBeUndefined();
     // A second verdict does nothing.
     expect(judgeBuzz(g, false)).toBe(g);
@@ -729,7 +729,7 @@ describe('buzz (name that song)', () => {
     expect(g.phase).toBe('guessing');
     g = judgeBuzz(buzzIn(g, 'p1'), false);
     expect(g.players.map((p) => p.timeline.length)).toEqual([0, 0]);
-    expect(g.lastGuess?.buzz).toEqual({ playerId: 'p1', right: false });
+    expect(g.lastGuess?.buzz).toEqual({ playerId: 'p1', right: false, verdict: 0 });
     expect(g.misses).toEqual([{ song, playerIds: ['p1'] }]);
     expect(g.missed).toEqual([song]);
     const round = g.round;
@@ -759,6 +759,89 @@ describe('buzz (name that song)', () => {
     const g = createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many });
     expect(buzzIn(g, 'p1')).toBe(g);
     expect(nobodyKnows(g)).toBe(g);
+  });
+});
+
+describe('minus points and changed verdicts (mode buzz)', () => {
+  const many = Array.from({ length: 20 }, (_, i): Song => ({ id: `z${i}`, title: `Z${i}`, artist: `C${i}`, year: 1950 + i * 3 }));
+  const start = (wrongCosts = true, targetCards = 9, songs = many) => createGame({ playerNames: ['A', 'B'], targetCards, songs, mode: 'buzz', wrongCosts });
+  const answer = (g: GameState, id: string, right: boolean) => judgeBuzz(buzzIn(g, id), right);
+  const scores = (g: GameState) => g.players.map(scoreOf);
+
+  it('takes a point for a wrong answer only when asked to, also below zero', () => {
+    expect(scores(answer(start(false), 'p1', false))).toEqual([0, 0]);
+    const g = answer(start(), 'p1', false);
+    expect(scores(g)).toEqual([-1, 0]);
+    expect(g.lastGuess?.buzz?.minus).toBe(true);
+    expect(scores(nobodyKnows(start()))).toEqual([0, 0]);
+    expect(createGame({ playerNames: ['A', 'B'], targetCards: 9, songs: many, wrongCosts: true }).wrongCosts).toBeUndefined();
+  });
+
+  it('changes a verdict both ways, and back to exactly what it was', () => {
+    const wrong = answer(start(), 'p1', false);
+    const right = changeVerdict(wrong, 0, true);
+    expect(scores(right)).toEqual([1, 0]);
+    expect(right.lastGuess).toMatchObject({ correct: true, buzz: { playerId: 'p1', right: true } });
+    expect(right.lastGuess?.buzz?.minus).toBeUndefined();
+    expect(right.misses).toEqual([]);
+    expect(right.missed).toEqual([]);
+    expect(right.phase).toBe('revealed');
+    const back = changeVerdict(right, 0, false);
+    expect(scores(back)).toEqual([-1, 0]);
+    expect(back.lastGuess).toEqual(wrong.lastGuess);
+    expect(back.misses).toEqual(wrong.misses);
+    expect(back.missed).toEqual(wrong.missed);
+    expect(changeVerdict(back, 0, false)).toBe(back);
+    expect(changeVerdict(back, 5, true)).toBe(back);
+  });
+
+  it('counts a verdict by the rule it was judged under', () => {
+    const g = { ...answer(start(false), 'p1', false), wrongCosts: true };
+    expect(scores(changeVerdict(changeVerdict(g, 0, true), 0, false))).toEqual([0, 0]);
+  });
+
+  it('changes an earlier song without touching the one playing', () => {
+    let g = nextTurn(answer(start(), 'p1', false));
+    g = buzzIn(g, 'p2');
+    const fixed = changeVerdict(g, 0, true);
+    expect(scores(fixed)).toEqual([1, 0]);
+    expect(fixed.current).toBe(g.current);
+    expect(fixed.buzzer).toEqual(g.buzzer);
+    expect(fixed.lastGuess).toBeNull();
+  });
+
+  it('takes the game back to the answer when the win was a mistake', () => {
+    let g = nextTurn(answer(start(true, 2), 'p1', true));
+    g = answer(g, 'p1', true);
+    expect(g.phase).toBe('finished');
+    const back = changeVerdict(g, 1, false);
+    expect(back).toMatchObject({ phase: 'revealed', winnerIds: [] });
+    expect(scores(back)).toEqual([0, 0]);
+    const next = nextTurn(back);
+    expect(next.phase).toBe('guessing');
+    expect(next.current?.id).toBe(g.deck[0].id);
+  });
+
+  it('ends the game when a changed verdict reaches the target, and can go back from that', () => {
+    let g = nextTurn(answer(start(true, 2), 'p1', false));
+    g = nextTurn(answer(g, 'p1', true));
+    g = nextTurn(answer(g, 'p1', true));
+    const playing = g.current!;
+    const won = changeVerdict(g, 0, true);
+    expect(won).toMatchObject({ phase: 'finished', winnerIds: ['p1'], current: null });
+    const back = changeVerdict(won, 0, false);
+    expect(back.phase).toBe('revealed');
+    const next = nextTurn(back);
+    expect(next.current).toEqual(playing);
+    expect(next.used).toEqual(g.used);
+  });
+
+  it('stays finished when the songs had run out, with the winner counted again', () => {
+    let g = answer(start(true, 9, many.slice(0, 3)), 'p1', true);
+    for (let i = 0; i < 2; i++) g = nextTurn(answer(nextTurn(g), 'p1', true));
+    expect(g).toMatchObject({ phase: 'finished', winnerIds: ['p1'] });
+    for (let i = 0; i < 3; i++) g = changeVerdict(g, i, false);
+    expect(g).toMatchObject({ phase: 'finished', winnerIds: ['p2'] });
   });
 });
 

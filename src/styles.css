@@ -71,6 +71,15 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
 /* No player bar there. */
 .app:has(.game.tv) .settings-box { --below: 0px; }
 .settings-box :is(h2, h3, p) { margin: 0; }
+.verdict-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.verdict-list li { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.verdict-list .setting-chips { flex: none; flex-wrap: nowrap; }
+.verdict-what { display: grid; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.verdict-what .muted { font-size: 0.85rem; }
+.fix-verdict { order: 3; flex: none; margin: 10px 0; text-align: center; }
+.game.tv .fix-verdict { margin: 6px 0 0; }
+.fix-verdicts summary { cursor: pointer; font-weight: 600; }
+.fix-verdicts[open] summary { margin-bottom: 10px; }
 .settings-box h3 { margin-bottom: 8px; font-size: 0.95rem; }
 .setting .hint { margin-top: 8px; }
 .setting-chips { display: flex; flex-wrap: wrap; gap: 6px; }

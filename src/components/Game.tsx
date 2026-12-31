@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ANSWER_SECONDS, hasExtra, teamsIn, standings, addSongs, applyPower, buzzIn, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { ANSWER_SECONDS, hasExtra, teamsIn, standings, addSongs, applyPower, buzzIn, changeVerdict, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -32,6 +32,7 @@ import { findTrackUri } from '../spotify/api';
 import { HOST_ID, canJudge, teamDecision, spotifyIdOf, gameView, label, activeVoters, hasQuestion, nextRuleOf, nextVoters, nextVotes, readyToLock, skipVotes, turnOf, verdictVotes, votesByAnswer, votesBySlot, type Live } from '../multiplayer/protocol';
 import { BonusOutcome, BonusQuestion, SharedBonusOutcome } from './BonusQuestion';
 import { PowerUps } from './PowerUps';
+import { VerdictList } from './VerdictList';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { SettingsGear } from './SettingsGear';
 import { FullscreenButton } from './FullscreenButton';
@@ -81,6 +82,7 @@ const TV_LAYOUT_KEY = 'mq.tvLayout';
 const VIDEO_WHEN_KEY = 'mq.videoWhen';
 /** Setup.tsx starts the next game with the same time. */
 const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
+const WRONG_COSTS_KEY = 'mq.wrongCosts';
 
 /** A choice kept in this browser. */
 function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): [T, (v: T) => void] {
@@ -667,7 +669,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   useEffect(() => {
     const song = songShown(state);
     // A play or pause still under way is waited for.
-    if (!resumes.current || !song || !playback || songStatus !== 'ready' || starting) return;
+    if (!resumes.current || !song || !playback || loadedIn.current !== playback || songStatus !== 'ready' || starting) return;
     // Only once: a pause after that stays.
     resumes.current = false;
     if (!playing) void autoStart(playback, song.id);
@@ -736,6 +738,13 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     // Another player has none of the songs loaded.
     replayRun.current++;
     setReplay(null);
+    return () => {
+      // A changed verdict can take the game back to the answer. By then the player may have
+      // another song in it, played again from the result, so the answer's song is loaded anew.
+      replayRun.current++;
+      loadedIn.current = null;
+      setAttempt((n) => n + 1);
+    };
   }, [finished, playback]);
 
   // The deck ran out while more songs are being fetched: the next song comes as soon as they arrive.
@@ -915,6 +924,15 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
     writeJson(ANSWER_SECONDS_KEY, answerSeconds);
     onChange((g) => g && { ...g, answerSeconds });
   };
+  const pickWrongCosts = (wrongCosts: boolean) => {
+    writeJson(WRONG_COSTS_KEY, wrongCosts);
+    onChange((g) => g && { ...g, wrongCosts });
+  };
+  /** Mode 'buzz': the verdict on the answer shown now, which can be changed right there. */
+  const shownVerdict = state.phase === 'revealed' ? state.lastGuess?.buzz?.verdict : undefined;
+  const verdictList = buzzMode && !!state.verdicts?.length && (
+    <VerdictList verdicts={state.verdicts} players={state.players} onChange={(index, right) => onChange((g) => g && changeVerdict(g, index, right))} />
+  );
   /** What the host can change during the game, behind the gear in the header. */
   const settings = (
     <SettingsGear>
@@ -943,6 +961,25 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
             })}
           </div>
           <p className="hint">{t.modes.answerTimeFromNext}</p>
+        </div>
+      )}
+      {buzzMode && (
+        <div className="setting" role="group" aria-label={t.modes.wrongTitle}>
+          <h3>{t.modes.wrongTitle}</h3>
+          <div className="setting-chips">
+            {[false, true].map((costs) => (
+              <button key={String(costs)} className={`chip ${!!state.wrongCosts === costs ? 'selected' : ''}`} aria-pressed={!!state.wrongCosts === costs} onClick={() => pickWrongCosts(costs)}>
+                {t.modes.wrongName(costs)}
+              </button>
+            ))}
+          </div>
+          <p className="hint">{t.modes.wrongFromNext}</p>
+        </div>
+      )}
+      {verdictList && (
+        <div className="setting" role="group" aria-label={t.modes.fixTitle}>
+          <h3>{t.modes.fixTitle}</h3>
+          {verdictList}
         </div>
       )}
       {videoMode && (
@@ -1099,7 +1136,16 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
       )}
 
       {state.phase === 'finished' ? (
-        <Finished state={state} onPlayAgain={onPlayAgain} replay={replayView} replayError={replay?.error} />
+        <>
+          <Finished state={state} onPlayAgain={onPlayAgain} replay={replayView} replayError={replay?.error} />
+          {verdictList && (
+            <details className="panel fix-verdicts">
+              <summary>{t.modes.fixAtEnd}</summary>
+              <p className="hint">{t.modes.fixAtEndHint}</p>
+              {verdictList}
+            </details>
+          )}
+        </>
       ) : (
         <div className="board">
           <div className="board-main">
@@ -1300,6 +1346,13 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                 </>
               )}
             </div>
+            )}
+            {shownVerdict !== undefined && (
+              <p className="fix-verdict">
+                <button className="link" onClick={() => onChange((g) => g && changeVerdict(g, shownVerdict, !state.lastGuess!.correct))}>
+                  {state.lastGuess!.correct ? t.modes.fixToWrong : t.modes.fixToRight}
+                </button>
+              </p>
             )}
             {!tv && <MissedSongs misses={state.misses} players={state.players} />}
           </div>
@@ -1547,7 +1600,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
           <span className="own-text">
             <span className="own-team">{nameOf(ownTeamId!)}</span>
             <strong>{own.correct ? tm.ownRight : own.slot < 0 && !buzz ? tm.ownNoAnswer : tm.ownWrong}</strong>
-            {own.correct ? <span>{buzz ? tm.ownPoint : guess.steal ? tm.stolen : tm.ownCard}</span> : ownSpan && <span>{tm.ownGuessed(ownSpan)}</span>}
+            {own.correct ? <span>{buzz ? tm.ownPoint : guess.steal ? tm.stolen : tm.ownCard}</span> : buzz?.minus ? <span>{tm.ownMinus}</span> : ownSpan && <span>{tm.ownGuessed(ownSpan)}</span>}
           </span>
         </div>
       )}
@@ -1559,7 +1612,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
             ? tm.buzzVerdictNobody
             : buzz.right
               ? tm.buzzVerdictRight(nameOf(buzz.playerId))
-              : tm.buzzVerdictWrong(nameOf(buzz.playerId))
+              : (buzz.minus ? tm.buzzVerdictMinus : tm.buzzVerdictWrong)(nameOf(buzz.playerId))
           : shared
           ? !right.length
             ? tm.sharedNobody
@@ -1768,7 +1821,7 @@ export function Finished({
           <h2>
             {MEDALS[place - 1] ?? `${place}.`} {p.name}{' '}
             <span className="muted">
-              {usesStars(state) ? t.modes.points(p.timeline.length, p.stars ?? 0) : t.game.cards(p.timeline.length)}
+              {usesStars(state) ? t.modes.points(p.timeline.length, p.stars ?? 0) : p.minus ? t.modes.lessMinus(p.timeline.length, p.minus) : t.game.cards(p.timeline.length)}
             </span>
           </h2>
           <Timeline cards={p.timeline} compact replay={replay} />

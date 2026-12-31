@@ -67,7 +67,10 @@ also have extras added to them, as many as the host likes.
   on the host's screen only a host on another team can show it. It is a vote: more than half of those who judge have to agree, and at a tie
   someone changes their vote. A host who isn't on a team decides at once on the host's screen. **Right** and **Wrong** can't be pressed for the first 3 seconds after a buzz,
   so nobody who was just too late to buzz hits one by mistake. A right answer gives the team the song
-  as a point; a wrong one gives nobody anything. Whoever buzzed in first is shown big on every screen, and
+  as a point; a wrong one gives nobody anything, or with **Wrong answer: One point less** (chosen in setup or
+  behind the gear, off from the start) costs the team a point, also below zero. The host can change a verdict
+  that came out wrong: right under the answer, for any earlier song behind the gear, and on the result page, where
+  the game goes on if the win no longer holds. Whoever buzzed in first is shown big on every screen, and
   in the TV screen it covers everything under the scores. **Time to say the answer** (5, 10, 15, 20 or 30
   seconds, or no limit; 10 from the start) counts down there from the buzz. When it runs out the screens say
   so, and the others still give the verdict. The gear changes it during the game. **Nobody knows it** on the
