@@ -7,14 +7,12 @@ import { RoomCode, useCodeHidden } from './RoomCode';
 import { JoinQr } from './JoinQr';
 import { joinLink } from './joinLink';
 import { ChoiceChips } from './ChoiceChips';
-import { Greeting } from './newyear/Greeting';
-import { isPartyDay } from './newyear/partyDays';
 
 /**
  * Invites phones, before or during a game: the code, who has joined and
  * which team they are on, and the host's own name and team.
  */
-export function SharePanel({ host, lobby, newYear }: { host: HostRoom; lobby?: boolean; newYear?: boolean }) {
+export function SharePanel({ host, lobby }: { host: HostRoom; lobby?: boolean }) {
   const texts = useT();
   const s = texts.share;
   const [copied, setCopied] = useState(false);
@@ -42,7 +40,6 @@ export function SharePanel({ host, lobby, newYear }: { host: HostRoom; lobby?: b
   }
 
   const link = joinLink(room.code);
-  const greeting = newYear && isPartyDay();
   const shareLink = async () => {
     const data = { title: texts.app.name, text: s.shareText(room.code), url: link };
     try {
@@ -63,11 +60,6 @@ export function SharePanel({ host, lobby, newYear }: { host: HostRoom; lobby?: b
 
   return (
     <section className="panel share">
-      {greeting && status?.kind === 'open' && (
-        <Greeting>
-          <JoinQr code={room.code} />
-        </Greeting>
-      )}
       <div className="share-head">
         <div>
           <p className="hint">{s.gameCode}</p>
@@ -76,7 +68,7 @@ export function SharePanel({ host, lobby, newYear }: { host: HostRoom; lobby?: b
             {copied ? s.linkCopied : s.shareLink}
           </button>
         </div>
-        {!greeting && status?.kind === 'open' && <JoinQr code={room.code} />}
+        {status?.kind === 'open' && <JoinQr code={room.code} />}
       </div>
       <p className="hint">
         {status?.kind === 'open'

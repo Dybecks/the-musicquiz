@@ -2,7 +2,6 @@ import { finalOrder, newYearStandings } from '../../game/newYear';
 import { useT } from '../../i18n';
 import { isPlaying, label, type ClientMessage, type RoomView } from '../../multiplayer/protocol';
 import { finalTimes, LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, SongFace, teamTimes, useMoments, YearTrack } from './parts';
-import { Greeting } from './Greeting';
 import { Ranking } from './Ranking';
 import { Sky } from './Sky';
 
@@ -37,7 +36,6 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
       {ny.welcome ? (
         <section className="ny-phone-wait">
           <h1 className="ny-greeting">{t.greeting}</h1>
-          <Greeting silent />
           <p>{t.waitForStart}</p>
           <p className="ny-rules">{t.rules}</p>
         </section>
