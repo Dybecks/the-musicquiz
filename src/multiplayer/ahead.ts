@@ -13,7 +13,7 @@ export interface Ahead {
 }
 
 /** Names what a vote is for: the host clears the votes when this changes (turnKey in useHostRoom.ts). */
-export const voteTurn = (game: GameView) => `${turnOf(game)}:${game.phase}:${game.powers?.missedSlot ?? ''}:${game.players[game.currentPlayerIndex]?.timeline.length}`;
+export const voteTurn = (game: GameView) => `${turnOf(game)}:${game.phase}:${game.newYear?.step ?? ''}:${game.powers?.missedSlot ?? ''}:${game.players[game.currentPlayerIndex]?.timeline.length}`;
 
 /** The taps so far with one more, as the host will take them (applyMessage in protocol.ts). */
 export function answerAhead(ahead: Ahead | null, msg: ClientMessage, turn: string): Ahead | null {

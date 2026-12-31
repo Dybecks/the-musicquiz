@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { savedRemote } from './components/Remote';
 import './styles.css';
+import './components/newyear/newyear.css';
 
 // Asked before the game takes the code out of the address.
 const joining = new URLSearchParams(window.location.search).has('join') || !!savedRemote();

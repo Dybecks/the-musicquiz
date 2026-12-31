@@ -137,6 +137,22 @@ start where the host is the same way.
 The rules are in `src/game/engine.ts` (`GameMode`, `Extra`, `EXTRAS_FOR`, `makeQuestion`, `scoreOf`, `applyPower`, `nextTurn`),
 and the groups in `MODE_GROUPS` and `EXTRA_GROUPS`.
 
+## The New Year quiz
+
+**🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 20 December to the end of January) is a
+game of its own: no timelines, but the year month by month. Each month has three big hits, played in
+a mixed order. After each song every team gives it a place, 1 to 3, on their phone and locks in; when
+all have locked in, the next song starts by itself, and after the third the month's list is counted
+down on the big screen. Earlier answers can be moved until the third is locked in. A team without a
+phone answers on the host's screen.
+
+The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right one more. December
+gives double. After December the winner is crowned.
+
+The songs and where the places come from are in `src/data/newYear2026.ts`, the rules in
+`src/game/newYear.ts`, and the screens in `src/components/newyear/`. It isn't a `GameMode`: a game
+with `newYear` in its state is this quiz.
+
 ## Playing together on phones
 
 The host's device plays the music, and everyone else can follow along on their own phone or computer.

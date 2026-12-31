@@ -36,6 +36,9 @@ import {
   cleanTeamName,
   teamDecision,
   sharedPlacements,
+  allRanked,
+  finishSong,
+  unlockAnswers,
   powerRequest,
   betRequest,
   teamOf,
@@ -293,12 +296,14 @@ export function useHostRoom(
   const lastTurn = useRef(turnKey);
   /** The turn the votes in the room are for: behind `turnKey` until they have been cleared. */
   const [votesFor, setVotesFor] = useState(turnKey);
+  /** The New Year quiz: which of the month's songs plays. After the first, the answers so far stay. */
+  const songStep = game?.phase === 'guessing' ? (game.newYear?.step ?? 0) : 0;
   useEffect(() => {
     if (lastTurn.current === turnKey) return;
     lastTurn.current = turnKey;
     setVotesFor(turnKey);
-    setRoom((r) => (r ? clearVotes(r) : r));
-  }, [turnKey]);
+    setRoom((r) => (r ? (songStep ? unlockAnswers(r, songStep) : clearVotes(r)) : r));
+  }, [turnKey, songStep]);
 
   // Most of the players want the next song: on to it.
   const nextNow = !!room && !!game && majorityWantsNext(room, game);
@@ -320,6 +325,13 @@ export function useHostRoom(
   useEffect(() => {
     if (verdict !== null) setGame((g) => (g && g.current?.id === songId ? judgeBuzz(g, verdict) : g));
   }, [verdict, songId, setGame]);
+
+  // The New Year quiz: all have locked in, on to the next song or the month's list. Never with
+  // locks left from the song before.
+  const songRanked = !!game?.newYear && votesFor === turnKey && allRanked(room, game);
+  useEffect(() => {
+    if (songRanked) setGame((g) => (g && g.current?.id === songId ? finishSong(latest.current.room, g) : g));
+  }, [songRanked, songId, setGame]);
 
   const decision: Decision = room && game && modeOf(game) !== 'shared' ? teamDecision(room, game) : { kind: 'none' };
 
