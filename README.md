@@ -40,7 +40,8 @@ without using up the turn. The game is saved in the browser, so a reload doesn't
 
 ## Game modes
 
-On the **Players & play** screen the host picks a game mode. **Classic** and **Same song** can
+On the **Players & play** screen the host picks a game mode. Those that are best with a screen everyone
+sees say so (`BIG_SCREEN_MODES`). **Classic** and **Same song** can
 also have extras added to them, as many as the host likes.
 
 ### Start here
@@ -145,7 +146,8 @@ a mixed order. After each song every team gives it a place, 1 to 3, on their pho
 all have locked in, the next song starts by itself, and after the third the teams come
 up on the big screen one at a time: their own podium, then what was right and wrong, with fireworks for
 all three right. Then the month's list and everyone's points. Earlier answers can be moved until the third is locked in. A team without a
-phone answers on the host's screen.
+phone answers on the host's screen. The host answers too when others on their team have phones: right away on a
+phone, and on a bigger screen, which may be a TV, after tapping **Answer for …**.
 
 The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right one more. December
 gives double. After December the teams are presented from last place up to the winner.
@@ -214,7 +216,7 @@ Everything that happens is sent to every device as it happens: votes, lock-ins, 
 changes, the reveal, whether the song is playing, and the spot the host has tapped when
 deciding for a team they aren't on. Phones never receive the song that is playing, only the
 timelines, votes and the reveal, except the phones that chose to play the music themselves: they
-get its Spotify track or YouTube video id (sent to them alone, never in what every phone sees). The host can still tap a spot and lock in for a team, for
+get its Spotify track or YouTube video id (sent to them alone, never in what every phone sees). After tapping **Answer for them here** the host can still place and lock in for a team, for
 example when someone's phone stops responding (not in **Same song**), and a team with nobody on a phone plays on the
 host's screen as before. Phones reconnect by themselves after a reload or a dropped
 connection, and so does the room after the host's page reloads. A phone that drops out for

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTopOfPage } from './useTopOfPage';
+import { useTopOfPage, useTopOfTurn } from './useTopOfPage';
 import { LanguagePicker } from '../i18n/LanguagePicker';
 import { useWakeLock } from './useWakeLock';
 import { joinRoom, warmUp, type ClientLink, type ClientStatus } from '../multiplayer/connection';
@@ -272,6 +272,9 @@ function Joined({
   useWakeLock(status.kind !== 'closed');
   // The lobby, the game and the result each start at their top.
   useTopOfPage(!hostView?.game ? 'lobby' : hostView.game.phase === 'finished' ? 'finished' : 'game');
+
+  const playingGame = hostView?.game;
+  useTopOfTurn(playingGame?.phase === 'guessing' && !playingGame.newYear ? turnOf(playingGame) : null);
 
   const hostMine = hostView?.members.find((m) => m.id === me);
   const turnNow = hostView?.game ? voteTurn(hostView.game) : null;
