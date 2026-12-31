@@ -13,6 +13,7 @@ import { SettingsGear } from '../SettingsGear';
 import { savedVideos } from '../sound';
 import { useTopOfPage } from '../useTopOfPage';
 import { useWakeLock } from '../useWakeLock';
+import { Greeting } from './Greeting';
 import { finalTimes, LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, Podium, SongFace, teamTimes, useMoments, YearTrack } from './parts';
 import { Ranking } from './Ranking';
 import { Sky } from './Sky';
@@ -212,7 +213,11 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
                 {t.start}
               </button>
             </div>
-            {room && <JoinQr code={room.code} className="ny-qr" />}
+            {room && (
+              <Greeting>
+                <JoinQr code={room.code} className="ny-qr" />
+              </Greeting>
+            )}
           </div>
         </section>
       )}

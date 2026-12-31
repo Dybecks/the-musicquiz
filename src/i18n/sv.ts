@@ -556,6 +556,8 @@ export const sv: Messages = {
     nextNow: (month) => `Vidare till ${month.toLowerCase()}`,
     winnerNow: 'Kora vinnaren',
     lookUp: 'Titta på storskärmen',
+    dybeck: 'Gott nytt år från Dybeck och Dybeck!',
+    blow: 'Tuta',
     theirList: (month) => `Gissningen för ${month.toLowerCase()}`,
     isRight: 'Rätt',
     isWrong: 'Fel',
