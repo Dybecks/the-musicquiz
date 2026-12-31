@@ -562,6 +562,8 @@ export const en = {
     nextNow: (month: string) => `On to ${month}`,
     winnerNow: 'Crown the winner',
     lookUp: 'Look at the big screen',
+    dybeck: 'Happy New Year from Dybeck and Dybeck!',
+    blow: 'Toot',
     theirList: (month: string) => `The guess for ${month}`,
     isRight: 'Right',
     isWrong: 'Wrong',
