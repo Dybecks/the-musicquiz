@@ -1,4 +1,5 @@
 import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, extrasOf, hasExtra, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type Extra, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { answersAll, answerPlaces, isAnswer, isRanking, newYearView, songDone, teamAnswer, withLastPlace, type NewYearView } from '../game/newYear';
 import { msg } from '../i18n';
 
 /**
@@ -194,6 +195,8 @@ export interface GameView {
    * (mode 'buzz'). The only time phones get the song before the reveal.
    */
   buzzer?: { playerId: string; by?: string; song: Song };
+  /** The New Year quiz, without the places of songs not revealed yet. */
+  newYear?: NewYearView;
 }
 
 /** A bonus question as phones see it: the right answer stays on the host until the reveal. */
@@ -369,6 +372,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(sharedTurn(game) ? { sharedTurn: sharedTurn(game)! } : {}),
     ...(game.misses?.length ? { misses: game.misses } : {}),
     ...(mode === 'buzz' && guessing && game.buzzer && game.current ? { buzzer: { ...game.buzzer, song: game.current } } : {}),
+    ...(game.newYear ? { newYear: newYearView(game)! } : {}),
   };
 }
 
@@ -479,11 +483,12 @@ export function roomView(room: Room, game: GameState | null, lobby: readonly Tea
 
 /**
  * The view as one member may see it. In mode 'shared' every team places the same song at the
- * same time, so a phone gets only its own team's votes; of the others, just who has locked in.
+ * same time (and in the New Year quiz ranks the same songs), so a phone gets only its own team's
+ * votes; of the others, just who has locked in.
  */
 export function viewFor(view: RoomView, memberId: string): RoomView {
   const { game } = view;
-  if (game?.mode !== 'shared') return view;
+  if (game?.mode !== 'shared' && !game?.newYear) return view;
   const teamId = view.members.find((m) => m.id === memberId)?.teamId;
   return {
     ...view,
@@ -571,6 +576,57 @@ export function sharedPlacements(room: Room, game: GameState): { playerId: strin
     const d = teamDecision(room, game, p.id);
     return d.kind === 'place' ? [{ playerId: p.id, slot: d.slot, answer: d.answer }] : [];
   });
+}
+
+/** The New Year quiz: where a team is with the song that plays. */
+export interface RankingTeam {
+  playerId: string;
+  /** Has locked in. */
+  ready: boolean;
+  /** The next song waits for this team. Not for one whose phones are all gone. */
+  waited: boolean;
+  /** No phone plays for the team: it answers on the host's screen. */
+  here: boolean;
+}
+
+/** The New Year quiz: the teams, and which of them the next song waits for. */
+export function rankingTeams(room: Room | null, game: GameState): RankingTeam[] {
+  const ny = game.newYear;
+  if (!ny) return [];
+  return game.players.map(({ id }) => {
+    const phones = room?.members.filter((m) => m.teamId === id && m.id !== HOST_ID) ?? [];
+    const voters = phones.filter(isPlaying);
+    if (phones.length) return { playerId: id, here: false, waited: voters.length > 0, ready: voters.length > 0 && voters.every((m) => m.locked && answersAll(m.vote, ny.step)) };
+    return { playerId: id, here: true, waited: true, ready: !!ny.here[id]?.locked };
+  });
+}
+
+/** The New Year quiz: every team that is here has locked in. */
+export function allRanked(room: Room | null, game: GameState): boolean {
+  if (!isRanking(game)) return false;
+  const teams = rankingTeams(room, game).filter((t) => t.waited);
+  return teams.length > 0 && teams.every((t) => t.ready);
+}
+
+/** The New Year quiz: on from the song that plays, with what the teams have answered by now. */
+export function finishSong(room: Room | null, game: GameState): GameState {
+  const ny = game.newYear;
+  if (!ny) return game;
+  const answers = Object.fromEntries(
+    rankingTeams(room, game).map(({ playerId, here }) => {
+      if (here) return [playerId, answerPlaces(ny.here[playerId]?.code)];
+      return [playerId, teamAnswer(room!.members.filter((m) => m.teamId === playerId && m.id !== HOST_ID).map((m) => m.vote))];
+    }),
+  );
+  return songDone(game, ny.at, ny.step, answers);
+}
+
+/**
+ * The New Year quiz, between two songs of a month: the answers so far stay, to be changed or locked
+ * in again. After two songs the third has only one place left.
+ */
+export function unlockAnswers(room: Room, step: number): Room {
+  return { ...room, members: room.members.map((m) => ({ ...m, locked: false, vote: step === 2 ? withLastPlace(m.vote) : m.vote })) };
 }
 
 /** The host's own device becomes (or stops being) a screen to watch, where nobody votes. */
@@ -748,6 +804,14 @@ export function applyMessage(
       });
     }
     members[i] = withoutVote({ ...m, teamId: msg.teamId });
+  } else if (game?.newYear) {
+    if (!isRanking(game) || !m.teamId) return room;
+    const { step } = game.newYear;
+    if (msg.type === 'vote') {
+      if (msg.slot !== null && !isAnswer(msg.slot, step)) return room;
+      members[i] = { ...m, vote: msg.slot, locked: false };
+    } else if (msg.type === 'lock') members[i] = { ...m, locked: msg.locked === true && answersAll(m.vote, step) };
+    else return room;
   } else {
     if (!game || !canPlace(game, m.teamId)) return room;
     if (msg.type === 'vote') {

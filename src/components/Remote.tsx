@@ -37,6 +37,7 @@ import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
 import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
+import { NewYearPhone } from './newyear/NewYearPhone';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useSoloTexts, useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
@@ -481,6 +482,42 @@ function Joined({
     );
   }
 
+  /** Seldom needed while playing, so it opens on a tap. */
+  const more = (
+    <>
+      <details className="share-more remote-more">
+        <summary>{game.newYear ? t.moreHere : t.more}</summary>
+        <p className="hint center">
+          <Rich text={t.onTeam(myTeam.name)} />{' '}
+          {!eachAlone && (
+            <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
+              {t.changeTeam}
+            </button>
+          )}
+        </p>
+        {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
+        {!listenHere && listenPanel}
+        {!game.newYear && addMusic}
+      </details>
+      {/* On phones the header makes room for the game (styles.css). */}
+      <div className="remote-lang">
+        <LanguagePicker />
+      </div>
+    </>
+  );
+
+  if (game.newYear) {
+    return (
+      <main className="remote game ny ny-phone">
+        {header}
+        {noteLine}
+        {listenHere && listenPanel}
+        <NewYearPhone view={view} me={me} send={send} />
+        {more}
+      </main>
+    );
+  }
+
   if (game.phase === 'finished') {
     return (
       <main className="remote game">
@@ -647,25 +684,7 @@ function Joined({
           </section>
         )}
       </div>
-      {/* Seldom needed while playing, so it opens on a tap. */}
-      <details className="share-more remote-more">
-        <summary>{t.more}</summary>
-        <p className="hint center">
-          <Rich text={t.onTeam(myTeam.name)} />{' '}
-          {!eachAlone && (
-            <button className="link" onClick={() => send({ type: 'team', teamId: null })}>
-              {t.changeTeam}
-            </button>
-          )}
-        </p>
-        {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
-        {!listenHere && listenPanel}
-        {addMusic}
-      </details>
-      {/* On phones the header makes room for the game (styles.css). */}
-      <div className="remote-lang">
-        <LanguagePicker />
-      </div>
+      {more}
     </main>
   );
 }
@@ -704,7 +723,7 @@ function JoinRunning({ view, send }: { view: RoomView; send: (msg: ClientMessage
       <button className="primary big" disabled={!view.canJoin} onClick={() => send({ type: 'join' })}>
         {t.joinNow}
       </button>
-      {(!view.canJoin || view.game!.mode !== 'buzz') && <p className="hint center">{view.canJoin ? t.joinNowHint : t.joinFull}</p>}
+      {(!view.canJoin || (view.game!.mode !== 'buzz' && !view.game!.newYear)) && <p className="hint center">{view.canJoin ? t.joinNowHint : t.joinFull}</p>}
       {free.length > 0 && (
         <>
           <p className="hint">{t.takeOver}</p>

@@ -68,6 +68,7 @@ export const soloEn: SoloMessages = {
   },
   remote: {
     more: 'Hear the music here or add songs',
+    moreHere: 'Hear the music here',
     onTeam: (player) => `You’re playing as **${player}**.`,
     voteHint: 'Tap where the song belongs, then lock in your guess.',
     otherAway: (player) => `${player} isn’t connected right now. The host can answer for them.`,
@@ -173,6 +174,7 @@ export const soloSv: SoloMessages = {
   },
   remote: {
     more: 'Hör musiken här eller lägg till låtar',
+    moreHere: 'Hör musiken här',
     onTeam: (player) => `Du spelar som **${player}**.`,
     voteHint: 'Tryck där låten hör hemma och lås sedan din gissning.',
     otherAway: (player) => `${player} är inte ansluten just nu. Värden kan svara åt hen.`,

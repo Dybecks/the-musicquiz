@@ -69,6 +69,9 @@ interface Props {
   onLogout: () => void;
   onPersonalChange: (deck: PersonalDeck | null) => void;
   onStart: (values: SetupValues) => void;
+  /** The New Year quiz: its music and rules are given, so only the sound and the players are asked for. */
+  newYear: boolean;
+  onStartNewYear: (mode: PlaybackKind) => void;
   /** Back to the first page (host or join). */
   onBack: () => void;
   /** The players or teams, which phones can rename before the start. */
@@ -156,11 +159,13 @@ export function Setup(props: Props) {
     writeStored(TV_KEY, on ? 'on' : 'off');
     setTvScreen(on);
   };
-  const videoMode = showsVideos(videos, tvScreen);
+  // The New Year quiz has one screen for everybody, with videos only when asked for.
+  const videoMode = showsVideos(videos, tvScreen && !props.newYear);
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
   const [step, setStep] = useState<Step>(() => {
-    if (props.returnedFromLogin && loadAccount() === 'login') return 'source';
+    if (props.returnedFromLogin && loadAccount() === 'login') return props.newYear ? 'players' : 'source';
+    if (props.newYear) return props.again ? 'players' : 'account';
     return props.again && canRepeat(loadAccount(), readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready', profile, personal) ? 'players' : 'account';
   });
   /** This browser has been through setup before: offer the same music again. */
@@ -475,6 +480,7 @@ export function Setup(props: Props) {
   const start = () => {
     setError(null);
     if (names.length === 0) return setError(ts.addPlayer);
+    if (props.newYear) return props.onStartNewYear(mode);
     if (songs.length < names.length + 1) return setError(ts.tooFewSongs);
     props.onStart({
       players: names,
@@ -501,8 +507,8 @@ export function Setup(props: Props) {
         .map((id) => t.decks[id].title)
         .filter(Boolean)
         .join(', ');
-  const steps = ts.steps;
-  const stepIndex = step === 'account' ? 0 : step === 'players' ? 2 : 1;
+  const steps = props.newYear ? [ts.steps[0], ts.steps[2]] : ts.steps;
+  const stepIndex = step === 'account' ? 0 : step === 'players' ? steps.length - 1 : 1;
   const stepBar = (
     <ol className="steps" aria-label={ts.stepsLabel}>
       {steps.map((label, i) => (
@@ -568,7 +574,7 @@ export function Setup(props: Props) {
             ← {ts.back}
           </button>
         </p>
-        {playedBefore && songs.length > 0 && canRepeat(account, source, profile, personal) && (
+        {!props.newYear && playedBefore && songs.length > 0 && canRepeat(account, source, profile, personal) && (
           <div className="choices">
             <Choice icon="↺" title={ts.sameAsLast} detail={ts.sameAsLastDetail(what, songs.length)} onSelect={() => go('players')} />
           </div>
@@ -620,8 +626,8 @@ export function Setup(props: Props) {
             {profile ? ts.allowPlaylists : ts.loginTitle}
           </button>
         ) : (
-          <button className="primary big" disabled={!account} onClick={() => go('source')}>
-            {ts.nextMusic}
+          <button className="primary big" disabled={!account} onClick={() => go(props.newYear ? 'players' : 'source')}>
+            {props.newYear ? ts.continue : ts.nextMusic}
           </button>
         )}
       </SetupPage>
@@ -1002,6 +1008,16 @@ export function Setup(props: Props) {
   const summary = summarize(songs);
   return (
     <SetupPage stepBar={stepBar} className="players-step">
+      {props.newYear ? (
+        <div className="music-summary ny-summary">
+          <span>
+            <strong>🎆 {t.newYear.setupTitle}</strong> · {t.newYear.setupDetail}
+          </span>
+          <button className="link" onClick={() => go('account')}>
+            {ts.change}
+          </button>
+        </div>
+      ) : (
       <div className="music-summary">
         <span>
           <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
@@ -1010,8 +1026,9 @@ export function Setup(props: Props) {
           {ts.change}
         </button>
       </div>
-      {ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
-      {ownSource && summary.decades.length > 1 && (
+      )}
+      {!props.newYear && ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
+      {!props.newYear && ownSource && summary.decades.length > 1 && (
         <ul className="decades" aria-label={ts.perDecade}>
           {summary.decades.map(([decade, count]) => (
             <li key={decade}>
@@ -1054,14 +1071,18 @@ export function Setup(props: Props) {
 
       {props.invite}
 
+      {!props.newYear && (
       <section className="panel modes">
         <h2>{t.modes.title}</h2>
         <ModePicker mode={gameMode} onSelect={setGameMode} extras={extras} onToggle={(e) => setChosenExtras((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]))} />
       </section>
+      )}
 
       <section className="panel rules">
         <h2>{ts.rulesTitle}</h2>
         <div className="options">
+          {!props.newYear && (
+          <>
           <div className="option">
         <label className="field">
           <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(rules) ? t.modes.pointsToWin : ts.cardsToWin}</span>
@@ -1118,6 +1139,8 @@ export function Setup(props: Props) {
             detail={starts[songStart].detail}
           />
         )}
+          </>
+          )}
           <OptionRow
             title={t.sound.title}
             options={[false, true]}
@@ -1130,7 +1153,7 @@ export function Setup(props: Props) {
             nameOf={(on) => (on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify)}
             detail={
               <>
-                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {t.sound.changeLater}
+                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {!props.newYear && t.sound.changeLater}
               </>
             }
           >
@@ -1146,6 +1169,7 @@ export function Setup(props: Props) {
               : ts.playsGuest}
         </p>
           </OptionRow>
+          {!props.newYear && (
           <OptionRow
             title={t.tv.screenTitle}
             options={[false, true]}
@@ -1154,13 +1178,14 @@ export function Setup(props: Props) {
             nameOf={(on) => (on ? t.tv.screenTv : t.tv.screenUsual)}
             detail={tvScreen ? t.tv.screenTvDetail : t.tv.screenUsualDetail}
           />
+          )}
         </div>
       </section>
 
       <div className="start-bar">
         {/* In the bar, as the button is in reach far from the end of the page. */}
         {errorLine}
-        <p className="hint">{ts.ready([gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
+        <p className="hint">{ts.ready(props.newYear ? t.newYear.setupTitle : [gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
         <button className="primary big" onClick={start}>
           {ts.startGame}
         </button>

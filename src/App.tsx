@@ -9,6 +9,7 @@ import type { PlaybackKind } from './spotify/playback';
 import type { SetupValues } from './components/Setup';
 import { StartPage } from './components/StartPage';
 import { Game } from './components/Game';
+import { createNewYearGame } from './game/newYear';
 import { Remote, savedRemote } from './components/Remote';
 import { HOST_ID, isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
 import { useHostRoom } from './multiplayer/useHostRoom';
@@ -47,7 +48,12 @@ const loadAhead = () => {
   void import('./data/facts').catch(() => {});
 };
 
+/** The New Year quiz, with its songs: only for those who play it. */
+const NewYearGame = lazy(() => import('./components/newyear/NewYearGame').then((m) => ({ default: m.NewYearGame })));
+
 const MODE_KEY = 'mq.mode';
+/** The game being set up is the New Year quiz: kept, as Spotify's login leaves the page. */
+const NEW_YEAR_KEY = 'mq.newYear';
 /** Where speaker choices were saved before the game stopped offering speakers. */
 const OLD_SPEAKER_KEYS = ['mq.speaker', 'mq.sonos'];
 for (const key of OLD_SPEAKER_KEYS) writeStored(key, null);
@@ -104,6 +110,11 @@ export function App() {
   const [personal, setPersonal] = useState<PersonalDeck | null>(loadPersonalDeck);
   const [returnedFromLogin, setReturnedFromLogin] = useState(false);
   const [hosting, setHosting] = useState(returningFromSpotify);
+  const [newYear, setNewYearState] = useState(() => readStored(NEW_YEAR_KEY) === '1');
+  const setNewYear = (on: boolean) => {
+    writeStored(NEW_YEAR_KEY, on ? '1' : null);
+    setNewYearState(on);
+  };
   /** "Play again": setup opens at the players, with the same music. */
   const [again, setAgain] = useState(false);
   // The teams typed in setup, so phones can join a team before the game starts.
@@ -183,6 +194,20 @@ export function App() {
     setGame({ ...createGame({ playerNames: values.players, ...(solo ? { solo, playerIds: soloRoster.map((p) => p.id) } : {}), targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, extras: values.extras, start: values.songStart, sameCard: values.sameCard, takeTurns: values.takeTurns, answerSeconds: values.answerSeconds, wrongCosts: values.wrongCosts }), refill: values.refill });
   };
 
+  const startNewYear = async (playback: PlaybackKind) => {
+    const { CHART_2026 } = await import('./data/newYear2026');
+    writeJson(MODE_KEY, playback);
+    setMode(playback);
+    const players = solo ? soloRoster : lobbyTeams(teamNames);
+    setGame(createNewYearGame({ players, chart: CHART_2026, solo }));
+  };
+  const playAgain = () => {
+    setAgain(true);
+    host.repeatSongs();
+    setHosting(true);
+    setGame(null);
+  };
+
   return (
     <div className="app">
       <header className="brand">
@@ -202,6 +227,22 @@ export function App() {
       </header>
       {remote ? (
         <Remote initialCode={remote.code} onLeave={() => setRemote(null)} profile={profile} />
+      ) : game?.newYear ? (
+        <Suspense fallback={null}>
+          <NewYearGame
+            state={game}
+            mode={mode}
+            onModeChange={setMode}
+            onChange={setGame}
+            onQuit={() => {
+              setHosting(false);
+              setGame(null);
+            }}
+            onPlayAgain={playAgain}
+            host={host}
+            settingsPlace={settingsPlace}
+          />
+        </Suspense>
       ) : game ? (
         <Game
           state={game}
@@ -216,18 +257,19 @@ export function App() {
             setHosting(false);
             setGame(null);
           }}
-          onPlayAgain={() => {
-            setAgain(true);
-            host.repeatSongs();
-            setHosting(true);
-            setGame(null);
-          }}
+          onPlayAgain={playAgain}
           host={host}
           settingsPlace={settingsPlace}
         />
       ) : !hosting ? (
         <StartPage
           onHost={() => {
+            setNewYear(false);
+            setAgain(false);
+            setHosting(true);
+          }}
+          onNewYear={() => {
+            setNewYear(true);
             setAgain(false);
             setHosting(true);
           }}
@@ -247,6 +289,8 @@ export function App() {
             authMessage={authMessage}
             personal={personal}
             again={again}
+            newYear={newYear}
+            onStartNewYear={(playback) => void startNewYear(playback)}
             returnedFromLogin={returnedFromLogin}
             onReturnHandled={() => setReturnedFromLogin(false)}
             onLogin={(extraScopes) =>

@@ -33,9 +33,13 @@ function StartExample() {
   );
 }
 
+/** The quiz about 2026 is on the first page from Christmas until the end of January. */
+const isNewYear = (now = new Date()) => now >= new Date(2026, 11, 20) && now < new Date(2027, 1, 1);
+
 /** The first page: host a game or join one. It loads on its own, before the setup screens and the song catalogue. */
-export function StartPage({ onHost, onJoin }: { onHost: () => void; onJoin: () => void }) {
-  const ts = useT().setup;
+export function StartPage({ onHost, onNewYear, onJoin }: { onHost: () => void; onNewYear: () => void; onJoin: () => void }) {
+  const t = useT();
+  const ts = t.setup;
   // On a phone most people come to join; the game itself runs on a bigger screen.
   const [phone] = useState(() => window.matchMedia?.('(max-width: 639px)').matches ?? false);
   const join = <Choice key="join" icon="📱" title={ts.joinTitle} detail={ts.joinDetail} onSelect={onJoin} />;
@@ -52,6 +56,11 @@ export function StartPage({ onHost, onJoin }: { onHost: () => void; onJoin: () =
         <StartExample />
       </section>
       <h2 className="screen-title">{ts.hostOrJoin}</h2>
+      {isNewYear() && (
+        <div className="choices ny-choice">
+          <Choice icon="🎆" title={t.newYear.cardTitle} detail={t.newYear.cardDetail} onSelect={onNewYear} />
+        </div>
+      )}
       <div className="choices">
         {phone ? [join, host] : [host, join]}
       </div>

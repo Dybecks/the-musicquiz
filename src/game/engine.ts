@@ -1,4 +1,5 @@
 import { msg } from '../i18n';
+import type { NewYearState } from './newYear';
 
 /**
  * Pure game logic for the music timeline game. No React, no Spotify:
@@ -54,6 +55,7 @@ export interface Player {
  *    artist and title (or the film, show or game) out loud. The others judge whether it was
  *    right; a right answer gives the team the song as a point. See buzzIn and judgeBuzz.
  * Stars count toward the target like cards.
+ * The New Year quiz is no mode: it has songs, screens and rules of its own (newYear.ts).
  */
 export type GameMode = 'classic' | 'shared' | 'buzz' | 'intro' | 'speed';
 export const GAME_MODES: GameMode[] = ['classic', 'shared', 'buzz', 'intro', 'speed'];
@@ -360,6 +362,8 @@ export interface GameState {
   picks?: Record<string, number>;
   /** The team that buzzed in first and now gives its answer, waiting for the others' verdict (mode 'buzz'). */
   buzzer?: Buzzer;
+  /** Set when this is the New Year quiz, which is played with newYear.ts instead of the rules here. */
+  newYear?: NewYearState;
 }
 
 /** What a new turn starts without. */
@@ -780,13 +784,13 @@ function takeStartCard(deck: Song[], players: readonly Player[]): Song {
 
 /** Whether someone can still join as a player of their own (everyone for themselves), with a card to start from. */
 export const canAddPlayer = (state: GameState): boolean =>
-  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || state.deck.length > 0);
+  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || !!state.newYear || state.deck.length > 0);
 
 /** Someone joins a game of everyone for themselves after the start, last in the order. */
 export function addPlayer(state: GameState, id: string, name: string): GameState {
   if (!canAddPlayer(state) || state.players.some((p) => p.id === id)) return state;
   const deck = state.deck.slice();
-  const timeline = modeOf(state) === 'buzz' ? [] : [takeStartCard(deck, state.players)];
+  const timeline = modeOf(state) === 'buzz' || state.newYear ? [] : [takeStartCard(deck, state.players)];
   return {
     ...state,
     deck,
@@ -945,6 +949,7 @@ export function sharedTurn(state: Pick<GameState, 'mode' | 'phase' | 'takeTurns'
 /** The team may place the current song now: its turn, or in mode 'shared' without turns until it has locked in. */
 export function canPlace(state: GameState, playerId: string | null | undefined): boolean {
   if (state.phase !== 'guessing' || !state.current || !playerId) return false;
+  if (state.newYear) return false;
   if (modeOf(state) === 'shared') {
     if (state.takeTurns) return sharedTurn(state) === playerId;
     return state.players.some((p) => p.id === playerId && !p.out) && state.picks?.[playerId] === undefined;
