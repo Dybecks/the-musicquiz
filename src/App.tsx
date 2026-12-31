@@ -8,6 +8,8 @@ import type { PersonalDeck } from './spotify/personalDeck';
 import type { PlaybackKind } from './spotify/playback';
 import type { SetupValues } from './components/Setup';
 import { StartPage } from './components/StartPage';
+import { Eve } from './components/newyear/Eve';
+import { isPartyDay } from './components/newyear/partyDays';
 import { Game } from './components/Game';
 import { createNewYearGame } from './game/newYear';
 import { Remote, savedRemote } from './components/Remote';
@@ -102,6 +104,9 @@ export function App() {
     if (code !== null) return { code: code || undefined };
     return savedRemote() ? {} : null;
   });
+  /** This phone follows a game that has started, with a look of its own. */
+  const [remotePlaying, setRemotePlaying] = useState(false);
+  const [party] = useState(() => isPartyDay());
   const [game, setGame] = useState<GameState | null>(loadGame);
   const [mode, setMode] = useState<PlaybackKind>(() => readJson<PlaybackKind>(MODE_KEY) ?? 'embed');
   const [profile, setProfile] = useState<SpotifyProfile | null>(null);
@@ -210,6 +215,7 @@ export function App() {
 
   return (
     <div className="app">
+      {(remote ? party && !remotePlaying : !game && (party || (hosting && newYear))) && <Eve />}
       <header className="brand">
         <span className="brand-mark">♪</span> <span className="brand-name">{t.app.name}</span>
         {!remote &&
@@ -226,7 +232,7 @@ export function App() {
         <span className="settings-place" ref={setSettingsPlace} />
       </header>
       {remote ? (
-        <Remote initialCode={remote.code} onLeave={() => setRemote(null)} profile={profile} />
+        <Remote initialCode={remote.code} onLeave={() => setRemote(null)} onPlaying={setRemotePlaying} profile={profile} />
       ) : game?.newYear ? (
         <Suspense fallback={null}>
           <NewYearGame
@@ -311,7 +317,7 @@ export function App() {
             onSoloNamesChange={setSoloNames}
             soloRoster={soloRoster}
             phones={host.room?.members.filter((m) => m.id !== HOST_ID && m.connected).length ?? 0}
-            invite={<SharePanel host={host} lobby />}
+            invite={<SharePanel host={host} lobby newYear={newYear} />}
             onPlayersStep={setOnPlayersStep}
           />
         </Suspense>

@@ -3,6 +3,8 @@ import { useT } from '../i18n';
 import { Rich } from '../i18n/Rich';
 import { Choice } from './Choice';
 import { readStored } from '../lib/storage';
+import { EveTitle } from './newyear/Eve';
+import { isPartyDay } from './newyear/partyDays';
 
 export const TARGET_KEY = 'mq.target';
 /** Cards needed to win, as chosen last time. */
@@ -46,6 +48,7 @@ export function StartPage({ onHost, onNewYear, onJoin }: { onHost: () => void; o
   const host = <Choice key="host" icon="📺" title={ts.hostTitle} detail={ts.hostDetail} onSelect={onHost} />;
   return (
     <main className="setup flow start-page">
+      {isPartyDay() && <EveTitle />}
       <section className="start-hero">
         <div>
           <h1>{ts.introTitle}</h1>

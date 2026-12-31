@@ -26,6 +26,7 @@ import { Choice } from './Choice';
 import { ModePicker } from './ModePicker';
 import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
+import { EveTitle } from './newyear/Eve';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
 import { MAX_TEAM_NAME, type Team } from '../multiplayer/protocol';
@@ -510,6 +511,8 @@ export function Setup(props: Props) {
   const steps = props.newYear ? [ts.steps[0], ts.steps[2]] : ts.steps;
   const stepIndex = step === 'account' ? 0 : step === 'players' ? steps.length - 1 : 1;
   const stepBar = (
+    <>
+    {props.newYear && <EveTitle />}
     <ol className="steps" aria-label={ts.stepsLabel}>
       {steps.map((label, i) => (
         <li key={label} className={i === stepIndex ? 'current' : i < stepIndex ? 'done' : ''} aria-current={i === stepIndex ? 'step' : undefined}>
@@ -517,6 +520,7 @@ export function Setup(props: Props) {
         </li>
       ))}
     </ol>
+    </>
   );
   const back = (to: Step, label = ts.back) => (
     <p>

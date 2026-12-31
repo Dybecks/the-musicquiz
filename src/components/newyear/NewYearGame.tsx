@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameState } from '../../game/engine';
 import { answerHere, finalOrder, isFinalMonth, isRanking, newYearStandings, newYearView, nextMonth, presentationOrder, startYear } from '../../game/newYear';
@@ -13,15 +13,12 @@ import { SettingsGear } from '../SettingsGear';
 import { savedVideos } from '../sound';
 import { useTopOfPage } from '../useTopOfPage';
 import { useWakeLock } from '../useWakeLock';
-import { isPartyDay } from './dybeck/partyDays';
+import { Greeting } from './Greeting';
 import { finalTimes, LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, Podium, SongFace, teamTimes, useMoments, YearTrack } from './parts';
 import { Ranking } from './Ranking';
 import { Sky } from './Sky';
 import { TeamResult } from './TeamResult';
 import { useSongPlayer } from './useSongPlayer';
-
-/** Only fetched on the days it shows. */
-const DybeckGreeting = lazy(() => import('./dybeck/DybeckGreeting'));
 
 interface Props {
   state: GameState;
@@ -56,7 +53,6 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   const revealed = state.phase === 'revealed';
   const ranking = isRanking(state);
   const look = lookOf(view, finished);
-  const [party] = useState(() => isPartyDay());
   useWakeLock(true);
   useTopOfPage(finished ? 'finished' : 'game');
 
@@ -217,16 +213,11 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
                 {t.start}
               </button>
             </div>
-            {room &&
-              (party ? (
-                <Suspense fallback={<JoinQr code={room.code} className="ny-qr" />}>
-                  <DybeckGreeting>
-                    <JoinQr code={room.code} className="ny-qr" />
-                  </DybeckGreeting>
-                </Suspense>
-              ) : (
+            {room && (
+              <Greeting>
                 <JoinQr code={room.code} className="ny-qr" />
-              ))}
+              </Greeting>
+            )}
           </div>
         </section>
       )}
