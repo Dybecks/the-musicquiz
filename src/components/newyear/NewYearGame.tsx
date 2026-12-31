@@ -228,6 +228,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
         <section key={ny.at} className="ny-month-card" role="status">
           <h1>{month}</h1>
           {isFinalMonth(ny) && <p>{t.double}</p>}
+          <p className="ny-measure">{(view.byStreams ? t.byStreams : t.byChart)(month)}</p>
         </section>
       )}
 
@@ -287,6 +288,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
           ) : (
             <h2 className="ny-question">{(view.step === 2 ? t.questionLast : t.question)(month)}</h2>
           )}
+          <p className="ny-measure">{(view.byStreams ? t.byStreams : t.byChart)(month)}</p>
           <ul className="ny-teams">
             {teams.map((x) => (
               <li key={x.playerId} className={x.ready ? 'ready' : x.waited ? '' : 'away'}>
@@ -334,15 +336,16 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
           <h1>{t.topOf(month)}</h1>
           <ol className="ny-top">
             {[1, 2, 3].map((place) => {
-              const it = view.songs[view.places!.indexOf(place)];
+              const i = view.places!.indexOf(place);
               return (
                 <li key={place} className={`place-${place} ${listShown >= 4 - place ? 'shown' : ''}`}>
                   <span className="ny-number">{place}</span>
-                  <SongFace song={it} />
+                  <SongFace song={view.songs[i]} streams={view.streams?.[i]} />
                 </li>
               );
             })}
           </ol>
+          {view.streams && <p className={`ny-streams-about ${listShown >= 3 ? 'shown' : ''}`}>{view.streams.some(Boolean) ? t.streamsAbout : t.streamsNone}</p>}
           <ul className={`ny-scores ${listShown >= 4 ? 'shown' : ''}`}>
             {rows.map(({ player: p, points }) => {
               const r = ny.results!.find((x) => x.playerId === p.id);

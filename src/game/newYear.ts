@@ -24,6 +24,8 @@ export interface MonthSongs {
   songs: Song[];
   /** Each song's place that month, 1 to 3, in the same order. Never sent to phones before the reveal. */
   places: number[];
+  /** How many times each was streamed that month, in the same order (null: not known). As secret as the places. */
+  streams?: (number | null)[];
 }
 
 export interface MonthResult {
@@ -63,6 +65,10 @@ export interface NewYearView {
   step: number;
   songs: Song[];
   places: number[] | null;
+  /** The month's order is by streams on Spotify, not by places on Sverigetopplistan. Shown with the question. */
+  byStreams: boolean;
+  /** Streams that month for each of the songs, with the places. */
+  streams: (number | null)[] | null;
   points: Record<string, number>;
   results: MonthResult[] | null;
 }
@@ -138,15 +144,19 @@ export function pointsFor(answer: readonly number[], places: readonly number[], 
 interface NewGame {
   players: { id: string; name: string }[];
   /** The songs of each month, number 1 first. */
-  chart: readonly { month: number; songs: readonly Song[] }[];
+  chart: readonly { month: number; songs: readonly Song[]; streams?: readonly (number | null)[] }[];
   solo?: boolean;
   rng?: Rng;
 }
 
 export function createNewYearGame({ players, chart, solo = false, rng = Math.random }: NewGame): GameState {
-  const months = chart.map(({ month, songs }) => {
-    const mixed = shuffle(songs.map((song, i) => ({ song, place: i + 1 })), rng);
-    return { month, songs: mixed.map((s) => s.song), places: mixed.map((s) => s.place) };
+  let before: string | undefined;
+  const months = chart.map(({ month, songs, streams }) => {
+    const mixed = shuffle(songs.map((song, i) => ({ song, place: i + 1, streams: streams?.[i] ?? null })), rng);
+    // A song can be in two months in a row: not twice in a row, though.
+    if (mixed[0].song.id === before) mixed.push(mixed.shift()!);
+    before = mixed[mixed.length - 1].song.id;
+    return { month, songs: mixed.map((s) => s.song), places: mixed.map((s) => s.place), streams: mixed.map((s) => s.streams) };
   });
   return {
     ...(solo ? { solo } : {}),
@@ -240,7 +250,7 @@ export function finalOrder<P extends Pick<Player, 'id'>>(players: readonly P[], 
 export function newYearView(state: Pick<GameState, 'phase' | 'newYear'>): NewYearView | null {
   const ny = state.newYear;
   if (!ny) return null;
-  const { month, songs, places } = ny.months[ny.at];
+  const { month, songs, places, streams } = ny.months[ny.at];
   const shown = state.phase !== 'guessing';
   return {
     welcome: ny.welcome,
@@ -249,6 +259,8 @@ export function newYearView(state: Pick<GameState, 'phase' | 'newYear'>): NewYea
     step: ny.step,
     songs: ny.welcome ? [] : songs.slice(0, shown ? SONGS_A_MONTH : ny.step + 1),
     places: shown ? places : null,
+    byStreams: !!streams?.some(Boolean),
+    streams: (shown && streams) || null,
     points: ny.points,
     results: ny.results,
   };

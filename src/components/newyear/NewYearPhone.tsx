@@ -73,6 +73,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
                 </p>
               )}
               <h2 className="ny-question">{(ny.step === 2 ? t.questionLast : t.question)(month)}</h2>
+              <p className="ny-measure">{(ny.byStreams ? t.byStreams : t.byChart)(month)}</p>
               <Ranking view={ny} code={mine.vote} locked={mine.locked} onChange={(code) => send({ type: 'vote', slot: code })} onLock={(locked) => send({ type: 'lock', locked })} />
               {mine.locked && (
                 <p className="ny-wait" role="status">
@@ -107,7 +108,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
                   return (
                     <li key={at} className={right[at - 1] ? 'right' : 'wrong'}>
                       <span className="ny-number">{at}</span>
-                      <SongFace song={ny.songs[i]} />
+                      <SongFace song={ny.songs[i]} streams={ny.streams?.[i]} />
                       <span className="ny-said" aria-hidden>
                         {right[at - 1] ? '✓' : said || '–'}
                       </span>
@@ -115,6 +116,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
                   );
                 })}
               </ol>
+              {ny.streams && <p className="ny-streams-about">{ny.streams.some(Boolean) ? t.streamsAbout : t.streamsNone}</p>}
               {place && <p className="ny-own-place">{t.yourPlace(place.place, place.points)}</p>}
             </section>
           )}

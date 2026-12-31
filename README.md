@@ -140,7 +140,7 @@ and the groups in `MODE_GROUPS` and `EXTRA_GROUPS`.
 ## The New Year quiz
 
 **🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 20 December to the end of January) is a
-game of its own: no timelines, but the year month by month. Each month has three big hits, played in
+game of its own: no timelines, but the year month by month. Each month has its three most streamed songs in Sweden, played in
 a mixed order. After each song every team gives it a place, 1 to 3, on their phone and locks in; when
 all have locked in, the next song starts by itself, and after the third the teams come
 up on the big screen one at a time: their own podium, then what was right and wrong, with fireworks for
@@ -154,7 +154,8 @@ On 31 December 2026 and 1 January 2027 (Swedish time) the pages before a game ha
 (`Eve.tsx`), and a greeting with two photos shows around the QR code and on the phones that wait
 (`src/components/newyear/dybeck/`).
 
-The songs and where the places come from are in `src/data/newYear2026.ts`, the rules in
+Each month's result shows how much the songs were streamed on Spotify in Sweden that month. The
+songs, the streams and their sources are in `src/data/newYear2026.ts`, the rules in
 `src/game/newYear.ts`, and the screens in `src/components/newyear/`. It isn't a `GameMode`: a game
 with `newYear` in its state is this quiz.
 
