@@ -9,6 +9,7 @@ import type { PlaybackKind } from './spotify/playback';
 import type { SetupValues } from './components/Setup';
 import { StartPage } from './components/StartPage';
 import { Backdrop, BackdropFold } from './components/backdrop/Backdrop';
+import { useBackdropMusic } from './components/backdrop/choice';
 import { Eve } from './components/newyear/Eve';
 import { isPartyDay } from './components/newyear/partyDays';
 import { Game } from './components/Game';
@@ -107,6 +108,8 @@ export function App() {
   });
   /** This phone follows a game that has started. */
   const [remotePlaying, setRemotePlaying] = useState<RemoteGame>(null);
+  /** The background its host's music brings. */
+  const [remoteBackdrop, setRemoteBackdrop] = useState<string>();
   const [party] = useState(() => isPartyDay());
   const [game, setGame] = useState<GameState | null>(loadGame);
   const [mode, setMode] = useState<PlaybackKind>(() => readJson<PlaybackKind>(MODE_KEY) ?? 'embed');
@@ -197,7 +200,7 @@ export function App() {
     setMode(values.mode);
     // Songs the phones sent from their Spotify join the deck.
     const songs = mergeSongs(values.songs, host.takePending());
-    setGame({ ...createGame({ playerNames: values.players, ...(solo ? { solo, playerIds: soloRoster.map((p) => p.id) } : {}), targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, extras: values.extras, start: values.songStart, sameCard: values.sameCard, takeTurns: values.takeTurns, answerSeconds: values.answerSeconds, wrongCosts: values.wrongCosts }), refill: values.refill });
+    setGame({ ...createGame({ playerNames: values.players, ...(solo ? { solo, playerIds: soloRoster.map((p) => p.id) } : {}), targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, extras: values.extras, start: values.songStart, sameCard: values.sameCard, takeTurns: values.takeTurns, answerSeconds: values.answerSeconds, wrongCosts: values.wrongCosts }), refill: values.refill, backdrop: values.backdrop });
   };
 
   const startNewYear = async (playback: PlaybackKind) => {
@@ -214,6 +217,7 @@ export function App() {
     setGame(null);
   };
 
+  useBackdropMusic(remote ? remoteBackdrop : game?.backdrop);
   /** New Year has a sky of its own: on the pages before a game, and in its quiz. */
   const eve = remote ? party && !remotePlaying : !game && (party || (hosting && newYear));
   const ownSky = eve || (remote ? remotePlaying === 'newYear' : !!game?.newYear);
@@ -238,7 +242,7 @@ export function App() {
         <span className="settings-place" ref={setSettingsPlace} />
       </header>
       {remote ? (
-        <Remote initialCode={remote.code} onLeave={() => setRemote(null)} onPlaying={setRemotePlaying} profile={profile} />
+        <Remote initialCode={remote.code} onLeave={() => setRemote(null)} onPlaying={setRemotePlaying} onBackdrop={setRemoteBackdrop} profile={profile} />
       ) : game?.newYear ? (
         <Suspense fallback={null}>
           <NewYearGame

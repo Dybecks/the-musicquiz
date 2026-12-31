@@ -362,6 +362,8 @@ export interface GameState {
   picks?: Record<string, number>;
   /** The team that buzzed in first and now gives its answer, waiting for the others' verdict (mode 'buzz'). */
   buzzer?: Buzzer;
+  /** The background the chosen music brings (components/backdrop/music.ts). Only for the eye. */
+  backdrop?: string;
   /** Set when this is the New Year quiz, which is played with newYear.ts instead of the rules here. */
   newYear?: NewYearState;
 }

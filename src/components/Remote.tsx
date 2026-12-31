@@ -82,6 +82,8 @@ interface Props {
   onLeave: () => void;
   /** A game is on, and fills the page: an ordinary one, or the New Year quiz with a look of its own. */
   onPlaying: (game: RemoteGame) => void;
+  /** The background the game's music brings. */
+  onBackdrop: (kind: string | undefined) => void;
   /** This phone's own Spotify login, if any (only for adding songs). */
   profile: SpotifyProfile | null;
 }
@@ -90,7 +92,7 @@ interface Props {
 export type RemoteGame = 'game' | 'newYear' | null;
 
 /** A phone following a game hosted on another device: pick a team and vote. */
-export function Remote({ initialCode, onLeave, onPlaying, profile }: Props) {
+export function Remote({ initialCode, onLeave, onPlaying, onBackdrop, profile }: Props) {
   const [session, setSession] = useState<Session | null>(() => {
     const saved = savedRemote();
     return saved && (!initialCode || saved.code === initialCode) ? saved : null;
@@ -124,6 +126,7 @@ export function Remote({ initialCode, onLeave, onPlaying, profile }: Props) {
       profile={profile}
       onLeave={leave}
       onPlaying={onPlaying}
+      onBackdrop={onBackdrop}
       onNotFound={() => {
         writeStored(REMOTE_KEY, null);
         setNotice(msg().remote.notFound(session.code));
@@ -216,12 +219,15 @@ function Joined({
   profile,
   onLeave,
   onPlaying,
+  onBackdrop,
   onNotFound,
 }: {
   session: Session;
   profile: SpotifyProfile | null;
   onLeave: () => void;
   onPlaying: (game: RemoteGame) => void;
+  /** The background the game's music brings. */
+  onBackdrop: (kind: string | undefined) => void;
   onNotFound: () => void;
 }) {
   const tt = useT();
@@ -317,6 +323,11 @@ function Joined({
     onPlaying(!playing ? null : newYear ? 'newYear' : 'game');
     return () => onPlaying(null);
   }, [onPlaying, playing, newYear]);
+  const backdrop = view?.game?.backdrop;
+  useEffect(() => {
+    onBackdrop(backdrop);
+    return () => onBackdrop(undefined);
+  }, [onBackdrop, backdrop]);
 
   const header = (
     <div className="remote-head">

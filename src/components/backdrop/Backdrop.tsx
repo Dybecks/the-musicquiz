@@ -3,7 +3,7 @@ import { useT } from '../../i18n';
 import { ChoiceChips } from '../ChoiceChips';
 import { Sky } from '../newyear/Sky';
 import { NIGHT } from '../newyear/skies';
-import { BACKDROPS, setBackdrop, useBackdrop } from './choice';
+import { BACKDROPS, setBackdrop, useBackdrop, useBackdropPick } from './choice';
 import { SCENES, type Scene } from './scenes';
 
 /** 30 pictures a second are enough for something this slow. */
@@ -60,12 +60,14 @@ export function Backdrop() {
   );
 }
 
+const OPTIONS = ['music', ...BACKDROPS] as const;
+
 /** Which background, or none. */
 export function BackdropChips() {
   const t = useT().backdrop;
   return (
     <>
-      <ChoiceChips label={t.title} options={BACKDROPS} value={useBackdrop()} onSelect={setBackdrop} nameOf={(k) => t.names[k]} />
+      <ChoiceChips label={t.title} options={OPTIONS} value={useBackdropPick() ?? 'music'} onSelect={(k) => setBackdrop(k === 'music' ? null : k)} nameOf={(k) => (k === 'music' ? t.music : t.names[k])} />
       <p className="hint">{t.thisDevice}</p>
     </>
   );

@@ -489,8 +489,9 @@ Texts about teams also have a version for everyone for themselves in `src/i18n/s
 
 Something slow moves behind every page: a lava lamp, northern lights, a disco ball, an equalizer, a starry sky,
 fireworks, spinning records, a neon city, confetti or bubbles (`src/components/backdrop/`). Each device picks its own, or **Off**: at the bottom of the page, and
-for the host behind the ⚙️ gear during a game. `DEFAULT_BACKDROP` in `choice.ts` is what shows until someone picks, one
-for the TV screen and one for phones and computers. It stands still for those who have asked their device for less
+for the host behind the ⚙️ gear during a game. Until then it follows the music: each ready-made
+list and genre can bring its own (`music.ts`), also to the phones. A mix brings one only if all its lists share it; otherwise
+`DEFAULT_BACKDROP` in `choice.ts` shows, one for the TV screen and one for phones and computers. It stands still for those who have asked their device for less
 motion. The New Year quiz has its own sky instead.
 
 ## Screen sizes
