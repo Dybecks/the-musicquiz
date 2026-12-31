@@ -5,15 +5,17 @@ interface Props {
   look: SkyLook;
   /** Fireworks go up by themselves, around the middle of the screen. */
   fireworks?: boolean;
+  /** Small, softer fireworks now and then, all over: for a phone, where they go around what is on the screen. */
+  quiet?: boolean;
   /** Each time this goes up, a volley of fireworks. */
   volley?: number;
 }
 
 const COLOURS = ['#ffe08a', '#ff6f91', '#7fe3ff', '#b9ff9e', '#d3a6ff', '#ffffff', '#ffb066'];
 
-interface Spark { x: number; y: number; vx: number; vy: number; life: number; fade: number; colour: string; size: number; glitter: boolean }
+interface Spark { x: number; y: number; vx: number; vy: number; life: number; fade: number; colour: string; size: number; glitter: boolean; bright: number }
 interface Flash { x: number; y: number; life: number; colour: string; reach: number }
-interface Rocket { x: number; y: number; toY: number; vx: number; vy: number; colour: string }
+interface Rocket { x: number; y: number; toY: number; vx: number; vy: number; colour: string; small: boolean }
 interface Flake { x: number; y: number; z: number; turn: number; sway: number }
 
 const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)];
@@ -71,12 +73,13 @@ function drawFlake(c: CanvasRenderingContext2D, drift: Drift, s: number, light: 
  * The sky behind the New Year quiz: the month's colours, what falls or glitters in it, and
  * fireworks. Behind everything, and only for the eye: nobody needs it to play.
  */
-export function Sky({ look, fireworks = false, volley = 0 }: Props) {
+export function Sky({ look, fireworks = false, quiet: quietly = false, volley = 0 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const fire = useRef<HTMLCanvasElement>(null);
-  const now = useRef({ look, fireworks, volleys: 0 });
+  const now = useRef({ look, fireworks, quietly, volleys: 0 });
   now.current.look = look;
   now.current.fireworks = fireworks;
+  now.current.quietly = quietly;
   const seen = useRef(volley);
   if (volley !== seen.current) {
     if (volley > seen.current) now.current.volleys += 5;
@@ -127,9 +130,9 @@ export function Sky({ look, fireworks = false, volley = 0 }: Props) {
       if (calm) draw(0);
     };
 
-    const burst = (x: number, y: number, colour: string) => {
-      const n = Math.round((95 + Math.random() * 70) * (width < 700 ? 0.55 : 1));
-      const power = (0.75 + Math.random() * 0.6) * Math.min(560, Math.max(230, height * 0.52));
+    const burst = (x: number, y: number, colour: string, small: boolean) => {
+      const n = Math.round((95 + Math.random() * 70) * (width < 700 ? 0.55 : 1) * (small ? 0.7 : 1));
+      const power = (small ? 0.8 : 1) * (0.75 + Math.random() * 0.6) * Math.min(560, Math.max(230, height * 0.52));
       const ring = Math.random() < 0.3;
       const second = Math.random() < 0.5 ? pick(COLOURS) : colour;
       const glitter = Math.random() < 0.4;
@@ -137,17 +140,44 @@ export function Sky({ look, fireworks = false, volley = 0 }: Props) {
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.283 + Math.random() * 0.12;
         const v = power * (ring ? 1 : 0.15 + Math.sqrt(Math.random()) * 0.9);
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.45 + Math.random() * 0.35, colour: i % 2 ? colour : second, size: 1.6 + Math.random() * 1.8, glitter });
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.45 + Math.random() * 0.35, colour: i % 2 ? colour : second, size: 1.6 + Math.random() * 1.8, glitter, bright: small ? 0.9 : 1 });
       }
+    };
+    const send = (x: number, toY: number, small: boolean) => {
+      const from = height + 10;
+      const time = 0.9 + Math.random() * 0.3;
+      rockets.push({ x, y: from, toY, vx: (Math.random() - 0.5) * 60, vy: (toY - from) / time, colour: pick(COLOURS), small });
     };
     /** A rocket to one side of the words in the middle, or above them. */
     const launch = () => {
       const side = Math.random();
       const x = side < 0.42 ? 0.06 + Math.random() * 0.22 : side < 0.84 ? 0.72 + Math.random() * 0.22 : 0.3 + Math.random() * 0.4;
       const toY = height * (side < 0.84 ? 0.12 + Math.random() * 0.42 : 0.06 + Math.random() * 0.1);
-      const from = height + 10;
-      const time = 0.9 + Math.random() * 0.3;
-      rockets.push({ x: width * x, y: from, toY, vx: (Math.random() - 0.5) * 60, vy: (toY - from) / time, colour: pick(COLOURS) });
+      send(width * x, toY, false);
+    };
+
+    // Buttons and lists are see-through: the fireworks are cut out behind them, so they stay easy to read.
+    let holes: { x: number; y: number; w: number; h: number; round: number }[] = [];
+    let nextLook = 0;
+    const cutOut = (dt: number) => {
+      if ((nextLook -= dt) <= 0) {
+        nextLook = 0.15;
+        const page = el.closest('.app') ?? document;
+        holes = Array.from(page.querySelectorAll('button, summary, input, .ny-phone-list li'), (one) => {
+          const { left, top, width: w, height: h } = one.getBoundingClientRect();
+          return { x: left, y: top, w, h, round: parseFloat(getComputedStyle(one).borderTopLeftRadius) || 0 };
+        }).filter((b) => b.w > 0 && b.y < height && b.y + b.h > 0);
+      }
+      f2.globalCompositeOperation = 'destination-out';
+      f2.globalAlpha = 1;
+      f2.fillStyle = '#000';
+      f2.beginPath();
+      for (const b of holes) {
+        // Not in Safari before 16.
+        if (typeof f2.roundRect === 'function') f2.roundRect(b.x, b.y, b.w, b.h, Math.min(b.round, b.h / 2, b.w / 2));
+        else f2.rect(b.x, b.y, b.w, b.h);
+      }
+      f2.fill();
     };
 
     const moveFlakes = (dt: number, t: number) => {
@@ -194,6 +224,12 @@ export function Sky({ look, fireworks = false, volley = 0 }: Props) {
         launch();
         if (Math.random() < 0.35) launch();
         wait = 0.32 + Math.random() * 0.55;
+      } else if (now.current.quietly && wait <= 0) {
+        // Mostly high up, where a phone has the fewest buttons, and else out by an edge.
+        const high = Math.random() < 0.7;
+        const x = high ? 0.1 + Math.random() * 0.84 : Math.random() < 0.5 ? 0.02 : 0.98;
+        send(width * x, height * (high ? 0.05 + Math.random() * 0.3 : 0.4 + Math.random() * 0.5), true);
+        wait = 0.6 + Math.random() * 0.9;
       }
 
       if (rockets.length || sparks.length) quiet = 0;
@@ -221,7 +257,7 @@ export function Sky({ look, fireworks = false, volley = 0 }: Props) {
         f2.lineTo(r.x, r.y);
         f2.stroke();
         if (r.y > r.toY) return true;
-        burst(r.x, r.y, r.colour);
+        burst(r.x, r.y, r.colour, r.small);
         return false;
       });
       // The light of a burst on the sky around it.
@@ -245,7 +281,7 @@ export function Sky({ look, fireworks = false, volley = 0 }: Props) {
         s.y += s.vy * dt;
         s.life -= s.fade * dt;
         if (s.life <= 0) return false;
-        f2.globalAlpha = Math.min(1, s.life * 1.5) * (s.glitter && s.life < 0.65 ? Math.random() : 0.9);
+        f2.globalAlpha = s.bright * Math.min(1, s.life * 1.5) * (s.glitter && s.life < 0.65 ? Math.random() : 0.9);
         f2.strokeStyle = s.colour;
         f2.lineWidth = s.size;
         f2.beginPath();
@@ -254,6 +290,7 @@ export function Sky({ look, fireworks = false, volley = 0 }: Props) {
         f2.stroke();
         return true;
       });
+      if (now.current.quietly) cutOut(dt);
       f2.globalAlpha = 1;
     };
 
