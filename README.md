@@ -485,6 +485,14 @@ error message or a `confirm()` has text written straight into it, so no English-
 text slips in. Song titles, artists and team names are never translated.
 Texts about teams also have a version for everyone for themselves in `src/i18n/solo.ts`, in both languages; the same test finds any that are missing.
 
+## Moving background
+
+Something slow moves behind every page: a lava lamp, northern lights, a disco ball, an equalizer, a starry sky
+or fireworks (`src/components/backdrop/`). Each device picks its own, or **Off**: at the bottom of the page, and
+for the host behind the ⚙️ gear during a game. `DEFAULT_BACKDROP` in `choice.ts` is what shows until someone picks, one
+for the TV screen and one for phones and computers. It stands still for those who have asked their device for less
+motion. The New Year quiz has its own sky instead.
+
 ## Screen sizes
 
 The layout adapts to the screen (`src/styles.css`, "Screen sizes"):

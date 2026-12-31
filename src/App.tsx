@@ -8,11 +8,12 @@ import type { PersonalDeck } from './spotify/personalDeck';
 import type { PlaybackKind } from './spotify/playback';
 import type { SetupValues } from './components/Setup';
 import { StartPage } from './components/StartPage';
+import { Backdrop, BackdropFold } from './components/backdrop/Backdrop';
 import { Eve } from './components/newyear/Eve';
 import { isPartyDay } from './components/newyear/partyDays';
 import { Game } from './components/Game';
 import { createNewYearGame } from './game/newYear';
-import { Remote, savedRemote } from './components/Remote';
+import { Remote, savedRemote, type RemoteGame } from './components/Remote';
 import { HOST_ID, isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
 import { useHostRoom } from './multiplayer/useHostRoom';
 import { SharePanel } from './components/SharePanel';
@@ -104,8 +105,8 @@ export function App() {
     if (code !== null) return { code: code || undefined };
     return savedRemote() ? {} : null;
   });
-  /** This phone follows a game that has started, with a look of its own. */
-  const [remotePlaying, setRemotePlaying] = useState(false);
+  /** This phone follows a game that has started. */
+  const [remotePlaying, setRemotePlaying] = useState<RemoteGame>(null);
   const [party] = useState(() => isPartyDay());
   const [game, setGame] = useState<GameState | null>(loadGame);
   const [mode, setMode] = useState<PlaybackKind>(() => readJson<PlaybackKind>(MODE_KEY) ?? 'embed');
@@ -213,9 +214,14 @@ export function App() {
     setGame(null);
   };
 
+  /** New Year has a sky of its own: on the pages before a game, and in its quiz. */
+  const eve = remote ? party && !remotePlaying : !game && (party || (hosting && newYear));
+  const ownSky = eve || (remote ? remotePlaying === 'newYear' : !!game?.newYear);
+
   return (
     <div className="app">
-      {(remote ? party && !remotePlaying : !game && (party || (hosting && newYear))) && <Eve />}
+      {eve && <Eve />}
+      {!ownSky && <Backdrop />}
       <header className="brand">
         <span className="brand-mark">♪</span> <span className="brand-name">{t.app.name}</span>
         {!remote &&
@@ -322,6 +328,8 @@ export function App() {
           />
         </Suspense>
       )}
+      {/* During a game the host has it behind the gear. */}
+      {!ownSky && (remote || !game) && <BackdropFold />}
     </div>
   );
 }

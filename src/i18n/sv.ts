@@ -589,6 +589,12 @@ export const sv: Messages = {
   settings: {
     title: 'Inställningar',
   },
+  backdrop: {
+    title: 'Bakgrund:',
+    now: (name) => `Bakgrund: ${name}`,
+    names: { lava: 'Lavalampa', aurora: 'Norrsken', disco: 'Discokula', bars: 'Ljudstaplar', stars: 'Stjärnhimmel', fireworks: 'Fyrverkerier', off: 'Av' },
+    thisDevice: 'Ändras bara på den här enheten.',
+  },
   tv: {
     enter: '📺 TV-läge',
     leave: 'Lämna TV-läget',

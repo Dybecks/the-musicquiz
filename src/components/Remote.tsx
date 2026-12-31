@@ -80,11 +80,14 @@ interface Props {
   /** A code from a join link. */
   initialCode?: string;
   onLeave: () => void;
-  /** A game is on, and fills the page. */
-  onPlaying: (on: boolean) => void;
+  /** A game is on, and fills the page: an ordinary one, or the New Year quiz with a look of its own. */
+  onPlaying: (game: RemoteGame) => void;
   /** This phone's own Spotify login, if any (only for adding songs). */
   profile: SpotifyProfile | null;
 }
+
+/** What a phone follows, once a game is on and its team picked. */
+export type RemoteGame = 'game' | 'newYear' | null;
 
 /** A phone following a game hosted on another device: pick a team and vote. */
 export function Remote({ initialCode, onLeave, onPlaying, profile }: Props) {
@@ -218,7 +221,7 @@ function Joined({
   session: Session;
   profile: SpotifyProfile | null;
   onLeave: () => void;
-  onPlaying: (on: boolean) => void;
+  onPlaying: (game: RemoteGame) => void;
   onNotFound: () => void;
 }) {
   const tt = useT();
@@ -308,11 +311,12 @@ function Joined({
   };
 
   // The New Year quiz has its own sky, once a team is picked.
-  const playing = !!view?.game && !(view.game.newYear && !view.teams.some((team) => team.id === mine?.teamId));
+  const newYear = !!view?.game?.newYear;
+  const playing = !!view?.game && !(newYear && !view.teams.some((team) => team.id === mine?.teamId));
   useEffect(() => {
-    onPlaying(playing);
-    return () => onPlaying(false);
-  }, [onPlaying, playing]);
+    onPlaying(!playing ? null : newYear ? 'newYear' : 'game');
+    return () => onPlaying(null);
+  }, [onPlaying, playing, newYear]);
 
   const header = (
     <div className="remote-head">
