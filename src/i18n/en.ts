@@ -605,7 +605,7 @@ export const en = {
   backdrop: {
     title: 'Background:',
     now: (name: string) => `Background: ${name}`,
-    names: { lava: 'Lava lamp', aurora: 'Northern lights', disco: 'Disco ball', bars: 'Equalizer', stars: 'Starry sky', fireworks: 'Fireworks', off: 'Off' },
+    names: { lava: 'Lava lamp', aurora: 'Northern lights', disco: 'Disco ball', bars: 'Equalizer', stars: 'Starry sky', fireworks: 'Fireworks', vinyl: 'Records', neon: 'Neon city', confetti: 'Confetti', bubbles: 'Bubbles', off: 'Off' },
     thisDevice: 'Only changes this device.',
   },
   tv: {

@@ -487,8 +487,8 @@ Texts about teams also have a version for everyone for themselves in `src/i18n/s
 
 ## Moving background
 
-Something slow moves behind every page: a lava lamp, northern lights, a disco ball, an equalizer, a starry sky
-or fireworks (`src/components/backdrop/`). Each device picks its own, or **Off**: at the bottom of the page, and
+Something slow moves behind every page: a lava lamp, northern lights, a disco ball, an equalizer, a starry sky,
+fireworks, spinning records, a neon city, confetti or bubbles (`src/components/backdrop/`). Each device picks its own, or **Off**: at the bottom of the page, and
 for the host behind the ⚙️ gear during a game. `DEFAULT_BACKDROP` in `choice.ts` is what shows until someone picks, one
 for the TV screen and one for phones and computers. It stands still for those who have asked their device for less
 motion. The New Year quiz has its own sky instead.

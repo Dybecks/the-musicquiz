@@ -2,10 +2,10 @@ import { useSyncExternalStore } from 'react';
 import { readStored, writeStored } from '../../lib/storage';
 
 /** What moves behind the pages. Each device keeps its own choice, like the language. */
-export const BACKDROPS = ['lava', 'aurora', 'disco', 'bars', 'stars', 'fireworks', 'off'] as const;
+export const BACKDROPS = ['lava', 'aurora', 'disco', 'bars', 'stars', 'fireworks', 'vinyl', 'neon', 'confetti', 'bubbles', 'off'] as const;
 export type BackdropKind = (typeof BACKDROPS)[number];
 /** Where nobody has picked yet: on the TV screen, and on phones and computers. A pick goes for both. */
-export const DEFAULT_BACKDROP: Record<'tv' | 'usual', BackdropKind> = { tv: 'lava', usual: 'lava' };
+export const DEFAULT_BACKDROP: Record<'tv' | 'usual', BackdropKind> = { tv: 'lava', usual: 'bars' };
 
 const KEY = 'mq.backdrop';
 const isKind = (v: unknown): v is BackdropKind => BACKDROPS.includes(v as BackdropKind);

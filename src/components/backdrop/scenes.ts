@@ -273,4 +273,257 @@ const stars: Scene = {
   },
 };
 
-export const SCENES = { lava, aurora, disco, bars, stars };
+/** Records that turn slowly, some of them half outside the screen. */
+const vinyl: Scene = {
+  coarse: 1.5,
+  prepare(c, w, h) {
+    const back = c.createLinearGradient(0, 0, w, h);
+    back.addColorStop(0, '#35204f');
+    back.addColorStop(0.55, '#221a3a');
+    back.addColorStop(1, '#3d1c38');
+    const unit = Math.sqrt(w * h);
+    const labels = ['#b83a68', '#8f5f22', '#266a70', '#6a45b0', '#a5482f'];
+    // Placed by hand: along the edges and in the corners, where the pages leave the most room.
+    const places = w > h
+      ? [[0.03, 0.2, 0.24], [0.96, 0.12, 0.19], [0.99, 0.72, 0.27], [0.14, 0.93, 0.21], [0.52, 1, 0.2], [0.5, 0.08, 0.13]]
+      : [[0.05, 0.1, 0.24], [1, 0.27, 0.22], [0, 0.52, 0.2], [0.98, 0.72, 0.27], [0.16, 0.95, 0.24]];
+    const discs = places.map(([x, y, r], i) => {
+      const size = unit * r;
+      const one = document.createElement('canvas');
+      one.width = one.height = Math.ceil(size * 2);
+      const s = one.getContext('2d')!;
+      s.translate(size, size);
+      const ring = (radius: number, fill: string) => {
+        s.fillStyle = fill;
+        s.beginPath();
+        s.arc(0, 0, radius, 0, 7);
+        s.fill();
+      };
+      ring(size, '#0d0b14');
+      s.lineWidth = 1;
+      for (let g = size * 0.42; g < size * 0.97; g += Math.max(2.5, size * 0.03)) {
+        s.strokeStyle = `rgb(255 255 255 / ${0.035 + 0.05 * seeded(g + i)})`;
+        s.beginPath();
+        s.arc(0, 0, g, 0, 7);
+        s.stroke();
+      }
+      ring(size * 0.36, labels[i % labels.length]);
+      // The print on the label shows that it turns.
+      s.fillStyle = 'rgb(255 255 255 / 0.32)';
+      s.fillRect(-size * 0.2, -size * 0.23, size * 0.4, size * 0.05);
+      s.fillRect(-size * 0.13, -size * 0.15, size * 0.26, size * 0.03);
+      s.fillStyle = 'rgb(0 0 0 / 0.25)';
+      s.beginPath();
+      s.arc(0, 0, size * 0.36, 0.35, Math.PI - 0.35);
+      s.fill();
+      ring(size * 0.035, '#0d0b14');
+      return { x, y, size, one, speed: (i % 2 ? 1 : 1.25) * 0.42, phase: seeded(i) * 6.283 };
+    });
+    return (t) => {
+      c.globalAlpha = 1;
+      c.fillStyle = back;
+      c.fillRect(0, 0, w, h);
+      for (const d of discs) {
+        const x = w * d.x + Math.sin(t * 0.09 + d.phase) * unit * 0.025;
+        const y = h * d.y + Math.cos(t * 0.075 + d.phase) * unit * 0.025;
+        c.save();
+        c.translate(x, y);
+        c.save();
+        c.rotate(t * d.speed + d.phase);
+        c.drawImage(d.one, -d.size, -d.size);
+        c.restore();
+        // The light on the grooves stays where the lamp is.
+        c.fillStyle = 'rgb(255 255 255 / 0.05)';
+        for (const [from, wide] of [[-0.95, 0.42], [-0.86, 0.22], [2.19, 0.42], [2.28, 0.22]]) {
+          c.beginPath();
+          c.arc(0, 0, d.size * 0.97, from, from + wide);
+          c.arc(0, 0, d.size * 0.38, from + wide, from, true);
+          c.fill();
+        }
+        c.restore();
+      }
+    };
+  },
+};
+
+/** A drive towards a city in the eighties: a striped sun, a skyline and a grid of light. */
+const neon: Scene = {
+  coarse: 1.5,
+  prepare(c, w, h) {
+    const wide = w > h;
+    const far = Math.round(h * (wide ? 0.6 : 0.58));
+    const sky = c.createLinearGradient(0, 0, 0, far);
+    sky.addColorStop(0, '#0f0b26');
+    sky.addColorStop(0.6, '#2a124c');
+    sky.addColorStop(1, '#5c1c5e');
+    const ground = c.createLinearGradient(0, far, 0, h);
+    ground.addColorStop(0, '#35103f');
+    ground.addColorStop(0.5, '#150a26');
+    ground.addColorStop(1, '#100820');
+    const r = wide ? h * 0.36 : w * 0.38;
+    const middle = far - r * 0.42;
+    const sun = c.createLinearGradient(0, middle - r, 0, far);
+    sun.addColorStop(0, '#93532a');
+    sun.addColorStop(0.55, '#a83458');
+    sun.addColorStop(1, '#8a2478');
+    // The houses, the tallest beside the sun.
+    const houses: { x: number; wide: number; tall: number; lit: number[] }[] = [];
+    const step = w / (wide ? 34 : 15);
+    for (let i = 0, x = 0; x < w; i++) {
+      const size = step * (0.7 + 0.8 * seeded(i));
+      const side = Math.abs((x + size / 2) / w - 0.5) * 2;
+      houses.push({ x, wide: size, tall: h * (0.035 + 0.13 * seeded(i + 40) * (side > (wide ? 0.4 : 0.7) ? 1 : 0.35)), lit: Array.from({ length: 6 }, (_, n) => seeded(i * 9 + n + 80)) });
+      x += size;
+    }
+    const line = '#c23f9c';
+    return (t) => {
+      c.globalAlpha = 1;
+      c.fillStyle = sky;
+      c.fillRect(0, 0, w, far);
+      c.fillStyle = sun;
+      c.beginPath();
+      c.arc(w / 2, middle, r, 0, 7);
+      c.fill();
+      // Stripes that sink through the sun, thicker further down.
+      c.fillStyle = sky;
+      for (let i = 0; i < 7; i++) {
+        const k = (i + ((t * 0.12) % 1)) / 7;
+        c.fillRect(w / 2 - r, middle - r * 0.1 + k * r * 0.6, r * 2, r * 0.075 * k + 0.5);
+      }
+      c.fillStyle = '#130a26';
+      for (const b of houses) c.fillRect(b.x, far - b.tall, b.wide + 1, b.tall);
+      c.fillStyle = '#d9a24a';
+      for (const [n, b] of houses.entries()) {
+        for (const [i, seed] of b.lit.entries()) {
+          if (seed < 0.35) continue;
+          const y = far - b.tall * (0.88 - Math.floor(i / 2) * 0.27);
+          c.globalAlpha = 0.5 * (Math.sin(t * 0.25 * (0.5 + seed) + n * 5 + i * 2) > -0.6 ? 1 : 0.15);
+          c.fillRect(b.x + b.wide * (i % 2 ? 0.6 : 0.2), y, b.wide * 0.2, Math.max(1.5, h * 0.006));
+        }
+      }
+      c.globalAlpha = 1;
+      c.fillStyle = ground;
+      c.fillRect(0, far, w, h - far);
+      c.strokeStyle = line;
+      c.lineWidth = 1.3;
+      const deep = h - far;
+      for (let i = 0; i < 15; i++) {
+        // Even steps in the distance, seen from just above the road.
+        const z = i + 1 - ((t * 0.5) % 1);
+        const y = far + deep / (z * 0.75 + 0.25);
+        if (y > h + 2) continue;
+        c.globalAlpha = 0.6 * clamp((y - far) / (deep * 0.35) + 0.12);
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(w, y);
+        c.stroke();
+      }
+      c.globalAlpha = 0.34;
+      c.beginPath();
+      const lanes = wide ? 26 : 16;
+      for (let i = -lanes; i <= lanes; i++) {
+        c.moveTo(w / 2 + i * w * 0.028, far);
+        c.lineTo(w / 2 + i * w * (wide ? 0.15 : 0.28), h);
+      }
+      c.stroke();
+      c.globalAlpha = 0.9;
+      c.fillStyle = line;
+      c.fillRect(0, far - 1, w, 1.6);
+      c.globalAlpha = 1;
+    };
+  },
+};
+
+/** Paper that tumbles down, as after a win. */
+const confetti: Scene = {
+  coarse: 1.5,
+  prepare(c, w, h) {
+    const back = c.createRadialGradient(w / 2, 0, 0, w / 2, 0, Math.hypot(w, h));
+    back.addColorStop(0, '#38215f');
+    back.addColorStop(0.6, '#1c1638');
+    back.addColorStop(1, '#141024');
+    const colours = ['#d8447a', '#cf9a34', '#3f9fc4', '#8f5fd8', '#3fae84', '#d0633f'];
+    const size = Math.max(5, Math.sqrt(w * h) * 0.0125);
+    const all = Array.from({ length: w > h ? 90 : 48 }, (_, i) => ({ x: seeded(i), y: seeded(i + 200), z: 0.5 + 0.7 * seeded(i + 400), spin: 0.8 + 1.6 * seeded(i + 600), turn: seeded(i + 800) * 6.283, long: 1.3 + seeded(i + 900), round: i % 6 === 0, colour: colours[i % colours.length] }));
+    return (t) => {
+      c.globalAlpha = 1;
+      c.fillStyle = back;
+      c.fillRect(0, 0, w, h);
+      for (const p of all) {
+        const y = ((p.y + (t * 0.035 * p.z)) % 1) * (h + size * 6) - size * 3;
+        const x = p.x * w + Math.sin(t * 0.6 * p.z + p.turn) * size * 3.5;
+        // The paper flips over: it narrows to its edge, and its back is darker.
+        const flip = Math.cos(t * p.spin + p.turn);
+        c.save();
+        c.translate(x, y);
+        c.rotate(p.turn + Math.sin(t * 0.5 * p.spin + p.turn) * 0.9);
+        c.scale(1, Math.max(0.08, Math.abs(flip)));
+        c.globalAlpha = (flip > 0 ? 0.62 : 0.36) * (0.55 + 0.4 * p.z);
+        c.fillStyle = p.colour;
+        const s = size * p.z;
+        c.beginPath();
+        if (p.round) c.arc(0, 0, s * 0.75, 0, 7);
+        else c.rect(-s * 0.55, (-s * p.long) / 2, s * 1.1, s * p.long);
+        c.fill();
+        c.restore();
+      }
+      c.globalAlpha = 1;
+    };
+  },
+};
+
+/** Soap bubbles on their way up. */
+const bubbles: Scene = {
+  coarse: 1.5,
+  prepare(c, w, h) {
+    const back = c.createLinearGradient(0, 0, 0, h);
+    back.addColorStop(0, '#1a1440');
+    back.addColorStop(0.55, '#15264e');
+    back.addColorStop(1, '#123c54');
+    const unit = Math.sqrt(w * h);
+    // One bubble per tint, drawn once and stretched to each size.
+    const sprites = ([[255, 120, 190], [110, 200, 255], [150, 255, 220], [200, 150, 255]] as Rgb[]).map((tint, i) => {
+      const one = document.createElement('canvas');
+      one.width = one.height = 256;
+      const s = one.getContext('2d')!;
+      const skin = s.createRadialGradient(128, 128, 60, 128, 128, 124);
+      skin.addColorStop(0, rgba(tint, 0.03));
+      skin.addColorStop(0.75, rgba(tint, 0.14));
+      skin.addColorStop(0.95, rgba(tint, 0.5));
+      skin.addColorStop(1, rgba(tint, 0));
+      s.fillStyle = skin;
+      s.fillRect(0, 0, 256, 256);
+      // The window that shines in it, and its echo on the other side.
+      s.lineCap = 'round';
+      s.strokeStyle = 'rgb(255 255 255 / 0.75)';
+      s.lineWidth = 9;
+      s.beginPath();
+      s.arc(128, 128, 96, 3.5 + i * 0.1, 4.25 + i * 0.1);
+      s.stroke();
+      s.strokeStyle = 'rgb(255 255 255 / 0.3)';
+      s.lineWidth = 6;
+      s.beginPath();
+      s.arc(128, 128, 98, 0.45, 0.95);
+      s.stroke();
+      return one;
+    });
+    const all = Array.from({ length: w > h ? 30 : 18 }, (_, i) => ({ x: seeded(i), y: seeded(i + 100), r: unit * (0.014 + 0.062 * seeded(i + 300) ** 2), sway: seeded(i + 500) * 6.283 }));
+    return (t) => {
+      c.globalAlpha = 1;
+      c.fillStyle = back;
+      c.fillRect(0, 0, w, h);
+      c.globalAlpha = 0.7;
+      for (const [i, b] of all.entries()) {
+        const speed = 0.02 + 0.03 * seeded(i + 700);
+        const y = h + b.r * 2 - ((b.y + t * speed) % 1) * (h + b.r * 4);
+        const x = b.x * w + Math.sin(t * 0.45 + b.sway) * unit * 0.022;
+        // Wobbles a little, as soap does.
+        const k = 1 + 0.035 * Math.sin(t * 1.7 + b.sway * 3);
+        c.drawImage(sprites[i % sprites.length], x - b.r * k, y - b.r / k, b.r * 2 * k, (b.r * 2) / k);
+      }
+      c.globalAlpha = 1;
+    };
+  },
+};
+
+export const SCENES = { lava, aurora, disco, bars, stars, vinyl, neon, confetti, bubbles };
