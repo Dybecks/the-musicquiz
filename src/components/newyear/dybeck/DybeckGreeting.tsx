@@ -95,19 +95,22 @@ function Head({ side, blow, onBlow }: { side: Side; blow: number; onBlow: () => 
   );
 }
 
-/** Two hosts in party hats around the QR code. Their blowers roll out by themselves at first, and with a tap after that. */
-export default function DybeckGreeting({ children }: { children: ReactNode }) {
+/**
+ * Two hosts in party hats around the QR code. Their blowers roll out by themselves at first, and
+ * with a tap after that. `silent`: no sound until someone taps, for a room full of phones.
+ */
+export default function DybeckGreeting({ children, silent = false }: { children?: ReactNode; silent?: boolean }) {
   const t = useT().newYear;
   const [blown, setBlown] = useState({ left: 0, right: 0 });
-  const blow = useCallback((side: Side) => {
+  const blow = useCallback((side: Side, sound = true) => {
     setBlown((b) => ({ ...b, [side]: b[side] + 1 }));
-    toot(HEADS[side].pitch);
+    if (sound) toot(HEADS[side].pitch);
   }, []);
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timers = TOOTS.map(([ms, sides]) => setTimeout(() => sides.forEach(blow), ms));
+    const timers = TOOTS.map(([ms, sides]) => setTimeout(() => sides.forEach((side) => blow(side, !silent)), ms));
     return () => timers.forEach(clearTimeout);
-  }, [blow]);
+  }, [blow, silent]);
   return (
     <figure className="dy">
       <div>

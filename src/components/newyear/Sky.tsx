@@ -163,7 +163,7 @@ export function Sky({ look, fireworks = false, quiet: quietly = false, volley = 
       if ((nextLook -= dt) <= 0) {
         nextLook = 0.15;
         const page = el.closest('.app') ?? document;
-        holes = Array.from(page.querySelectorAll('button, summary, input, .ny-phone-list li'), (one) => {
+        holes = Array.from(page.querySelectorAll('button:not(.dy-head), summary, input, .ny-phone-list li'), (one) => {
           const { left, top, width: w, height: h } = one.getBoundingClientRect();
           return { x: left, y: top, w, h, round: parseFloat(getComputedStyle(one).borderTopLeftRadius) || 0 };
         }).filter((b) => b.w > 0 && b.y < height && b.y + b.h > 0);

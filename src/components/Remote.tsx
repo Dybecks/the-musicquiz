@@ -37,6 +37,7 @@ import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
 import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
 import { PowerUps } from './PowerUps';
+import { Greeting } from './newyear/Greeting';
 import { NewYearPhone } from './newyear/NewYearPhone';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useSoloTexts, useT } from '../i18n';
@@ -80,12 +81,14 @@ interface Props {
   /** A code from a join link. */
   initialCode?: string;
   onLeave: () => void;
+  /** A game is on, and fills the page. */
+  onPlaying: (on: boolean) => void;
   /** This phone's own Spotify login, if any (only for adding songs). */
   profile: SpotifyProfile | null;
 }
 
 /** A phone following a game hosted on another device: pick a team and vote. */
-export function Remote({ initialCode, onLeave, profile }: Props) {
+export function Remote({ initialCode, onLeave, onPlaying, profile }: Props) {
   const [session, setSession] = useState<Session | null>(() => {
     const saved = savedRemote();
     return saved && (!initialCode || saved.code === initialCode) ? saved : null;
@@ -118,6 +121,7 @@ export function Remote({ initialCode, onLeave, profile }: Props) {
       session={session}
       profile={profile}
       onLeave={leave}
+      onPlaying={onPlaying}
       onNotFound={() => {
         writeStored(REMOTE_KEY, null);
         setNotice(msg().remote.notFound(session.code));
@@ -209,11 +213,13 @@ function Joined({
   session,
   profile,
   onLeave,
+  onPlaying,
   onNotFound,
 }: {
   session: Session;
   profile: SpotifyProfile | null;
   onLeave: () => void;
+  onPlaying: (on: boolean) => void;
   onNotFound: () => void;
 }) {
   const tt = useT();
@@ -302,6 +308,13 @@ function Joined({
     send({ type: 'listen', on });
   };
 
+  // The New Year quiz has its own sky, once a team is picked.
+  const playing = !!view?.game && !(view.game.newYear && !view.teams.some((team) => team.id === mine?.teamId));
+  useEffect(() => {
+    onPlaying(playing);
+    return () => onPlaying(false);
+  }, [onPlaying, playing]);
+
   const header = (
     <div className="remote-head">
       <span className="who">
@@ -363,6 +376,7 @@ function Joined({
     );
   }
 
+  const greeting = <Greeting silent />;
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
   const listenPanel = listenHere ? (
@@ -421,6 +435,7 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
+        {greeting}
         <section className="panel lobby">
           <h1>{t.waitingStart}</h1>
           {myTeam && (
@@ -448,6 +463,7 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
+        {greeting}
         <section className="panel lobby">
           <h1>{myTeam ? t.waitingStart : t.whichTeam}</h1>
           <p className="hint">
