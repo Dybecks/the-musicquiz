@@ -11,7 +11,7 @@ import { StartPage } from './components/StartPage';
 import { Backdrop, BackdropFold } from './components/backdrop/Backdrop';
 import { useBackdropMusic } from './components/backdrop/choice';
 import { Eve } from './components/newyear/Eve';
-import { isPartyDay } from './components/newyear/partyDays';
+import { isNewYearSeason } from './components/newyear/partyDays';
 import { Game } from './components/Game';
 import { createNewYearGame } from './game/newYear';
 import { Remote, savedRemote, type RemoteGame } from './components/Remote';
@@ -110,7 +110,7 @@ export function App() {
   const [remotePlaying, setRemotePlaying] = useState<RemoteGame>(null);
   /** The background its host's music brings. */
   const [remoteBackdrop, setRemoteBackdrop] = useState<string>();
-  const [party] = useState(() => isPartyDay());
+  const [party] = useState(() => isNewYearSeason());
   const [game, setGame] = useState<GameState | null>(loadGame);
   const [mode, setMode] = useState<PlaybackKind>(() => readJson<PlaybackKind>(MODE_KEY) ?? 'embed');
   const [profile, setProfile] = useState<SpotifyProfile | null>(null);

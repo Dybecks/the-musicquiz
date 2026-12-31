@@ -139,7 +139,7 @@ and the groups in `MODE_GROUPS` and `EXTRA_GROUPS`.
 
 ## The New Year quiz
 
-**🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 20 December to the end of January) is a
+**🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 27 December to 3 January every year) is a
 game of its own: no timelines, but the year month by month. Each month has its three most streamed songs in Sweden, played in
 a mixed order. After each song every team gives it a place, 1 to 3, on their phone and locks in; when
 all have locked in, the next song starts by itself, and after the third the teams come
@@ -150,8 +150,8 @@ phone answers on the host's screen.
 The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right one more. December
 gives double. After December the teams are presented from last place up to the winner.
 
-On 31 December 2026 and 1 January 2027 (Swedish time) the pages before a game have fireworks too
-(`Eve.tsx`), and a greeting with two photos shows around the QR code and on the phones that wait
+On those days (Swedish time, `partyDays.ts`) the pages before a game have fireworks too (`Eve.tsx`), instead
+of the background picked on the device. On 31 December 2026 and 1 January 2027 a greeting with two photos also shows around the QR code and on the phones that wait
 (`src/components/newyear/dybeck/`).
 
 Each month's result shows how much the songs were streamed on Spotify in Sweden that month. The
@@ -491,9 +491,9 @@ Texts about teams also have a version for everyone for themselves in `src/i18n/s
 Something slow moves behind every page: a lava lamp, northern lights, a disco ball, an equalizer, a starry sky,
 fireworks, spinning records, a neon city, confetti or bubbles (`src/components/backdrop/`). Each device picks its own, or **Off**: at the bottom of the page, and
 for the host behind the ⚙️ gear during a game. Until then it follows the music: each ready-made
-list and genre can bring its own (`music.ts`), also to the phones. A mix brings one only if all its lists share it; otherwise
-`DEFAULT_BACKDROP` in `choice.ts` shows, one for the TV screen and one for phones and computers. It stands still for those who have asked their device for less
-motion. The New Year quiz has its own sky instead.
+list and genre can bring its own (`music.ts`), also to the phones. A mix brings one only if all its lists
+share it; otherwise `DEFAULT_BACKDROP` in `choice.ts` shows, one for the TV screen and one for phones and
+computers. It stands still for those who have asked their device for less motion. The New Year quiz has its own sky instead.
 
 ## Screen sizes
 
