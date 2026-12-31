@@ -1,5 +1,9 @@
 /* The streaming duel (DuelGame.tsx on the host's screen, DuelPhone.tsx on the phones). */
-.du-off { display: none; }
+/* The final standings: only the video is left of the two cards, small in a corner while a song plays again. */
+.du-off > :not(.du-arena), .du-off .du-arena > :not(.du-video) { display: none; }
+.du-off .du-arena { display: contents; }
+.du-off .du-video.du-video { position: fixed; z-index: 8; left: auto; top: auto; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: min(340px, 56vw); border-radius: var(--radius); box-shadow: 0 8px 30px rgb(0 0 0 / 0.6); }
+.duel:has(> .du-off .with-video) { padding-bottom: 220px; }
 .duel { --gap: clamp(12px, 2.4vw, 36px); }
 .du-question { text-align: center; font-size: clamp(1.6rem, 3.6vw, 3.2rem); line-height: 1.05; margin: 4px 0 14px; }
 
@@ -47,6 +51,9 @@
 .du-phone h1.right { color: var(--good); }
 .du-phone h1.wrong { color: var(--bad); }
 .du-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.du-option { position: relative; display: grid; }
+.du-option > .replay { position: absolute; z-index: 1; top: 10px; right: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.5); }
+.du-option > .replay:not(.on) { background: #1f1c30; }
 .du-choice { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 0; border: 3px solid transparent; border-radius: 16px; overflow: hidden; text-align: left; opacity: 1 !important; }
 .du-choice .du-cover { aspect-ratio: 1; }
 .du-choice .du-song { padding: 10px; }
@@ -57,6 +64,15 @@
 .du-choice.won { border-color: var(--good); }
 .du-choice.lost { opacity: 0.6 !important; }
 .du-mates { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+/* Every pair of the game, under the final standings. */
+.du-list { margin-top: 14px; }
+.du-list ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.du-list li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / 0.05); }
+.du-row { display: flex; align-items: start; gap: 10px; min-width: 0; }
+.du-row-text { display: grid; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; font-size: 0.95rem; }
+.du-row-text > span { color: var(--muted); font-size: 0.85rem; }
+.du-row.won .du-row-count { color: var(--good); font-weight: 700; }
 
 @media (min-width: 760px) {
   .app:has(> .duel) { max-width: min(1500px, 100%); }

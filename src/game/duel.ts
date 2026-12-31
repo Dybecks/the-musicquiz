@@ -25,6 +25,12 @@ export interface DuelResult {
   right: boolean;
 }
 
+/** A pair whose numbers have been shown. */
+export interface PlayedPair {
+  pair: [Song, Song];
+  counts: [number, number];
+}
+
 export interface DuelState {
   measure: Measure;
   /** The day the numbers are from (2026-12-31). */
@@ -35,6 +41,8 @@ export interface DuelState {
   /** Answers given on the host's screen, by player id. As secret as votes. */
   here: Record<string, Side>;
   results: DuelResult[] | null;
+  /** The pairs so far, oldest first, to hear again when the game is over. */
+  played?: PlayedPair[];
 }
 
 /** What phones see. */
@@ -46,6 +54,8 @@ export interface DuelView {
   /** The teams that have answered on the host's screen. */
   here: string[];
   results: DuelResult[] | null;
+  /** Every pair of the game, once it is over. */
+  played?: PlayedPair[];
 }
 
 /** The winner has at least this many times the plays of the other: the numbers are some weeks old, and near ties are only luck. */
@@ -91,7 +101,7 @@ export function makePairs(songs: readonly CountedSong[], rng: Rng = Math.random)
 const plain = ({ plays: _, ...song }: CountedSong): Song => song;
 
 /** The next two songs off the deck. */
-function deal(deck: readonly Song[], rest: Pick<DuelState, 'measure' | 'asOf'>): Pick<GameState, 'deck' | 'current' | 'duel'> {
+function deal(deck: readonly Song[], rest: Pick<DuelState, 'measure' | 'asOf' | 'played'>): Pick<GameState, 'deck' | 'current' | 'duel'> {
   const [a, b] = deck as CountedSong[];
   return {
     deck: deck.slice(2),
@@ -144,6 +154,7 @@ export const biggerSide = (counts: readonly [number, number]): Side => (counts[1
 export function revealDuel(state: GameState, round: number, picks: Record<string, Side | null>): GameState {
   if (!isDueling(state) || state.round !== round) return state;
   const bigger = biggerSide(state.duel!.counts);
+  const { pair, counts, played = [] } = state.duel!;
   const results = state.players.map(({ id }): DuelResult => ({ playerId: id, pick: picks[id] ?? null, right: picks[id] === bigger }));
   const players = state.players.map((p, i) => (results[i].right ? { ...p, stars: (p.stars ?? 0) + 1 } : p));
   return {
@@ -152,7 +163,7 @@ export function revealDuel(state: GameState, round: number, picks: Record<string
     players,
     // Shown after the numbers: see nextDuel.
     winnerIds: players.filter((p) => scoreOf(p) >= state.targetCards).map((p) => p.id),
-    duel: { ...state.duel!, results },
+    duel: { ...state.duel!, results, played: [...played, { pair, counts }] },
   };
 }
 
@@ -164,13 +175,13 @@ export function nextDuel(state: GameState): GameState {
   if (state.winnerIds.length || state.deck.length < 2) {
     return { ...state, phase: 'finished', current: null, winnerIds: state.players.filter((p) => scoreOf(p) === most).map((p) => p.id) };
   }
-  const { measure, asOf } = state.duel;
-  return { ...state, phase: 'guessing', round: state.round + 1, ...deal(state.deck, { measure, asOf }) };
+  const { measure, asOf, played } = state.duel;
+  return { ...state, phase: 'guessing', round: state.round + 1, ...deal(state.deck, { measure, asOf, played }) };
 }
 
 export function duelView({ phase, duel }: Pick<GameState, 'phase' | 'duel'>): DuelView | null {
   if (!duel) return null;
-  return { measure: duel.measure, asOf: duel.asOf, pair: duel.pair, counts: phase === 'guessing' ? null : duel.counts, here: Object.keys(duel.here), results: duel.results };
+  return { measure: duel.measure, asOf: duel.asOf, pair: duel.pair, counts: phase === 'guessing' ? null : duel.counts, here: Object.keys(duel.here), results: duel.results, ...(phase === 'finished' ? { played: duel.played } : {}) };
 }
 
 /** How long the numbers count up on the big screen. The phones wait for it, or they would give the answer away. */

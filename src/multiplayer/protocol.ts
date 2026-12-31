@@ -216,7 +216,7 @@ export interface Live {
   playing: boolean;
   /** The spot the host has tapped while not voting as a team member. */
   hostPick: number | null;
-  /** The game is over, and its songs can be heard again on the host's device. Missing when they can't, or not by the phones. */
+  /** The songs that can be heard on the host's device now: all of them when the game is over, or the two that met (mode 'duel'). Missing when they can't, or not by the phones. */
   replay?: { songs: string[]; id: string | null; playing: boolean; loading: boolean };
 }
 
@@ -273,7 +273,7 @@ export type ClientMessage =
   | { type: 'skip'; turn: string; want: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
-  /** On the result page: play (or pause) a song from the timelines on the host's device. */
+  /** On the result page, or after the numbers in mode 'duel': play (or pause) one of the songs in `live.replay` on the host's device. */
   | { type: 'replay'; songId: string; playing: boolean }
   /**
    * Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer

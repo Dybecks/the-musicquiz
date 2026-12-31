@@ -35,9 +35,10 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
+import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext, type Song } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { Greeting } from './newyear/Greeting';
+import { DuelList } from './duel/DuelList';
 import { DuelPhone } from './duel/DuelPhone';
 import { NewYearPhone } from './newyear/NewYearPhone';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
@@ -538,6 +539,9 @@ function Joined({
     </>
   );
 
+  /** Play buttons for the songs, which sound on the host's device. */
+  const replay = view.live.replay && { ...view.live.replay, onToggle: (song: Song) => send({ type: 'replay', songId: song.id, playing: !(view.live.replay!.id === song.id && (view.live.replay!.playing || view.live.replay!.loading)) }) };
+
   if (game.newYear) {
     return (
       <main className="remote game ny ny-phone">
@@ -554,7 +558,8 @@ function Joined({
     return (
       <main className="remote game">
         {header}
-        <Finished state={game} ownTeamId={myTeam.id} replay={view.live.replay && { ...view.live.replay, onToggle: (song) => send({ type: 'replay', songId: song.id, playing: !(view.live.replay!.id === song.id && (view.live.replay!.playing || view.live.replay!.loading)) }) }} />
+        <Finished state={game} ownTeamId={myTeam.id} replay={replay} />
+        {game.duel && <DuelList duel={game.duel} replay={replay} />}
         {view.live.replay && <p className="hint center">{t.replayHint}</p>}
         <p className="hint center">{t.stayHere}</p>
       </main>
@@ -567,7 +572,7 @@ function Joined({
         {header}
         {noteLine}
         {listenHere && listenPanel}
-        <DuelPhone view={view} me={me} send={send} next={<NextSong view={view} me={me} send={send} />} />
+        <DuelPhone view={view} me={me} send={send} replay={replay} next={<NextSong view={view} me={me} send={send} />} />
         {more}
       </main>
     );

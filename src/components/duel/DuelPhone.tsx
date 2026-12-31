@@ -3,10 +3,11 @@ import { biggerSide, COUNT_MS, type Side } from '../../game/duel';
 import { useT } from '../../i18n';
 import { duelTeams, isPlaying, label, type ClientMessage, type RoomView } from '../../multiplayer/protocol';
 import { Scoreboard } from '../Game';
+import { ReplayButton, type Replay } from '../Timeline';
 import { beforePoints, DuelCount, DuelSong, useCountUp } from './parts';
 
 /** The streaming duel on a player's phone: the two songs to choose between, then how it went. */
-export function DuelPhone({ view, me, send, next }: { view: RoomView; me: string; send: (msg: ClientMessage) => void; next: ReactNode }) {
+export function DuelPhone({ view, me, send, replay, next }: { view: RoomView; me: string; send: (msg: ClientMessage) => void; replay?: Replay; next: ReactNode }) {
   const tt = useT();
   const t = tt.duel;
   const game = view.game!;
@@ -38,8 +39,8 @@ export function DuelPhone({ view, me, send, next }: { view: RoomView; me: string
           {duel.pair.map((song, i) => {
             const won = told && biggerSide(duel.counts!) === i;
             return (
+              <div key={`${game.round}:${i}`} className="du-option">
               <button
-                key={`${game.round}:${i}`}
                 className={`du-choice ${pick === i ? 'picked' : ''} ${told ? (won ? 'won' : 'lost') : ''}`}
                 aria-pressed={pick === i}
                 disabled={revealed || mine.locked}
@@ -48,6 +49,9 @@ export function DuelPhone({ view, me, send, next }: { view: RoomView; me: string
                 <DuelSong song={song} />
                 {told && <DuelCount view={duel} side={i as Side} done={1} />}
               </button>
+              {/* Which of the two plays on the big screen: anyone's choice now that nobody is guessing. */}
+              {told && replay?.songs.includes(song.id) && <ReplayButton song={song} replay={replay} />}
+              </div>
             );
           })}
         </div>
@@ -68,6 +72,7 @@ export function DuelPhone({ view, me, send, next }: { view: RoomView; me: string
             )}
           </>
         )}
+        {told && replay && <p className="hint center">{tt.remote.replayHint}</p>}
         {told && (game.winnerIds.length ? <p className="hint center">{t.winnerSoon}</p> : next)}
       </section>
     </>

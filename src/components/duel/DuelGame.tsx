@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
-import type { GameState } from '../../game/engine';
+import type { GameState, Song } from '../../game/engine';
 import { biggerSide, COUNT_MS, duelHere, duelView, nextDuel, type Side } from '../../game/duel';
 import { useT } from '../../i18n';
-import { duelTeams, finishDuel, HOST_ID, turnOf } from '../../multiplayer/protocol';
+import { duelTeams, finishDuel, HOST_ID, nextRuleOf, turnOf, type Live } from '../../multiplayer/protocol';
 import type { HostRoom } from '../../multiplayer/useHostRoom';
 import type { PlaybackKind } from '../../spotify/playback';
 import { FullscreenButton } from '../FullscreenButton';
@@ -12,8 +12,10 @@ import { JoinQr } from '../JoinQr';
 import { useSongPlayer } from '../newyear/useSongPlayer';
 import { SettingsGear } from '../SettingsGear';
 import { savedVideos } from '../sound';
+import type { Replay } from '../Timeline';
 import { useTopOfPage } from '../useTopOfPage';
 import { useWakeLock } from '../useWakeLock';
+import { DuelList } from './DuelList';
 import { beforePoints, DuelCount, DuelSong, useCountUp } from './parts';
 
 interface Props {
@@ -63,10 +65,13 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
   // ---- The two songs: the first, and after a while the other. A tap on one of them plays it.
   const [turn, setTurn] = useState<{ round: number; side: Side; chosen: boolean }>({ round, side: 0, chosen: false });
   const { side, chosen } = turn.round === round ? turn : { side: 0 as Side, chosen: false };
+  /** On the final standings: the song asked for. Until then the last one plays on. */
+  const [again, setAgain] = useState<Song | null>(null);
+  const song = finished && again ? again : view.pair[side];
   const hiddenHost = useRef<HTMLDivElement>(null);
   const videoHost = useRef<HTMLDivElement>(null);
   const [videos] = useState(() => savedVideos() === 'on');
-  const player = useSongPlayer({ mode, onModeChange, videos, song: finished ? null : view.pair[side], go: true, hiddenHost, videoHost, setAudio });
+  const player = useSongPlayer({ mode, onModeChange, videos, song, go: true, hiddenHost, videoHost, setAudio });
   const { playing, failed } = player;
   useEffect(() => {
     if (!guessing || side === 1 || chosen || !(playing || failed)) return;
@@ -75,7 +80,6 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
   }, [guessing, side, chosen, playing, failed, round]);
   const listen = (to: Side) => (to === side ? player.toggle() : setTurn({ round, side: to, chosen: true }));
 
-  useEffect(() => setLive({ playing, hostPick: null }), [setLive, playing]);
   useEffect(() => () => setLive({ playing: false, hostPick: null }), [setLive]);
 
   // ---- The numbers, and on.
@@ -90,9 +94,24 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [decided]);
 
-  // What the phones ask for: play and pause, and the next two songs.
-  const latest = useRef({ state, player, goOn, told });
-  latest.current = { state, player, goOn, told };
+  // ---- Any of the songs again: the two that met once the numbers are out, and all of them at the end.
+  const songs = finished ? (view.played ?? []).flatMap((p) => p.pair) : told ? view.pair : [];
+  const onToggle = (wanted: Song) => {
+    if (wanted.id === song.id) {
+      if (player.ready) player.toggle();
+      else if (failed) player.again();
+    } else if (finished) setAgain(wanted);
+    else listen(view.pair[0].id === wanted.id ? 0 : 1);
+  };
+  const replay: Replay | undefined =
+    songs.length && !player.silent ? { songs: [...new Set(songs.map((s) => s.id))], id: song.id, playing, loading: !player.ready && !failed, onToggle } : undefined;
+  /** As text, so the phones hear of it only when something changed. */
+  const phonesReplay = replay && room && nextRuleOf(room) !== 'host' ? JSON.stringify({ ...replay, onToggle: undefined }) : null;
+  useEffect(() => setLive({ playing, hostPick: null, ...(phonesReplay ? { replay: JSON.parse(phonesReplay) as Live['replay'] } : {}) }), [setLive, playing, phonesReplay]);
+
+  // What the phones ask for: play and pause, one of the songs, and the next two.
+  const latest = useRef({ state, player, goOn, told, songs, replay });
+  latest.current = { state, player, goOn, told, songs, replay };
   /** Most of them asked for the next pair while the numbers were still counting. */
   const [asked, setAsked] = useState<number | null>(null);
   useEffect(
@@ -102,6 +121,12 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
         if (cmd.type === 'next' && now.state.phase === 'revealed' && cmd.turn === turnOf(now.state)) {
           if (now.told) now.goOn();
           else setAsked(now.state.round);
+        }
+        if (cmd.type === 'replay' && now.replay) {
+          const wanted = now.songs.find((s) => s.id === cmd.songId);
+          // Two taps at once ask for the same thing: only the first counts.
+          const on = now.replay.id === cmd.songId && (now.replay.playing || now.replay.loading);
+          if (wanted && on !== cmd.playing) now.replay.onToggle(wanted);
         }
         if (cmd.type === 'play' && now.player.ready && cmd.playing !== now.player.playing) now.player.toggle();
       }),
@@ -146,6 +171,8 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
           <button className="ghost big" onClick={quit}>
             {tt.game.endGame}
           </button>
+          {failed && again && <p className="warn center">{t.cantPlay(again.title)}</p>}
+          <DuelList duel={view} replay={replay} />
         </>
       ) : (
         <Scoreboard state={{ ...state, players: revealed && !told ? beforePoints(state.players, view.results) : state.players, picked: guessing ? ready.map((x) => x.playerId) : [] }} />

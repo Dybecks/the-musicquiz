@@ -88,6 +88,17 @@ describe('a game', () => {
     expect(next.current!.id).toBe(next.duel!.pair[0].id);
   });
 
+  it('keeps the pairs for the end, and says nothing of them to the phones before', () => {
+    let g = game(60, 2);
+    const first = g.duel!.pair;
+    g = nextDuel(revealDuel(g, 1, { p1: right(g) }));
+    expect(gameView(g)!.duel!.played).toBeUndefined();
+    g = nextDuel(revealDuel(g, 2, { p1: right(g) }));
+    expect(g.phase).toBe('finished');
+    expect(gameView(g)!.duel!.played!.map((p) => p.pair)[0]).toEqual(first);
+    expect(g.duel!.played).toHaveLength(2);
+  });
+
   it('takes no timeline spots and no songs from phones, but new players', () => {
     const g = { ...game(), solo: true };
     expect(canPlace(g, 'p1')).toBe(false);
