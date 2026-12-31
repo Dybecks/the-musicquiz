@@ -34,6 +34,8 @@ import { errorMessage } from '../lib/errors';
 import { readJson, readStored, writeJson, writeStored } from '../lib/storage';
 import { minutesSeconds } from '../lib/time';
 import { ChoiceChips } from './ChoiceChips';
+import type { BackdropKind } from './backdrop/choice';
+import { backdropOfDecks, backdropOfGenres } from './backdrop/music';
 
 export interface SetupValues {
   players: string[];
@@ -55,6 +57,8 @@ export interface SetupValues {
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
   refill?: RefillPlan;
+  /** The background that goes with the music, if any. */
+  backdrop?: BackdropKind;
 }
 
 interface Props {
@@ -341,6 +345,7 @@ export function Setup(props: Props) {
       label,
       songs: built,
       plan: plan ?? undefined,
+      ...(from === 'genres' ? { genres } : {}),
     });
     props.onPersonalChange(deck);
     setSource('own');
@@ -496,6 +501,7 @@ export function Setup(props: Props) {
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
+      backdrop: ownSource ? backdropOfGenres(ownList?.genres ?? []) : backdropOfDecks(activeDecks),
     });
   };
 

@@ -603,6 +603,14 @@ export const en = {
   settings: {
     title: 'Settings',
   },
+  /** What moves behind the pages (src/components/backdrop/). */
+  backdrop: {
+    title: 'Background:',
+    now: (name: string) => `Background: ${name}`,
+    music: 'Follow the music',
+    names: { lava: 'Lava lamp', aurora: 'Northern lights', disco: 'Disco ball', bars: 'Equalizer', stars: 'Starry sky', fireworks: 'Fireworks', vinyl: 'Records', neon: 'Neon city', confetti: 'Confetti', bubbles: 'Bubbles', off: 'Off' },
+    thisDevice: 'Only changes this device.',
+  },
   tv: {
     enter: '📺 TV screen',
     leave: 'Leave the TV screen',

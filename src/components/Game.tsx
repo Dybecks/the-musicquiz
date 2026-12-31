@@ -34,6 +34,8 @@ import { BonusOutcome, BonusQuestion, SharedBonusOutcome } from './BonusQuestion
 import { PowerUps } from './PowerUps';
 import { VerdictList } from './VerdictList';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
+import { BackdropChips } from './backdrop/Backdrop';
+import { setBackdropTv } from './backdrop/choice';
 import { SettingsGear } from './SettingsGear';
 import { FullscreenButton } from './FullscreenButton';
 import { SharePanel } from './SharePanel';
@@ -193,6 +195,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
   /** The TV screen: the music video big, and every team's timeline. For a host who isn't playing. */
   const [tvSetting, setTvSetting] = useStored<'on' | 'off'>(TV_KEY, 'off', ['on', 'off']);
   const tv = tvSetting === 'on';
+  useEffect(() => {
+    setBackdropTv(tv);
+    return () => setBackdropTv(false);
+  }, [tv]);
   const [codeHidden] = useCodeHidden();
   const [tvLayout, setTvLayout] = useStored<TvLayout>(TV_LAYOUT_KEY, 'side', TV_LAYOUTS);
   const main = useTvTop(tv);
@@ -1011,6 +1017,10 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
           </div>
         </div>
       )}
+      <div className="setting">
+        <h3>{t.backdrop.title}</h3>
+        <BackdropChips />
+      </div>
       {tv && host.room && !codeHidden && (
         <div className="setting">
           <h3>{t.tv.inviteTitle}</h3>

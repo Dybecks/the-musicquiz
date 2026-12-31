@@ -30,6 +30,8 @@ export interface Contributor {
   builtAt: string;
   /** What the list was built from, for example "Pop, Rock · 1970–1999". */
   label?: string;
+  /** The genres it was built from, for "By genre". */
+  genres?: string[];
   songs: Song[];
   /** Where more songs come from while playing (a RefillPlan from listening.ts). */
   plan?: unknown;

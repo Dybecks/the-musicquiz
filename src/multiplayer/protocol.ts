@@ -195,6 +195,8 @@ export interface GameView {
    * (mode 'buzz'). The only time phones get the song before the reveal.
    */
   buzzer?: { playerId: string; by?: string; song: Song };
+  /** The background the game's music brings. Missing from older hosts. */
+  backdrop?: string;
   /** The New Year quiz, without the places of songs not revealed yet. */
   newYear?: NewYearView;
 }
@@ -372,6 +374,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(sharedTurn(game) ? { sharedTurn: sharedTurn(game)! } : {}),
     ...(game.misses?.length ? { misses: game.misses } : {}),
     ...(mode === 'buzz' && guessing && game.buzzer && game.current ? { buzzer: { ...game.buzzer, song: game.current } } : {}),
+    ...(game.backdrop ? { backdrop: game.backdrop } : {}),
     ...(game.newYear ? { newYear: newYearView(game)! } : {}),
   };
 }
