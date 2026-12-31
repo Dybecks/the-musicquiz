@@ -1153,7 +1153,7 @@ export function Setup(props: Props) {
             nameOf={(on) => (on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify)}
             detail={
               <>
-                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {t.sound.changeLater}
+                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {!props.newYear && t.sound.changeLater}
               </>
             }
           >
