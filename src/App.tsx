@@ -317,7 +317,7 @@ export function App() {
             onSoloNamesChange={setSoloNames}
             soloRoster={soloRoster}
             phones={host.room?.members.filter((m) => m.id !== HOST_ID && m.connected).length ?? 0}
-            invite={<SharePanel host={host} lobby />}
+            invite={<SharePanel host={host} lobby newYear={newYear} />}
             onPlayersStep={setOnPlayersStep}
           />
         </Suspense>
