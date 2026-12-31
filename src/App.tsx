@@ -13,6 +13,7 @@ import { useBackdropMusic } from './components/backdrop/choice';
 import { Eve } from './components/newyear/Eve';
 import { isNewYearSeason } from './components/newyear/partyDays';
 import { Game } from './components/Game';
+import { createDuelGame } from './game/duel';
 import { createNewYearGame } from './game/newYear';
 import { Remote, savedRemote, type RemoteGame } from './components/Remote';
 import { HOST_ID, isValidCode, lobbyTeams, normalizeCode, renameLobbyTeam } from './multiplayer/protocol';
@@ -54,6 +55,9 @@ const loadAhead = () => {
 
 /** The New Year quiz, with its songs: only for those who play it. */
 const NewYearGame = lazy(() => import('./components/newyear/NewYearGame').then((m) => ({ default: m.NewYearGame })));
+
+/** The streaming duel, only for those who play it. */
+const DuelGame = lazy(() => import('./components/duel/DuelGame').then((m) => ({ default: m.DuelGame })));
 
 const MODE_KEY = 'mq.mode';
 /** The game being set up is the New Year quiz: kept, as Spotify's login leaves the page. */
@@ -195,11 +199,20 @@ export function App() {
   // A new page starts at its top: the game used to open scrolled past the scores, as far down as the start button was.
   useTopOfPage(remote ? 'remote' : game ? 'game' : hosting ? 'setup' : 'start');
 
-  const start = (values: SetupValues) => {
+  const start = async (values: SetupValues) => {
+    // Loaded in setup already (Setup.tsx checks that there are songs enough).
+    const plays = values.gameMode === 'duel' ? await import('./data/plays') : null;
     writeJson(MODE_KEY, values.mode);
     setMode(values.mode);
     // Songs the phones sent from their Spotify join the deck.
     const songs = mergeSongs(values.songs, host.takePending());
+    if (plays) {
+      const { measure } = values;
+      const players = solo ? soloRoster : lobbyTeams(values.players);
+      const duel = createDuelGame({ players, songs: plays.countedSongs(songs, measure), measure, asOf: plays.PLAYS_AS_OF, targetCards: values.targetCards, solo });
+      if (duel) setGame({ ...duel, backdrop: values.backdrop });
+      return;
+    }
     setGame({ ...createGame({ playerNames: values.players, ...(solo ? { solo, playerIds: soloRoster.map((p) => p.id) } : {}), targetCards: values.targetCards, songs, order: 'decades', mode: values.gameMode, extras: values.extras, start: values.songStart, sameCard: values.sameCard, takeTurns: values.takeTurns, answerSeconds: values.answerSeconds, wrongCosts: values.wrongCosts }), refill: values.refill, backdrop: values.backdrop });
   };
 
@@ -246,6 +259,22 @@ export function App() {
       ) : game?.newYear ? (
         <Suspense fallback={null}>
           <NewYearGame
+            state={game}
+            mode={mode}
+            onModeChange={setMode}
+            onChange={setGame}
+            onQuit={() => {
+              setHosting(false);
+              setGame(null);
+            }}
+            onPlayAgain={playAgain}
+            host={host}
+            settingsPlace={settingsPlace}
+          />
+        </Suspense>
+      ) : game?.duel ? (
+        <Suspense fallback={null}>
+          <DuelGame
             state={game}
             mode={mode}
             onModeChange={setMode}
@@ -317,7 +346,7 @@ export function App() {
               logout();
               setProfile(null);
             }}
-            onStart={start}
+            onStart={(values) => void start(values)}
             onBack={() => setHosting(false)}
             players={teamNames}
             onPlayersChange={(names) => setTeamNames((cur) => (cur.join('\n') === names.join('\n') ? cur : names))}

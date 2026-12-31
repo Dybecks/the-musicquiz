@@ -290,7 +290,7 @@ export const sv: Messages = {
 
   modes: {
     title: 'Spelläge',
-    groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron' },
+    groups: { basics: 'Börja här', points: 'Extra poäng', rivals: 'Mot varandra', quick: 'Snabba öron', hits: 'Hur stor var hiten?' },
     extrasTitle: 'Extraregler',
     extrasHint: (mode) => `Lägg till så många du vill i ${mode}, eller inget alls.`,
     notWith: (mode) => `Går inte med ${mode}`,
@@ -313,6 +313,7 @@ export const sv: Messages = {
       powerups: 'Köp ledtrådar och attacker',
       sudden: 'Ett fel och ni är ute',
       buzz: 'Först att säga artist och titel',
+      duel: 'Vilken låt är mest spelad?',
       intro: 'Hör bara 2 sekunder',
       speed: '30 sekunder per låt',
     },
@@ -434,6 +435,8 @@ export const sv: Messages = {
     cardOwnDetail: 'Varje lag börjar med ett eget kort.',
     sharedWaitOthers: 'Ert lag har låst. Placeringen hålls hemlig tills alla lag är klara.',
     buzz: 'Gissa låten',
+    duel: 'Streaming\u00adduellen',
+    duelDetail: 'Två låtar möts, och alla lag säger vilken som har flest lyssningar på Spotify eller visningar på YouTube. Alla svarar samtidigt, och rätt svar ger en poäng. Inga tidslinjer.',
     buzzDetail:
       'Inga tidslinjer. Alla lyssnar, och den som buzzar först säger artist och titel (eller filmen, serien eller spelet) högt. De andra avgör om svaret stämmer: rätt ger en poäng.',
     buzzToWin: 'Låtar som krävs för att vinna',
@@ -573,6 +576,39 @@ export const sv: Messages = {
     noSound: 'Låten går inte att spela just nu. Gå på titeln, eller försök igen.',
     tryAgain: 'Försök igen',
     source: 'Månadens tre mest streamade låtar på Spotify i Sverige, enligt veckolistorna (kworb.net). Januari är från Sverigetopplistan. Barnmusik är borttagen, och även ”Olyckligt kär” med ALEX, som inte finns på Sverigetopplistan.',
+  },
+
+  duel: {
+    question: { spotify: 'Vilken har flest lyssningar?', youtube: 'Vilken har flest visningar?' },
+    plays: { spotify: 'lyssningar på Spotify', youtube: 'visningar på YouTube' },
+    measureTitle: 'Vad som räknas',
+    measure: { spotify: 'Lyssningar på Spotify', youtube: 'Visningar på YouTube' },
+    measureDetail: {
+      spotify: 'Alla lyssningar i hela världen sedan låten kom till Spotify.',
+      youtube: 'Alla visningar av musikvideon sedan den kom till YouTube.',
+    },
+    songsCounted: (n, total) => `${n} av dina ${total} låtar har en siffra och kan komma upp.`,
+    tooFew: {
+      spotify: 'För få av låtarna har kända lyssningar. Välj fler listor, eller andra.',
+      youtube: 'För få av låtarna har kända visningar. Välj fler listor, eller räkna lyssningar på Spotify.',
+    },
+    toWin: 'Poäng som krävs för att vinna',
+    points: (n) => `(${n} poäng)`,
+    versus: 'VS',
+    playSong: (title) => `Spela ${title}`,
+    pickFirst: 'Välj en låt först',
+    lock: 'Lås svaret',
+    unlock: 'Låst. Tryck för att ändra',
+    waiting: 'Siffrorna kommer när alla har låst.',
+    split: 'Rösterna är delade. Kom överens om en låt och lås igen.',
+    splitTeams: (teams) => `Rösterna är delade: ${teams.join(', ')}. Kom överens om en låt och lås igen.`,
+    lockedCount: (locked, total) => `${locked} av ${total} har låst.`,
+    mate: (name, song, locked) => `${name}: ${song ?? 'funderar'}${locked ? ' ✓' : ''}`,
+    lookUp: 'Titta på stora skärmen',
+    pickedThis: 'Valde den här låten',
+    next: 'Nästa duell',
+    winnerSoon: 'Där avgjordes det! Slutställningen kommer strax.',
+    source: (date) => `Siffrorna är från kworb.net, ${date}. De har hunnit växa lite sedan dess.`,
   },
 
   sound: {

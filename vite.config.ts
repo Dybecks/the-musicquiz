@@ -32,9 +32,9 @@ export default defineConfig({
   plugins: [react(), serviceWorkerFiles()],
   build: {
     // The song catalogue is big and has a file of its own, so a returning player only
-    // fetches it again when the songs changed. It never loads with the first page.
+    // fetches it again when the songs changed. (How often they've been played changes more: only the streaming duel needs that.) It never loads with the first page.
     chunkSizeWarningLimit: 900,
-    rollupOptions: { output: { manualChunks: (id) => (id.includes('/data/catalog/') ? 'catalogue' : undefined) } },
+    rollupOptions: { output: { manualChunks: (id) => (id.includes('/data/catalog/') && !id.includes('plays.json') ? 'catalogue' : undefined) } },
   },
   base: process.env.VITE_BASE_PATH ?? '/',
   server: { host: '127.0.0.1', port: 5173, strictPort: true },

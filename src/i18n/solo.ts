@@ -25,6 +25,7 @@ export const soloEn: SoloMessages = {
     hintVote: 'Tap where the song belongs, then lock in your guess.',
   },
   modes: {
+    duelDetail: 'Two songs meet, and everyone says which has the most streams on Spotify or views on YouTube. All answer at the same time, and a right answer gives a point. No timelines.',
     youAreOut: 'You’re out, but you can follow along to the end.',
     stealDetail: 'Place a song wrong and the next player can steal it by placing it right on their own timeline. Then they play their own turn.',
     powerupsDetail:
@@ -108,9 +109,11 @@ export const soloSv: SoloMessages = {
       powerups: 'Köp ledtrådar och attacker',
       sudden: 'Ett fel och du är ute',
       buzz: 'Först att säga artist och titel',
+      duel: 'Vilken låt är mest spelad?',
       intro: 'Hör bara 2 sekunder',
       speed: '30 sekunder per låt',
     },
+    duelDetail: 'Två låtar möts, och alla säger vilken som har flest lyssningar på Spotify eller visningar på YouTube. Man svarar samtidigt, och rätt svar ger en poäng. Inga tidslinjer.',
     split: 'Rösterna är delade. Välj en plats och ett svar och lås igen.',
     youAreOut: 'Du är ute, men du kan följa spelet till slutet.',
     stealDetail: 'Placerar någon fel får nästa spelare chansen att stjäla låten genom att placera den rätt på sin egen tidslinje. Sedan kommer spelarens vanliga tur.',

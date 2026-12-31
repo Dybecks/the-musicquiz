@@ -296,7 +296,7 @@ export const en = {
 
   modes: {
     title: 'Game mode',
-    groups: { basics: 'Start here', points: 'Extra points', rivals: 'Against each other', quick: 'Quick ears' },
+    groups: { basics: 'Start here', points: 'Extra points', rivals: 'Against each other', quick: 'Quick ears', hits: 'How big was the hit?' },
     extrasTitle: 'Extras',
     extrasHint: (mode: string) => `Add as many as you like to ${mode}, or none.`,
     notWith: (mode: string) => `Not with ${mode}`,
@@ -320,6 +320,7 @@ export const en = {
       powerups: 'Buy hints and attacks',
       sudden: 'One miss and you’re out',
       buzz: 'First to say artist and title',
+      duel: 'Which song is played the most?',
       intro: 'Hear only 2 seconds',
       speed: '30 seconds per song',
     },
@@ -444,6 +445,8 @@ export const en = {
     cardOwnDetail: 'Every team begins with a card of its own.',
     sharedWaitOthers: 'Your team has locked in. The spot stays secret until every team has.',
     buzz: 'Name that song',
+    duel: 'Streaming duel',
+    duelDetail: 'Two songs meet, and every team says which has the most streams on Spotify or views on YouTube. Everyone answers at the same time, and a right answer gives a point. No timelines.',
     buzzDetail:
       'No timelines. Everyone listens, and the first to buzz in says the artist and title (or the film, show or game) out loud. The others judge the answer: right gives a point.',
     buzzToWin: 'Songs needed to win',
@@ -585,6 +588,40 @@ export const en = {
     noSound: 'This song can’t be played right now. Go by the title, or try again.',
     tryAgain: 'Try again',
     source: 'The three most streamed songs each month on Spotify in Sweden, from the weekly charts (kworb.net). January is from Sverigetopplistan. Children\'s music is left out, and so is “Olyckligt kär” by ALEX, which isn\'t on Sverigetopplistan.',
+  },
+
+  /** The streaming duel (src/components/duel/). The mode's name and rules are among the modes. */
+  duel: {
+    question: { spotify: 'Which has the most streams?', youtube: 'Which has the most views?' } as Record<'spotify' | 'youtube', string>,
+    plays: { spotify: 'streams on Spotify', youtube: 'views on YouTube' } as Record<'spotify' | 'youtube', string>,
+    measureTitle: 'What counts',
+    measure: { spotify: 'Streams on Spotify', youtube: 'Views on YouTube' } as Record<'spotify' | 'youtube', string>,
+    measureDetail: {
+      spotify: 'All streams in the whole world since the song came to Spotify.',
+      youtube: 'All views of the music video since it came to YouTube.',
+    } as Record<'spotify' | 'youtube', string>,
+    songsCounted: (n: number, total: number) => `${n} of your ${total} songs have a number and can come up.`,
+    tooFew: {
+      spotify: 'Too few of these songs have known streams. Pick more lists, or other ones.',
+      youtube: 'Too few of these songs have known views. Pick more lists, or count streams on Spotify.',
+    } as Record<'spotify' | 'youtube', string>,
+    toWin: 'Points to win',
+    points: (n: number) => `(${n} ${plural(n, 'point', 'points')})`,
+    versus: 'VS',
+    playSong: (title: string) => `Play ${title}`,
+    pickFirst: 'Pick a song first',
+    lock: 'Lock in',
+    unlock: 'Locked in. Tap to change',
+    waiting: 'The numbers come when everyone has locked in.',
+    split: 'Your votes are split. Agree on a song and lock in again.',
+    splitTeams: (teams: string[]) => `Votes are split: ${teams.join(', ')}. Agree on a song and lock in again.`,
+    lockedCount: (locked: number, total: number) => `${locked} of ${total} locked in.`,
+    mate: (name: string, song: string | null, locked: boolean) => `${name}: ${song ?? 'thinking'}${locked ? ' ✓' : ''}`,
+    lookUp: 'Look at the big screen',
+    pickedThis: 'Picked this song',
+    next: 'Next duel',
+    winnerSoon: 'That decides it! The final standings are coming up.',
+    source: (date: string) => `The numbers are from kworb.net, ${date}. They have grown a little since then.`,
   },
 
   sound: {
