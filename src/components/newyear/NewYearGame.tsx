@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameState } from '../../game/engine';
-import { answerHere, isFinalMonth, isRanking, newYearStandings, newYearView, nextMonth, startYear } from '../../game/newYear';
+import { answerHere, finalOrder, isFinalMonth, isRanking, newYearStandings, newYearView, nextMonth, presentationOrder, startYear } from '../../game/newYear';
 import { GREETING_SONG } from '../../data/newYear2026';
 import { useT } from '../../i18n';
 import { finishSong, HOST_ID, rankingTeams, turnOf } from '../../multiplayer/protocol';
@@ -13,10 +13,15 @@ import { SettingsGear } from '../SettingsGear';
 import { savedVideos } from '../sound';
 import { useTopOfPage } from '../useTopOfPage';
 import { useWakeLock } from '../useWakeLock';
-import { LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, Podium, SongFace, useMoments, WINNER_STEPS_MS, YearTrack } from './parts';
+import { isPartyDay } from './dybeck/partyDays';
+import { finalTimes, LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, Podium, SongFace, teamTimes, useMoments, YearTrack } from './parts';
 import { Ranking } from './Ranking';
 import { Sky } from './Sky';
+import { TeamResult } from './TeamResult';
 import { useSongPlayer } from './useSongPlayer';
+
+/** Only fetched on the days it shows. */
+const DybeckGreeting = lazy(() => import('./dybeck/DybeckGreeting'));
 
 interface Props {
   state: GameState;
@@ -51,6 +56,7 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   const revealed = state.phase === 'revealed';
   const ranking = isRanking(state);
   const look = lookOf(view, finished);
+  const [party] = useState(() => isPartyDay());
   useWakeLock(true);
   useTopOfPage(finished ? 'finished' : 'game');
 
@@ -84,8 +90,23 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   useEffect(() => setLive({ playing: ranking && playing, hostPick: null }), [setLive, ranking, playing]);
   useEffect(() => () => setLive({ playing: false, hostPick: null }), [setLive]);
 
-  // ---- The month's list, then on to the next month by itself.
-  const listShown = useMoments(revealed ? `list:${ny.at}` : null, LIST_STEPS_MS);
+  // ---- The teams one at a time, the month's list, then on to the next month by itself.
+  const order = useMemo(() => presentationOrder((revealed && ny.results) || [], ny.points), [revealed, ny.results, ny.points]);
+  const times = teamTimes(order.length);
+  const teamsShown = useMoments(revealed ? `teams:${ny.at}` : null, times);
+  const [skipped, setSkipped] = useState<number | null>(null);
+  const teamsDone = revealed && (teamsShown === times.length || skipped === ny.at);
+  const onStage = revealed && !teamsDone ? order[Math.max(0, Math.ceil(teamsShown / 2) - 1)] : undefined;
+  const staged = teamsShown > 0;
+  const marked = staged && teamsShown % 2 === 0;
+  /** The points of this month count once the team has been marked. */
+  const totals = Object.fromEntries(
+    state.players.map((p) => {
+      const i = order.findIndex((r) => r.playerId === p.id);
+      return [p.id, (ny.points[p.id] ?? 0) - (onStage && i !== -1 && teamsShown < 2 * i + 2 ? order[i].points : 0)];
+    }),
+  );
+  const listShown = useMoments(teamsDone ? `list:${ny.at}` : null, LIST_STEPS_MS);
   const listDone = revealed && listShown === LIST_STEPS_MS.length;
   const [held, setHeld] = useState(false);
   const [left, setLeft] = useState(LOOK_SECONDS);
@@ -119,7 +140,16 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   );
 
   // ---- The winner.
-  const winnerShown = useMoments(finished ? 'winner' : null, WINNER_STEPS_MS);
+  const losers = finished ? finalOrder(state.players, ny.points) : [];
+  const finalShown = useMoments(finished ? 'final' : null, finalTimes(losers.length));
+  /** The team coming up, from last place to second. */
+  const up = finalShown > 0 ? losers[finalShown - 1] : undefined;
+  const crowned = finished && finalShown >= losers.length + 2;
+  const allShown = finished && finalShown >= losers.length + 3;
+  const isShown = (id: string) => {
+    const i = losers.findIndex((r) => r.player.id === id);
+    return i === -1 ? crowned : finalShown > i;
+  };
 
   // ---- The teams, and answers given on this screen.
   const teams = rankingTeams(room, state);
@@ -141,16 +171,20 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
     onQuit();
   };
 
-  const before = (id: string) => (ny.points[id] ?? 0) - (revealed && listShown < 5 ? (ny.results?.find((r) => r.playerId === id)?.points ?? 0) : 0);
-  const rows = revealed ? newYearStandings(state.players, Object.fromEntries(state.players.map((p) => [p.id, before(p.id)]))) : newYearStandings(state.players, ny.points);
+  const rows = newYearStandings(state.players, ny.points);
   /** The scores under a month's list, in so many columns: the more rows, the smaller the covers. */
   const columns = Math.min(rows.length, rows.length > 4 ? 3 : 2);
   const song = view.songs[view.step];
-  const volley = (revealed && listShown >= 3 ? ny.at + 1 : ny.at) + (finished && winnerShown >= 3 ? 20 : 0);
+  const exact = !!onStage && marked && marks(onStage.answer, view.places!).every(Boolean);
+
+  // Fireworks at a new month, at its number one, at a team with all three right, and up the podium.
+  const occasion = exact ? `exact:${onStage.playerId}:${ny.at}` : listShown >= 3 ? `top:${ny.at}` : crowned ? 'winner' : up && up.place <= 3 ? `up:${up.player.id}` : `month:${ny.at}`;
+  const [volley, setVolley] = useState(0);
+  useEffect(() => setVolley((v) => v + 1), [occasion]);
 
   return (
     <main className={`ny ny-host ${view.welcome ? 'is-welcome' : finished ? 'is-final' : revealed ? 'is-list' : 'is-song'}`} style={lightOf(look)}>
-      <Sky look={look} fireworks={view.welcome || (finished && winnerShown >= 3)} volley={volley} />
+      <Sky look={look} fireworks={view.welcome || crowned || exact} volley={volley} />
       {settingsPlace &&
         createPortal(
           <SettingsGear>
@@ -183,7 +217,16 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
                 {t.start}
               </button>
             </div>
-            {room && <JoinQr code={room.code} className="ny-qr" />}
+            {room &&
+              (party ? (
+                <Suspense fallback={<JoinQr code={room.code} className="ny-qr" />}>
+                  <DybeckGreeting>
+                    <JoinQr code={room.code} className="ny-qr" />
+                  </DybeckGreeting>
+                </Suspense>
+              ) : (
+                <JoinQr code={room.code} className="ny-qr" />
+              ))}
           </div>
         </section>
       )}
@@ -288,7 +331,14 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
         </aside>
       </div>
 
-      {revealed && (
+      {onStage && staged && <TeamResult result={onStage} view={view} name={nameOf(onStage.playerId)} marked={marked} players={state.players} totals={totals} />}
+      {onStage && (
+        <button className="link ny-skip" onClick={() => setSkipped(ny.at)}>
+          {t.skip}
+        </button>
+      )}
+
+      {teamsDone && (
         <section className="ny-list" style={{ '--columns': columns, '--rows': Math.ceil(rows.length / columns) } as CSSProperties}>
           <h1>{t.topOf(month)}</h1>
           <ol className="ny-top">
@@ -333,23 +383,35 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
 
       {finished && (
         <section className="ny-final">
-          <h1 key={winnerShown >= 3 ? 'winner' : 'drums'} className={winnerShown >= 3 ? 'ny-greeting ny-name' : 'ny-drumroll'} style={winnerShown >= 3 ? nameSize(winners) : undefined}>
-            {winnerShown < 3 ? t.drumroll : winners}
-          </h1>
-          <p className={`ny-title-won ${winnerShown >= 3 ? 'shown' : ''}`}>{state.winnerIds.length > 1 ? t.winners : t.winner}</p>
-          <Podium players={state.players} points={ny.points} shown={winnerShown} />
-          <div className={`ny-after ${winnerShown >= 4 ? 'shown' : ''}`}>
-            {state.players.length > 3 && (
-              <ol className="ny-rest">
-                {newYearStandings(state.players, ny.points)
-                  .filter((r) => r.place > 3)
-                  .map((r) => (
-                    <li key={r.player.id}>
-                      {r.place}. {r.player.name} <strong>{r.points}</strong>
-                    </li>
-                  ))}
-              </ol>
-            )}
+          {crowned ? (
+            <h1 key="winner" className="ny-greeting ny-name" style={nameSize(winners)}>
+              {winners}
+            </h1>
+          ) : up ? (
+            <h1 key={up.player.id} className="ny-greeting ny-name ny-up" style={nameSize(up.player.name)}>
+              {up.player.name}
+            </h1>
+          ) : (
+            <h1 key={finalShown ? 'drums' : 'intro'} className={finalShown ? 'ny-drumroll' : 'ny-intro'}>
+              {finalShown ? t.drumroll : t.finalStandings}
+            </h1>
+          )}
+          <p className={`ny-title-won ${crowned || up ? 'shown' : ''}`} role="status">
+            {crowned ? (state.winnerIds.length > 1 ? t.winners : t.winner) : up ? t.yourPlace(up.place, up.points) : ' '}
+          </p>
+          <Podium players={state.players} points={ny.points} shown={isShown} />
+          {state.players.length > 3 && (
+            <ol className="ny-rest">
+              {newYearStandings(state.players, ny.points)
+                .filter((r) => r.place > 3)
+                .map((r) => (
+                  <li key={r.player.id} className={isShown(r.player.id) ? 'shown' : ''}>
+                    {r.place}. {r.player.name} <strong>{t.points(r.points)}</strong>
+                  </li>
+                ))}
+            </ol>
+          )}
+          <div className={`ny-after ${allShown ? 'shown' : ''}`}>
             <p className="ny-goodbye">{t.finalGreeting}</p>
             <div className="ny-buttons">
               <button className="ny-go" onClick={onPlayAgain}>

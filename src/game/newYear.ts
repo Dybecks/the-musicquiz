@@ -225,6 +225,18 @@ export function newYearStandings<P extends Pick<Player, 'id'>>(players: readonly
   return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.points === r.points) + 1 }));
 }
 
+/** The order the teams are presented in after a month: fewest points that month first, so the best comes last. */
+export function presentationOrder(results: readonly MonthResult[], points: Record<string, number>): MonthResult[] {
+  return [...results].sort((a, b) => a.points - b.points || (points[a.playerId] ?? 0) - (points[b.playerId] ?? 0));
+}
+
+/** The order at the very end: last place first, one team at a time, and then the winner or winners. */
+export function finalOrder<P extends Pick<Player, 'id'>>(players: readonly P[], points: Record<string, number>): { player: P; points: number; place: number }[] {
+  return newYearStandings(players, points)
+    .filter((r) => r.place > 1)
+    .reverse();
+}
+
 export function newYearView(state: Pick<GameState, 'phase' | 'newYear'>): NewYearView | null {
   const ny = state.newYear;
   if (!ny) return null;

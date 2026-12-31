@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allRanked, applyMessage, finishSong, roomView, unlockAnswers, viewFor, type Member, type Room } from '../multiplayer/protocol';
-import { answerCode, answerHere, answerPlaces, answersAll, createNewYearGame, isAnswer, nextMonth, pointsFor, songDone, startYear, teamAnswer, withLastPlace, withPlace } from './newYear';
+import { answerCode, answerHere, answerPlaces, answersAll, createNewYearGame, finalOrder, isAnswer, nextMonth, pointsFor, presentationOrder, songDone, startYear, teamAnswer, withLastPlace, withPlace } from './newYear';
 import { addPlayer, canAddPlayer, type GameState, type Song } from './engine';
 
 const song = (id: string): Song => ({ id, title: id, artist: 'A', year: 2026 });
@@ -167,5 +167,20 @@ describe('phones in the New Year quiz', () => {
     expect(seen.game!.newYear!.songs).toHaveLength(1);
     expect(seen.members.find((m) => m.id === 'a')).toMatchObject({ vote: null, locked: true });
     expect(JSON.stringify(seen)).not.toContain(g.newYear!.months[0].songs[1].id);
+  });
+});
+
+describe('the presentation', () => {
+  const result = (playerId: string, points: number) => ({ playerId, answer: [1, 2, 3], points });
+
+  it('takes the teams of a month from the fewest points to the most, the leader last when equal', () => {
+    const order = presentationOrder([result('a', 5), result('b', 1), result('c', 1)], { a: 5, b: 9, c: 4 });
+    expect(order.map((r) => r.playerId)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('ends with last place first and leaves the winners for the drum roll', () => {
+    const teams = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
+    expect(finalOrder(teams, { a: 7, b: 2, c: 7, d: 4 }).map((r) => [r.player.id, r.place])).toEqual([['b', 4], ['d', 3]]);
+    expect(finalOrder(teams, {})).toEqual([]);
   });
 });

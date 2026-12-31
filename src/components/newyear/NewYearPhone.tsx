@@ -1,13 +1,9 @@
-import { newYearStandings } from '../../game/newYear';
+import { finalOrder, newYearStandings } from '../../game/newYear';
 import { useT } from '../../i18n';
 import { isPlaying, label, type ClientMessage, type RoomView } from '../../multiplayer/protocol';
-import { LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, SongFace, useMoments, WINNER_STEPS_MS, YearTrack } from './parts';
+import { finalTimes, LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, SongFace, teamTimes, useMoments, YearTrack } from './parts';
 import { Ranking } from './Ranking';
 import { Sky } from './Sky';
-
-/** The big screen shows the list first: a phone that is quicker would give it away to the room. */
-const LIST_AT = [LIST_STEPS_MS[3]];
-const WINNER_AT = [WINNER_STEPS_MS[2]];
 
 /** The New Year quiz on a player's phone: the month's songs to rank, how it went, and the final place. */
 export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; send: (msg: ClientMessage) => void }) {
@@ -19,8 +15,11 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
   const revealed = game.phase === 'revealed';
   const month = t.months[ny.month - 1];
   const look = lookOf(ny, finished);
-  const listed = useMoments(revealed ? `list:${ny.month}` : null, LIST_AT) > 0;
-  const crowned = useMoments(finished ? 'winner' : null, WINNER_AT) > 0;
+  // The big screen shows the teams and the list first: a quicker phone would give it away to the room.
+  const listAt = teamTimes(ny.results?.length ?? 0).at(-1)! + LIST_STEPS_MS[3];
+  const listed = useMoments(revealed ? `list:${ny.month}` : null, [listAt]) > 0;
+  const crownedAt = finalTimes(finished ? finalOrder(game.players, ny.points).length : 0).at(-2)!;
+  const crowned = useMoments(finished ? 'winner' : null, [crownedAt]) > 0;
   const won = finished && game.winnerIds.includes(mine.teamId!);
   const winner = won ? t.you : game.players.filter((p) => game.winnerIds.includes(p.id)).map((p) => p.name).join(' & ');
   const result = ny.results?.find((r) => r.playerId === mine.teamId);
@@ -44,7 +43,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
         <section className="ny-phone-wait">
           {!crowned ? (
             <>
-              <h1>{t.drumroll}</h1>
+              <h1>{t.finalStandings}</h1>
               <p>{t.lookUp}</p>
             </>
           ) : (

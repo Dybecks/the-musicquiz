@@ -5,10 +5,21 @@ import { useT } from '../../i18n';
 import { SongArt } from '../SongArt';
 import { MONTH_SKIES, NIGHT, type SkyLook } from './skies';
 
-/** When each part of a month's list shows, in ms after everyone locked in: third, second, first, the teams' answers, the points. */
-export const LIST_STEPS_MS = [900, 2700, 4900, 6700, 8300];
-/** The winner: third, second, first, everyone. */
-export const WINNER_STEPS_MS = [2600, 4400, 7000, 8800];
+/** When each part of a month's list shows, in ms after the teams were presented: third, second, first, the scores. */
+export const LIST_STEPS_MS = [900, 2700, 4900, 6700];
+
+/** A month's teams, one at a time: when each comes up with its answer, when it is marked, and last when all are done. */
+export function teamTimes(teams: number): number[] {
+  const each = teams <= 4 ? 5600 : teams <= 7 ? 4600 : 3800;
+  return [...Array.from({ length: teams }, (_, i) => [400 + i * each, 400 + i * each + each * 0.36]).flat(), 400 + teams * each];
+}
+
+/** The very end: each team from the last place up, the drum roll, the winner, everything. */
+export function finalTimes(losers: number): number[] {
+  const each = losers <= 5 ? 2900 : 2100;
+  const drums = 2000 + losers * each;
+  return [...Array.from({ length: losers }, (_, i) => 2000 + i * each), drums, drums + 2800, drums + 4800];
+}
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -58,22 +69,24 @@ export function YearTrack({ month, revealed }: { month: number; revealed: boolea
   );
 }
 
-/** The top three on their steps. Those not presented yet stand empty; teams with the same points share a step. */
 /** Makes a big name small enough for its longest word to stay whole. */
 export const nameSize = (name: string) => ({ '--longest': Math.max(...name.split(/\s/).map((w) => w.length)) }) as CSSProperties;
 
-export function Podium({ players, points, shown }: { players: readonly Player[]; points: Record<string, number>; shown: number }) {
+/** The top three on their steps. A step rises with the first team on it; teams with the same points share one. */
+export function Podium({ players, points, shown }: { players: readonly Player[]; points: Record<string, number>; shown: (id: string) => boolean }) {
   const t = useT().newYear;
   const rows = newYearStandings(players, points);
   const steps = [2, 1, 3].map((place) => ({ place, on: rows.filter((r) => r.place === place) })).filter((s) => s.on.length);
   return (
     <ol className="ny-podium">
       {steps.map(({ place, on }) => (
-        <li key={place} className={`place-${place} ${shown >= 4 - place ? 'shown' : ''}`}>
+        <li key={place} className={`place-${place} ${on.some((r) => shown(r.player.id)) ? 'shown' : ''}`}>
           <span className="ny-podium-names">
-            {on.map((r) => (
-              <strong key={r.player.id}>{r.player.name}</strong>
-            ))}
+            {on
+              .filter((r) => shown(r.player.id))
+              .map((r) => (
+                <strong key={r.player.id}>{r.player.name}</strong>
+              ))}
           </span>
           <span className="ny-podium-step">
             <span className="ny-podium-number">{place}</span>
