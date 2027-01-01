@@ -702,6 +702,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:has(.turn .turn-extra) { --ask-room: 5.5rem; }
   .game.tv:has(.turn .bonus-question) { --ask-room: 7.5rem; }
   .game.tv:has(.turn .steal-banner) { --note-room: 5.5rem; }
+  .game.tv:has(.turn > .steal-banner):has(.mystery .steal-banner) { --note-room: 10rem; }
   .game.tv .mystery > :is(.bonus-question, .turn-extra) { width: 100%; }
   .game.tv .bonus-question .bonus-label { display: none; }
   .game.tv .bonus-choice { padding: 6px 12px; min-height: 0; }

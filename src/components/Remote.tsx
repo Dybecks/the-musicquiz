@@ -30,7 +30,7 @@ import { agrees, answerAhead, voteTurn, withAhead, type Ahead } from '../multipl
 import type { SpotifyProfile } from '../spotify/api';
 import { AddMyMusic, type SongsAdded } from './AddMyMusic';
 import { ListenHere } from './ListenHere';
-import { AnswerCard, BuzzBoard, Finished, nextLabel, Reveal, Scoreboard } from './Game';
+import { AnswerCard, BuzzBoard, Finished, nextLabel, Reveal, Scoreboard, StillOpen } from './Game';
 import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons, VerdictStatus } from './VerdictButtons';
@@ -614,6 +614,7 @@ function Joined({
                 <span className="muted">{tt.game.turnSuffix((turnTeam ?? active).name)}</span>
               </h1>
             )}
+            <StillOpen game={game} />
             {game.phase === 'revealed' && game.lastGuess ? (
               <>
                 <Reveal guess={game.lastGuess} players={game.players} ownTeamId={myTeam.id} />

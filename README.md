@@ -26,14 +26,16 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
    wrong one discards it and shows where it really belonged. Songs from the same
    year as a neighbouring card count as correct on either side.
 6. Play passes to the next player. The first to reach the target (10 cards by default)
-   wins, in every game mode, and the winning placement goes straight to the final standings,
+   wins, in every game mode, but everyone who still has a turn that round and could catch up gets it
+   first. Then the highest score wins. At a tie the game goes on until someone leads alone after a
+   round. Once it is decided, the game goes straight to the final standings,
    with the last song's title and year at the top. Every song there has a play button to hear it again,
    on the phones too (it plays on the host's device, unless only the host may move on). Games from Spotify playlists keep fetching new songs from the
    chosen playlists as the deck runs low, and if the deck empties before they arrive the
    next song waits for them. Ready-made and genre lists put all their songs in the deck
    from the start. Only when a list has no new songs left are the songs that were placed
    wrong shuffled back in, and only when there are none of those either does the most
-   cards win.
+   cards win (a tie is then shared).
 
 Use **Skip song** if a track can't be found or played; it draws a new song
 without using up the turn. The game is saved in the browser, so a reload doesn't lose it.

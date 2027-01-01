@@ -276,6 +276,8 @@ export const sv: Messages = {
     aboutArtist: 'Om artisten',
     onWikipedia: (title) => `${title} på Wikipedia`,
     lastSong: 'Sista låten:',
+    lastChance: (name) => `🏁 ${name} har nått målet! De som kan komma ikapp får sin chans den här rundan.`,
+    tiedAtTop: (names) => `🤝 Lika i topp: ${names.join(' & ')}. Spelet fortsätter tills någon leder ensam.`,
     allWin: '🏆 Delad seger: alla lag vann!',
     wins: (names) => `🏆 ${names.join(' & ')} vinner!`,
     cards: (n) => `(${n} kort)`,

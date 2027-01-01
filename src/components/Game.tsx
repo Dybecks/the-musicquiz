@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ANSWER_SECONDS, hasExtra, teamsIn, standings, addSongs, applyPower, buzzIn, changeVerdict, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { ANSWER_SECONDS, hasExtra, leadersAtTarget, teamsIn, standings, addSongs, applyPower, buzzIn, changeVerdict, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -1168,6 +1168,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   <span className="muted">{tg.turnSuffix((turnTeam ?? player).name)}</span>
                 </h1>
               )}
+              <StillOpen game={state} />
 
               {state.phase === 'guessing' && tv ? (
                 // The TV screen only shows the game: everyone answers on their phones.
@@ -1531,6 +1532,14 @@ function sharedFocus(state: GameState, room: HostRoom['room'], pickedId: string 
   const byId = (id: string | null | undefined) => state.players.find((p) => p.id === id) ?? null;
   for (const id of [pickedId, own]) if (canPlace(state, id)) return byId(id);
   return state.players.find((p) => canPlace(state, p.id) && !room?.members.some((m) => m.teamId === p.id)) ?? byId(own);
+}
+
+/** Why the game goes on although someone has enough to win: the round isn't over, or it's a tie. */
+export function StillOpen({ game }: { game: Pick<GameState, 'players' | 'targetCards'> }) {
+  const t = useT().game;
+  const names = leadersAtTarget(game).map((p) => p.name);
+  if (!names.length) return null;
+  return <p className="steal-banner">{names.length > 1 ? t.tiedAtTop(names) : t.lastChance(names[0])}</p>;
 }
 
 export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; passed?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {

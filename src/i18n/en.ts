@@ -281,6 +281,9 @@ export const en = {
     aboutArtist: 'About the artist',
     onWikipedia: (title: string) => `${title} on Wikipedia`,
     lastSong: 'Last song:',
+    /** Someone has enough to win, and others still have a turn this round. */
+    lastChance: (name: string) => `🏁 ${name} has reached the target! Anyone who can catch up still gets their turn this round.`,
+    tiedAtTop: (names: string[]) => `🤝 Tied at the top: ${names.join(' & ')}. The game goes on until someone leads alone.`,
     allWin: '🏆 It’s a tie: every team won!',
     wins: (names: string[]) => `🏆 ${names.join(' & ')} ${names.length > 1 ? 'win' : 'wins'}!`,
     cards: (n: number) => `(${n} cards)`,
