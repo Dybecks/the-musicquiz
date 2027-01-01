@@ -564,6 +564,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .power .cost { color: var(--accent-2); font-weight: 700; }
 .power:disabled { opacity: 0.45; }
 .scoreboard li.out { opacity: 0.55; }
+.scoreboard li.one-away:not(.active, .locked) { border-color: var(--accent-2); }
+.one-away-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--accent-2); color: #1b1030; font-size: 0.75rem; font-weight: 800; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.game.tv .one-away-tag { font-size: 1rem; }
+.game.tv .tv-standings .one-away-tag { flex: none; margin: 0 auto 0 0; font-size: 4cqh; }
 .scoreboard .badge { margin-left: 6px; font-size: 0.75rem; }
 @media (max-width: 420px) { .power-grid { gap: 6px; } .power { padding: 7px 10px; } .power span { font-size: 0.8rem; line-height: 1.25; } }
 
@@ -702,6 +706,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:has(.turn .turn-extra) { --ask-room: 5.5rem; }
   .game.tv:has(.turn .bonus-question) { --ask-room: 7.5rem; }
   .game.tv:has(.turn .steal-banner) { --note-room: 5.5rem; }
+  .game.tv:has(.turn > .steal-banner):has(.mystery .steal-banner) { --note-room: 10rem; }
   .game.tv .mystery > :is(.bonus-question, .turn-extra) { width: 100%; }
   .game.tv .bonus-question .bonus-label { display: none; }
   .game.tv .bonus-choice { padding: 6px 12px; min-height: 0; }

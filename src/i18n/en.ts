@@ -281,6 +281,12 @@ export const en = {
     aboutArtist: 'About the artist',
     onWikipedia: (title: string) => `${title} on Wikipedia`,
     lastSong: 'Last song:',
+    /** Someone has enough to win, and others still have a turn this round. */
+    lastChance: (name: string) => `🏁 ${name} has reached the target! Anyone who can catch up still gets their turn this round.`,
+    /** On the scoreboard, by a team that wins with one more point. */
+    oneAway: '1 to go',
+    oneAwayTitle: 'One point from winning',
+    tiedAtTop: (names: string[]) => `🤝 Tied at the top: ${names.join(' & ')}. The game goes on until someone leads alone.`,
     allWin: '🏆 It’s a tie: every team won!',
     wins: (names: string[]) => `🏆 ${names.join(' & ')} ${names.length > 1 ? 'win' : 'wins'}!`,
     cards: (n: number) => `(${n} cards)`,
@@ -623,7 +629,6 @@ export const en = {
     lookUp: 'Look at the host’s screen',
     pickedThis: 'Picked this song',
     next: 'Next duel',
-    tied: (names: string[]) => `🤝 Tied at the top: ${names.join(' & ')}. The game goes on until someone leads alone.`,
     winnerSoon: 'That decides it! The final standings are coming up.',
     source: (date: string) => `The numbers are from kworb.net, ${date}. They have grown a little since then.`,
   },

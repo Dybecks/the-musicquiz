@@ -5,7 +5,7 @@
  *
  * Pure logic, like engine.ts. The numbers are in src/data/catalog/plays.json (see src/data/plays.ts).
  */
-import { scoreOf, songKeyOf, spreadSongs, type GameState, type Player, type Rng, type Song } from './engine';
+import { leadersAtTarget, scoreOf, songKeyOf, spreadSongs, type GameState, type Player, type Rng, type Song } from './engine';
 
 /** What is counted: streams on Spotify, or views of the music video on YouTube. */
 export type Measure = 'spotify' | 'youtube';
@@ -155,10 +155,6 @@ const inTheLead = <P extends Player>(players: readonly P[]): P[] => {
   return players.filter((p) => scoreOf(p) === most);
 };
 
-/** Who leads once the target is reached. One alone has won; at a tie the game goes on until someone leads alone. */
-export const duelLeaders = ({ players, targetCards }: Pick<GameState, 'players' | 'targetCards'>): Player[] =>
-  inTheLead(players).filter((p) => scoreOf(p) >= targetCards);
-
 /** All have answered: the numbers, and a point to every team that was right. Does nothing when the game has moved on from `round`. */
 export function revealDuel(state: GameState, round: number, picks: Record<string, Side | null>): GameState {
   if (!isDueling(state) || state.round !== round) return state;
@@ -166,7 +162,7 @@ export function revealDuel(state: GameState, round: number, picks: Record<string
   const { pair, counts, played = [] } = state.duel!;
   const results = state.players.map(({ id }): DuelResult => ({ playerId: id, pick: picks[id] ?? null, right: picks[id] === bigger }));
   const players = state.players.map((p, i) => (results[i].right ? { ...p, stars: (p.stars ?? 0) + 1 } : p));
-  const leaders = duelLeaders({ players, targetCards: state.targetCards });
+  const leaders = leadersAtTarget({ players, targetCards: state.targetCards });
   return {
     ...state,
     phase: 'revealed',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyMessage, allDueled, duelTeams, finishDuel, gameView, roomView, viewFor, HOST_ID, type Member, type Room } from '../multiplayer/protocol';
-import { createDuelGame, duelHere, duelLeaders, makePairs, nextDuel, revealDuel, type CountedSong } from './duel';
-import { addPlayer, addSongs, canPlace, scoreOf, type GameState } from './engine';
+import { createDuelGame, duelHere, makePairs, nextDuel, revealDuel, type CountedSong } from './duel';
+import { addPlayer, addSongs, canPlace, leadersAtTarget, scoreOf, type GameState } from './engine';
 
 /** A small generator with a seed, so a failure can be run again. */
 const seeded = (seed: number) => () => {
@@ -67,7 +67,7 @@ describe('a game', () => {
     const once = revealDuel(g, 1, { p1: right(g), p2: right(g) });
     expect(revealDuel(once, 1, { p1: right(g), p2: right(g) })).toBe(once);
     expect(once.winnerIds).toEqual([]);
-    expect(duelLeaders(once).map((p) => p.id)).toEqual(['p1', 'p2']);
+    expect(leadersAtTarget(once).map((p) => p.id)).toEqual(['p1', 'p2']);
     // Nobody, then both again: still a tie.
     g = nextDuel(once);
     g = nextDuel(revealDuel(g, 2, {}));

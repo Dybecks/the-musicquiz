@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
-import type { GameState, Song } from '../../game/engine';
-import { biggerSide, COUNT_MS, duelHere, duelLeaders, duelView, nextDuel, type Side } from '../../game/duel';
+import { leadersAtTarget, type GameState, type Song } from '../../game/engine';
+import { biggerSide, COUNT_MS, duelHere, duelView, nextDuel, type Side } from '../../game/duel';
 import { useT } from '../../i18n';
 import { duelTeams, finishDuel, HOST_ID, nextRuleOf, turnOf, type Live } from '../../multiplayer/protocol';
 import type { HostRoom } from '../../multiplayer/useHostRoom';
@@ -147,7 +147,7 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
   const here = teams.filter((x) => x.here);
   /** The host's own team, when others on it have phones: the host is one more to answer for it. */
   const hostTeam = teams.find((x) => !x.here && x.playerId === hostMember?.teamId)?.playerId;
-  const tied = told || guessing ? duelLeaders(state) : [];
+  const tied = told || guessing ? leadersAtTarget(state) : [];
   const split = teams.filter((x) => x.split);
   const bigger = view.counts ? biggerSide(view.counts) : null;
 
@@ -187,7 +187,7 @@ export function DuelGame({ state, mode, onModeChange, onChange, onQuit, onPlayAg
       {/* Stays in place under the final standings too: the players live in it. */}
       <div className={finished ? 'du-off' : ''}>
         <h1 className="du-question">{t.question[view.measure]}</h1>
-        {tied.length > 1 && <p className="du-tied">{t.tied(tied.map((p) => p.name))}</p>}
+        {tied.length > 1 && <p className="du-tied">{tt.game.tiedAtTop(tied.map((p) => p.name))}</p>}
         <div className={`du-arena at-${side} ${player.video ? 'with-video' : ''}`}>
           {SIDES.map((i) => {
             const song = view.pair[i];

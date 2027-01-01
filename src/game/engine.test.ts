@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, changeVerdict, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, changeVerdict, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, onePointAway, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -114,7 +114,7 @@ describe('game flow', () => {
       for (let turn = 0; turn < 20 && g.phase !== 'finished'; turn++) {
         if (mode === 'buzz') g = judgeBuzz(buzzIn(g, 'p1'), true);
         else if (mode === 'shared') g = placeFor(placeFor(g, 'p2', 99), 'p1', right('p1'));
-        else g = placeCurrent(g, right(currentPlayer(g).id));
+        else g = placeCurrent(g, currentPlayer(g).id === 'p1' ? right('p1') : 99);
         phases.push(g.phase);
         if (g.phase === 'revealed') g = nextTurn(g);
       }
@@ -312,7 +312,9 @@ describe('bonus questions', () => {
     const start = g.players[0].timeline[0].year;
     const wrongSlot = year >= start ? 0 : 1;
     g = placeCurrent(g, year === start ? 99 : wrongSlot, g.question!.answer);
-    expect(g.winnerIds).toEqual(['p1']);
+    expect(g.winnerIds).toEqual([]);
+    // The other team had its chance and missed.
+    expect(placeCurrent(nextTurn(g), 99).winnerIds).toEqual(['p1']);
   });
 
   it('asks nothing in classic', () => {
@@ -640,8 +642,13 @@ describe('shared', () => {
     expect(place(place(g, 'p1', false), 'p2', false).missed).toContain(g.current);
   });
 
-  it('can have several winners on the same song', () => {
-    expect(place(place(start(2, 2), 'p1'), 'p2').winnerIds).toEqual(['p1', 'p2']);
+  it('goes on at a tie until one team leads alone', () => {
+    let g = place(place(start(2, 2), 'p1'), 'p2');
+    expect(g).toMatchObject({ phase: 'revealed', winnerIds: [] });
+    g = place(place(nextTurn(g), 'p1'), 'p2');
+    expect(g).toMatchObject({ phase: 'revealed', winnerIds: [] });
+    g = place(place(nextTurn(g), 'p1', false), 'p2');
+    expect(g).toMatchObject({ phase: 'finished', winnerIds: ['p2'] });
   });
 
   it('starts a skipped song over for every team', () => {
@@ -1055,6 +1062,76 @@ describe('extras', () => {
   const turn = (g: GameState, right: boolean, pick: number | null = null) => placeCurrent(g, slotOf(g, currentPlayer(g).id, right), pick);
   const place = (g: GameState, id: string, right: boolean, pick: number | null = null) => placeFor(g, id, slotOf(g, id, right), pick);
   const starsOf = (g: GameState) => g.players.map((p) => p.stars ?? 0);
+
+  /** A game on team `at`'s turn, where the teams have these scores. */
+  const withScores = (g: GameState, scores: number[], at: number): GameState => ({
+    ...g,
+    currentPlayerIndex: at,
+    players: g.players.map((p, i) => ({ ...p, stars: scores[i] - p.timeline.length })),
+  });
+
+  describe('the last round', () => {
+    const four = (scores: number[], at: number, mode: GameState['mode'] = 'classic', extras: Extra[] = []) =>
+      withScores(createGame({ playerNames: ['A', 'B', 'C', 'D'], targetCards: 10, songs: many, mode, extras }), scores, at);
+
+    it('gives those after the first to reach the target their turn', () => {
+      const g = turn(four([5, 9, 9, 5], 1), true);
+      expect(g).toMatchObject({ phase: 'revealed', winnerIds: [] });
+      // C misses, and D can't catch up.
+      expect(turn(nextTurn(g), false)).toMatchObject({ phase: 'finished', winnerIds: ['p2'] });
+    });
+
+    it('goes on at a tie until someone leads alone when the round is over', () => {
+      let g = nextTurn(turn(nextTurn(turn(four([9, 9, 9, 5], 1), true)), true));
+      expect(currentPlayer(g).id).toBe('p4');
+      g = turn(g, true);
+      expect(g).toMatchObject({ phase: 'revealed', winnerIds: [] });
+      g = turn(nextTurn(g), false);
+      g = turn(nextTurn(g), true);
+      expect(g.phase).toBe('revealed');
+      expect(turn(nextTurn(g), false)).toMatchObject({ phase: 'finished', winnerIds: ['p2'] });
+    });
+
+    it('does not wait for those who had their turn, or who can’t catch up', () => {
+      expect(turn(four([9, 9, 8, 8], 1), true)).toMatchObject({ phase: 'finished', winnerIds: ['p2'] });
+      expect(turn(four([9, 9, 9, 9], 3), true)).toMatchObject({ phase: 'finished', winnerIds: ['p4'] });
+    });
+
+    it('counts what a turn can give in each mode', () => {
+      const open = (score: number, mode: GameState['mode'], extras: Extra[] = []) => turn(four([5, 9, score, 1], 1, mode, extras), true).phase === 'revealed';
+      expect([open(8, 'classic', ['bonus']), open(7, 'classic', ['bonus'])]).toEqual([true, false]);
+      expect([open(6, 'classic', ['betting']), open(5, 'classic', ['betting'])]).toEqual([true, false]);
+      // A guess within the clip's first seconds gives the leader two stars too: 12.
+      expect([open(9, 'intro'), open(8, 'intro')]).toEqual([true, false]);
+      expect([open(8, 'classic', ['steal']), open(7, 'classic', ['steal'])]).toEqual([true, false]);
+    });
+
+    it('marks the teams one point from winning', () => {
+      expect(onePointAway(four([9, 8, 9, 5], 0))).toEqual(['p1', 'p3']);
+      // At 10 against 9, one more point only makes it a tie.
+      expect(onePointAway(four([10, 9, 8, 5], 1))).toEqual([]);
+      expect(onePointAway(four([10, 10, 9, 5], 0))).toEqual(['p1', 'p2']);
+    });
+
+    it('waits for a team that can grab a card from the leader', () => {
+      const rich = (coins: number) => {
+        const g = four([5, 9, 8, 1], 1, 'classic', ['powerups']);
+        return turn({ ...g, players: g.players.map((p, i) => (i === 2 ? { ...p, coins } : p)) }, true).phase;
+      };
+      expect(rich(3)).toBe('revealed');
+      expect(rich(2)).toBe('finished');
+    });
+
+    it('lets the stealing team play its own turn before the game is decided', () => {
+      // B reached the target, C missed, and D takes the song and plays its own turn.
+      let g = turn(four([5, 9, 9, 8], 1, 'classic', ['steal']), true);
+      g = turn(nextTurn(g), false);
+      expect(g.lastGuess!.stealNext).toBe('p4');
+      g = turn(nextTurn(g), true);
+      expect(g).toMatchObject({ phase: 'revealed', winnerIds: [] });
+      expect(turn(nextTurn(g), false)).toMatchObject({ phase: 'finished', winnerIds: ['p2'] });
+    });
+  });
 
   it('leaves out those the mode can’t have', () => {
     expect(game('shared', EXTRAS).extras).toEqual(['bonus', 'decades', 'betting', 'sudden']);
