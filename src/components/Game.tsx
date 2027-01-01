@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ANSWER_SECONDS, hasExtra, teamsIn, standings, addSongs, applyPower, buzzIn, changeVerdict, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
+import { ANSWER_SECONDS, hasExtra, leadersAtTarget, onePointAway, teamsIn, standings, addSongs, applyPower, buzzIn, changeVerdict, clipMs, isSecret, judgeBuzz, nobodyKnows, correctYear, canPlace, currentPlayer, lockedTeams, longerClip, modeOf, passedTeams, setBet, startClock, timeUp, usesStars, nextTurn, placeCurrent, placeFor, scoreOf, sharedTurn, skipSong, resultFor, startOf, startPositionMs, upNext, waitingForSongs, type GameState, type LastGuess, type Player, type Song } from '../game/engine';
 import { fetchBatch, type RefillPlan } from '../spotify/listening';
 import {
   createEmbedPlayback,
@@ -1186,6 +1186,7 @@ export function Game({ state, mode, onModeChange, spotifyMode, onChange, onQuit,
                   <span className="muted">{tg.turnSuffix((turnTeam ?? player).name)}</span>
                 </h1>
               )}
+              <StillOpen game={state} />
 
               {state.phase === 'guessing' && tv ? (
                 // The TV screen only shows the game: everyone answers on their phones.
@@ -1558,6 +1559,24 @@ function sharedFocus(state: GameState, room: HostRoom['room'], pickedId: string 
   return state.players.find((p) => canPlace(state, p.id) && !room?.members.some((m) => m.teamId === p.id)) ?? byId(own);
 }
 
+/** Why the game goes on although someone has enough to win: the round isn't over, or it's a tie. */
+export function StillOpen({ game }: { game: Pick<GameState, 'players' | 'targetCards'> }) {
+  const t = useT().game;
+  const names = leadersAtTarget(game).map((p) => p.name);
+  if (!names.length) return null;
+  return <p className="steal-banner">{names.length > 1 ? t.tiedAtTop(names) : t.lastChance(names[0])}</p>;
+}
+
+/** Marks a team that wins with one more point. */
+export function OneAway() {
+  const t = useT().game;
+  return (
+    <span className="one-away-tag" title={t.oneAwayTitle}>
+      🔥 {t.oneAway}
+    </span>
+  );
+}
+
 export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; passed?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
   const t = useT();
   // Mode 'buzz' has no turns, and 'shared' only when the host chose it: otherwise nobody is highlighted.
@@ -1565,10 +1584,11 @@ export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pi
   // Phones get only who has locked in, not where.
   const passed = state.passed ?? passedTeams(state);
   const locked = (state.picked ?? lockedTeams(state)).filter((id) => !passed.includes(id));
+  const close = state.phase === 'finished' ? [] : onePointAway(state);
   return (
     <ol className="scoreboard">
       {state.players.map((p) => (
-        <li key={p.id} style={{ '--done': `${Math.min(100, Math.max(0, (scoreOf(p) / state.targetCards) * 100))}%` } as CSSProperties} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''}`}>
+        <li key={p.id} style={{ '--done': `${Math.min(100, Math.max(0, (scoreOf(p) / state.targetCards) * 100))}%` } as CSSProperties} className={`${p.id === turnId && state.phase !== 'finished' ? 'active' : ''} ${p.out ? 'out' : ''} ${locked.includes(p.id) ? 'locked' : ''} ${close.includes(p.id) ? 'one-away' : ''}`}>
           <span className="name">
             <span className="team">{p.name}</span>
             {p.out && <span className="badge">💀 {t.modes.outTag}</span>}
@@ -1582,6 +1602,7 @@ export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pi
           <span className="count">
             {scoreOf(p)}
             <span className="muted">/{state.targetCards}</span>
+            {close.includes(p.id) && <OneAway />}
             {p.id === ownTeamId && <span className="badge own">{t.remote.yourTeamTag}</span>}
             {!!p.stars && (
               <span className="stars" title={t.modes.stars(p.stars)} aria-label={t.modes.stars(p.stars)}>
