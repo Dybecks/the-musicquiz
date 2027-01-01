@@ -143,8 +143,8 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .mode-tile { align-content: start; gap: 2px; padding: 10px 12px; }
 .mode-extras .mode-tile { position: relative; }
 .mode-extras .mode-tile > span { padding-right: 24px; }
-.tick { position: absolute; bottom: 10px; right: 10px; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 5px; font-size: 0.75rem; font-style: normal; line-height: 14px; text-align: center; }
-.selected > .tick { border-color: var(--accent); background: var(--accent); color: #fff; }
+.mode-tile > .tick { position: absolute; bottom: 10px; right: 10px; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 5px; font-size: 0.75rem; font-style: normal; line-height: 14px; text-align: center; }
+.mode-tile.selected > .tick { border-color: var(--accent); background: var(--accent); color: #fff; }
 .mode-tile:disabled { opacity: 0.45; }
 .mode-extras { padding-top: 14px; border-top: 1px solid var(--panel-2); }
 .mode-extras > div:first-child > h3 { margin: 0 0 2px; font-size: 1rem; }
