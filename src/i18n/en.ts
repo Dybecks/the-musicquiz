@@ -623,6 +623,7 @@ export const en = {
     lookUp: 'Look at the host’s screen',
     pickedThis: 'Picked this song',
     next: 'Next duel',
+    tied: (names: string[]) => `🤝 Tied at the top: ${names.join(' & ')}. The game goes on until someone leads alone.`,
     winnerSoon: 'That decides it! The final standings are coming up.',
     source: (date: string) => `The numbers are from kworb.net, ${date}. They have grown a little since then.`,
   },

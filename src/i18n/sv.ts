@@ -610,6 +610,7 @@ export const sv: Messages = {
     lookUp: 'Titta på värdens skärm',
     pickedThis: 'Valde den här låten',
     next: 'Nästa duell',
+    tied: (names) => `🤝 Lika i topp: ${names.join(' & ')}. Spelet fortsätter tills någon leder ensam.`,
     winnerSoon: 'Där avgjordes det! Slutställningen kommer strax.',
     source: (date) => `Siffrorna är från kworb.net, ${date}. De har hunnit växa lite sedan dess.`,
   },

@@ -150,6 +150,15 @@ export function duelHere(state: GameState, playerId: string, side: Side): GameSt
 /** The side with the most plays. */
 export const biggerSide = (counts: readonly [number, number]): Side => (counts[1] > counts[0] ? 1 : 0);
 
+const inTheLead = <P extends Player>(players: readonly P[]): P[] => {
+  const most = Math.max(...players.map(scoreOf));
+  return players.filter((p) => scoreOf(p) === most);
+};
+
+/** Who leads once the target is reached. One alone has won; at a tie the game goes on until someone leads alone. */
+export const duelLeaders = ({ players, targetCards }: Pick<GameState, 'players' | 'targetCards'>): Player[] =>
+  inTheLead(players).filter((p) => scoreOf(p) >= targetCards);
+
 /** All have answered: the numbers, and a point to every team that was right. Does nothing when the game has moved on from `round`. */
 export function revealDuel(state: GameState, round: number, picks: Record<string, Side | null>): GameState {
   if (!isDueling(state) || state.round !== round) return state;
@@ -157,12 +166,13 @@ export function revealDuel(state: GameState, round: number, picks: Record<string
   const { pair, counts, played = [] } = state.duel!;
   const results = state.players.map(({ id }): DuelResult => ({ playerId: id, pick: picks[id] ?? null, right: picks[id] === bigger }));
   const players = state.players.map((p, i) => (results[i].right ? { ...p, stars: (p.stars ?? 0) + 1 } : p));
+  const leaders = duelLeaders({ players, targetCards: state.targetCards });
   return {
     ...state,
     phase: 'revealed',
     players,
     // Shown after the numbers: see nextDuel.
-    winnerIds: players.filter((p) => scoreOf(p) >= state.targetCards).map((p) => p.id),
+    winnerIds: leaders.length === 1 ? [leaders[0].id] : [],
     duel: { ...state.duel!, results, played: [...played, { pair, counts }] },
   };
 }
@@ -170,10 +180,9 @@ export function revealDuel(state: GameState, round: number, picks: Record<string
 /** On from the numbers: to the next two songs, or the final standings when someone has won or the songs are used up. */
 export function nextDuel(state: GameState): GameState {
   if (!state.duel || state.phase !== 'revealed') return state;
-  const most = Math.max(...state.players.map(scoreOf));
-  // Several can reach the target on the same pair, and then they win together.
   if (state.winnerIds.length || state.deck.length < 2) {
-    return { ...state, phase: 'finished', current: null, winnerIds: state.players.filter((p) => scoreOf(p) === most).map((p) => p.id) };
+    // Only when there are no more pairs is a tie shared.
+    return { ...state, phase: 'finished', current: null, winnerIds: inTheLead(state.players).map((p) => p.id) };
   }
   const { measure, asOf, played } = state.duel;
   return { ...state, phase: 'guessing', round: state.round + 1, ...deal(state.deck, { measure, asOf, played }) };

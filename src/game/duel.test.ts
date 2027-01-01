@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyMessage, allDueled, duelTeams, finishDuel, gameView, roomView, viewFor, HOST_ID, type Member, type Room } from '../multiplayer/protocol';
-import { createDuelGame, duelHere, makePairs, nextDuel, revealDuel, type CountedSong } from './duel';
+import { createDuelGame, duelHere, duelLeaders, makePairs, nextDuel, revealDuel, type CountedSong } from './duel';
 import { addPlayer, addSongs, canPlace, scoreOf, type GameState } from './engine';
 
 /** A small generator with a seed, so a failure can be run again. */
@@ -62,14 +62,28 @@ describe('a game', () => {
     expect(g.winnerIds).toEqual(['p1']);
   });
 
-  it('lets teams win together, and does nothing twice', () => {
+  it('goes on at a tie until someone leads alone, and does nothing twice', () => {
     let g = game(60, 1);
-    const side = right(g);
-    const once = revealDuel(g, g.round, { p1: side, p2: side });
-    expect(revealDuel(once, g.round, { p1: side, p2: side })).toBe(once);
+    const once = revealDuel(g, 1, { p1: right(g), p2: right(g) });
+    expect(revealDuel(once, 1, { p1: right(g), p2: right(g) })).toBe(once);
+    expect(once.winnerIds).toEqual([]);
+    expect(duelLeaders(once).map((p) => p.id)).toEqual(['p1', 'p2']);
+    // Nobody, then both again: still a tie.
     g = nextDuel(once);
-    expect(g.winnerIds).toEqual(['p1', 'p2']);
+    g = nextDuel(revealDuel(g, 2, {}));
+    g = nextDuel(revealDuel(g, 3, { p1: right(g), p2: right(g) }));
+    expect(g.phase).toBe('guessing');
+    g = nextDuel(revealDuel(g, 4, { p2: right(g) }));
+    expect(g.phase).toBe('finished');
+    expect(g.winnerIds).toEqual(['p2']);
     expect(nextDuel(g)).toBe(g);
+  });
+
+  it('shares a tie only when the songs are used up', () => {
+    let g = { ...game(60, 1), deck: [] as GameState['deck'] };
+    g = nextDuel(revealDuel(g, 1, { p1: right(g), p2: right(g) }));
+    expect(g.phase).toBe('finished');
+    expect(g.winnerIds).toEqual(['p1', 'p2']);
   });
 
   it('ends with the most points when the songs are used up', () => {

@@ -46,6 +46,7 @@
 .du-here button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 12px; }
 .du-here button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--accent); }
 .du-here .du-lock { grid-column: 1 / -1; }
+.du-tied { margin: 0 0 8px; text-align: center; font-weight: 700; color: var(--accent-2); }
 .du-qr { width: min(100%, 200px); justify-self: center; }
 
 /* The phone: the two songs side by side, big enough to hit. */
@@ -87,4 +88,7 @@
   .duel > .scoreboard li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 12px; }
   .duel > .scoreboard .name { min-width: 0; font-size: 1.1rem; }
   .du-question { margin: 0 0 10px; }
+  /* The question is answered by now: the tie takes its place. */
+  .is-told .du-question:has(+ .du-tied) { display: none; }
+  .is-told .du-tied { font-size: 1.3rem; }
 }

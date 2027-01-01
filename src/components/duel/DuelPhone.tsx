@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { biggerSide, COUNT_MS, type Side } from '../../game/duel';
+import { biggerSide, COUNT_MS, duelLeaders, type Side } from '../../game/duel';
 import { useT } from '../../i18n';
 import { duelTeams, isPlaying, label, type ClientMessage, type RoomView } from '../../multiplayer/protocol';
 import { Scoreboard } from '../Game';
@@ -20,6 +20,7 @@ export function DuelPhone({ view, me, send, replay, next }: { view: RoomView; me
   const teams = duelTeams(view.members, game.players, duel.here);
   const split = !revealed && teams.find((x) => x.playerId === mine.teamId)?.split;
   const mates = view.members.filter((m) => m.teamId === mine.teamId && m.id !== me && isPlaying(m));
+  const tied = told || !revealed ? duelLeaders(game) : [];
   const result = duel.results?.find((r) => r.playerId === mine.teamId);
   /** After the reveal it is the team's answer that counts. */
   const pick = revealed ? (result?.pick ?? null) : mine.vote;
@@ -35,6 +36,7 @@ export function DuelPhone({ view, me, send, replay, next }: { view: RoomView; me
         ) : (
           <h1>{revealed ? t.lookUp : t.question[duel.measure]}</h1>
         )}
+        {tied.length > 1 && <p className="du-tied">{t.tied(tied.map((p) => p.name))}</p>}
         <div className="du-choices" role="group" aria-label={t.question[duel.measure]}>
           {duel.pair.map((song, i) => {
             const won = told && biggerSide(duel.counts!) === i;

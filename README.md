@@ -90,7 +90,7 @@ also have extras added to them, as many as the host likes.
   host's screen. When all have locked in, the numbers count up, and every team that was right gets a point.
   Once the numbers are out, everyone's phone can pick which of the two songs (or videos) plays on the host's screen, unless only the host
   may move on, and the final standings list all the pairs with a play button on each song.
-  First to the target wins; teams that get there on the same pair win together. **What counts** picks streams on Spotify (the whole world, all time) or
+  First to the target wins. At a tie for the lead the game goes on until someone leads alone; only when the pairs run out is the win shared. **What counts** picks streams on Spotify (the whole world, all time) or
   views of the music video on YouTube. The songs come from the chosen music, but only those with a known
   number (setup says how many), and never two that are too close to call. The rules are in `src/game/duel.ts`, the screens in
   `src/components/duel/`, and the numbers in `src/data/catalog/plays.json` (`npm run song-plays` fetches new ones, see
