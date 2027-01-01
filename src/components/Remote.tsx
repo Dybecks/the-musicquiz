@@ -35,9 +35,11 @@ import { MissedSongs } from './MissedSongs';
 import { Timeline } from './Timeline';
 import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
-import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext } from '../game/engine';
+import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext, type Song } from '../game/engine';
 import { PowerUps } from './PowerUps';
 import { Greeting } from './newyear/Greeting';
+import { DuelList } from './duel/DuelList';
+import { DuelPhone } from './duel/DuelPhone';
 import { NewYearPhone } from './newyear/NewYearPhone';
 import { BetPicker, BuzzedFirst, IntroInfo, SpeedClock } from './TurnExtras';
 import { msg, useSoloTexts, useT } from '../i18n';
@@ -520,7 +522,7 @@ function Joined({
   const more = (
     <>
       <details className="share-more remote-more">
-        <summary>{game.newYear ? t.moreHere : t.more}</summary>
+        <summary>{game.newYear || game.duel ? t.moreHere : t.more}</summary>
         <p className="hint center">
           <Rich text={t.onTeam(myTeam.name)} />{' '}
           {!eachAlone && (
@@ -531,7 +533,7 @@ function Joined({
         </p>
         {!eachAlone && <TeamName team={myTeam} onRename={(name) => send({ type: 'team-name', name })} />}
         {!listenHere && listenPanel}
-        {!game.newYear && addMusic}
+        {!game.newYear && !game.duel && addMusic}
       </details>
       {/* On phones the header makes room for the game (styles.css). */}
       <div className="remote-lang">
@@ -539,6 +541,9 @@ function Joined({
       </div>
     </>
   );
+
+  /** Play buttons for the songs, which sound on the host's device. */
+  const replay = view.live.replay && { ...view.live.replay, onToggle: (song: Song) => send({ type: 'replay', songId: song.id, playing: !(view.live.replay!.id === song.id && (view.live.replay!.playing || view.live.replay!.loading)) }) };
 
   if (game.newYear) {
     return (
@@ -556,9 +561,22 @@ function Joined({
     return (
       <main className="remote game">
         {header}
-        <Finished state={game} ownTeamId={myTeam.id} replay={view.live.replay && { ...view.live.replay, onToggle: (song) => send({ type: 'replay', songId: song.id, playing: !(view.live.replay!.id === song.id && (view.live.replay!.playing || view.live.replay!.loading)) }) }} />
+        <Finished state={game} ownTeamId={myTeam.id} replay={replay} />
+        {game.duel && <DuelList duel={game.duel} replay={replay} />}
         {view.live.replay && <p className="hint center">{t.replayHint}</p>}
         <p className="hint center">{t.stayHere}</p>
+      </main>
+    );
+  }
+
+  if (game.duel) {
+    return (
+      <main className="remote game">
+        {header}
+        {noteLine}
+        {listenHere && listenPanel}
+        <DuelPhone view={view} me={me} send={send} replay={replay} next={<NextSong view={view} me={me} send={send} />} />
+        {more}
       </main>
     );
   }
@@ -758,7 +776,7 @@ function JoinRunning({ view, send }: { view: RoomView; send: (msg: ClientMessage
       <button className="primary big" disabled={!view.canJoin} onClick={() => send({ type: 'join' })}>
         {t.joinNow}
       </button>
-      {(!view.canJoin || (view.game!.mode !== 'buzz' && !view.game!.newYear)) && <p className="hint center">{view.canJoin ? t.joinNowHint : t.joinFull}</p>}
+      {(!view.canJoin || (view.game!.mode !== 'buzz' && !view.game!.newYear && !view.game!.duel)) && <p className="hint center">{view.canJoin ? t.joinNowHint : t.joinFull}</p>}
       {free.length > 0 && (
         <>
           <p className="hint">{t.takeOver}</p>

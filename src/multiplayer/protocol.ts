@@ -1,4 +1,5 @@
 import { POWERS, asksQuestion, canAddPlayer, canPlace, clipMs, extrasOf, hasExtra, decadeOf, isOpenSlot, isSecret, lockedTeams, modeOf, passedTeams, sharedTurn, type Extra, type GameMode, type Power, type GameState, type LastGuess, type Miss, type Phase, type Player, type QuestionKind, type Song } from '../game/engine';
+import { duelView, isDueling, isSide, revealDuel, type DuelView } from '../game/duel';
 import { answersAll, answerPlaces, isAnswer, isRanking, newYearView, songDone, teamAnswer, withLastPlace, type NewYearView } from '../game/newYear';
 import { msg } from '../i18n';
 
@@ -199,6 +200,8 @@ export interface GameView {
   backdrop?: string;
   /** The New Year quiz, without the places of songs not revealed yet. */
   newYear?: NewYearView;
+  /** The two songs that meet (mode 'duel'), without their numbers until the reveal. */
+  duel?: DuelView;
 }
 
 /** A bonus question as phones see it: the right answer stays on the host until the reveal. */
@@ -213,7 +216,7 @@ export interface Live {
   playing: boolean;
   /** The spot the host has tapped while not voting as a team member. */
   hostPick: number | null;
-  /** The game is over, and its songs can be heard again on the host's device. Missing when they can't, or not by the phones. */
+  /** The songs that can be heard on the host's device now: all of them when the game is over, or the two that met (mode 'duel'). Missing when they can't, or not by the phones. */
   replay?: { songs: string[]; id: string | null; playing: boolean; loading: boolean };
 }
 
@@ -270,7 +273,7 @@ export type ClientMessage =
   | { type: 'skip'; turn: string; want: boolean }
   /** Start or pause the song on the host's device. */
   | { type: 'play'; playing: boolean }
-  /** On the result page: play (or pause) a song from the timelines on the host's device. */
+  /** On the result page, or after the numbers in mode 'duel': play (or pause) one of the songs in `live.replay` on the host's device. */
   | { type: 'replay'; songId: string; playing: boolean }
   /**
    * Mode 'intro': the team whose turn it is hears the clip again, or a longer one for fewer
@@ -376,6 +379,7 @@ export function gameView(game: GameState | null, now: number = Date.now()): Game
     ...(mode === 'buzz' && guessing && game.buzzer && game.current ? { buzzer: { ...game.buzzer, song: game.current } } : {}),
     ...(game.backdrop ? { backdrop: game.backdrop } : {}),
     ...(game.newYear ? { newYear: newYearView(game)! } : {}),
+    ...(game.duel ? { duel: duelView(game)! } : {}),
   };
 }
 
@@ -486,12 +490,12 @@ export function roomView(room: Room, game: GameState | null, lobby: readonly Tea
 
 /**
  * The view as one member may see it. In mode 'shared' every team places the same song at the
- * same time (and in the New Year quiz ranks the same songs), so a phone gets only its own team's
+ * same time (and in the New Year quiz ranks the same songs, and in mode 'duel' picks one of the same two), so a phone gets only its own team's
  * votes; of the others, just who has locked in.
  */
 export function viewFor(view: RoomView, memberId: string): RoomView {
   const { game } = view;
-  if (game?.mode !== 'shared' && !game?.newYear) return view;
+  if (game?.mode !== 'shared' && !game?.newYear && !game?.duel) return view;
   const teamId = view.members.find((m) => m.id === memberId)?.teamId;
   return {
     ...view,
@@ -633,6 +637,56 @@ export function finishSong(room: Room | null, game: GameState): GameState {
  */
 export function unlockAnswers(room: Room, step: number): Room {
   return { ...room, members: room.members.map((m) => ({ ...m, locked: false, vote: step === 2 ? withLastPlace(m.vote) : m.vote })) };
+}
+
+/** Mode 'duel': where a team is with the two songs that meet. */
+export interface DuelTeam {
+  playerId: string;
+  /** Has locked in, and agrees. */
+  ready: boolean;
+  /** Everyone has locked in, half for each song: they have to agree. */
+  split: boolean;
+  /** The reveal waits for this team. Not for one whose phones are all gone. */
+  waited: boolean;
+  /** No phone plays for the team: it answers on the host's screen. */
+  here: boolean;
+}
+
+/** Mode 'duel': who answers for a team that has phones. The host is one of them, unless their screen is only for watching. */
+const duelers = (members: readonly Member[], teamId: string) => members.filter((m) => m.teamId === teamId && (m.id !== HOST_ID || !m.watching));
+
+/** Mode 'duel': the teams, and which of them the reveal waits for. `here` is who has answered on the host's screen. */
+export function duelTeams(members: readonly Member[], players: readonly Pick<Player, 'id'>[], here: readonly string[]): DuelTeam[] {
+  return players.map(({ id }) => {
+    if (!members.some((m) => m.teamId === id && m.id !== HOST_ID)) return { playerId: id, here: true, waited: true, split: false, ready: here.includes(id) };
+    const voters = duelers(members, id).filter(isPlaying);
+    const locked = voters.length > 0 && voters.every((m) => m.locked);
+    // Another team's votes are hidden from phones: then nothing is said about them.
+    const split = locked && voters.every((m) => m.vote !== null) && mostVoted(votesBySlot(voters)) === null;
+    return { playerId: id, here: false, waited: voters.length > 0, split, ready: locked && !split };
+  });
+}
+
+const teamsInDuel = (room: Room | null, game: GameState) => duelTeams(room?.members ?? [], game.players, Object.keys(game.duel?.here ?? {}));
+
+/** Mode 'duel': every team that is here has locked in. */
+export function allDueled(room: Room | null, game: GameState): boolean {
+  if (!isDueling(game)) return false;
+  const teams = teamsInDuel(room, game).filter((t) => t.waited);
+  return teams.length > 0 && teams.every((t) => t.ready);
+}
+
+/** Mode 'duel': the numbers, with what the teams have answered by now. */
+export function finishDuel(room: Room | null, game: GameState): GameState {
+  if (!game.duel) return game;
+  const picks = Object.fromEntries(
+    teamsInDuel(room, game).map(({ playerId, here }) => {
+      if (here) return [playerId, game.duel!.here[playerId] ?? null];
+      const pick = mostVoted(votesBySlot(duelers(room!.members, playerId)));
+      return [playerId, isSide(pick) ? pick : null];
+    }),
+  );
+  return revealDuel(game, game.round, picks);
 }
 
 /** The host's own device becomes (or stops being) a screen to watch, where nobody votes. */
@@ -817,6 +871,13 @@ export function applyMessage(
       if (msg.slot !== null && !isAnswer(msg.slot, step)) return room;
       members[i] = { ...m, vote: msg.slot, locked: false };
     } else if (msg.type === 'lock') members[i] = { ...m, locked: msg.locked === true && answersAll(m.vote, step) };
+    else return room;
+  } else if (game?.duel) {
+    if (!isDueling(game) || !m.teamId) return room;
+    if (msg.type === 'vote') {
+      if (msg.slot !== null && !isSide(msg.slot)) return room;
+      members[i] = { ...m, vote: msg.slot, locked: false };
+    } else if (msg.type === 'lock') members[i] = { ...m, locked: msg.locked === true && m.vote !== null };
     else return room;
   } else {
     if (!game || !canPlace(game, m.teamId)) return room;

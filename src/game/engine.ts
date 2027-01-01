@@ -1,4 +1,5 @@
 import { msg } from '../i18n';
+import type { DuelState } from './duel';
 import type { NewYearState } from './newYear';
 
 /**
@@ -54,11 +55,12 @@ export interface Player {
  *  - 'buzz': no timelines to place on. Everyone listens, and the first to buzz in says the
  *    artist and title (or the film, show or game) out loud. The others judge whether it was
  *    right; a right answer gives the team the song as a point. See buzzIn and judgeBuzz.
+ *  - 'duel': no timelines either. Two songs meet, and all say which has been played the most. See duel.ts.
  * Stars count toward the target like cards.
  * The New Year quiz is no mode: it has songs, screens and rules of its own (newYear.ts).
  */
-export type GameMode = 'classic' | 'shared' | 'buzz' | 'intro' | 'speed';
-export const GAME_MODES: GameMode[] = ['classic', 'shared', 'buzz', 'intro', 'speed'];
+export type GameMode = 'classic' | 'shared' | 'buzz' | 'intro' | 'speed' | 'duel';
+export const GAME_MODES: GameMode[] = ['classic', 'shared', 'buzz', 'intro', 'speed', 'duel'];
 
 /**
  * What the host can add to 'classic' and 'shared', as many as wanted (see EXTRAS_FOR):
@@ -82,16 +84,18 @@ export const EXTRAS_FOR: Record<GameMode, readonly Extra[]> = {
   buzz: [],
   intro: [],
   speed: [],
+  duel: [],
 };
 
 /** The modes by kind, in the order the host sees them. Every mode is in one group. */
-export const MODE_GROUPS: { id: 'basics' | 'quick'; modes: GameMode[] }[] = [
+export const MODE_GROUPS: { id: 'basics' | 'quick' | 'hits'; modes: GameMode[] }[] = [
   { id: 'basics', modes: ['classic', 'shared'] },
   { id: 'quick', modes: ['buzz', 'intro', 'speed'] },
+  { id: 'hits', modes: ['duel'] },
 ];
 
 /** Best with a big screen that everyone sees, such as a TV: the phones show only a part of what happens. */
-export const BIG_SCREEN_MODES: readonly GameMode[] = ['shared'];
+export const BIG_SCREEN_MODES: readonly GameMode[] = ['shared', 'duel'];
 
 /** The extras by kind, in the order the host sees them. */
 export const EXTRA_GROUPS: { id: 'points' | 'rivals'; extras: Extra[] }[] = [
@@ -369,6 +373,8 @@ export interface GameState {
   backdrop?: string;
   /** Set when this is the New Year quiz, which is played with newYear.ts instead of the rules here. */
   newYear?: NewYearState;
+  /** The two songs that meet (mode 'duel'), played with duel.ts instead of the rules here. */
+  duel?: DuelState;
 }
 
 /** What a new turn starts without. */
@@ -789,13 +795,13 @@ function takeStartCard(deck: Song[], players: readonly Player[]): Song {
 
 /** Whether someone can still join as a player of their own (everyone for themselves), with a card to start from. */
 export const canAddPlayer = (state: GameState): boolean =>
-  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || !!state.newYear || state.deck.length > 0);
+  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || !!state.newYear || !!state.duel || state.deck.length > 0);
 
 /** Someone joins a game of everyone for themselves after the start, last in the order. */
 export function addPlayer(state: GameState, id: string, name: string): GameState {
   if (!canAddPlayer(state) || state.players.some((p) => p.id === id)) return state;
   const deck = state.deck.slice();
-  const timeline = modeOf(state) === 'buzz' || state.newYear ? [] : [takeStartCard(deck, state.players)];
+  const timeline = modeOf(state) === 'buzz' || state.newYear || state.duel ? [] : [takeStartCard(deck, state.players)];
   return {
     ...state,
     deck,
@@ -955,7 +961,7 @@ export function sharedTurn(state: Pick<GameState, 'mode' | 'phase' | 'takeTurns'
 /** The team may place the current song now: its turn, or in mode 'shared' without turns until it has locked in. */
 export function canPlace(state: GameState, playerId: string | null | undefined): boolean {
   if (state.phase !== 'guessing' || !state.current || !playerId) return false;
-  if (state.newYear) return false;
+  if (state.newYear || state.duel) return false;
   if (modeOf(state) === 'shared') {
     if (state.takeTurns) return sharedTurn(state) === playerId;
     return state.players.some((p) => p.id === playerId && !p.out) && state.picks?.[playerId] === undefined;
@@ -1411,6 +1417,8 @@ function heardSongs(state: GameState): Song[] {
  * the state's refill (undefined when the source has nothing more).
  */
 export function addSongs(state: GameState, songs: readonly Song[], refill: unknown, rng: Rng = Math.random): GameState {
+  // The deck there is pairs of songs, made at the start.
+  if (state.duel) return state;
   const seen = new Set([...(state.used ?? []), ...state.deck.map(songKeyOf), ...state.players.flatMap((p) => p.timeline.map(songKeyOf))]);
   const fresh = unseenSongs(songs, seen);
   // The whole remaining deck is dealt again, so a batch from one decade

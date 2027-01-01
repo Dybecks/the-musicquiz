@@ -27,6 +27,7 @@ import { ModePicker } from './ModePicker';
 import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
 import { EveTitle } from './newyear/Eve';
+import { LEAST_PAIRS, MEASURES, makePairs, type Measure } from '../game/duel';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
 import { MAX_TEAM_NAME, type Team } from '../multiplayer/protocol';
@@ -57,6 +58,8 @@ export interface SetupValues {
   songs: Song[];
   /** Where to fetch more songs from while playing (own lists). */
   refill?: RefillPlan;
+  /** What the streaming duel counts. */
+  measure: Measure;
   /** The background that goes with the music, if any. */
   backdrop?: BackdropKind;
 }
@@ -113,6 +116,7 @@ const SAME_CARD_KEY = 'mq.sameCard';
 const TAKE_TURNS_KEY = 'mq.takeTurns';
 const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
 const WRONG_COSTS_KEY = 'mq.wrongCosts';
+const MEASURE_KEY = 'mq.measure';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
 const SOURCE_KEY = 'mq.source';
@@ -164,8 +168,6 @@ export function Setup(props: Props) {
     writeStored(TV_KEY, on ? 'on' : 'off');
     setTvScreen(on);
   };
-  // The New Year quiz has one screen for everybody, with videos only when asked for.
-  const videoMode = showsVideos(videos, tvScreen && !props.newYear);
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
   const [step, setStep] = useState<Step>(() => {
@@ -178,6 +180,16 @@ export function Setup(props: Props) {
   const [players, setPlayers] = useState<string[]>(() => loadJson(PLAYERS_KEY, [msg().app.defaultTeam(1), msg().app.defaultTeam(2)], (v) => Array.isArray(v) && v.length > 0));
   const [target, setTarget] = useState<number>(savedTarget);
   const [gameMode, setGameMode] = useState<GameMode>(() => modeOf({ mode: loadJson<GameMode>(GAME_MODE_KEY, 'classic') }));
+  // The New Year quiz and the streaming duel have one screen for everybody, with videos only when asked for.
+  const duel = !props.newYear && gameMode === 'duel';
+  const oneScreen = props.newYear || duel;
+  const videoMode = showsVideos(videos, tvScreen && !oneScreen);
+  const [measure, setMeasure] = useState<Measure>(() => loadJson<Measure>(MEASURE_KEY, 'spotify', (v) => MEASURES.includes(v as Measure)));
+  /** How often the songs have been played: only fetched for the duel. */
+  const [plays, setPlays] = useState<typeof import('../data/plays') | null>(null);
+  useEffect(() => {
+    if (duel && !plays) import('../data/plays').then(setPlays, () => {});
+  }, [duel, plays]);
   /** Every extra picked: those the mode can't have are kept for when it can again. */
   const [chosenExtras, setChosenExtras] = useState<Extra[]>(() => {
     // Each extra used to be a mode of its own.
@@ -251,6 +263,7 @@ export function Setup(props: Props) {
   useEffect(() => writeJson(TAKE_TURNS_KEY, takeTurns), [takeTurns]);
   useEffect(() => writeJson(ANSWER_SECONDS_KEY, answerSeconds), [answerSeconds]);
   useEffect(() => writeJson(WRONG_COSTS_KEY, wrongCosts), [wrongCosts]);
+  useEffect(() => writeJson(MEASURE_KEY, measure), [measure]);
 
   useEffect(() => {
     if (props.returnedFromLogin) props.onReturnHandled();
@@ -488,6 +501,8 @@ export function Setup(props: Props) {
     if (names.length === 0) return setError(ts.addPlayer);
     if (props.newYear) return props.onStartNewYear(mode);
     if (songs.length < names.length + 1) return setError(ts.tooFewSongs);
+    if (duel && !plays) return setError(ts.loading);
+    if (duel && makePairs(plays!.countedSongs(songs, measure)).length < LEAST_PAIRS) return setError(t.duel.tooFew[measure]);
     props.onStart({
       players: names,
       targetCards: target,
@@ -498,6 +513,7 @@ export function Setup(props: Props) {
       takeTurns,
       answerSeconds,
       wrongCosts,
+      measure,
       mode,
       songs,
       refill: ownSource ? (ownList?.plan as RefillPlan | undefined) : undefined,
@@ -1096,7 +1112,7 @@ export function Setup(props: Props) {
           <>
           <div className="option">
         <label className="field">
-          <span>{gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(rules) ? t.modes.pointsToWin : ts.cardsToWin}</span>
+          <span>{duel ? t.duel.toWin : gameMode === 'buzz' ? t.modes.buzzToWin : usesStars(rules) ? t.modes.pointsToWin : ts.cardsToWin}</span>
           <input type="number" min={3} max={30} value={target} onChange={(e) => setTarget(Math.max(3, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
           </div>
@@ -1140,7 +1156,21 @@ export function Setup(props: Props) {
             />
           </>
         )}
-        {gameMode !== 'intro' && (
+        {duel && (
+          <OptionRow
+            title={t.duel.measureTitle}
+            options={MEASURES}
+            value={measure}
+            onSelect={setMeasure}
+            nameOf={(m) => t.duel.measure[m]}
+            detail={
+              <>
+                {t.duel.measureDetail[measure]} {plays && t.duel.songsCounted(plays.countedSongs(songs, measure).length, songs.length)}
+              </>
+            }
+          />
+        )}
+        {gameMode !== 'intro' && !duel && (
           <OptionRow
             title={t.modes.startTitle}
             options={SONG_STARTS}
@@ -1164,7 +1194,7 @@ export function Setup(props: Props) {
             nameOf={(on) => (on ? t.sound.video : fromYouTube ? t.sound.youtube : t.sound.spotify)}
             detail={
               <>
-                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {!props.newYear && t.sound.changeLater}
+                {videoMode ? (fromYouTube ? t.sound.videoDetailYouTube : t.sound.videoDetail) : fromYouTube ? t.sound.youtubeDetail : t.sound.spotifyDetail} {!oneScreen && t.sound.changeLater}
               </>
             }
           >
@@ -1180,7 +1210,7 @@ export function Setup(props: Props) {
               : ts.playsGuest}
         </p>
           </OptionRow>
-          {!props.newYear && (
+          {!oneScreen && (
           <OptionRow
             title={t.tv.screenTitle}
             options={[false, true]}

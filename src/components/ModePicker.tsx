@@ -13,6 +13,7 @@ const ICON: Record<GameMode | Extra, string> = {
   speed: '⚡',
   intro: '🎧',
   buzz: '🔔',
+  duel: '📈',
 };
 
 /**

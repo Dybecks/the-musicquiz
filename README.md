@@ -85,6 +85,20 @@ also have extras added to them, as many as the host likes.
 - **Speed round**: 30 seconds to lock in from when the song starts. When the time runs out
   the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
 
+### How big was the hit?
+
+- **Streaming duel**: two songs meet, and every team says which has been played the most. No timelines. The
+  host's screen shows both songs with their titles and plays them one after the other (25 seconds of the first, then the
+  second; tap a song to hear it). Everyone answers on their phones at the same time, and a team without a phone on the
+  host's screen. When all have locked in, the numbers count up, and every team that was right gets a point.
+  Once the numbers are out, everyone's phone can pick which of the two songs (or videos) plays on the host's screen, unless only the host
+  may move on, and the final standings list all the pairs with a play button on each song.
+  First to the target wins. At a tie for the lead the game goes on until someone leads alone; only when the pairs run out is the win shared. **What counts** picks streams on Spotify (the whole world, all time) or
+  views of the music video on YouTube. The songs come from the chosen music, but only those with a known
+  number (setup says how many), and never two that are too close to call. The rules are in `src/game/duel.ts`, the screens in
+  `src/components/duel/`, and the numbers in `src/data/catalog/plays.json` (`npm run song-plays` fetches new ones, see
+  [docs/song-catalogue.md](docs/song-catalogue.md#how-often-the-songs-have-been-played)).
+
 ### Extras: extra points
 
 Extras can be combined freely. **Classic** can have all six. **Same song** can have all but steal and

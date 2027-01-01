@@ -1,0 +1,94 @@
+/* The streaming duel (DuelGame.tsx on the host's screen, DuelPhone.tsx on the phones). */
+/* The final standings: only the video is left of the two cards, small in a corner while a song plays again. */
+.du-off > :not(.du-arena), .du-off .du-arena > :not(.du-video) { display: none; }
+.du-off .du-arena { display: contents; }
+.du-off .du-video.du-video { position: fixed; z-index: 8; left: auto; top: auto; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: min(340px, 56vw); border-radius: var(--radius); box-shadow: 0 8px 30px rgb(0 0 0 / 0.6); }
+.duel:has(> .du-off .with-video) { padding-bottom: 220px; }
+.duel { --gap: clamp(12px, 2.4vw, 36px); }
+.du-question { text-align: center; font-size: clamp(1.6rem, 3.6vw, 3.2rem); line-height: 1.05; margin: 4px 0 14px; }
+
+/* Two cards, with the video lying over the picture of the one that plays. */
+.du-arena { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); max-width: calc(2 * 16 / 9 * 37vh + var(--gap)); margin: 0 auto 14px; }
+.du-card { position: relative; container-type: inline-size; display: grid; grid-template-rows: auto 1fr auto auto; border-radius: var(--radius); overflow: hidden; background: var(--panel); box-shadow: 0 0 0 2px transparent, 0 6px 24px rgb(0 0 0 / 0.25); transition: box-shadow 0.3s, opacity 0.3s; }
+.du-card.playing:not(.won, .lost) { box-shadow: 0 0 0 3px var(--accent), 0 6px 24px rgb(0 0 0 / 0.25); }
+.du-card.won { box-shadow: 0 0 0 4px var(--good), 0 10px 40px rgb(61 220 151 / 0.3); }
+.du-card.lost > :not(.du-picked) { opacity: 0.62; }
+.du-cover { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(135deg, #3b2a63, #1b1630); color: var(--muted); font-size: 2.4rem; }
+.du-cover > * { grid-area: 1 / 1; }
+.du-art { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #0f0d18; }
+.du-song { display: grid; align-content: start; gap: 2px; padding: 12px 64px 12px 14px; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.du-song strong { font-size: clamp(1.05rem, 1.9vw, 1.9rem); }
+.du-song > span { color: var(--muted); font-size: clamp(0.9rem, 1.3vw, 1.25rem); }
+.du-play { position: absolute; z-index: 2; right: 10px; top: calc((100cqw) * 9 / 16 + 10px); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; }
+.du-versus { position: absolute; z-index: 3; left: 50%; top: 21%; translate: -50% -50%; display: grid; place-items: center; width: clamp(46px, 6vw, 84px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1b1030; font: 850 clamp(1.4rem, 2.8vw, 2.6rem) 'Sofia Sans Extra Condensed', system-ui, sans-serif; box-shadow: 0 0 0 5px var(--bg); }
+.du-video { position: absolute; z-index: 1; left: 0; top: 0; width: calc((100% - var(--gap)) / 2); aspect-ratio: 16 / 9; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; visibility: hidden; }
+.du-arena.at-1 .du-video { left: calc((100% + var(--gap)) / 2); }
+.du-arena.with-video .du-video { visibility: visible; }
+.du-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+.du-count { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 8px 14px 14px; }
+.du-count strong { font: 850 clamp(1.5rem, 3.4vw, 3.4rem) / 1 'Sofia Sans Extra Condensed', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.du-count > span { color: var(--muted); }
+.du-count::after { content: ''; position: absolute; left: 0; bottom: 0; height: 6px; width: var(--share); background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.won .du-count::after { background: var(--good); }
+.won .du-count strong { color: var(--good); }
+.du-picked { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px 14px; list-style: none; font-weight: 600; }
+.du-picked:empty { display: none; }
+.du-picked li { padding: 4px 12px; border-radius: 999px; background: var(--panel-2); }
+.du-picked .right { background: var(--good); color: #0b2a1c; }
+.du-picked .wrong { color: var(--bad); }
+
+.du-answers, .du-next { max-width: 860px; margin: 0 auto; }
+.du-here { display: grid; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.du-here li { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--panel); }
+.du-team { grid-column: 1 / -1; font-weight: 700; }
+.du-team .badge { margin-left: 6px; color: var(--good); font-size: 0.8rem; }
+.du-here button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 12px; }
+.du-here button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--accent); }
+.du-here .du-lock { grid-column: 1 / -1; }
+.du-tied { margin: 0 0 8px; text-align: center; font-weight: 700; color: var(--accent-2); }
+.du-qr { width: min(100%, 200px); justify-self: center; }
+
+/* The phone: the two songs side by side, big enough to hit. */
+.du-phone h1 { text-align: center; }
+.du-phone h1.right { color: var(--good); }
+.du-phone h1.wrong { color: var(--bad); }
+.du-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.du-option { position: relative; display: grid; }
+.du-option > .replay { position: absolute; z-index: 1; top: 10px; right: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.5); }
+.du-option > .replay:not(.on) { background: #1f1c30; }
+.du-choice { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 0; border: 3px solid transparent; border-radius: 16px; overflow: hidden; text-align: left; opacity: 1 !important; }
+.du-choice .du-cover { aspect-ratio: 1; }
+.du-choice .du-song { padding: 10px; }
+.du-choice .du-song strong { font-size: 1.05rem; }
+.du-choice .du-count { padding: 0 10px 14px; }
+.du-choice .du-count strong { font-size: 1.45rem; }
+.du-choice.picked { border-color: var(--accent); background: #4a2a5e; }
+.du-choice.won { border-color: var(--good); }
+.du-choice.lost { opacity: 0.6 !important; }
+.du-mates { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+/* Every pair of the game, under the final standings. */
+.du-list { margin-top: 14px; }
+.du-list ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.du-list li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / 0.05); }
+.du-row { display: flex; align-items: start; gap: 10px; min-width: 0; }
+.du-row-text { display: grid; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; font-size: 0.95rem; }
+.du-row-text > span { color: var(--muted); font-size: 0.85rem; }
+.du-row.won .du-row-count { color: var(--good); font-weight: 700; }
+
+@media (min-width: 760px) {
+  .app:has(> .duel) { max-width: min(1500px, 100%); }
+  .du-here { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+}
+/* A TV or a computer: all of it in view, without scrolling. */
+@media (min-width: 760px) {
+  .app:has(> .duel) { padding-bottom: 10px; }
+  .duel > .scoreboard { margin-bottom: 8px; }
+  .duel > .scoreboard li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 12px; }
+  .duel > .scoreboard .name { min-width: 0; font-size: 1.1rem; }
+  .du-question { margin: 0 0 10px; }
+  /* The question is answered by now: the tie takes its place. */
+  .is-told .du-question:has(+ .du-tied) { display: none; }
+  .is-told .du-tied { font-size: 1.3rem; }
+}

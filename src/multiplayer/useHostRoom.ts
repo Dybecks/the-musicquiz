@@ -36,7 +36,9 @@ import {
   cleanTeamName,
   teamDecision,
   sharedPlacements,
+  allDueled,
   allRanked,
+  finishDuel,
   finishSong,
   unlockAnswers,
   powerRequest,
@@ -332,6 +334,12 @@ export function useHostRoom(
   useEffect(() => {
     if (songRanked) setGame((g) => (g && g.current?.id === songId ? finishSong(latest.current.room, g) : g));
   }, [songRanked, songId, setGame]);
+
+  // The streaming duel: all have locked in, on to the numbers. Never with locks left from the pair before.
+  const dueled = !!game?.duel && votesFor === turnKey && allDueled(room, game);
+  useEffect(() => {
+    if (dueled) setGame((g) => (g && g.current?.id === songId ? finishDuel(latest.current.room, g) : g));
+  }, [dueled, songId, setGame]);
 
   const decision: Decision = room && game && modeOf(game) !== 'shared' ? teamDecision(room, game) : { kind: 'none' };
 

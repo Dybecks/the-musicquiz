@@ -1580,7 +1580,7 @@ export function OneAway() {
 export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pick<GameState, 'players' | 'currentPlayerIndex' | 'phase' | 'targetCards' | 'mode'> & { picks?: GameState['picks']; picked?: string[]; passed?: string[]; round: number; takeTurns?: boolean; sharedTurn?: string } }) {
   const t = useT();
   // Mode 'buzz' has no turns, and 'shared' only when the host chose it: otherwise nobody is highlighted.
-  const turnId = modeOf(state) === 'buzz' ? null : modeOf(state) === 'shared' ? (state.sharedTurn ?? sharedTurn(state)) : state.players[state.currentPlayerIndex]?.id;
+  const turnId = modeOf(state) === 'buzz' || modeOf(state) === 'duel' ? null : modeOf(state) === 'shared' ? (state.sharedTurn ?? sharedTurn(state)) : state.players[state.currentPlayerIndex]?.id;
   // Phones get only who has locked in, not where.
   const passed = state.passed ?? passedTeams(state);
   const locked = (state.picked ?? lockedTeams(state)).filter((id) => !passed.includes(id));
@@ -1604,7 +1604,7 @@ export function Scoreboard({ state, ownTeamId }: { ownTeamId?: string; state: Pi
             <span className="muted">/{state.targetCards}</span>
             {close.includes(p.id) && <OneAway />}
             {p.id === ownTeamId && <span className="badge own">{t.remote.yourTeamTag}</span>}
-            {!!p.stars && (
+            {!!p.stars && modeOf(state) !== 'duel' && (
               <span className="stars" title={t.modes.stars(p.stars)} aria-label={t.modes.stars(p.stars)}>
                 {' '}⭐{p.stars}
               </span>
@@ -1723,6 +1723,7 @@ export function Reveal({ guess, players, ownTeamId }: { guess: LastGuess; player
 
 /** The button after the reveal: what comes next. `songFor` is the usual text, the next team's song. */
 export function nextLabel(t: Messages, game: Pick<GameState, 'mode' | 'lastGuess'>, nextTeam: string, songFor: (team: string) => string): string {
+  if (game.mode === 'duel') return t.duel.next;
   if (game.mode === 'buzz' || game.mode === 'shared') return t.modes.buzzNext;
   return game.lastGuess?.stealNext ? t.modes.nextSteal(nextTeam) : songFor(nextTeam);
 }
@@ -1843,6 +1844,8 @@ export function Finished({
   const placed = standings(state.players, state.winnerIds);
   const own = placed.find((s) => s.player.id === ownTeamId);
   const last = state.lastGuess?.song;
+  /** The points there aren't songs on a timeline. */
+  const duel = modeOf(state) === 'duel';
   return (
     <section className="panel finished" style={{ '--teams': state.players.length, '--cards': Math.max(...state.players.map((p) => p.timeline.length)) } as CSSProperties}>
       {own && (
@@ -1877,10 +1880,10 @@ export function Finished({
           <h2>
             {MEDALS[place - 1] ?? `${place}.`} {p.name}{' '}
             <span className="muted">
-              {usesStars(state) ? t.modes.points(p.timeline.length, p.stars ?? 0) : p.minus ? t.modes.lessMinus(p.timeline.length, p.minus) : t.game.cards(p.timeline.length)}
+              {duel ? t.duel.points(scoreOf(p)) : usesStars(state) ? t.modes.points(p.timeline.length, p.stars ?? 0) : p.minus ? t.modes.lessMinus(p.timeline.length, p.minus) : t.game.cards(p.timeline.length)}
             </span>
           </h2>
-          <Timeline cards={p.timeline} compact replay={replay} />
+          {!duel && <Timeline cards={p.timeline} compact replay={replay} />}
         </div>
       ))}
     </section>
