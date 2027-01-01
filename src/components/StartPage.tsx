@@ -58,7 +58,7 @@ export function StartPage({ onHost, onNewYear, onJoin }: { onHost: () => void; o
       <h2 className="screen-title">{ts.hostOrJoin}</h2>
       {isNewYearSeason() && (
         <div className="choices ny-choice">
-          <Choice icon="🎆" title={t.newYear.cardTitle} detail={t.newYear.cardDetail} onSelect={onNewYear} />
+          <Choice icon="🎆" title={t.newYear.cardTitle} detail={t.newYear.cardDetail} tag={`📺 ${t.tv.bestWithTv}`} onSelect={onNewYear} />
         </div>
       )}
       <div className="choices">

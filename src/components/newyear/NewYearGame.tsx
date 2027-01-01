@@ -56,12 +56,16 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   useWakeLock(true);
   useTopOfPage(finished ? 'finished' : 'game');
 
-  // This screen is for everyone to watch: nobody votes as the host.
+  // On a phone the host plays along with their team. A bigger screen is for everyone to watch:
+  // there the host only answers when they ask to.
+  const [onPhone] = useState(() => window.matchMedia?.('(max-width: 759px)').matches ?? false);
+  const [joins, setJoins] = useState(onPhone);
   const { watch, setLive, setAudio, onCommand } = host;
-  const hostHere = !!room?.members.some((m) => m.id === HOST_ID);
+  const hostMember = room?.members.find((m) => m.id === HOST_ID);
+  const hostHere = !!hostMember;
   useEffect(() => {
-    if (hostHere) watch(true);
-  }, [watch, hostHere]);
+    if (hostHere) watch(!joins);
+  }, [watch, hostHere, joins]);
   useEffect(() => () => watch(false), [watch]);
 
   // Each month is presented before its first song.
@@ -155,8 +159,14 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
   const winners = state.winnerIds.map(nameOf).join(' & ');
   const [answering, setAnswering] = useState<string | null>(null);
   const open = teams.filter((x) => x.here && !x.ready);
-  // With no phones at all, the teams take turns at this screen.
-  const answerer = ranking && !card ? (teams.find((x) => x.here && x.playerId === answering) ?? (teams.every((x) => x.here) ? open[0] : undefined)) : undefined;
+  /** The host's own team, when others on it have phones: the host is one more to answer for it. */
+  const hostTeam = teams.find((x) => !x.here && x.playerId === hostMember?.teamId)?.playerId;
+  const hostVotes = joins && !!hostTeam;
+  // The host's own answer goes first. With no phones at all, or on the host's phone, the teams without one take turns here.
+  const picked = teams.find((x) => x.here && x.playerId === answering);
+  const inTurn = (onPhone && !(hostVotes && !hostMember!.locked)) || teams.every((x) => x.here) ? open[0] : undefined;
+  const answerer = ranking && !card ? (picked ?? inTurn) : undefined;
+  const ownAnswer = ranking && !card && !answerer && hostVotes;
   const hereAnswer = answerer ? ny.here[answerer.playerId] : undefined;
   const songKey = `${ny.at}:${ny.step}`;
   useEffect(() => setAnswering(null), [songKey]);
@@ -285,6 +295,11 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
                 }}
               />
             </section>
+          ) : ownAnswer ? (
+            <section className="ny-panel">
+              <h2>{t.answerFor(nameOf(hostTeam!))}</h2>
+              <Ranking view={view} code={hostMember!.vote} locked={hostMember!.locked} onChange={(code) => host.act({ type: 'vote', slot: code })} onLock={(locked) => host.act({ type: 'lock', locked })} />
+            </section>
           ) : (
             <h2 className="ny-question">{(view.step === 2 ? t.questionLast : t.question)(month)}</h2>
           )}
@@ -299,6 +314,10 @@ export function NewYearGame({ state, mode, onModeChange, onChange, onQuit, onPla
                 <span className="ny-team-state">
                   {x.here && !x.ready && answerer?.playerId !== x.playerId ? (
                     <button className="link" onClick={() => setAnswering(x.playerId)}>
+                      {t.answerFor(nameOf(x.playerId))}
+                    </button>
+                  ) : x.playerId === hostTeam && !joins ? (
+                    <button className="link" onClick={() => setJoins(true)}>
                       {t.answerFor(nameOf(x.playerId))}
                     </button>
                   ) : x.ready ? (

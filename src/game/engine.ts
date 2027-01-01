@@ -90,6 +90,9 @@ export const MODE_GROUPS: { id: 'basics' | 'quick'; modes: GameMode[] }[] = [
   { id: 'quick', modes: ['buzz', 'intro', 'speed'] },
 ];
 
+/** Best with a big screen that everyone sees, such as a TV: the phones show only a part of what happens. */
+export const BIG_SCREEN_MODES: readonly GameMode[] = ['shared'];
+
 /** The extras by kind, in the order the host sees them. */
 export const EXTRA_GROUPS: { id: 'points' | 'rivals'; extras: Extra[] }[] = [
   { id: 'points', extras: ['bonus', 'decades', 'betting'] },

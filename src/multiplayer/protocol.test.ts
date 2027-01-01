@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setBet, applyPower, buzzIn, createGame, placeCurrent, placeFor, type GameState, type Song } from '../game/engine';
+import { withPlace } from '../game/newYear';
 import {
   AVATARS,
   HOST_ID,
@@ -40,6 +41,7 @@ import {
   verdictVotes,
   judgeRequest,
   label,
+  rankingTeams,
   votesBySlot,
   cleanAudio,
   listeners,
@@ -624,6 +626,25 @@ describe('same song: every team votes at the same time', () => {
     expect(seen('ann')).toEqual([0, null, null, null]);
     expect(seen('cia')).toEqual([null, 1, null, null]);
     expect(seen('dan')).toEqual([null, null, null, null]);
+  });
+});
+
+describe('the New Year quiz with a host who plays', () => {
+  const rankedAll = [0, 1, 2].reduce<number | null>((code, i) => withPlace(code, i, i + 1), null);
+  const m = (id: string, teamId: string, more: Partial<Member> = {}): Member => ({ id, name: id, teamId, connected: true, vote: null, locked: false, ...more });
+  const ny = { newYear: { step: 2, here: {} }, phase: 'guessing', players: [{ id: 'p1' }, { id: 'p2' }] } as unknown as GameState;
+  const at = (host: Partial<Member>, mate: Partial<Member> = {}): Room => ({ code: 'ABCD', members: [m(HOST_ID, 'p1', host), m('a', 'p1', mate), m('b', 'p2')] });
+
+  it('waits for the host beside a teammate with a phone', () => {
+    const done = { vote: rankedAll, locked: true };
+    expect(rankingTeams(at({}, done), ny)[0]).toMatchObject({ here: false, waited: true, ready: false });
+    expect(rankingTeams(at(done, done), ny)[0].ready).toBe(true);
+    expect(rankingTeams(at({}, { connected: false }), ny)[0].waited).toBe(true);
+  });
+
+  it('does not when the screen is only for watching', () => {
+    expect(rankingTeams(at({ watching: true }, { vote: rankedAll, locked: true }), ny)[0].ready).toBe(true);
+    expect(rankingTeams(at({ watching: true }, { connected: false }), ny)[0].waited).toBe(false);
   });
 });
 

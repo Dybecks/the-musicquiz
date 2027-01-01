@@ -1022,6 +1022,7 @@ export function Setup(props: Props) {
         <div className="music-summary ny-summary">
           <span>
             <strong>🎆 {t.newYear.setupTitle}</strong> · {t.newYear.setupDetail}
+            <span className="big-screen">📺 {t.tv.bestWithTvDetail}</span>
           </span>
           <button className="link" onClick={() => go('account')}>
             {ts.change}

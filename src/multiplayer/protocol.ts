@@ -592,14 +592,17 @@ export interface RankingTeam {
   here: boolean;
 }
 
+/** The New Year quiz: who answers for a team that has phones. The host is one of them, unless their screen is only for watching. */
+const rankers = (room: Room, teamId: string) => room.members.filter((m) => m.teamId === teamId && (m.id !== HOST_ID || !m.watching));
+
 /** The New Year quiz: the teams, and which of them the next song waits for. */
 export function rankingTeams(room: Room | null, game: GameState): RankingTeam[] {
   const ny = game.newYear;
   if (!ny) return [];
   return game.players.map(({ id }) => {
-    const phones = room?.members.filter((m) => m.teamId === id && m.id !== HOST_ID) ?? [];
-    const voters = phones.filter(isPlaying);
-    if (phones.length) return { playerId: id, here: false, waited: voters.length > 0, ready: voters.length > 0 && voters.every((m) => m.locked && answersAll(m.vote, ny.step)) };
+    const phones = room?.members.some((m) => m.teamId === id && m.id !== HOST_ID);
+    const voters = phones ? rankers(room!, id).filter(isPlaying) : [];
+    if (phones) return { playerId: id, here: false, waited: voters.length > 0, ready: voters.length > 0 && voters.every((m) => m.locked && answersAll(m.vote, ny.step)) };
     return { playerId: id, here: true, waited: true, ready: !!ny.here[id]?.locked };
   });
 }
@@ -618,7 +621,7 @@ export function finishSong(room: Room | null, game: GameState): GameState {
   const answers = Object.fromEntries(
     rankingTeams(room, game).map(({ playerId, here }) => {
       if (here) return [playerId, answerPlaces(ny.here[playerId]?.code)];
-      return [playerId, teamAnswer(room!.members.filter((m) => m.teamId === playerId && m.id !== HOST_ID).map((m) => m.vote))];
+      return [playerId, teamAnswer(rankers(room!, playerId).map((m) => m.vote))];
     }),
   );
   return songDone(game, ny.at, ny.step, answers);
