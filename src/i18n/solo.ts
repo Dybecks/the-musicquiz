@@ -18,7 +18,8 @@ export const soloEn: SoloMessages = {
     addPlayerButton: '+ Add a player without a phone',
   },
   game: {
-    hintPhones: 'The player answers on their phone. Tap a spot here to decide for them.',
+    hintPhones: 'Tap a spot to decide for the player.',
+    hintTheirPhones: 'The player answers on their phone.',
     allWin: '🏆 It’s a tie: everybody won!',
     playAgainHint: 'Same music, players and code. You can change anything before you start.',
     teamLocked: (locked, total) => `Locked in: ${locked} of ${total}`,
@@ -89,7 +90,9 @@ export const soloSv: SoloMessages = {
     addPlayerButton: '+ Lägg till spelare utan mobil',
   },
   game: {
-    hintPhones: 'Spelaren svarar på sin mobil. Tryck på en plats här för att bestämma åt hen.',
+    hintPhones: 'Tryck på en plats för att bestämma åt spelaren.',
+    hintTheirPhones: 'Spelaren svarar på sin mobil.',
+    answerForThem: 'Svara åt hen här',
     allWin: '🏆 Delad seger: alla vann!',
     playAgainHint: 'Samma musik, spelare och kod. Du kan ändra allt innan spelet startar.',
     teamLocked: (locked, total) => `Har låst: ${locked} av ${total}`,

@@ -1,4 +1,4 @@
-import { EXTRAS_FOR, EXTRA_GROUPS, MODE_GROUPS, type Extra, type GameMode } from '../game/engine';
+import { BIG_SCREEN_MODES, EXTRAS_FOR, EXTRA_GROUPS, MODE_GROUPS, type Extra, type GameMode } from '../game/engine';
 import { useT } from '../i18n';
 
 const ICON: Record<GameMode | Extra, string> = {
@@ -21,7 +21,7 @@ const ICON: Record<GameMode | Extra, string> = {
  * can have them, as many as wanted. The full rules of what is chosen show under its group.
  */
 export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMode; onSelect: (mode: GameMode) => void; extras: Extra[]; onToggle: (extra: Extra) => void }) {
-  const t = useT().modes;
+  const { modes: t, tv } = useT();
   const allowed = EXTRAS_FOR[mode];
   return (
     <div className="mode-picker">
@@ -31,12 +31,13 @@ export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMod
             <h3>{t.groups[id]}</h3>
             <div className="mode-tiles">
               {modes.map((m) => (
-                <Tile key={m} id={m} role="radio" chosen={m === mode} onPress={() => onSelect(m)} />
+                <Tile key={m} id={m} role="radio" chosen={m === mode} onPress={() => onSelect(m)} tag={BIG_SCREEN_MODES.includes(m) ? tv.bestWithTv : undefined} />
               ))}
             </div>
             {modes.includes(mode) && (
               <p id={`rules-${mode}`} className="mode-rules" aria-live="polite">
                 {t[`${mode}Detail`]}
+                {BIG_SCREEN_MODES.includes(mode) && <span className="big-screen">📺 {tv.bestWithTvDetail}</span>}
               </p>
             )}
           </div>
@@ -74,7 +75,7 @@ export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMod
   );
 }
 
-function Tile({ id, role, chosen, onPress, unavailable }: { id: GameMode | Extra; role: 'radio' | 'checkbox'; chosen: boolean; onPress: () => void; unavailable?: string }) {
+function Tile({ id, role, chosen, onPress, unavailable, tag }: { id: GameMode | Extra; role: 'radio' | 'checkbox'; chosen: boolean; onPress: () => void; unavailable?: string; tag?: string }) {
   const t = useT().modes;
   return (
     <button
@@ -90,6 +91,7 @@ function Tile({ id, role, chosen, onPress, unavailable }: { id: GameMode | Extra
       </strong>
       {role === 'checkbox' && <i className="tick" aria-hidden="true">{chosen && '✓'}</i>}
       <span>{unavailable ?? t.short[id]}</span>
+      {tag && <span className="tag ok">📺 {tag}</span>}
     </button>
   );
 }
