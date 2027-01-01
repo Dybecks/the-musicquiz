@@ -283,6 +283,9 @@ export const en = {
     lastSong: 'Last song:',
     /** Someone has enough to win, and others still have a turn this round. */
     lastChance: (name: string) => `🏁 ${name} has reached the target! Anyone who can catch up still gets their turn this round.`,
+    /** On the scoreboard, by a team that wins with one more point. */
+    oneAway: '1 to go',
+    oneAwayTitle: 'One point from winning',
     tiedAtTop: (names: string[]) => `🤝 Tied at the top: ${names.join(' & ')}. The game goes on until someone leads alone.`,
     allWin: '🏆 It’s a tie: every team won!',
     wins: (names: string[]) => `🏆 ${names.join(' & ')} ${names.length > 1 ? 'win' : 'wins'}!`,

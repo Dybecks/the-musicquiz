@@ -28,7 +28,7 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
 6. Play passes to the next player. The first to reach the target (10 cards by default)
    wins, in every game mode, but everyone who still has a turn that round and could catch up gets it
    first. Then the highest score wins. At a tie the game goes on until someone leads alone after a
-   round. Once it is decided, the game goes straight to the final standings,
+   round. The scoreboard marks a team that wins with one more point (🔥 1 to go). Once it is decided, the game goes straight to the final standings,
    with the last song's title and year at the top. Every song there has a play button to hear it again,
    on the phones too (it plays on the host's device, unless only the host may move on). Games from Spotify playlists keep fetching new songs from the
    chosen playlists as the deck runs low, and if the deck empties before they arrive the

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, changeVerdict, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
+import { standings, addPlayer, addSongs, canAddPlayer, applyPower, buzzIn, changeVerdict, canPlace, canUsePower, EXTRAS, EXTRAS_FOR, EXTRA_GROUPS, extrasOf, modeOf, teamsIn, usesStars, type Extra, judgeBuzz, nobodyKnows, songKeyOf, clipMs, correctYear, createGame, currentPlayer, GAME_MODES, MODE_GROUPS, decadeQuestion, insertSorted, isCorrectPlacement, isOpenSlot, lockedTeams, longerClip, makeQuestion, nextTurn, onePointAway, placeCurrent, placeFor, resultFor, scoreOf, sharedTurn, setBet, skipSong, spreadSongs, startClock, startOf, startPositionMs, SPEED_MS, timeUp, waitingForSongs, type GameState, type Song } from './engine';
 import { gameView } from '../multiplayer/protocol';
 
 const song = (year: number, id = `s${year}`): Song => ({ id, title: `Song ${year}`, artist: 'Artist', year });
@@ -1104,6 +1104,13 @@ describe('extras', () => {
       // A guess within the clip's first seconds gives the leader two stars too: 12.
       expect([open(9, 'intro'), open(8, 'intro')]).toEqual([true, false]);
       expect([open(8, 'classic', ['steal']), open(7, 'classic', ['steal'])]).toEqual([true, false]);
+    });
+
+    it('marks the teams one point from winning', () => {
+      expect(onePointAway(four([9, 8, 9, 5], 0))).toEqual(['p1', 'p3']);
+      // At 10 against 9, one more point only makes it a tie.
+      expect(onePointAway(four([10, 9, 8, 5], 1))).toEqual([]);
+      expect(onePointAway(four([10, 10, 9, 5], 0))).toEqual(['p1', 'p2']);
     });
 
     it('waits for a team that can grab a card from the leader', () => {

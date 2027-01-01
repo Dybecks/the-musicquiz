@@ -1173,6 +1173,14 @@ export function leadersAtTarget<P extends Player>({ players, targetCards }: { pl
   return most >= targetCards ? left.filter((p) => scoreOf(p) === most) : [];
 }
 
+/** The teams that one more point would put alone in the lead with the target reached, by player id. */
+export function onePointAway({ players, targetCards }: { players: readonly Player[]; targetCards: number }): string[] {
+  const left = teamsIn(players);
+  return left
+    .filter((p) => scoreOf(p) + 1 === Math.max(targetCards, ...left.filter((other) => other.id !== p.id).map((other) => scoreOf(other) + 1)))
+    .map((p) => p.id);
+}
+
 /** The teams that still have a turn of their own this round. None in the modes where everyone plays every song. */
 function stillToPlay(state: GameState, players: Player[]): Player[] {
   if (modeOf(state) === 'shared' || modeOf(state) === 'buzz') return [];
