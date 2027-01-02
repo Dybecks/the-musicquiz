@@ -27,6 +27,7 @@ import { ModePicker } from './ModePicker';
 import { useTopOfPage } from './useTopOfPage';
 import { PasteLinks } from './PasteLinks';
 import { EveTitle } from './newyear/Eve';
+import { isNewYearSeason } from './newyear/partyDays';
 import { LEAST_PAIRS, MEASURES, makePairs, type Measure } from '../game/duel';
 import { saveVideos, savedVideos, showsVideos } from './sound';
 import { TARGET_KEY, savedTarget } from './StartPage';
@@ -116,6 +117,7 @@ const SAME_CARD_KEY = 'mq.sameCard';
 const TAKE_TURNS_KEY = 'mq.takeTurns';
 const ANSWER_SECONDS_KEY = 'mq.answerSeconds';
 const WRONG_COSTS_KEY = 'mq.wrongCosts';
+const YEAR_QUIZ_KEY = 'mq.yearQuiz';
 const MEASURE_KEY = 'mq.measure';
 const DECK_KEY = 'mq.deck';
 const ACCOUNT_KEY = 'mq.account';
@@ -168,6 +170,19 @@ export function Setup(props: Props) {
     writeStored(TV_KEY, on ? 'on' : 'off');
     setTvScreen(on);
   };
+  /** Outside New Year the quiz is picked among the game modes, instead of on the first page. */
+  const [yearQuizMode, setYearQuizMode] = useState(() => readStored(YEAR_QUIZ_KEY) === '1');
+  const [season] = useState(() => isNewYearSeason());
+  const pickYearQuiz = (on: boolean) => {
+    writeStored(YEAR_QUIZ_KEY, on ? '1' : null);
+    setYearQuizMode(on);
+  };
+  const pickMode = (picked: GameMode) => {
+    pickYearQuiz(false);
+    setGameMode(picked);
+  };
+  /** The New Year quiz is what starts, from the first page or as a mode. */
+  const yearQuiz = props.newYear || (yearQuizMode && !season);
   const [account, setAccountState] = useState<Account | null>(loadAccount);
   const [source, setSourceState] = useState<Source>(() => (readStored(SOURCE_KEY) === 'own' ? 'own' : 'ready'));
   const [step, setStep] = useState<Step>(() => {
@@ -181,8 +196,8 @@ export function Setup(props: Props) {
   const [target, setTarget] = useState<number>(savedTarget);
   const [gameMode, setGameMode] = useState<GameMode>(() => modeOf({ mode: loadJson<GameMode>(GAME_MODE_KEY, 'classic') }));
   // The New Year quiz and the streaming duel have one screen for everybody, with videos only when asked for.
-  const duel = !props.newYear && gameMode === 'duel';
-  const oneScreen = props.newYear || duel;
+  const duel = !yearQuiz && gameMode === 'duel';
+  const oneScreen = yearQuiz || duel;
   const videoMode = showsVideos(videos, tvScreen && !oneScreen);
   const [measure, setMeasure] = useState<Measure>(() => loadJson<Measure>(MEASURE_KEY, 'spotify', (v) => MEASURES.includes(v as Measure)));
   /** How often the songs have been played: only fetched for the duel. */
@@ -499,7 +514,7 @@ export function Setup(props: Props) {
   const start = () => {
     setError(null);
     if (names.length === 0) return setError(ts.addPlayer);
-    if (props.newYear) return props.onStartNewYear(mode);
+    if (yearQuiz) return props.onStartNewYear(mode);
     if (songs.length < names.length + 1) return setError(ts.tooFewSongs);
     if (duel && !plays) return setError(ts.loading);
     if (duel && makePairs(plays!.countedSongs(songs, measure)).length < LEAST_PAIRS) return setError(t.duel.tooFew[measure]);
@@ -1047,15 +1062,25 @@ export function Setup(props: Props) {
       ) : (
       <div className="music-summary">
         <span>
-          <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
+          {yearQuiz ? (
+            <>
+              <strong>{t.newYear.setupTitle}</strong> · {t.newYear.ownMusic}
+            </>
+          ) : (
+            <>
+              <strong>{ownSource && ownList?.plan ? ts.songsToStart(songs.length) : ts.songs(songs.length)}</strong> · {what}
+            </>
+          )}
         </span>
-        <button className="link" onClick={() => go(source === 'own' ? 'own' : 'source')}>
-          {ts.change}
-        </button>
+        {!yearQuiz && (
+          <button className="link" onClick={() => go(source === 'own' ? 'own' : 'source')}>
+            {ts.change}
+          </button>
+        )}
       </div>
       )}
-      {!props.newYear && ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
-      {!props.newYear && ownSource && summary.decades.length > 1 && (
+      {!yearQuiz && ownSource && ownList?.plan ? <p className="hint">{ts.moreFetched}</p> : null}
+      {!yearQuiz && ownSource && summary.decades.length > 1 && (
         <ul className="decades" aria-label={ts.perDecade}>
           {summary.decades.map(([decade, count]) => (
             <li key={decade}>
@@ -1101,14 +1126,14 @@ export function Setup(props: Props) {
       {!props.newYear && (
       <section className="panel modes">
         <h2>{t.modes.title}</h2>
-        <ModePicker mode={gameMode} onSelect={setGameMode} extras={extras} onToggle={(e) => setChosenExtras((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]))} />
+        <ModePicker mode={gameMode} onSelect={pickMode} yearQuiz={season ? undefined : { chosen: yearQuiz, onSelect: () => pickYearQuiz(true) }} extras={extras} onToggle={(e) => setChosenExtras((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e]))} />
       </section>
       )}
 
       <section className="panel rules">
         <h2>{ts.rulesTitle}</h2>
         <div className="options">
-          {!props.newYear && (
+          {!yearQuiz && (
           <>
           <div className="option">
         <label className="field">
@@ -1226,7 +1251,7 @@ export function Setup(props: Props) {
       <div className="start-bar">
         {/* In the bar, as the button is in reach far from the end of the page. */}
         {errorLine}
-        <p className="hint">{ts.ready(props.newYear ? t.newYear.setupTitle : [gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
+        <p className="hint">{ts.ready(yearQuiz ? t.newYear.setupTitle : [gameMode, ...extras].map((m) => t.modes[m]).join(' + '), names.length, props.phones)}</p>
         <button className="primary big" onClick={start}>
           {ts.startGame}
         </button>

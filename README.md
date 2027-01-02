@@ -156,7 +156,8 @@ and the groups in `MODE_GROUPS` and `EXTRA_GROUPS`.
 
 ## The New Year quiz
 
-**🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 27 December to 3 January every year) is a
+**🎆 Nyårsquiz: hitsen 2026** on the first page (shown from 27 December to 3 January every year; the rest of the year it is
+picked among the game modes as **Hitsen 2026**, without the New Year wishes) is a
 game of its own: no timelines, but the year month by month. Each month has its three most streamed songs in Sweden, played in
 a mixed order. After each song every team gives it a place, 1 to 3, on their phone and locks in; when
 all have locked in, the next song starts by itself, and after the third the teams come
@@ -169,8 +170,7 @@ The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right on
 gives double. After December the teams are presented from last place up to the winner.
 
 On those days (Swedish time, `partyDays.ts`) the pages before a game have fireworks too (`Eve.tsx`), instead
-of the background picked on the device. On 31 December 2026 and 1 January 2027 a greeting with two photos also shows around the QR code and on the phones that wait
-(`src/components/newyear/dybeck/`).
+of the background picked on the device.
 
 Each month's result shows how much the songs were streamed on Spotify in Sweden that month. The
 songs, the streams and their sources are in `src/data/newYear2026.ts`, the rules in

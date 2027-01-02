@@ -510,6 +510,9 @@ export const sv: Messages = {
     cardDetail: 'Tolv månader med tre stora låtar i varje. Vilken spelades mest i Sverige? Musik och regler är klara.',
     setupTitle: 'Hitsen 2026',
     setupDetail: '12 månader, tre låtar i varje. Ungefär 40 minuter.',
+    modeShort: 'Årets största, månad för månad',
+    modeDetail: 'Tre stora låtar för varje månad 2026. Vilken streamades mest i Sverige, vilken kom tvåa och vilken trea? Flest poäng efter december vinner. Ungefär 40 minuter.',
+    ownMusic: 'Quizet har egna låtar, så den valda musiken används inte.',
     greeting: 'Gott nytt år!',
     heading: 'Nu kör vi hitsen 2026',
     how: [
@@ -565,8 +568,6 @@ export const sv: Messages = {
     nextNow: (month) => `Vidare till ${month.toLowerCase()}`,
     winnerNow: 'Kora vinnaren',
     lookUp: 'Titta på värdens skärm',
-    dybeck: 'Gott nytt år från Dybeck och Dybeck!',
-    blow: 'Tuta',
     theirList: (month) => `Gissningen för ${month.toLowerCase()}`,
     isRight: 'Rätt',
     isWrong: 'Fel',

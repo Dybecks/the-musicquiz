@@ -37,7 +37,6 @@ import { VerdictButtons, VerdictStatus } from './VerdictButtons';
 import { BonusQuestion } from './BonusQuestion';
 import { hasExtra, isSecret, modeOf, resultFor, teamsIn, upNext, type Song } from '../game/engine';
 import { PowerUps } from './PowerUps';
-import { Greeting } from './newyear/Greeting';
 import { DuelList } from './duel/DuelList';
 import { DuelPhone } from './duel/DuelPhone';
 import { NewYearPhone } from './newyear/NewYearPhone';
@@ -396,7 +395,6 @@ function Joined({
     );
   }
 
-  const greeting = <Greeting silent />;
   const game = view.game;
   const myTeam = view.teams.find((t) => t.id === mine.teamId);
   const listenPanel = listenHere ? (
@@ -455,7 +453,6 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
-        {greeting}
         <section className="panel lobby">
           <h1>{t.waitingStart}</h1>
           {myTeam && (
@@ -483,7 +480,6 @@ function Joined({
       <main className="remote">
         {header}
         {noteLine}
-        {greeting}
         <section className="panel lobby">
           <h1>{myTeam ? t.waitingStart : t.whichTeam}</h1>
           <p className="hint">

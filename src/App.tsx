@@ -123,7 +123,7 @@ export function App() {
   const [personal, setPersonal] = useState<PersonalDeck | null>(loadPersonalDeck);
   const [returnedFromLogin, setReturnedFromLogin] = useState(false);
   const [hosting, setHosting] = useState(returningFromSpotify);
-  const [newYear, setNewYearState] = useState(() => readStored(NEW_YEAR_KEY) === '1');
+  const [newYear, setNewYearState] = useState(() => isNewYearSeason() && readStored(NEW_YEAR_KEY) === '1');
   const setNewYear = (on: boolean) => {
     writeStored(NEW_YEAR_KEY, on ? '1' : null);
     setNewYearState(on);
@@ -356,7 +356,7 @@ export function App() {
             onSoloNamesChange={setSoloNames}
             soloRoster={soloRoster}
             phones={host.room?.members.filter((m) => m.id !== HOST_ID && m.connected).length ?? 0}
-            invite={<SharePanel host={host} lobby newYear={newYear} />}
+            invite={<SharePanel host={host} lobby />}
             onPlayersStep={setOnPlayersStep}
           />
         </Suspense>

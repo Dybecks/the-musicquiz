@@ -20,9 +20,10 @@ const ICON: Record<GameMode | Extra, string> = {
  * The game modes by kind, each with a few words, and under them the extras to add to a mode that
  * can have them, as many as wanted. The full rules of what is chosen show under its group.
  */
-export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMode; onSelect: (mode: GameMode) => void; extras: Extra[]; onToggle: (extra: Extra) => void }) {
-  const { modes: t, tv } = useT();
-  const allowed = EXTRAS_FOR[mode];
+export function ModePicker({ mode, onSelect, extras, onToggle, yearQuiz }: { mode: GameMode; onSelect: (mode: GameMode) => void; extras: Extra[]; onToggle: (extra: Extra) => void; yearQuiz?: { chosen: boolean; onSelect: () => void } }) {
+  const { modes: t, newYear, tv } = useT();
+  const inYearQuiz = !!yearQuiz?.chosen;
+  const allowed = inYearQuiz ? [] : EXTRAS_FOR[mode];
   return (
     <div className="mode-picker">
       <div className="mode-picker" role="radiogroup" aria-label={t.title}>
@@ -31,13 +32,29 @@ export function ModePicker({ mode, onSelect, extras, onToggle }: { mode: GameMod
             <h3>{t.groups[id]}</h3>
             <div className="mode-tiles">
               {modes.map((m) => (
-                <Tile key={m} id={m} role="radio" chosen={m === mode} onPress={() => onSelect(m)} tag={BIG_SCREEN_MODES.includes(m) ? tv.bestWithTv : undefined} />
+                <Tile key={m} id={m} role="radio" chosen={m === mode && !inYearQuiz} onPress={() => onSelect(m)} tag={BIG_SCREEN_MODES.includes(m) ? tv.bestWithTv : undefined} />
               ))}
+              {/* The New Year quiz, when it isn't New Year: no GameMode, but picked like one. */}
+              {id === 'hits' && yearQuiz && (
+                <button role="radio" aria-checked={inYearQuiz} aria-describedby={inYearQuiz ? 'rules-year-quiz' : undefined} className={`mode mode-tile ${inYearQuiz ? 'selected' : ''}`} onClick={yearQuiz.onSelect}>
+                  <strong>
+                    <span aria-hidden="true">🏆</span> {newYear.setupTitle}
+                  </strong>
+                  <span>{newYear.modeShort}</span>
+                  <span className="tag ok">📺 {tv.bestWithTv}</span>
+                </button>
+              )}
             </div>
-            {modes.includes(mode) && (
+            {modes.includes(mode) && !inYearQuiz && (
               <p id={`rules-${mode}`} className="mode-rules" aria-live="polite">
                 {t[`${mode}Detail`]}
                 {BIG_SCREEN_MODES.includes(mode) && <span className="big-screen">📺 {tv.bestWithTvDetail}</span>}
+              </p>
+            )}
+            {id === 'hits' && inYearQuiz && (
+              <p id="rules-year-quiz" className="mode-rules" aria-live="polite">
+                {newYear.modeDetail}
+                <span className="big-screen">📺 {tv.bestWithTvDetail}</span>
               </p>
             )}
           </div>

@@ -1,14 +1,16 @@
+import { useState } from 'react';
 import { finalOrder, newYearStandings } from '../../game/newYear';
 import { useT } from '../../i18n';
 import { isPlaying, label, type ClientMessage, type RoomView } from '../../multiplayer/protocol';
 import { finalTimes, LIST_STEPS_MS, lightOf, lookOf, marks, nameSize, SongFace, teamTimes, useMoments, YearTrack } from './parts';
-import { Greeting } from './Greeting';
 import { Ranking } from './Ranking';
+import { isNewYearSeason } from './partyDays';
 import { Sky } from './Sky';
 
 /** The New Year quiz on a player's phone: the month's songs to rank, how it went, and the final place. */
 export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; send: (msg: ClientMessage) => void }) {
   const t = useT().newYear;
+  const [season] = useState(() => isNewYearSeason());
   const game = view.game!;
   const ny = game.newYear!;
   const mine = view.members.find((m) => m.id === me)!;
@@ -36,8 +38,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
 
       {ny.welcome ? (
         <section className="ny-phone-wait">
-          <h1 className="ny-greeting">{t.greeting}</h1>
-          <Greeting silent />
+          <h1 className="ny-greeting">{season ? t.greeting : t.setupTitle}</h1>
           <p>{t.waitForStart}</p>
           <p className="ny-rules">{t.rules}</p>
         </section>
@@ -55,7 +56,7 @@ export function NewYearPhone({ view, me, send }: { view: RoomView; me: string; s
               </h1>
               <p>{game.winnerIds.length > 1 ? t.winners : t.winner}</p>
               {place && <p className="ny-own-place">{t.yourPlace(place.place, place.points)}</p>}
-              <p>{t.finalGreeting}</p>
+              {season && <p>{t.finalGreeting}</p>}
             </>
           )}
         </section>

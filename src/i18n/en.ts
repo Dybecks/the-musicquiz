@@ -524,6 +524,10 @@ export const en = {
     cardDetail: 'Twelve months with three big songs each. Which was played the most in Sweden? The music and the rules are ready.',
     setupTitle: 'The hits of 2026',
     setupDetail: '12 months, three songs in each. About 40 minutes.',
+    /** As a game mode, outside New Year. */
+    modeShort: 'The year’s biggest, month by month',
+    modeDetail: 'Three big songs for each month of 2026. Which was streamed the most in Sweden, which came second and which third? The most points after December wins. About 40 minutes.',
+    ownMusic: 'It brings its own songs, so the music you picked isn’t used.',
     greeting: 'Happy New Year!',
     heading: 'Now for the hits of 2026',
     how: [
@@ -579,8 +583,6 @@ export const en = {
     nextNow: (month: string) => `On to ${month}`,
     winnerNow: 'Crown the winner',
     lookUp: 'Look at the host’s screen',
-    dybeck: 'Happy New Year from Dybeck and Dybeck!',
-    blow: 'Toot',
     theirList: (month: string) => `The guess for ${month}`,
     isRight: 'Right',
     isWrong: 'Wrong',
