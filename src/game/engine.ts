@@ -1,4 +1,5 @@
 import { msg } from '../i18n';
+import type { DuelState } from './duel';
 import type { NewYearState } from './newYear';
 
 /**
@@ -54,11 +55,12 @@ export interface Player {
  *  - 'buzz': no timelines to place on. Everyone listens, and the first to buzz in says the
  *    artist and title (or the film, show or game) out loud. The others judge whether it was
  *    right; a right answer gives the team the song as a point. See buzzIn and judgeBuzz.
+ *  - 'duel': no timelines either. Two songs meet, and all say which has been played the most. See duel.ts.
  * Stars count toward the target like cards.
  * The New Year quiz is no mode: it has songs, screens and rules of its own (newYear.ts).
  */
-export type GameMode = 'classic' | 'shared' | 'buzz' | 'intro' | 'speed';
-export const GAME_MODES: GameMode[] = ['classic', 'shared', 'buzz', 'intro', 'speed'];
+export type GameMode = 'classic' | 'shared' | 'buzz' | 'intro' | 'speed' | 'duel';
+export const GAME_MODES: GameMode[] = ['classic', 'shared', 'buzz', 'intro', 'speed', 'duel'];
 
 /**
  * What the host can add to 'classic' and 'shared', as many as wanted (see EXTRAS_FOR):
@@ -82,13 +84,18 @@ export const EXTRAS_FOR: Record<GameMode, readonly Extra[]> = {
   buzz: [],
   intro: [],
   speed: [],
+  duel: [],
 };
 
 /** The modes by kind, in the order the host sees them. Every mode is in one group. */
-export const MODE_GROUPS: { id: 'basics' | 'quick'; modes: GameMode[] }[] = [
+export const MODE_GROUPS: { id: 'basics' | 'quick' | 'hits'; modes: GameMode[] }[] = [
   { id: 'basics', modes: ['classic', 'shared'] },
   { id: 'quick', modes: ['buzz', 'intro', 'speed'] },
+  { id: 'hits', modes: ['duel'] },
 ];
+
+/** Best with a big screen that everyone sees, such as a TV: the phones show only a part of what happens. */
+export const BIG_SCREEN_MODES: readonly GameMode[] = ['shared', 'duel'];
 
 /** The extras by kind, in the order the host sees them. */
 export const EXTRA_GROUPS: { id: 'points' | 'rivals'; extras: Extra[] }[] = [
@@ -366,6 +373,8 @@ export interface GameState {
   backdrop?: string;
   /** Set when this is the New Year quiz, which is played with newYear.ts instead of the rules here. */
   newYear?: NewYearState;
+  /** The two songs that meet (mode 'duel'), played with duel.ts instead of the rules here. */
+  duel?: DuelState;
 }
 
 /** What a new turn starts without. */
@@ -786,13 +795,13 @@ function takeStartCard(deck: Song[], players: readonly Player[]): Song {
 
 /** Whether someone can still join as a player of their own (everyone for themselves), with a card to start from. */
 export const canAddPlayer = (state: GameState): boolean =>
-  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || !!state.newYear || state.deck.length > 0);
+  !!state.solo && state.phase !== 'finished' && !state.winnerIds.length && (modeOf(state) === 'buzz' || !!state.newYear || !!state.duel || state.deck.length > 0);
 
 /** Someone joins a game of everyone for themselves after the start, last in the order. */
 export function addPlayer(state: GameState, id: string, name: string): GameState {
   if (!canAddPlayer(state) || state.players.some((p) => p.id === id)) return state;
   const deck = state.deck.slice();
-  const timeline = modeOf(state) === 'buzz' || state.newYear ? [] : [takeStartCard(deck, state.players)];
+  const timeline = modeOf(state) === 'buzz' || state.newYear || state.duel ? [] : [takeStartCard(deck, state.players)];
   return {
     ...state,
     deck,
@@ -890,7 +899,7 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
   });
   const held = state.stealing ? state.heldBonus : undefined;
   const unsettled = settle();
-  const stealer = hasExtra(state, 'steal') && !correct && !state.stealing && !winnersOf(state, unsettled).length ? unsettled[nextIndex(state, unsettled).index] : null;
+  const stealer = hasExtra(state, 'steal') && !correct && !state.stealing && !winnersOf(state, settle(answered)).length ? unsettled[nextIndex(state, unsettled).index] : null;
   const stealNext = stealer && stealer.id !== player.id ? stealer.id : undefined;
   // How the question went, and the star for it, would give the song away before the steal.
   const bonus = stealNext ? undefined : (held?.result ?? answered);
@@ -901,7 +910,8 @@ export function placeCurrent(state: GameState, slot: number, pick: number | null
     ...state,
     players,
     ...missesAfter(state, song, !correct, stealNext ? [] : missedBy),
-    ...outcomeOf(state, players),
+    // With a steal to come nothing is decided, and the star held back may matter.
+    ...(stealNext ? { winnerIds: [], phase: 'revealed' as const } : outcomeOf(state, players)),
     heldBonus: stealNext && answered ? { playerId: player.id, result: answered } : undefined,
     lastGuess: {
       playerId: player.id,
@@ -951,7 +961,7 @@ export function sharedTurn(state: Pick<GameState, 'mode' | 'phase' | 'takeTurns'
 /** The team may place the current song now: its turn, or in mode 'shared' without turns until it has locked in. */
 export function canPlace(state: GameState, playerId: string | null | undefined): boolean {
   if (state.phase !== 'guessing' || !state.current || !playerId) return false;
-  if (state.newYear) return false;
+  if (state.newYear || state.duel) return false;
   if (modeOf(state) === 'shared') {
     if (state.takeTurns) return sharedTurn(state) === playerId;
     return state.players.some((p) => p.id === playerId && !p.out) && state.picks?.[playerId] === undefined;
@@ -1090,7 +1100,7 @@ function withoutVerdict(p: Player, { song, right, costs }: Verdict): Player {
 /**
  * Mode 'buzz': the host changes a verdict that came out wrong, number `index` of the game's
  * `verdicts`, now or later in the game. The score is as if it had been judged so at once: a team
- * that reaches the target wins, and a win that no longer holds takes the game back to the answer.
+ * that reaches the target wins, and a win that no longer holds (or is now a tie) takes the game back to the answer.
  */
 export function changeVerdict(state: GameState, index: number, right: boolean): GameState {
   const old = state.verdicts?.[index];
@@ -1150,15 +1160,58 @@ function outcomeOf(state: GameState, players: Player[]): Pick<GameState, 'winner
   return winnerIds.length ? { winnerIds, phase: 'finished', current: null, question: null } : { winnerIds, phase: 'revealed' };
 }
 
-/** Who has won after a placement: the target reached, or (extra 'sudden') the last team left. */
+/**
+ * Who has won after a placement: the team alone in the lead with the target reached, once nobody
+ * who still has a turn this round can catch up. At a tie the game goes on. Or (extra 'sudden') the last team left.
+ */
 function winnersOf(state: GameState, players: Player[]): string[] {
-  const reached = players.filter((p) => !p.out && scoreOf(p) >= state.targetCards).map((p) => p.id);
-  if (reached.length || !hasExtra(state, 'sudden')) return reached;
-  const left = players.filter((p) => !p.out);
+  const left = teamsIn(players);
+  const leader = leadersAtTarget({ players, targetCards: state.targetCards });
+  if (leader.length === 1 && !canBeCaught(state, players, leader[0])) return [leader[0].id];
+  if (!hasExtra(state, 'sudden')) return [];
   if (players.length > 1 && left.length === 1) return [left[0].id];
   // Playing alone: the game ends with the first miss.
   if (left.length === 0) return players.map((p) => p.id);
   return [];
+}
+
+/** The teams with the highest score, once that has reached the target: several at a tie, none before that. */
+export function leadersAtTarget<P extends Player>({ players, targetCards }: { players: readonly P[]; targetCards: number }): P[] {
+  const left = teamsIn(players);
+  const most = Math.max(...left.map(scoreOf));
+  return most >= targetCards ? left.filter((p) => scoreOf(p) === most) : [];
+}
+
+/** The teams that one more point would put alone in the lead with the target reached, by player id. */
+export function onePointAway({ players, targetCards }: { players: readonly Player[]; targetCards: number }): string[] {
+  const left = teamsIn(players);
+  return left
+    .filter((p) => scoreOf(p) + 1 === Math.max(targetCards, ...left.filter((other) => other.id !== p.id).map((other) => scoreOf(other) + 1)))
+    .map((p) => p.id);
+}
+
+/** The teams that still have a turn of their own this round. None in the modes where everyone plays every song. */
+function stillToPlay(state: GameState, players: Player[]): Player[] {
+  if (modeOf(state) === 'shared' || modeOf(state) === 'buzz') return [];
+  // After a steal the stealing team plays its own turn.
+  return players.slice(state.currentPlayerIndex + (state.stealing ? 0 : 1)).filter((p) => !p.out && !p.frozen);
+}
+
+/** Whether the rest of the round can still cost the leader the win, or leave it at a tie. */
+function canBeCaught(state: GameState, players: Player[], leader: Player): boolean {
+  const toPlay = stillToPlay(state, players).filter((p) => p.id !== leader.id);
+  // A card grabbed from the leader. A stolen song gives one more coin to buy it with.
+  const coinsToCome = hasExtra(state, 'steal') ? 1 : 0;
+  const canGrab = (p: Player) => hasExtra(state, 'powerups') && (p.coins ?? 0) + coinsToCome >= POWER_COST.grab;
+  const score = scoreOf(leader) - toPlay.filter(canGrab).length;
+  if (score < state.targetCards) return true;
+  return teamsIn(players).some((p) => p.id !== leader.id && scoreOf(p) + (toPlay.includes(p) ? mostInATurn(state) + (canGrab(p) ? 1 : 0) : 0) >= score);
+}
+
+/** The most points a team can get before its next turn is over, apart from grabbed cards. */
+function mostInATurn(state: GameState): number {
+  const song = 1 + (hasExtra(state, 'betting') ? MAX_BET : 0) + (modeOf(state) === 'speed' ? 1 : 0) + (modeOf(state) === 'intro' ? CLIP_STARS[0] : 0);
+  return song * (hasExtra(state, 'steal') ? 2 : 1) + (asksQuestion(state) ? 1 : 0);
 }
 
 /**
@@ -1364,6 +1417,8 @@ function heardSongs(state: GameState): Song[] {
  * the state's refill (undefined when the source has nothing more).
  */
 export function addSongs(state: GameState, songs: readonly Song[], refill: unknown, rng: Rng = Math.random): GameState {
+  // The deck there is pairs of songs, made at the start.
+  if (state.duel) return state;
   const seen = new Set([...(state.used ?? []), ...state.deck.map(songKeyOf), ...state.players.flatMap((p) => p.timeline.map(songKeyOf))]);
   const fresh = unseenSongs(songs, seen);
   // The whole remaining deck is dealt again, so a batch from one decade
@@ -1424,7 +1479,6 @@ export function upNext(state: Pick<GameState, 'players' | 'currentPlayerIndex' |
 
 const clipOf = (state: Pick<GameState, 'clip'>) => Math.max(0, Math.min(CLIPS_MS.length - 1, state.clip ?? 0));
 
-/** The teams that have locked in on the current song (mode 'shared'), by player id. */
 /**
  * The teams as they finished: the winners first, then by score. Teams with the same score share a place.
  */
@@ -1436,6 +1490,7 @@ export function standings<P extends Pick<Player, 'id' | 'timeline' | 'stars' | '
     .sort((a, b) => a.place - b.place);
 }
 
+/** The teams that have locked in on the current song (mode 'shared'), by player id. */
 export const lockedTeams = (state: Pick<GameState, 'mode' | 'phase' | 'picks'>): string[] =>
   modeOf(state) === 'shared' && state.phase === 'guessing' ? Object.keys(state.picks ?? {}) : [];
 

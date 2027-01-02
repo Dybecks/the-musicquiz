@@ -1,4 +1,4 @@
-import { EXTRAS_FOR, EXTRA_GROUPS, MODE_GROUPS, type Extra, type GameMode } from '../game/engine';
+import { BIG_SCREEN_MODES, EXTRAS_FOR, EXTRA_GROUPS, MODE_GROUPS, type Extra, type GameMode } from '../game/engine';
 import { useT } from '../i18n';
 
 const ICON: Record<GameMode | Extra, string> = {
@@ -13,6 +13,7 @@ const ICON: Record<GameMode | Extra, string> = {
   speed: '⚡',
   intro: '🎧',
   buzz: '🔔',
+  duel: '📈',
 };
 
 /**
@@ -20,7 +21,7 @@ const ICON: Record<GameMode | Extra, string> = {
  * can have them, as many as wanted. The full rules of what is chosen show under its group.
  */
 export function ModePicker({ mode, onSelect, extras, onToggle, yearQuiz }: { mode: GameMode; onSelect: (mode: GameMode) => void; extras: Extra[]; onToggle: (extra: Extra) => void; yearQuiz?: { chosen: boolean; onSelect: () => void } }) {
-  const { modes: t, newYear } = useT();
+  const { modes: t, newYear, tv } = useT();
   const inYearQuiz = !!yearQuiz?.chosen;
   const allowed = inYearQuiz ? [] : EXTRAS_FOR[mode];
   return (
@@ -31,35 +32,33 @@ export function ModePicker({ mode, onSelect, extras, onToggle, yearQuiz }: { mod
             <h3>{t.groups[id]}</h3>
             <div className="mode-tiles">
               {modes.map((m) => (
-                <Tile key={m} id={m} role="radio" chosen={m === mode && !inYearQuiz} onPress={() => onSelect(m)} />
+                <Tile key={m} id={m} role="radio" chosen={m === mode && !inYearQuiz} onPress={() => onSelect(m)} tag={BIG_SCREEN_MODES.includes(m) ? tv.bestWithTv : undefined} />
               ))}
+              {/* The New Year quiz, when it isn't New Year: no GameMode, but picked like one. */}
+              {id === 'hits' && yearQuiz && (
+                <button role="radio" aria-checked={inYearQuiz} aria-describedby={inYearQuiz ? 'rules-year-quiz' : undefined} className={`mode mode-tile ${inYearQuiz ? 'selected' : ''}`} onClick={yearQuiz.onSelect}>
+                  <strong>
+                    <span aria-hidden="true">🏆</span> {newYear.setupTitle}
+                  </strong>
+                  <span>{newYear.modeShort}</span>
+                  <span className="tag ok">📺 {tv.bestWithTv}</span>
+                </button>
+              )}
             </div>
             {modes.includes(mode) && !inYearQuiz && (
               <p id={`rules-${mode}`} className="mode-rules" aria-live="polite">
                 {t[`${mode}Detail`]}
+                {BIG_SCREEN_MODES.includes(mode) && <span className="big-screen">📺 {tv.bestWithTvDetail}</span>}
+              </p>
+            )}
+            {id === 'hits' && inYearQuiz && (
+              <p id="rules-year-quiz" className="mode-rules" aria-live="polite">
+                {newYear.modeDetail}
+                <span className="big-screen">📺 {tv.bestWithTvDetail}</span>
               </p>
             )}
           </div>
         ))}
-        {/* The New Year quiz, when it isn't New Year: no GameMode, but picked like one. */}
-        {yearQuiz && (
-          <div className="mode-group" role="group" aria-label={t.groups.hits}>
-            <h3>{t.groups.hits}</h3>
-            <div className="mode-tiles">
-              <button role="radio" aria-checked={inYearQuiz} aria-describedby={inYearQuiz ? 'rules-year-quiz' : undefined} className={`mode mode-tile ${inYearQuiz ? 'selected' : ''}`} onClick={yearQuiz.onSelect}>
-                <strong>
-                  <span aria-hidden="true">🏆</span> {newYear.setupTitle}
-                </strong>
-                <span>{newYear.modeShort}</span>
-              </button>
-            </div>
-            {inYearQuiz && (
-              <p id="rules-year-quiz" className="mode-rules" aria-live="polite">
-                {newYear.modeDetail}
-              </p>
-            )}
-          </div>
-        )}
       </div>
       {allowed.length > 0 && (
         <div className="mode-picker mode-extras" role="group" aria-label={t.extrasTitle}>
@@ -93,7 +92,7 @@ export function ModePicker({ mode, onSelect, extras, onToggle, yearQuiz }: { mod
   );
 }
 
-function Tile({ id, role, chosen, onPress, unavailable }: { id: GameMode | Extra; role: 'radio' | 'checkbox'; chosen: boolean; onPress: () => void; unavailable?: string }) {
+function Tile({ id, role, chosen, onPress, unavailable, tag }: { id: GameMode | Extra; role: 'radio' | 'checkbox'; chosen: boolean; onPress: () => void; unavailable?: string; tag?: string }) {
   const t = useT().modes;
   return (
     <button
@@ -109,6 +108,7 @@ function Tile({ id, role, chosen, onPress, unavailable }: { id: GameMode | Extra
       </strong>
       {role === 'checkbox' && <i className="tick" aria-hidden="true">{chosen && '✓'}</i>}
       <span>{unavailable ?? t.short[id]}</span>
+      {tag && <span className="tag ok">📺 {tag}</span>}
     </button>
   );
 }

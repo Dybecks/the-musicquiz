@@ -143,14 +143,15 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .mode-tile { align-content: start; gap: 2px; padding: 10px 12px; }
 .mode-extras .mode-tile { position: relative; }
 .mode-extras .mode-tile > span { padding-right: 24px; }
-.tick { position: absolute; bottom: 10px; right: 10px; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 5px; font-size: 0.75rem; font-style: normal; line-height: 14px; text-align: center; }
-.selected > .tick { border-color: var(--accent); background: var(--accent); color: #fff; }
+.mode-tile > .tick { position: absolute; bottom: 10px; right: 10px; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 5px; font-size: 0.75rem; font-style: normal; line-height: 14px; text-align: center; }
+.mode-tile.selected > .tick { border-color: var(--accent); background: var(--accent); color: #fff; }
 .mode-tile:disabled { opacity: 0.45; }
 .mode-extras { padding-top: 14px; border-top: 1px solid var(--panel-2); }
 .mode-extras > div:first-child > h3 { margin: 0 0 2px; font-size: 1rem; }
 .mode-extras .hint { margin: 0; }
 .mode-extras .mode-both { margin-top: 8px; }
 .mode-tile > span { font-size: 0.82rem; line-height: 1.3; }
+.big-screen { display: block; margin-top: 6px; color: var(--accent-2); font-size: 0.92rem; }
 .mode-rules { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 10px 10px 0; font-size: 0.92rem; }
 .start-detail { margin: 0; }
 
@@ -499,6 +500,8 @@ button.link.small { font-size: 0.9rem; text-decoration: none; }
 .team-rename { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 8px 0; }
 .team-rename input { max-width: 14rem; }
 .vote-status { margin: 8px 0 0; }
+/* Floats over the timeline with its button. */
+.action-bar > .vote-status { width: fit-content; margin-inline: auto; padding: 3px 12px; border-radius: 999px; background: var(--panel); }
 .board-timeline .vote-status { margin: 0 0 12px; }
 .slot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
 .slot:disabled { opacity: 1; cursor: default; }
@@ -564,6 +567,10 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 .power .cost { color: var(--accent-2); font-weight: 700; }
 .power:disabled { opacity: 0.45; }
 .scoreboard li.out { opacity: 0.55; }
+.scoreboard li.one-away:not(.active, .locked) { border-color: var(--accent-2); }
+.one-away-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--accent-2); color: #1b1030; font-size: 0.75rem; font-weight: 800; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.game.tv .one-away-tag { font-size: 1rem; }
+.game.tv .tv-standings .one-away-tag { flex: none; margin: 0 auto 0 0; font-size: 4cqh; }
 .scoreboard .badge { margin-left: 6px; font-size: 0.75rem; }
 @media (max-width: 420px) { .power-grid { gap: 6px; } .power { padding: 7px 10px; } .power span { font-size: 0.8rem; line-height: 1.25; } }
 
@@ -702,6 +709,7 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
   .game.tv:has(.turn .turn-extra) { --ask-room: 5.5rem; }
   .game.tv:has(.turn .bonus-question) { --ask-room: 7.5rem; }
   .game.tv:has(.turn .steal-banner) { --note-room: 5.5rem; }
+  .game.tv:has(.turn > .steal-banner):has(.mystery .steal-banner) { --note-room: 10rem; }
   .game.tv .mystery > :is(.bonus-question, .turn-extra) { width: 100%; }
   .game.tv .bonus-question .bonus-label { display: none; }
   .game.tv .bonus-choice { padding: 6px 12px; min-height: 0; }
@@ -1213,7 +1221,8 @@ html:has(.player-bar) { scroll-padding-bottom: calc(var(--player-h) + var(--play
 
 /* Placing on a phone: the cards sit close, and the gaps are lines between them, so more years are in view. */
 @media (max-width: 639px) {
-  .remote.game .turn.mine > h1 { margin: -14px -14px 12px; padding: 8px 14px; border-radius: var(--radius) var(--radius) 0 0; background: var(--accent); color: #1b1030; font-size: 1.6rem; font-weight: 800; }
+  .game:not(.tv) .panel.turn.mine { padding: 14px; }
+  .game:not(.tv) .turn.mine > h1 { margin: -14px -14px 12px; padding: 8px 14px; border-radius: var(--radius) var(--radius) 0 0; background: var(--accent); color: #1b1030; font-size: 1.6rem; font-weight: 800; }
   .game:not(.tv) .timeline:has(> .slot-cell) { gap: 0; }
   .game:not(.tv) .timeline:has(> .slot-cell) > .song-card { padding-block: 5px; }
   .game:not(.tv) .timeline:has(> .slot-cell) > .song-card + .song-card { margin-top: 4px; }

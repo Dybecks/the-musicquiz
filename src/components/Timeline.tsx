@@ -164,7 +164,7 @@ function LockButton({ label, onPress, disabled, locked }: Lock) {
   );
 }
 
-function ReplayButton({ song, replay }: { song: Song; replay: Replay }) {
+export function ReplayButton({ song, replay }: { song: Song; replay: Replay }) {
   const t = useT().timeline;
   const mine = replay.id === song.id;
   const on = mine && (replay.playing || replay.loading);

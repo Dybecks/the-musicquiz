@@ -26,21 +26,24 @@ It runs in the browser on a phone, tablet or laptop that everyone gathers around
    wrong one discards it and shows where it really belonged. Songs from the same
    year as a neighbouring card count as correct on either side.
 6. Play passes to the next player. The first to reach the target (10 cards by default)
-   wins, in every game mode, and the winning placement goes straight to the final standings,
+   wins, in every game mode, but everyone who still has a turn that round and could catch up gets it
+   first. Then the highest score wins. At a tie the game goes on until someone leads alone after a
+   round. The scoreboard marks a team that wins with one more point (🔥 1 to go). Once it is decided, the game goes straight to the final standings,
    with the last song's title and year at the top. Every song there has a play button to hear it again,
    on the phones too (it plays on the host's device, unless only the host may move on). Games from Spotify playlists keep fetching new songs from the
    chosen playlists as the deck runs low, and if the deck empties before they arrive the
    next song waits for them. Ready-made and genre lists put all their songs in the deck
    from the start. Only when a list has no new songs left are the songs that were placed
    wrong shuffled back in, and only when there are none of those either does the most
-   cards win.
+   cards win (a tie is then shared).
 
 Use **Skip song** if a track can't be found or played; it draws a new song
 without using up the turn. The game is saved in the browser, so a reload doesn't lose it.
 
 ## Game modes
 
-On the **Players & play** screen the host picks a game mode. **Classic** and **Same song** can
+On the **Players & play** screen the host picks a game mode. Those that are best with a screen everyone
+sees say so (`BIG_SCREEN_MODES`). **Classic** and **Same song** can
 also have extras added to them, as many as the host likes.
 
 ### Start here
@@ -81,6 +84,20 @@ also have extras added to them, as many as the host likes.
   of the card. The host, or the team on turn from a phone, can play the intro again, or a longer clip (5 s for 1 ⭐, 10 s for none).
 - **Speed round**: 30 seconds to lock in from when the song starts. When the time runs out
   the turn is lost; a right placement with 15 seconds or more left gives a ⭐.
+
+### How big was the hit?
+
+- **Streaming duel**: two songs meet, and every team says which has been played the most. No timelines. The
+  host's screen shows both songs with their titles and plays them one after the other (25 seconds of the first, then the
+  second; tap a song to hear it). Everyone answers on their phones at the same time, and a team without a phone on the
+  host's screen. When all have locked in, the numbers count up, and every team that was right gets a point.
+  Once the numbers are out, everyone's phone can pick which of the two songs (or videos) plays on the host's screen, unless only the host
+  may move on, and the final standings list all the pairs with a play button on each song.
+  First to the target wins. At a tie for the lead the game goes on until someone leads alone; only when the pairs run out is the win shared. **What counts** picks streams on Spotify (the whole world, all time) or
+  views of the music video on YouTube. The songs come from the chosen music, but only those with a known
+  number (setup says how many), and never two that are too close to call. The rules are in `src/game/duel.ts`, the screens in
+  `src/components/duel/`, and the numbers in `src/data/catalog/plays.json` (`npm run song-plays` fetches new ones, see
+  [docs/song-catalogue.md](docs/song-catalogue.md#how-often-the-songs-have-been-played)).
 
 ### Extras: extra points
 
@@ -146,7 +163,8 @@ a mixed order. After each song every team gives it a place, 1 to 3, on their pho
 all have locked in, the next song starts by itself, and after the third the teams come
 up on the big screen one at a time: their own podium, then what was right and wrong, with fireworks for
 all three right. Then the month's list and everyone's points. Earlier answers can be moved until the third is locked in. A team without a
-phone answers on the host's screen.
+phone answers on the host's screen. The host answers too when others on their team have phones: right away on a
+phone, and on a bigger screen, which may be a TV, after tapping **Answer for …**.
 
 The right no. 1 gives 2 points, no. 2 and no. 3 one each, and all three right one more. December
 gives double. After December the teams are presented from last place up to the winner.
@@ -214,7 +232,7 @@ Everything that happens is sent to every device as it happens: votes, lock-ins, 
 changes, the reveal, whether the song is playing, and the spot the host has tapped when
 deciding for a team they aren't on. Phones never receive the song that is playing, only the
 timelines, votes and the reveal, except the phones that chose to play the music themselves: they
-get its Spotify track or YouTube video id (sent to them alone, never in what every phone sees). The host can still tap a spot and lock in for a team, for
+get its Spotify track or YouTube video id (sent to them alone, never in what every phone sees). After tapping **Answer for them here** the host can still place and lock in for a team, for
 example when someone's phone stops responding (not in **Same song**), and a team with nobody on a phone plays on the
 host's screen as before. Phones reconnect by themselves after a reload or a dropped
 connection, and so does the room after the host's page reloads. A phone that drops out for

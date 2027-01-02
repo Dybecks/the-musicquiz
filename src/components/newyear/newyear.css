@@ -256,6 +256,14 @@
   .ny-host .ny-year li:not(.now) { font-size: 0; }
   .ny-host .ny-year li { min-height: 2.2rem; white-space: nowrap; }
 }
+/* Answering on the host's own phone: the places to choose from are in view without scrolling. */
+@media (max-width: 759px) {
+  .ny-board:has(.ny-panel) .ny-song:not(.with-video) { display: flex; align-items: center; gap: 14px; }
+  .ny-board:has(.ny-panel) .ny-song:not(.with-video) .ny-screen { flex: none; height: 84px; }
+  .ny-board:has(.ny-panel) .ny-song:not(.with-video) .ny-title { min-width: 0; padding: 0; }
+  .ny-board:has(.ny-panel) .ny-song.with-video .ny-screen { height: min(24vh, 50vw); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ny-disc.playing .ny-cover, .ny-drumroll { animation: none; }
 }

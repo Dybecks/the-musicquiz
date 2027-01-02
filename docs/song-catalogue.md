@@ -141,3 +141,12 @@ not searched again (`RETRY=1` searches them again); `GENRE=…` does one genre, 
 saved videos again, looks anew for those that were removed or blocked, and marks the rest with
 `youtubeShowsTitle` where it fits (works without a key too). The rules are in
 `src/youtube/musicVideo.ts`.
+
+## How often the songs have been played
+
+The streaming duel compares numbers from [kworb.net](https://kworb.net), saved in
+`src/data/catalog/plays.json`: streams on Spotify by track id, and views on YouTube by video id. `npm run song-plays`
+fetches them all again (no key, 10–15 minutes, a few requests a second). Do it a couple of times a year, and after
+adding songs. kworb lists the 3,000 biggest artists on Spotify and the most viewed videos, so songs
+without a number there never come up in a duel. When Spotify counts several releases of a song apart, the
+biggest one counts; live versions and remixes don't.
